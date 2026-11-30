@@ -4,80 +4,43 @@ import community.flock.eco.workday.domain.user.User
 import community.flock.eco.workday.domain.user.UserAccount
 import community.flock.eco.workday.domain.user.UserAccountKey
 import community.flock.eco.workday.domain.user.UserAccountOauth
-import community.flock.eco.workday.domain.user.UserAccountOauthProvider
 import community.flock.eco.workday.domain.user.UserAccountPassword
+import community.flock.kmapper.mapper
 import community.flock.eco.workday.application.user.User as UserEntity
 import community.flock.eco.workday.application.user.UserAccount as UserAccountEntity
 import community.flock.eco.workday.application.user.UserAccountKey as UserAccountKeyEntity
 import community.flock.eco.workday.application.user.UserAccountOauth as UserAccountOauthEntity
-import community.flock.eco.workday.application.user.UserAccountOauthProvider as UserAccountOauthProviderEntity
 import community.flock.eco.workday.application.user.UserAccountPassword as UserAccountPasswordEntity
 
-// fun User.toEntity() =
-//    UserEntity(
-//        id = internalId,
-//        code = code,
-//        name = name,
-//        email = email,
-//        enabled = enabled,
-//        authorities = authorities.toMutableSet(),
-//        accounts = accounts.map { it.toEntity(code) }.toMutableSet(),
-//        created = created,
-//    )
-
-fun UserEntity.toDomain() =
-    User(
-        internalId = id,
-        code = code,
-        name = name,
-        email = email,
-        enabled = enabled,
-        authorities = authorities,
-        accounts = accounts.map { it.toDomain() }.toSet(),
-        created = created,
-    )
+fun UserEntity.toDomain(): User =
+    mapper {
+        internalId = it.id
+        authorities = it.authorities
+        accounts = it.accounts.map { account -> account.toDomain() }.toSet()
+    }
 
 fun UserAccountEntity.toDomain(): UserAccount =
     when (this) {
-        is UserAccountPasswordEntity -> {
-            UserAccountPassword(
-                internalId = id,
-                userCode = user.code,
-                created = created,
-                secret = secret,
-                resetCode = resetCode,
-            )
-        }
-
-        is UserAccountOauthEntity -> {
-            UserAccountOauth(
-                internalId = id,
-                userCode = user.code,
-                created = created,
-                reference = reference,
-                provider = provider.toDomain(),
-            )
-        }
-
-        is UserAccountKeyEntity -> {
-            UserAccountKey(
-                internalId = id,
-                userCode = user.code,
-                created = created,
-                key = key,
-                label = label,
-            )
-        }
-
-        else -> {
-            error("Cannot map UserAccount entity into a domain object ${this.id}")
-        }
+        is UserAccountPasswordEntity -> toPasswordDomain()
+        is UserAccountOauthEntity -> toOauthDomain()
+        is UserAccountKeyEntity -> toKeyDomain()
+        else -> error("Cannot map UserAccount entity into a domain object ${this.id}")
     }
 
-fun UserAccountOauthProviderEntity.toDomain(): UserAccountOauthProvider =
-    when (this) {
-        UserAccountOauthProviderEntity.GOOGLE -> UserAccountOauthProvider.GOOGLE
-        UserAccountOauthProviderEntity.FACEBOOK -> UserAccountOauthProvider.FACEBOOK
-        UserAccountOauthProviderEntity.GITHUB -> UserAccountOauthProvider.GITHUB
-        UserAccountOauthProviderEntity.KRATOS -> UserAccountOauthProvider.KRATOS
+private fun UserAccountPasswordEntity.toPasswordDomain(): UserAccountPassword =
+    mapper {
+        internalId = it.id
+        userCode = it.user.code
+    }
+
+private fun UserAccountOauthEntity.toOauthDomain(): UserAccountOauth =
+    mapper {
+        internalId = it.id
+        userCode = it.user.code
+    }
+
+private fun UserAccountKeyEntity.toKeyDomain(): UserAccountKey =
+    mapper {
+        internalId = it.id
+        userCode = it.user.code
     }

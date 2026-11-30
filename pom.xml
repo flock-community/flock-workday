@@ -28,6 +28,7 @@
         <java.version>25</java.version>
         <javax-mail.version>2.1.3</javax-mail.version>
         <jib-maven-plugin.version>3.4.4</jib-maven-plugin.version>
+        <kmapper.version>0.0.15</kmapper.version>
         <kotlin-maven-plugin.version>${kotlin.version}</kotlin-maven-plugin.version>
         <kotlin.compiler.incremental>true</kotlin.compiler.incremental>
         <kotlin.version>2.3.20</kotlin.version>
@@ -166,6 +167,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>community.flock.kmapper</groupId>
+            <artifactId>compiler-runtime</artifactId>
+            <version>${kmapper.version}</version>
+        </dependency>
+        <dependency>
             <groupId>org.jetbrains.kotlin</groupId>
             <artifactId>kotlin-stdlib</artifactId>
         </dependency>
@@ -198,6 +204,11 @@
                         <jvmTarget>${java.version}</jvmTarget>
                     </configuration>
                     <dependencies>
+                        <dependency>
+                            <groupId>community.flock.kmapper</groupId>
+                            <artifactId>compiler-plugin</artifactId>
+                            <version>${kmapper.version}</version>
+                        </dependency>
                         <dependency>
                             <groupId>org.jetbrains.kotlin</groupId>
                             <artifactId>kotlin-maven-allopen</artifactId>

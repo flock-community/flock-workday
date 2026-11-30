@@ -15,6 +15,7 @@ import community.flock.eco.workday.domain.common.Document
 import community.flock.eco.workday.domain.common.Status
 import community.flock.eco.workday.domain.expense.CostExpense
 import community.flock.eco.workday.domain.expense.TravelExpense
+import community.flock.kmapper.mapper
 import org.springframework.stereotype.Component
 import java.time.LocalDate
 import java.util.UUID
@@ -89,46 +90,28 @@ fun StatusApi.consume(): Status =
         StatusApi.DONE -> Status.DONE
     }
 
-fun TravelExpense<*>.toEntity(personEntity: Person) =
-    TravelExpenseEntity(
-        id = id,
-        date = date,
-        description = description,
-        person = personEntity,
-        status = status.toEntity(),
-        distance = distance,
-        allowance = allowance,
-    )
+fun TravelExpense<*>.toEntity(personEntity: Person): TravelExpenseEntity =
+    mapper {
+        person = personEntity
+        status = it.status.toEntity()
+    }
 
-fun TravelExpenseEntity.toDomain() =
-    TravelExpense(
-        id = id,
-        date = date,
-        description = description,
-        person = person.toDomain(),
-        status = status.toDomain(),
-        distance = distance,
-        allowance = allowance,
-    )
+fun TravelExpenseEntity.toDomain(): TravelExpense<ApprovalStatus> =
+    mapper {
+        person = it.person.toDomain()
+        status = it.status.toDomain()
+    }
 
-fun CostExpense<*>.toEntity(personReference: Person) =
-    CostExpenseEntity(
-        id = id,
-        date = date,
-        description = description,
-        person = personReference,
-        status = status.toEntity(),
-        amount = amount,
-        files = files.map { it.toEntity() }.toMutableList(),
-    )
+fun CostExpense<*>.toEntity(personReference: Person): CostExpenseEntity =
+    mapper {
+        person = personReference
+        status = it.status.toEntity()
+        files = it.files.map { file -> file.toEntity() }.toMutableList()
+    }
 
-fun CostExpenseEntity.toDomain() =
-    CostExpense(
-        id = id,
-        date = date,
-        description = description,
-        person = person.toDomain(),
-        status = status.toDomain(),
-        amount = amount,
-        files = files.map { it.toDomain() },
-    )
+fun CostExpenseEntity.toDomain(): CostExpense<ApprovalStatus> =
+    mapper {
+        person = it.person.toDomain()
+        status = it.status.toDomain()
+        files = it.files.map { file -> file.toDomain() }
+    }
