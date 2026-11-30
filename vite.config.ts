@@ -30,8 +30,14 @@ export default defineConfig({
   // Resolve aliases to match webpack config
   resolve: {
     alias: {
-      '@workday-core': path.resolve(__dirname, 'workday-core/src/main/react'),
-      '@workday-user': path.resolve(__dirname, 'workday-user/src/main/react'),
+      '@workday-core': path.resolve(
+        __dirname,
+        'workday-application/src/main/react/core',
+      ),
+      '@workday-user': path.resolve(
+        __dirname,
+        'workday-application/src/main/react/user',
+      ),
     },
     extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
   },

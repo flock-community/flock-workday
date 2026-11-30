@@ -11,9 +11,17 @@
     <artifactId>workday-application</artifactId>
 
     <name>Flock Eco Workday Application</name>
-    <description>Main Workday application module</description>
+    <description>Workday application: business logic plus the vendored core utilities and user management</description>
 
     <dependencies>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.module</groupId>
+            <artifactId>jackson-module-kotlin</artifactId>
+        </dependency>
         <!-- Google API -->
         <dependency>
             <groupId>com.google.apis</groupId>
@@ -63,15 +71,6 @@
             <version>develop-SNAPSHOT</version>
         </dependency>
 
-        <!-- Workday vendored modules -->
-        <dependency>
-            <groupId>flock.community.eco.workday</groupId>
-            <artifactId>workday-core</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>flock.community.eco.workday</groupId>
-            <artifactId>workday-user</artifactId>
-        </dependency>
         <dependency>
             <groupId>io.github.openhtmltopdf</groupId>
             <artifactId>openhtmltopdf-pdfbox</artifactId>
@@ -81,11 +80,19 @@
             <groupId>jakarta.mail</groupId>
             <artifactId>jakarta.mail-api</artifactId>
         </dependency>
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+        </dependency>
 
         <!-- Other -->
         <dependency>
             <groupId>net.sf.biweekly</groupId>
             <artifactId>biweekly</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
         </dependency>
         <dependency>
             <groupId>org.apache.poi</groupId>
@@ -119,6 +126,10 @@
             <artifactId>commonmark-ext-gfm-strikethrough</artifactId>
             <version>${commonmark.version}</version>
         </dependency>
+        <dependency>
+            <groupId>org.jetbrains.kotlin</groupId>
+            <artifactId>kotlin-reflect</artifactId>
+        </dependency>
         <!-- Kotlin Coroutines Reactor Integration -->
         <dependency>
             <groupId>org.jetbrains.kotlinx</groupId>
@@ -129,6 +140,10 @@
         <dependency>
             <groupId>org.liquibase</groupId>
             <artifactId>liquibase-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.reflections</groupId>
+            <artifactId>reflections</artifactId>
         </dependency>
 
         <!-- API Documentation -->
@@ -193,11 +208,6 @@
         <dependency>
             <groupId>io.mockk</groupId>
             <artifactId>mockk-jvm</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>jakarta.servlet</groupId>
-            <artifactId>jakarta.servlet-api</artifactId>
             <scope>test</scope>
         </dependency>
 

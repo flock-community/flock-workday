@@ -4,26 +4,27 @@ A standalone workday/workforce management application for managing people, contr
 
 ## Project Structure
 
-This project is structured as a **standalone multi-module Maven project**. The modules are:
+This project is structured as a **standalone Maven project**. All application code lives in a single module, `workday-application` (next to the small `domain` module):
 
 ```
 flock-eco-workday/
 ├── pom.xml                    # Parent aggregator POM (no parent inheritance)
-├── workday-core/              # Core utilities, base entities (vendored from flock-eco-core)
-├── workday-user/              # Authentication, authorization, user management (vendored from flock-eco-feature-user)
-└── workday-application/       # Main application code with all business logic
-    ├── src/main/kotlin/       # Application code
+├── domain/                    # Domain model
+└── workday-application/       # Application code: business logic, core utilities and user management
+    ├── src/main/kotlin/       # Backend code (packages: application, core, user)
     ├── src/main/react/        # Frontend React application
     ├── src/main/wirespec/     # API contract definitions
     ├── src/main/database/     # Liquibase migrations
     └── src/develop/kotlin/    # Development fixtures and test data
 ```
 
-### Module Responsibilities
+### Package Responsibilities
 
-- **workday-core**: Provides base utilities, common domain models, security configurations, and shared client utilities. Vendored from flock-eco-core for independence.
-- **workday-user**: Handles authentication, authorization, user management, and security. Vendored from flock-eco-feature-user for independence.
-- **workday-application**: Contains all business logic for workday management including people, contracts, assignments, projects, expenses, and integrations.
+Within `workday-application`, the Kotlin code is split by package under `community.flock.eco.workday` (the React code mirrors this with `core/` and `user/` folders in `src/main/react`):
+
+- **core**: Base utilities, common domain models and shared client utilities. Vendored from flock-eco-core for independence.
+- **user**: Authentication, authorization, user management, and security. Vendored from flock-eco-feature-user for independence.
+- **application**: All business logic for workday management including people, contracts, assignments, projects, expenses, and integrations.
 
 ## Prerequisites
 
@@ -59,7 +60,7 @@ Build all modules from the root directory:
 ./mvnw clean install
 ```
 
-This will build all three modules in order: `workday-core` → `workday-user` → `workday-application`.
+This will build the modules in order: `domain` → `workday-application`.
 
 ### Build with Frontend
 
@@ -132,9 +133,8 @@ npm run format         # Run Biome
 # Run all tests
 ./mvnw test
 
-# Run tests for specific module
-cd workday-user
-../mvnw test
+# Run a specific test class
+./mvnw test -pl workday-application -am -Dtest=UserServiceTest -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
 ### Frontend Tests
@@ -309,7 +309,7 @@ Integration configurations are managed in `application-cloud.properties` and can
 
 ## Migration Notes
 
-This project was recently migrated from being dependent on the `flock-eco` parent repository to a fully standalone multi-module project. All necessary code from `flock-eco-core` and `flock-eco-feature-user` has been vendored into `workday-core` and `workday-user` respectively.
+This project was recently migrated from being dependent on the `flock-eco` parent repository to a fully standalone multi-module project. All necessary code from `flock-eco-core` and `flock-eco-feature-user` has been vendored into the `core` and `user` packages of `workday-application` (these used to be the separate `workday-core` and `workday-user` modules).
 
 For detailed migration information, see the `MIGRATION.md` guide (if available).
 
@@ -319,7 +319,7 @@ For detailed migration information, see the `MIGRATION.md` guide (if available).
 Make sure you've run `npm install` from the **root directory** where `package.json` is located.
 
 ### TypeScript path resolution issues
-Ensure your IDE is configured to use the `tsconfig.json` at the root level. The project uses TypeScript path aliases (`@workday-core`, `@workday-user`) for cleaner imports.
+Ensure your IDE is configured to use the `tsconfig.json` at the root level. The project uses TypeScript path aliases (`@workday-core`, `@workday-user`, pointing at `workday-application/src/main/react/core` and `.../user`) for cleaner imports.
 
 ### Backend compilation errors
 Make sure all modules are built in order. Run `./mvnw clean install` from the root to rebuild all modules.

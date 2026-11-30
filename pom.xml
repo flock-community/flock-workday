@@ -12,8 +12,6 @@
 
     <modules>
         <module>workday-application</module>
-        <module>workday-core</module>
-        <module>workday-user</module>
         <module>domain</module>
     </modules>
 
@@ -114,16 +112,6 @@
             <dependency>
                 <groupId>flock.community.eco.workday</groupId>
                 <artifactId>workday-application</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>flock.community.eco.workday</groupId>
-                <artifactId>workday-core</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>flock.community.eco.workday</groupId>
-                <artifactId>workday-user</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

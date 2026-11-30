@@ -19,9 +19,11 @@ module.exports = {
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
   // setupFilesAfterEnv: ['<rootDir>/src/setupTests.ts'],
   moduleNameMapper: {
-    '^@workday-core$': '<rootDir>/workday-core/src/main/react',
-    '^@workday-core/(.*)$': '<rootDir>/workday-core/src/main/react/$1',
-    '^@workday-user$': '<rootDir>/workday-user/src/main/react',
-    '^@workday-user/(.*)$': '<rootDir>/workday-user/src/main/react/$1',
+    '^@workday-core$': '<rootDir>/workday-application/src/main/react/core',
+    '^@workday-core/(.*)$':
+      '<rootDir>/workday-application/src/main/react/core/$1',
+    '^@workday-user$': '<rootDir>/workday-application/src/main/react/user',
+    '^@workday-user/(.*)$':
+      '<rootDir>/workday-application/src/main/react/user/$1',
   },
 };
