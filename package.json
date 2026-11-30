@@ -3,7 +3,7 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "clean": "rm -rf ./workday-*/src/main/react/wirespec",
+    "clean": "rm -rf ./app/src/main/react/wirespec",
     "format": "biome format --write .",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
@@ -16,7 +16,7 @@
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:debug": "playwright test --debug",
     "test:e2e:report": "playwright show-report",
-    "generate": "wirespec compile -i./workday-application/src/main/wirespec -o./workday-application/src/main/react/wirespec -l TypeScript",
+    "generate": "wirespec compile -i./app/src/main/wirespec -o./app/src/main/react/wirespec -l TypeScript",
     "prepare": "husky install && npm run generate"
   },
   "author": "",

@@ -7,7 +7,7 @@ services:
       - maven-repo:/root/.m2
     ports:
       - "8080:8080"
-    command: ./mvnw spring-boot:run -pl workday-application -am -Pdevelop -Dspring-boot.run.profiles=develop
+    command: ./mvnw spring-boot:run -pl app -am -Pdevelop -Dspring-boot.run.profiles=develop
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8080/actuator/health || exit 1"]
       interval: 15s

@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**", "!workday-application/src/main/resources/cv/**"]
+    "includes": ["**", "!app/src/main/resources/cv/**"]
   },
   "formatter": {
     "enabled": true,

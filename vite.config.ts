@@ -15,14 +15,11 @@ export default defineConfig({
   ],
 
   // Entry point and HTML template
-  root: 'workday-application/src/main/react',
+  root: 'app/src/main/react',
 
   // Output directory
   build: {
-    outDir: path.resolve(
-      __dirname,
-      'workday-application/target/classes/static',
-    ),
+    outDir: path.resolve(__dirname, 'app/target/classes/static'),
     emptyOutDir: true,
     sourcemap: true,
   },
@@ -30,8 +27,8 @@ export default defineConfig({
   // Resolve aliases to match webpack config
   resolve: {
     alias: {
-      '@workday-core': path.resolve(__dirname, 'workday-core/src/main/react'),
-      '@workday-user': path.resolve(__dirname, 'workday-user/src/main/react'),
+      '@workday-core': path.resolve(__dirname, 'app/src/main/react/core'),
+      '@workday-user': path.resolve(__dirname, 'app/src/main/react/user'),
     },
     extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
   },
