@@ -1,11 +1,11 @@
 package community.flock.eco.workday.application.config
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
-import community.flock.eco.workday.user.exceptions.UserAccountExistsException
-import community.flock.eco.workday.user.forms.UserAccountOauthForm
-import community.flock.eco.workday.user.model.User
-import community.flock.eco.workday.user.model.UserAccountOauthProvider
-import community.flock.eco.workday.user.services.UserAccountService
+import community.flock.eco.workday.application.user.User
+import community.flock.eco.workday.application.user.UserAccountExistsException
+import community.flock.eco.workday.application.user.UserAccountOauthForm
+import community.flock.eco.workday.application.user.UserAccountOauthProvider
+import community.flock.eco.workday.application.user.UserAccountService
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.beans.factory.annotation.Value

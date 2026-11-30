@@ -3,7 +3,6 @@ package community.flock.eco.workday.application.cv
 import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder.FontStyle
 import com.openhtmltopdf.outputdevice.helper.ExternalResourceControlPriority
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder
-import community.flock.eco.workday.application.model.CvExperience
 import org.thymeleaf.TemplateEngine
 import org.thymeleaf.context.Context
 import org.thymeleaf.templatemode.TemplateMode

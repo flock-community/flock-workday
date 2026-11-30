@@ -12,11 +12,11 @@ import community.flock.eco.workday.api.model.CostExpenseFile
 import community.flock.eco.workday.api.model.Error
 import community.flock.eco.workday.api.model.ExpenseType
 import community.flock.eco.workday.api.model.TravelExpenseDetails
-import community.flock.eco.workday.application.controllers.isAssociatedWith
-import community.flock.eco.workday.application.interfaces.applyAllowedToUpdate
-import community.flock.eco.workday.application.services.DocumentStorage
-import community.flock.eco.workday.application.utils.toDomain
-import community.flock.eco.workday.core.utils.toResponse
+import community.flock.eco.workday.application.common.applyAllowedToUpdate
+import community.flock.eco.workday.application.common.isAssociatedWith
+import community.flock.eco.workday.application.common.toDomain
+import community.flock.eco.workday.application.common.toResponse
+import community.flock.eco.workday.application.document.DocumentStorage
 import community.flock.eco.workday.domain.common.ApprovalStatus
 import community.flock.eco.workday.domain.common.Direction
 import community.flock.eco.workday.domain.common.Document

@@ -6,27 +6,31 @@ This file provides AI-specific guidance when working with the Flock Workday code
 
 **Flock Workday** is a standalone workforce management application. Recently migrated from being a dependent sub-project of flock-eco to a fully independent multi-module Maven project.
 
-**Key architectural decision**: All dependencies from flock-eco have been vendored into the `core` and `user` packages of `app` for complete independence.
+**Key architectural decision**: All dependencies from flock-eco have been vendored into `app` for complete independence.
 
 ## Module Architecture
 
 ```
 domain/                 # Domain model
-app/    # The single application module
-  src/main/kotlin/community/flock/eco/workday/
-    core/               # Vendored utilities (DO NOT add business logic here)
-    user/               # Vendored auth/user management (DO NOT add business logic here)
-    application/        # ALL business logic goes here
+app/                    # The single application module
+  src/main/kotlin/community/flock/eco/workday/application/
+    <feature>/          # One package per feature (vertical slice): person, assignment, workday, cv, ...
+    common/             # Shared by several slices: base entities, Day, Period, date and paging helpers
+    config/             # Spring, security and wirespec configuration
+    migrations/         # Liquibase custom changes (class names are recorded by Liquibase, do not move)
 ```
 
-**Important**: the `core` and `user` packages are frozen vendored code (formerly the `workday-core` and `workday-user` modules). New features always go in the `application` package.
+**Important**: the backend is organised in vertical slices. A feature's controller, service, repository, entity, form and authority all live together in that feature's package; there are no `controllers`, `services`, `model` or `repository` layer packages.
 
 ## Key Conventions & Patterns
 
 ### Package Structure
-- `community.flock.eco.workday.core.*` - Core utilities (vendored, avoid modifying)
-- `community.flock.eco.workday.user.*` - User/auth (vendored, avoid modifying)
-- `community.flock.eco.workday.application.*` - Application code (this is where work happens)
+- `community.flock.eco.workday.application.<feature>` - Everything for one feature. Slices are flat packages (see `expense` or `person`)
+- New features get their own package; code for an existing feature goes in that feature's package
+- `application.common` is only for code that several slices share. Do not put business logic of a single feature there
+- `application.contract.model` is the one sub-package: the `ContractService` entity would clash with the `ContractService` service
+- Tests live in the same package as the code they test (`app/src/test/kotlin/.../application/<feature>`); shared test infrastructure stays in `workday.helpers`, `workday.config` and `workday.utils`
+- The user-only test context is `community.flock.eco.workday.config.UserTestConfig`
 
 ### API Pattern: Wirespec
 - Contract definitions: `app/src/main/wirespec/*.ws`
@@ -63,8 +67,8 @@ app/    # The single application module
 ## Finding Things
 
 ### Backend Code
-- Controllers/Services: `app/src/main/kotlin/community/flock/eco/workday/application/`
-- Domain models: Look in domain-specific packages (e.g., `assignment/`, `expense/`, `person/`)
+- Everything for a feature: `app/src/main/kotlin/community/flock/eco/workday/application/<feature>/` (e.g., `assignment/`, `expense/`, `person/`)
+- User and auth: `application/user/`
 - Security config: `app/src/main/kotlin/community/flock/eco/workday/application/config/`
 
 ### Frontend Code
@@ -107,4 +111,4 @@ This codebase was recently restructured (see `planning.md` for full details):
 - **New**: Fully standalone with vendored dependencies
 - **Result**: No external flock-eco dependencies; all code self-contained
 
-When you see references to `flock.eco.core` or `flock.eco.feature.user` in old documentation, these are now the `core` and `user` packages in `app`.
+When you see references to `flock.eco.core` or `flock.eco.feature.user` in old documentation, these now live in the `application.common` (plus `document` and `email`) and `application.user` packages in `app`.

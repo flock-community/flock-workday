@@ -1,10 +1,10 @@
 package community.flock.eco.workday.application.config
 
 import community.flock.eco.workday.application.Application
+import community.flock.eco.workday.application.user.UserAccountOauthForm
+import community.flock.eco.workday.application.user.UserAccountOauthProvider
+import community.flock.eco.workday.application.user.UserAccountService
 import community.flock.eco.workday.config.AppTestConfig
-import community.flock.eco.workday.user.forms.UserAccountOauthForm
-import community.flock.eco.workday.user.model.UserAccountOauthProvider
-import community.flock.eco.workday.user.services.UserAccountService
 import community.flock.eco.workday.utils.CleanupDbService
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test

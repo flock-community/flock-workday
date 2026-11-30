@@ -1,11 +1,11 @@
 package community.flock.eco.workday.application.config
 
-import community.flock.eco.workday.user.exceptions.UserAccountExistsException
-import community.flock.eco.workday.user.forms.UserAccountOauthForm
-import community.flock.eco.workday.user.model.User
-import community.flock.eco.workday.user.model.UserAccountOauth
-import community.flock.eco.workday.user.model.UserAccountOauthProvider
-import community.flock.eco.workday.user.services.UserAccountService
+import community.flock.eco.workday.application.user.User
+import community.flock.eco.workday.application.user.UserAccountExistsException
+import community.flock.eco.workday.application.user.UserAccountOauth
+import community.flock.eco.workday.application.user.UserAccountOauthForm
+import community.flock.eco.workday.application.user.UserAccountOauthProvider
+import community.flock.eco.workday.application.user.UserAccountService
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot

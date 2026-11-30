@@ -1,10 +1,10 @@
 package community.flock.eco.workday.application.mocks
 
-import community.flock.eco.workday.application.forms.SickDayForm
-import community.flock.eco.workday.application.model.EventType
-import community.flock.eco.workday.application.model.Person
-import community.flock.eco.workday.application.model.SickDay
-import community.flock.eco.workday.application.services.SickDayService
+import community.flock.eco.workday.application.event.EventType
+import community.flock.eco.workday.application.person.Person
+import community.flock.eco.workday.application.sickday.SickDay
+import community.flock.eco.workday.application.sickday.SickDayForm
+import community.flock.eco.workday.application.sickday.SickDayService
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
 import java.time.LocalDate

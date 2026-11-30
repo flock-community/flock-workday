@@ -1,9 +1,5 @@
 package community.flock.eco.workday.application.cv
 
-import community.flock.eco.workday.application.model.Cv
-import community.flock.eco.workday.application.model.CvExperience
-import community.flock.eco.workday.application.model.CvLanguage
-import community.flock.eco.workday.application.model.CvSkill
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit

@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.expense
 
+import community.flock.eco.workday.application.common.DateUtils.toHumanReadable
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
-import community.flock.eco.workday.application.services.email.EmailService
-import community.flock.eco.workday.application.utils.DateUtils.toHumanReadable
+import community.flock.eco.workday.application.email.EmailService
 import community.flock.eco.workday.domain.expense.TravelExpense
 import community.flock.eco.workday.domain.expense.TravelExpenseMailPort
 import org.slf4j.Logger

@@ -1,0 +1,10 @@
+package community.flock.eco.workday.application.user
+
+enum class UserAccountOauthProvider(
+    @Suppress("UNUSED_PARAMETER") name: String,
+) {
+    GOOGLE("google"),
+    FACEBOOK("facebook"),
+    GITHUB("github"),
+    KRATOS("kratos"),
+}

@@ -7,7 +7,7 @@ import com.google.api.services.drive.Drive
 import com.google.api.services.drive.model.File
 import com.google.api.services.drive.model.Permission
 import com.google.auth.http.HttpCredentialsAdapter
-import community.flock.eco.workday.user.services.UserAccountService
+import community.flock.eco.workday.application.user.UserAccountService
 import org.springframework.security.core.context.SecurityContextHolder
 
 class WorkdayGoogleDrive(

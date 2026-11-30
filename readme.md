@@ -10,8 +10,8 @@ This project is structured as a **standalone Maven project**. All application co
 flock-eco-workday/
 ├── pom.xml                    # Parent aggregator POM (no parent inheritance)
 ├── domain/                    # Domain model
-└── app/       # Application code: business logic, core utilities and user management
-    ├── src/main/kotlin/       # Backend code (packages: application, core, user)
+└── app/       # Application code: business logic, shared utilities and user management
+    ├── src/main/kotlin/       # Backend code, one package per feature (vertical slices)
     ├── src/main/react/        # Frontend React application
     ├── src/main/wirespec/     # API contract definitions
     ├── src/main/database/     # Liquibase migrations
@@ -20,11 +20,17 @@ flock-eco-workday/
 
 ### Package Responsibilities
 
-Within `app`, the Kotlin code is split by package under `community.flock.eco.workday` (the React code mirrors this with `core/` and `user/` folders in `src/main/react`):
+Within `app`, the Kotlin code lives under `community.flock.eco.workday.application` and is organised in **vertical slices**: one package per feature, holding everything that feature needs (controller, service, repository, entity, form, authority, mail service). Tests mirror the same packages under `src/test/kotlin`.
 
-- **core**: Base utilities, common domain models and shared client utilities. Vendored from flock-eco-core for independence.
-- **user**: Authentication, authorization, user management, and security. Vendored from flock-eco-feature-user for independence.
-- **application**: All business logic for workday management including people, contracts, assignments, projects, expenses, and integrations.
+- **Feature slices**: `aggregation`, `assignment`, `budget`, `calendar`, `client`, `contract`, `cv`, `event`, `expense`, `laptop`, `leaveday`, `logo`, `person`, `project`, `sickday`, `todo`, `user`, `workday`.
+- **Supporting slices**: `document` (file storage), `email` (Mailjet and reminders), `google` (Drive and Sheets export).
+- **common**: What several slices share: base entities, `Day`, the `Period`/`Daily`/`Approve` interfaces, date and paging helpers.
+- **config**: Spring, security and wirespec configuration.
+- **migrations**: Liquibase custom changes. Liquibase records the class name, so these stay where they are.
+
+Slices are flat packages. The one exception is `contract.model`, which holds the contract entities because the `ContractService` entity would otherwise clash with the `ContractService` service.
+
+The `user` slice and parts of `common`, `document` and `email` were vendored from flock-eco (`flock-eco-feature-user` and `flock-eco-core`).
 
 ## Prerequisites
 

@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.config
 
-import community.flock.eco.workday.user.filters.UserKeyTokenFilter
-import community.flock.eco.workday.user.services.UserSecurityService
+import community.flock.eco.workday.application.user.UserKeyTokenFilter
+import community.flock.eco.workday.application.user.UserSecurityService
 import jakarta.servlet.DispatcherType
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value

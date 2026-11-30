@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.expense
 
-import community.flock.eco.workday.application.model.Person
+import community.flock.eco.workday.application.person.Person
 import community.flock.eco.workday.domain.expense.CostExpense
 import community.flock.eco.workday.domain.expense.CostExpensePersistencePort
 import jakarta.persistence.EntityManager

@@ -1,9 +1,9 @@
 package community.flock.eco.workday.application.mocks
 
-import community.flock.eco.workday.application.model.Address
-import community.flock.eco.workday.application.model.Person
-import community.flock.eco.workday.application.repository.PersonRepository
-import community.flock.eco.workday.user.model.User
+import community.flock.eco.workday.application.person.Address
+import community.flock.eco.workday.application.person.Person
+import community.flock.eco.workday.application.person.PersonRepository
+import community.flock.eco.workday.application.user.User
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
 import java.time.Instant

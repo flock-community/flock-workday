@@ -1,11 +1,11 @@
 package community.flock.eco.workday.user.develop.data
 
-import community.flock.eco.workday.core.data.LoadData
-import community.flock.eco.workday.user.model.User
-import community.flock.eco.workday.user.model.UserAccountPassword
-import community.flock.eco.workday.user.repositories.UserAccountRepository
-import community.flock.eco.workday.user.repositories.UserRepository
-import community.flock.eco.workday.user.services.UserAuthorityService
+import community.flock.eco.workday.application.common.LoadData
+import community.flock.eco.workday.application.user.User
+import community.flock.eco.workday.application.user.UserAccountPassword
+import community.flock.eco.workday.application.user.UserAccountRepository
+import community.flock.eco.workday.application.user.UserAuthorityService
+import community.flock.eco.workday.application.user.UserRepository
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Component
 

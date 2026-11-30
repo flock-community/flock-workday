@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.cv
 
-import community.flock.eco.workday.application.services.LogoService
+import community.flock.eco.workday.application.logo.LogoService
 import org.apache.batik.transcoder.SVGAbstractTranscoder
 import org.apache.batik.transcoder.TranscoderInput
 import org.apache.batik.transcoder.TranscoderOutput

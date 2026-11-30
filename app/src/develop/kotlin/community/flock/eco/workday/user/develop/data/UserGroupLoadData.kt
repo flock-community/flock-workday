@@ -1,8 +1,8 @@
 package community.flock.eco.workday.user.develop.data
 
-import community.flock.eco.workday.core.data.LoadData
-import community.flock.eco.workday.user.model.UserGroup
-import community.flock.eco.workday.user.repositories.UserGroupRepository
+import community.flock.eco.workday.application.common.LoadData
+import community.flock.eco.workday.application.user.UserGroup
+import community.flock.eco.workday.application.user.UserGroupRepository
 import org.springframework.stereotype.Component
 
 @Component

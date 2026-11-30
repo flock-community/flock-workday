@@ -6,7 +6,7 @@ import community.flock.eco.workday.api.model.CostExpenseFileInput
 import community.flock.eco.workday.api.model.CostExpenseInput
 import community.flock.eco.workday.api.model.ExpenseStatus
 import community.flock.eco.workday.api.model.UUID
-import community.flock.eco.workday.application.controllers.produce
+import community.flock.eco.workday.application.common.produce
 import community.flock.eco.workday.domain.common.ApprovalStatus
 import community.flock.eco.workday.domain.common.Document
 import community.flock.eco.workday.domain.expense.CostExpense

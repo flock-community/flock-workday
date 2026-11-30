@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.cv
 
-import community.flock.eco.workday.application.model.CvExperience
 import org.apache.poi.common.usermodel.PictureType
 import org.apache.poi.util.Units
 import org.apache.poi.wp.usermodel.HeaderFooterType

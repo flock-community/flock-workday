@@ -83,7 +83,7 @@ PDF once you have it, extracting images) may already be done before or while wai
 - Auth header is `Authorization: TOKEN <key>` (not Bearer). `cvapi.py whoami` shows who the token is
   and whether it has `CvAuthority.ADMIN`.
 - `POST /api/cvs` and `PUT /api/cvs/{code}` take a `CvForm` (contract: `app/src/main/wirespec/cvs.ws`,
-  Kotlin: `forms/CvForm.kt`, mapping and validation: `controllers/CvController.kt`).
+  Kotlin: `cv/CvForm.kt`, mapping and validation: `cv/CvController.kt`).
 - There is **no PDF import endpoint** (`POST /api/cvs/import` was removed and answers 405). The
   `CvForm` is built locally with `cvapi.py parse` and checked by you.
 - `GET /api/cv-experiences?client=DHL&excludePersonId=UUID` (admin only) lists the assignments at a

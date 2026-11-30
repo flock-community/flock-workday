@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.expense
 
-import community.flock.eco.workday.application.model.Document
-import community.flock.eco.workday.application.model.Person
-import community.flock.eco.workday.core.events.EventEntityListeners
+import community.flock.eco.workday.application.common.EventEntityListeners
+import community.flock.eco.workday.application.document.Document
+import community.flock.eco.workday.application.person.Person
 import community.flock.eco.workday.domain.common.Status
 import jakarta.persistence.ElementCollection
 import jakarta.persistence.Entity

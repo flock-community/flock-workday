@@ -2,10 +2,14 @@ package community.flock.eco.workday.application.expense
 
 import community.flock.eco.workday.api.model.CostExpenseInput
 import community.flock.eco.workday.api.model.TravelExpenseInput
-import community.flock.eco.workday.application.mappers.toDomain
-import community.flock.eco.workday.application.mappers.toEntity
-import community.flock.eco.workday.application.model.Person
-import community.flock.eco.workday.application.services.PersonService
+import community.flock.eco.workday.application.common.toDomain
+import community.flock.eco.workday.application.common.toEntity
+import community.flock.eco.workday.application.document.toDomain
+import community.flock.eco.workday.application.document.toEntity
+import community.flock.eco.workday.application.person.Person
+import community.flock.eco.workday.application.person.PersonService
+import community.flock.eco.workday.application.person.toDomain
+import community.flock.eco.workday.application.person.toEntity
 import community.flock.eco.workday.domain.common.ApprovalStatus
 import community.flock.eco.workday.domain.common.Document
 import community.flock.eco.workday.domain.common.Status

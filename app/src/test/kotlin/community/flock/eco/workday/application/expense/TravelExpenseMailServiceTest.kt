@@ -1,10 +1,10 @@
 package community.flock.eco.workday.application.expense
 
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
-import community.flock.eco.workday.application.mappers.toDomain
-import community.flock.eco.workday.application.services.email.EmailService
+import community.flock.eco.workday.application.email.EmailService
+import community.flock.eco.workday.application.person.aPerson
+import community.flock.eco.workday.application.person.toDomain
 import community.flock.eco.workday.domain.common.ApprovalStatus
-import community.flock.eco.workday.model.aPerson
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
