@@ -109,7 +109,8 @@ class LaptopServiceTest {
 
     @Test
     fun `create rejects a serial number that another laptop already has`() {
-        every { laptopRepository.findBySerialNumberIgnoreCase("C02XK1") } returns aLaptop(internalId = 7, name = "Other", serialNumber = "c02xk1")
+        every { laptopRepository.findBySerialNumberIgnoreCase("C02XK1") } returns
+            aLaptop(internalId = 7, name = "Other", serialNumber = "c02xk1")
 
         assertThrows<LaptopSerialNumberInUseException> { laptopService.create(form()) }
         verify(exactly = 0) { laptopRepository.save(any()) }
@@ -146,7 +147,8 @@ class LaptopServiceTest {
     fun `update rejects the serial number of another laptop`() {
         val existing = aLaptop(internalId = 7, code = "the-code", name = "Mine", serialNumber = "MINE")
         every { laptopRepository.findByCode("the-code") } returns existing
-        every { laptopRepository.findBySerialNumberIgnoreCase("THEIRS") } returns aLaptop(internalId = 8, name = "Theirs", serialNumber = "THEIRS")
+        every { laptopRepository.findBySerialNumberIgnoreCase("THEIRS") } returns
+            aLaptop(internalId = 8, name = "Theirs", serialNumber = "THEIRS")
 
         assertThrows<LaptopSerialNumberInUseException> { laptopService.update("the-code", form(serialNumber = "THEIRS")) }
         verify(exactly = 0) { laptopRepository.save(any()) }

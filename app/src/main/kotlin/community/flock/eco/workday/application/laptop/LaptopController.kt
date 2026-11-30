@@ -140,7 +140,11 @@ class LaptopController(
                     .trim()
             contractSigned = it.contractSigned ?: false
             purchaseDate = it.purchaseDate?.validated("purchaseDate")?.toLocalDate()
-            personId = it.personId?.validated("personId")?.value?.let(UUID::fromString)
+            personId =
+                it.personId
+                    ?.validated("personId")
+                    ?.value
+                    ?.let(UUID::fromString)
         }
 
     /**
