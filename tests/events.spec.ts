@@ -7,7 +7,7 @@ import {
 } from './steps/workdaySteps';
 
 // EventController exposes /api/events. The endpoints were migrated to
-// Wirespec (see workday-application/src/main/wirespec/events.ws), so this
+// Wirespec (see app/src/main/wirespec/events.ws), so this
 // spec covers the admin-facing CRUD flow end-to-end through the
 // EventFeature page at /event:
 //

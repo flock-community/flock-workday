@@ -18,12 +18,12 @@
     "noImplicitAny": false,
     "baseUrl": ".",
     "paths": {
-      "@workday-core": ["workday-application/src/main/react/core"],
-      "@workday-core/*": ["workday-application/src/main/react/core/*"],
-      "@workday-user": ["workday-application/src/main/react/user"],
-      "@workday-user/*": ["workday-application/src/main/react/user/*"]
+      "@workday-core": ["app/src/main/react/core"],
+      "@workday-core/*": ["app/src/main/react/core/*"],
+      "@workday-user": ["app/src/main/react/user"],
+      "@workday-user/*": ["app/src/main/react/user/*"]
     }
   },
-  "include": ["workday-application/src/main/react/**/*"],
+  "include": ["app/src/main/react/**/*"],
   "exclude": ["node_modules"]
 }

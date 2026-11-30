@@ -8,7 +8,7 @@
         <version>develop-SNAPSHOT</version>
     </parent>
 
-    <artifactId>workday-application</artifactId>
+    <artifactId>app</artifactId>
 
     <name>Flock Eco Workday Application</name>
     <description>Workday application: business logic plus the vendored core utilities and user management</description>

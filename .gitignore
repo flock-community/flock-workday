@@ -43,7 +43,7 @@ secrets.yml
 .sts4-cache
 node_modules
 node
-workday-application/node
+app/node
 coverage
 .env
 
@@ -60,6 +60,6 @@ gha-creds-*.json
 
 # H2 dev database + local document storage (anchored so it does NOT catch src/main/database changelogs)
 /database/
-/workday-application/database/
+/app/database/
 
 __pycache__/

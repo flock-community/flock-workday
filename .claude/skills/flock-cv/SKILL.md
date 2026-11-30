@@ -6,7 +6,7 @@ description: Insert a resume (usually a Flock CV PDF) into Workday as a CV throu
 # Flock CV: insert and edit
 
 Works against a running Workday backend, by default production (`https://workday.flock.community`),
-or a local dev instance (`cd workday-application && ../mvnw spring-boot:run -Pdevelop`, port 8080).
+or a local dev instance (`cd app && ../mvnw spring-boot:run -Pdevelop`, port 8080).
 Everything goes through the API, never the database, so validation, revisions and permissions apply.
 
 The helper `scripts/cvapi.py` (stdlib only, run with `python3 -I`) wraps every call this needs.
@@ -82,7 +82,7 @@ PDF once you have it, extracting images) may already be done before or while wai
 
 - Auth header is `Authorization: TOKEN <key>` (not Bearer). `cvapi.py whoami` shows who the token is
   and whether it has `CvAuthority.ADMIN`.
-- `POST /api/cvs` and `PUT /api/cvs/{code}` take a `CvForm` (contract: `workday-application/src/main/wirespec/cvs.ws`,
+- `POST /api/cvs` and `PUT /api/cvs/{code}` take a `CvForm` (contract: `app/src/main/wirespec/cvs.ws`,
   Kotlin: `forms/CvForm.kt`, mapping and validation: `controllers/CvController.kt`).
 - There is **no PDF import endpoint** (`POST /api/cvs/import` was removed and answers 405). The
   `CvForm` is built locally with `cvapi.py parse` and checked by you.

@@ -11,7 +11,7 @@
     <description>Parent POM for Flock Eco Workday multi-module project</description>
 
     <modules>
-        <module>workday-application</module>
+        <module>app</module>
         <module>domain</module>
     </modules>
 
@@ -111,7 +111,7 @@
             </dependency>
             <dependency>
                 <groupId>flock.community.eco.workday</groupId>
-                <artifactId>workday-application</artifactId>
+                <artifactId>app</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

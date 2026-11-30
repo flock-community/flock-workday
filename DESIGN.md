@@ -1,7 +1,7 @@
 # Design
 
 Visual system for Flock Workday. Implemented in MUI v7 via a single token layer
-(`workday-application/src/main/react/theme/`). Colours are designed in OKLCH for
+(`app/src/main/react/theme/`). Colours are designed in OKLCH for
 perceptual consistency and emitted as hex/rgb so MUI's colour manipulators
 (lighten/darken/alpha for hover and focus states) keep working.
 
