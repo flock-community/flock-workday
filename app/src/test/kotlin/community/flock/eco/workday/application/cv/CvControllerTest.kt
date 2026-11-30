@@ -2,9 +2,9 @@ package community.flock.eco.workday.application.cv
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import community.flock.eco.workday.WorkdayIntegrationTest
-import community.flock.eco.workday.application.logo.LogoService
 import community.flock.eco.workday.application.person.PersonAuthority
 import community.flock.eco.workday.application.user.toDomain
+import community.flock.eco.workday.domain.logo.LogoService
 import community.flock.eco.workday.helpers.CreateHelper
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.text.PDFTextStripper

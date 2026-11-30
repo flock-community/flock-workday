@@ -5,6 +5,11 @@ import community.flock.eco.workday.api.endpoint.GetLogoAll
 import community.flock.eco.workday.api.endpoint.PostLogo
 import community.flock.eco.workday.api.endpoint.PutLogo
 import community.flock.eco.workday.api.model.Error
+import community.flock.eco.workday.domain.logo.Logo
+import community.flock.eco.workday.domain.logo.LogoInvalidInputException
+import community.flock.eco.workday.domain.logo.LogoNameInUseException
+import community.flock.eco.workday.domain.logo.LogoService
+import community.flock.eco.workday.domain.logo.LogoValidationException
 import org.springframework.http.CacheControl
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
@@ -16,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController
 import java.time.Duration
 import java.util.Base64
 import java.util.UUID
-import community.flock.eco.workday.api.model.Logo as LogoApi
 import community.flock.eco.workday.api.model.LogoForm as LogoFormApi
 
 /**
@@ -33,14 +37,14 @@ class LogoController(
     DeleteLogo.Handler {
     @PreAuthorize("isAuthenticated()")
     override suspend fun getLogoAll(request: GetLogoAll.Request): GetLogoAll.Response<*> =
-        GetLogoAll.Response200(logoService.findAll().map { it.externalize() })
+        GetLogoAll.Response200(logoService.findAll().map { it.produce() })
 
     @PreAuthorize("hasAnyAuthority('CvAuthority.WRITE', 'CvAuthority.ADMIN')")
     override suspend fun postLogo(request: PostLogo.Request): PostLogo.Response<*> =
         validated(onConflict = { PostLogo.Response409(it) }, onBadRequest = { PostLogo.Response400(it) }) {
             val body = request.body
             val image = body.image?.let { decode(it) } ?: throw LogoInvalidInputException("image is required")
-            PostLogo.Response200(logoService.create(body.name.validated(), image).externalize())
+            PostLogo.Response200(logoService.create(body.name.validated(), image).produce())
         }
 
     @PreAuthorize("hasAuthority('CvAuthority.ADMIN')")
@@ -49,7 +53,7 @@ class LogoController(
             val id = request.path.id.toUuidOrNull() ?: return PutLogo.Response404(Error("Logo not found"))
             logoService
                 .update(id, request.body.name.validated(), request.body.image?.let { decode(it) })
-                ?.let { PutLogo.Response200(it.externalize()) }
+                ?.let { PutLogo.Response200(it.produce()) }
                 ?: PutLogo.Response404(Error("Logo not found"))
         }
 
@@ -106,14 +110,6 @@ class LogoController(
     private fun decode(image: String): ByteArray =
         runCatching { Base64.getDecoder().decode(image.substringAfter("base64,").trim()) }
             .getOrElse { throw LogoInvalidInputException("image is not valid base64") }
-
-    private fun Logo.externalize() =
-        LogoApi(
-            id = id.toString(),
-            name = name,
-            contentType = contentType,
-            updatedAt = updatedAt.toString(),
-        )
 
     private fun String.toUuidOrNull(): UUID? = runCatching { UUID.fromString(trim()) }.getOrNull()
 }

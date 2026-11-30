@@ -24,9 +24,9 @@ class Logo(
     override fun toString(): String = "Logo(id=$id, name='$name', contentType=$contentType)"
 
     companion object {
-        const val NAME_LENGTH = 100
+        const val NAME_LENGTH = community.flock.eco.workday.domain.logo.Logo.NAME_LENGTH
 
         /** Logos are small: half a megabyte is plenty. */
-        const val MAX_SIZE = 512 * 1024
+        const val MAX_SIZE = community.flock.eco.workday.domain.logo.Logo.MAX_SIZE
     }
 }

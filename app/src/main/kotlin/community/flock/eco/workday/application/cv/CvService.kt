@@ -2,9 +2,9 @@ package community.flock.eco.workday.application.cv
 
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import community.flock.eco.workday.application.common.toNullable
-import community.flock.eco.workday.application.logo.LogoService
 import community.flock.eco.workday.application.person.Person
 import community.flock.eco.workday.application.person.PersonRepository
+import community.flock.eco.workday.domain.logo.LogoService
 import jakarta.transaction.Transactional
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest

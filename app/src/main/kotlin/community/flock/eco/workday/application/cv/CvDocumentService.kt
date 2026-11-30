@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.cv
 
-import community.flock.eco.workday.application.logo.LogoService
 import community.flock.eco.workday.application.person.PersonEntityFinder
+import community.flock.eco.workday.domain.logo.LogoService
 import org.springframework.stereotype.Service
 
 /** A CV as a document to download: PDF or Word, in the Flock template. */

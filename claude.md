@@ -32,6 +32,24 @@ app/                    # The single application module
 - Tests live in the same package as the code they test (`app/src/test/kotlin/.../application/<feature>`); shared test infrastructure stays in `workday.helpers`, `workday.config` and `workday.utils`
 - The user-only test context is `community.flock.eco.workday.config.UserTestConfig`
 
+### Isolated Domain per Slice
+A slice keeps its business logic free of Spring and JPA, the way `expense`, `person`, `client`, `project`, `laptop` and `logo` do:
+
+- `domain/.../domain/<feature>/`: the domain model (plain Kotlin), the form the service takes, `<Feature>PersistencePort` and `<Feature>Service` (a plain class)
+- `app/.../application/<feature>/`: the JPA entity and repository, `<Feature>PersistenceAdapter` (implements the port, owns the transaction), `<Feature>Configuration` (creates the domain service as a bean), `<Feature>Mapper.kt` and the controller
+- A domain object carries the entity's numeric id as `internalId`; an adapter that needs another slice's entity takes a reference with `entityManager.getReference`
+- Slices that are not isolated yet (see the list in `readme.md`) still work on JPA entities; they get a person's entity from `PersonEntityFinder`
+
+### Mapping: K-Mapper
+Entity, domain and API types are mapped with [K-Mapper](https://github.com/flock-community/kmapper) (`mapper { }`), in `<Feature>Mapper.kt`: `toDomain()` / `toEntity()` between entity and domain, `produce()` / `consume()` between domain and API. Version 0.0.15 is the one built for Kotlin 2.3.20, and it has sharp edges. Stick to these rules:
+
+- **Map a nullable nested object by hand** (`address = it.address?.toDomain()`). Left to K-Mapper it compiles, and throws a NullPointerException at runtime when the value is null
+- **Set every constructor parameter of a class from another file**, also the ones with a default: K-Mapper cannot fall back on such a default (compiler crash)
+- **Map `Set` fields by hand**, and pass `null` through a typed `val` when the source has a property of the same name
+- **Keep the block to plain expressions.** One lambda (`it.files.map { file -> file.toDomain() }`) is fine; a lambda inside that lambda is miscompiled. Put such logic in a function and call it
+- **Do not assign a `val` in an `init` block** anywhere in the code base: the plugin rewrites assignments to a `val`, which breaks deferred initialisation
+- Build with `-Dkotlin.compiler.incremental=false` when in doubt: an incremental build can hide these errors
+
 ### API Pattern: Wirespec
 - Contract definitions: `app/src/main/wirespec/*.ws`
 - After modifying `.ws` files, run: `npm run generate` (TypeScript) and rebuild (Kotlin auto-generates)
