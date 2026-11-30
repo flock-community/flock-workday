@@ -1,4 +1,4 @@
-package community.flock.eco.workday.application.laptop
+package community.flock.eco.workday.domain.laptop
 
 import java.time.LocalDate
 import java.util.UUID

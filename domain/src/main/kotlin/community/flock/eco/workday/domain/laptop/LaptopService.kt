@@ -1,12 +1,9 @@
-package community.flock.eco.workday.application.laptop
+package community.flock.eco.workday.domain.laptop
 
-import community.flock.eco.workday.application.common.toNullable
-import community.flock.eco.workday.application.person.Person
-import community.flock.eco.workday.application.person.PersonRepository
-import jakarta.transaction.Transactional
-import org.springframework.data.domain.Page
-import org.springframework.data.domain.Pageable
-import org.springframework.stereotype.Service
+import community.flock.eco.workday.domain.common.Page
+import community.flock.eco.workday.domain.common.Pageable
+import community.flock.eco.workday.domain.person.Person
+import community.flock.eco.workday.domain.person.PersonPersistencePort
 import java.util.UUID
 
 /** Thrown when a laptop form cannot be turned into a valid laptop. */
@@ -26,10 +23,9 @@ class LaptopPersonNotFoundException(
     personId: UUID,
 ) : LaptopValidationException("Person $personId not found")
 
-@Service
 class LaptopService(
-    private val laptopRepository: LaptopRepository,
-    private val personRepository: PersonRepository,
+    private val laptopRepository: LaptopPersistencePort,
+    private val personRepository: PersonPersistencePort,
 ) {
     fun findAll(pageable: Pageable): Page<Laptop> = laptopRepository.findAll(pageable)
 
@@ -42,20 +38,17 @@ class LaptopService(
      * The laptops handed out to the person behind the user with [userCode], sorted by
      * name. A user without a person cannot have a laptop, so that is simply an empty list.
      */
-    fun findAllByUserCode(userCode: String): List<Laptop> = laptopRepository.findAllByPersonUserCodeOrderByNameAsc(userCode)
+    fun findAllByUserCode(userCode: String): List<Laptop> = laptopRepository.findAllByUserCode(userCode)
 
     fun findByCode(code: String): Laptop? = laptopRepository.findByCode(code)
 
-    @Transactional
-    fun create(form: LaptopForm): Laptop = form.internalize().save()
+    fun create(form: LaptopForm): Laptop = laptopRepository.save(form.internalize())
 
-    @Transactional
     fun update(
         code: String,
         form: LaptopForm,
-    ): Laptop? = findByCode(code)?.let { form.internalize(it).save() }
+    ): Laptop? = findByCode(code)?.let { laptopRepository.save(form.internalize(it)) }
 
-    @Transactional
     fun deleteByCode(code: String) = laptopRepository.deleteByCode(code)
 
     /**
@@ -66,14 +59,12 @@ class LaptopService(
     private fun LaptopForm.internalize(existing: Laptop? = null): Laptop {
         val name = name.trim()
         val serialNumber = serialNumber.trim()
-
         laptopRepository
             .findBySerialNumberIgnoreCase(serialNumber)
-            ?.takeIf { it.id != existing?.id }
+            ?.takeIf { it.internalId != existing?.internalId }
             ?.let { throw LaptopSerialNumberInUseException(serialNumber) }
-
         return Laptop(
-            id = existing?.id ?: 0,
+            internalId = existing?.internalId ?: 0,
             code = existing?.code ?: UUID.randomUUID().toString(),
             name = name,
             serialNumber = serialNumber,
@@ -84,10 +75,6 @@ class LaptopService(
     }
 
     private fun findPerson(personId: UUID): Person =
-        personRepository
-            .findByUuid(personId)
-            .toNullable()
+        personRepository.findByUuid(personId)
             ?: throw LaptopPersonNotFoundException(personId)
-
-    private fun Laptop.save(): Laptop = laptopRepository.save(this)
 }

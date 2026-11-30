@@ -1,7 +1,15 @@
 package community.flock.eco.workday.application.laptop
 
-import community.flock.eco.workday.application.person.PersonRepository
 import community.flock.eco.workday.application.person.aPerson
+import community.flock.eco.workday.application.person.toDomain
+import community.flock.eco.workday.domain.laptop.Laptop
+import community.flock.eco.workday.domain.laptop.LaptopForm
+import community.flock.eco.workday.domain.laptop.LaptopPersistencePort
+import community.flock.eco.workday.domain.laptop.LaptopPersonNotFoundException
+import community.flock.eco.workday.domain.laptop.LaptopSerialNumberInUseException
+import community.flock.eco.workday.domain.laptop.LaptopService
+import community.flock.eco.workday.domain.person.Person
+import community.flock.eco.workday.domain.person.PersonPersistencePort
 import io.mockk.every
 import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK
@@ -12,7 +20,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.ExtendWith
 import java.time.LocalDate
-import java.util.Optional
 import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -21,10 +28,10 @@ import kotlin.test.assertSame
 @ExtendWith(MockKExtension::class)
 class LaptopServiceTest {
     @MockK
-    lateinit var laptopRepository: LaptopRepository
+    lateinit var laptopRepository: LaptopPersistencePort
 
     @MockK
-    lateinit var personRepository: PersonRepository
+    lateinit var personRepository: PersonPersistencePort
 
     @InjectMockKs
     lateinit var laptopService: LaptopService
@@ -43,6 +50,22 @@ class LaptopServiceTest {
         personId = personId,
     )
 
+    private fun aLaptop(
+        internalId: Long,
+        code: String = UUID.randomUUID().toString(),
+        name: String,
+        serialNumber: String,
+        person: Person? = null,
+    ) = Laptop(
+        internalId = internalId,
+        code = code,
+        name = name,
+        serialNumber = serialNumber,
+        contractSigned = false,
+        purchaseDate = null,
+        person = person,
+    )
+
     private fun stubSave() {
         val saved = slot<Laptop>()
         every { laptopRepository.save(capture(saved)) } answers { saved.captured }
@@ -50,9 +73,9 @@ class LaptopServiceTest {
 
     @Test
     fun `create trims the name and serial number and links the person`() {
-        val person = aPerson()
+        val person = aPerson().toDomain()
         every { laptopRepository.findBySerialNumberIgnoreCase("C02XK1") } returns null
-        every { personRepository.findByUuid(person.uuid) } returns Optional.of(person)
+        every { personRepository.findByUuid(person.uuid) } returns person
         stubSave()
 
         val laptop =
@@ -86,7 +109,7 @@ class LaptopServiceTest {
 
     @Test
     fun `create rejects a serial number that another laptop already has`() {
-        every { laptopRepository.findBySerialNumberIgnoreCase("C02XK1") } returns Laptop(id = 7, name = "Other", serialNumber = "c02xk1")
+        every { laptopRepository.findBySerialNumberIgnoreCase("C02XK1") } returns aLaptop(internalId = 7, name = "Other", serialNumber = "c02xk1")
 
         assertThrows<LaptopSerialNumberInUseException> { laptopService.create(form()) }
         verify(exactly = 0) { laptopRepository.save(any()) }
@@ -96,7 +119,7 @@ class LaptopServiceTest {
     fun `create rejects an unknown person`() {
         val personId = UUID.randomUUID()
         every { laptopRepository.findBySerialNumberIgnoreCase("C02XK1") } returns null
-        every { personRepository.findByUuid(personId) } returns Optional.empty()
+        every { personRepository.findByUuid(personId) } returns null
 
         assertThrows<LaptopPersonNotFoundException> { laptopService.create(form(personId = personId)) }
         verify(exactly = 0) { laptopRepository.save(any()) }
@@ -105,14 +128,14 @@ class LaptopServiceTest {
     @Test
     fun `update keeps the id and code and may keep its own serial number`() {
         val existing =
-            Laptop(id = 7, code = "the-code", name = "Old name", serialNumber = "C02XK1", contractSigned = false, person = aPerson())
+            aLaptop(internalId = 7, code = "the-code", name = "Old name", serialNumber = "C02XK1", person = aPerson().toDomain())
         every { laptopRepository.findByCode("the-code") } returns existing
         every { laptopRepository.findBySerialNumberIgnoreCase("C02XK1") } returns existing
         stubSave()
 
         val updated = laptopService.update("the-code", form(name = "New name", contractSigned = true))
 
-        assertEquals(7, updated?.id)
+        assertEquals(7, updated?.internalId)
         assertEquals("the-code", updated?.code)
         assertEquals("New name", updated?.name)
         assertEquals(true, updated?.contractSigned)
@@ -121,9 +144,9 @@ class LaptopServiceTest {
 
     @Test
     fun `update rejects the serial number of another laptop`() {
-        val existing = Laptop(id = 7, code = "the-code", name = "Mine", serialNumber = "MINE")
+        val existing = aLaptop(internalId = 7, code = "the-code", name = "Mine", serialNumber = "MINE")
         every { laptopRepository.findByCode("the-code") } returns existing
-        every { laptopRepository.findBySerialNumberIgnoreCase("THEIRS") } returns Laptop(id = 8, name = "Theirs", serialNumber = "THEIRS")
+        every { laptopRepository.findBySerialNumberIgnoreCase("THEIRS") } returns aLaptop(internalId = 8, name = "Theirs", serialNumber = "THEIRS")
 
         assertThrows<LaptopSerialNumberInUseException> { laptopService.update("the-code", form(serialNumber = "THEIRS")) }
         verify(exactly = 0) { laptopRepository.save(any()) }

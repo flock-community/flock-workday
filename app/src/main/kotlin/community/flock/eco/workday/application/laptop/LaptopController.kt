@@ -9,9 +9,15 @@ import community.flock.eco.workday.api.endpoint.PutLaptop
 import community.flock.eco.workday.api.model.Error
 import community.flock.eco.workday.application.common.WirespecRequestBodyAdvice
 import community.flock.eco.workday.application.common.parseSort
+import community.flock.eco.workday.application.common.toDomain
+import community.flock.eco.workday.domain.laptop.LaptopForm
+import community.flock.eco.workday.domain.laptop.LaptopInvalidInputException
+import community.flock.eco.workday.domain.laptop.LaptopSerialNumberInUseException
+import community.flock.eco.workday.domain.laptop.LaptopService
+import community.flock.eco.workday.domain.laptop.LaptopValidationException
+import community.flock.kmapper.mapper
 import community.flock.wirespec.kotlin.Wirespec
 import org.springframework.data.domain.PageRequest
-import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.Authentication
@@ -20,10 +26,7 @@ import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ResponseStatusException
 import java.time.LocalDate
 import java.util.UUID
-import community.flock.eco.workday.api.model.Laptop as LaptopApi
 import community.flock.eco.workday.api.model.LaptopForm as LaptopFormApi
-import community.flock.eco.workday.api.model.Person as PersonApi
-import community.flock.eco.workday.application.person.Person as PersonInternal
 
 @RestController
 class LaptopController(
@@ -37,7 +40,7 @@ class LaptopController(
     @PreAuthorize("hasAuthority('LaptopAuthority.READ')")
     override suspend fun getLaptopAll(request: GetLaptopAll.Request): GetLaptopAll.Response<*> {
         val q = request.queries
-        val pageable = q.toPageable()
+        val pageable = q.toPageable().toDomain()
         val personId =
             q.personId?.let {
                 it.toUuidOrNull() ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "personId must be a UUID")
@@ -48,7 +51,7 @@ class LaptopController(
                 else -> laptopService.findAllByPersonUuid(personId, pageable)
             }
         return GetLaptopAll.Response200(
-            body = page.content.map { it.externalize() },
+            body = page.content.map { it.produce() },
             xTotal = page.totalElements.toInt(),
         )
     }
@@ -61,14 +64,14 @@ class LaptopController(
     @PreAuthorize("isAuthenticated()")
     override suspend fun getLaptopMe(request: GetLaptopMe.Request): GetLaptopMe.Response<*> =
         GetLaptopMe.Response200(
-            laptopService.findAllByUserCode(authentication().name).map { it.externalize() },
+            laptopService.findAllByUserCode(authentication().name).map { it.produce() },
         )
 
     @PreAuthorize("hasAuthority('LaptopAuthority.READ')")
     override suspend fun getLaptopByCode(request: GetLaptopByCode.Request): GetLaptopByCode.Response<*> =
         laptopService
             .findByCode(request.path.code)
-            ?.let { GetLaptopByCode.Response200(it.externalize()) }
+            ?.let { GetLaptopByCode.Response200(it.produce()) }
             ?: GetLaptopByCode.Response404(Error("Laptop not found"))
 
     @PreAuthorize("hasAuthority('LaptopAuthority.WRITE')")
@@ -78,7 +81,7 @@ class LaptopController(
             onBadRequest = { PostLaptop.Response400(it) },
         ) {
             val created = laptopService.create(request.body.internalize())
-            PostLaptop.Response200(created.externalize())
+            PostLaptop.Response200(created.produce())
         }
 
     @PreAuthorize("hasAuthority('LaptopAuthority.WRITE')")
@@ -89,7 +92,7 @@ class LaptopController(
         ) {
             laptopService
                 .update(request.path.code, request.body.internalize())
-                ?.let { PutLaptop.Response200(it.externalize()) }
+                ?.let { PutLaptop.Response200(it.produce()) }
                 ?: PutLaptop.Response404(Error("Laptop not found"))
         }
 
@@ -117,59 +120,35 @@ class LaptopController(
             onBadRequest(Error(e.message))
         }
 
-    private fun Laptop.externalize() =
-        LaptopApi(
-            id = id,
-            code = code,
-            name = name,
-            serialNumber = serialNumber,
-            contractSigned = contractSigned,
-            purchaseDate = purchaseDate?.toString(),
-            person = person?.externalize(),
-        )
-
-    private fun PersonInternal.externalize() =
-        PersonApi(
-            id = id,
-            uuid = uuid.toString(),
-            firstname = firstname,
-            lastname = lastname,
-            email = email,
-            position = position,
-            number = number,
-            birthdate = birthdate?.toString(),
-            joinDate = joinDate?.toString(),
-            active = active,
-            lastActiveAt = lastActiveAt?.toString(),
-            reminders = reminders,
-            receiveEmail = receiveEmail,
-            shoeSize = shoeSize,
-            shirtSize = shirtSize,
-            googleDriveId = googleDriveId,
-            address = null,
-            user = null,
-            fullName = "$firstname $lastname",
-            photo = null,
-        )
-
     /**
      * The contract (laptops.ws) states which fields are required and what their values
      * look like; a body that misses a required field never gets here (see
      * [WirespecRequestBodyAdvice]), the refined types are checked with [validated].
      * A laptop is registered with an unsigned contract unless stated otherwise.
      */
-    private fun LaptopFormApi.internalize() =
-        LaptopForm(
-            name = name.validated("name").value.trim(),
-            serialNumber = serialNumber.validated("serialNumber").value.trim(),
-            contractSigned = contractSigned ?: false,
-            purchaseDate =
-                purchaseDate?.validated("purchaseDate")?.value?.let {
-                    // The pattern fixes the shape, the calendar decides whether 2024-13-45 exists
-                    runCatching { LocalDate.parse(it) }.getOrElse { throw LaptopInvalidInputException("purchaseDate is not a valid date") }
-                },
-            personId = personId?.validated("personId")?.value?.let(UUID::fromString),
-        )
+    private fun LaptopFormApi.internalize(): LaptopForm =
+        mapper {
+            name =
+                it.name
+                    .validated("name")
+                    .value
+                    .trim()
+            serialNumber =
+                it.serialNumber
+                    .validated("serialNumber")
+                    .value
+                    .trim()
+            contractSigned = it.contractSigned ?: false
+            purchaseDate = it.purchaseDate?.validated("purchaseDate")?.toLocalDate()
+            personId = it.personId?.validated("personId")?.value?.let(UUID::fromString)
+        }
+
+    /**
+     * The pattern fixes the shape, the calendar decides whether 2024-13-45 exists. Kept out of the
+     * mapper block: K-Mapper miscompiles a lambda nested in another lambda there.
+     */
+    private fun Wirespec.Refined<String>.toLocalDate(): LocalDate =
+        runCatching { LocalDate.parse(value) }.getOrElse { throw LaptopInvalidInputException("purchaseDate is not a valid date") }
 
     /** Applies the refined type's pattern from the contract; a violation is a 400 with the field name. */
     private fun <T : Wirespec.Refined<String>> T.validated(field: String): T =
@@ -183,7 +162,7 @@ class LaptopController(
         SecurityContextHolder.getContext().authentication
             ?: throw ResponseStatusException(HttpStatus.UNAUTHORIZED)
 
-    private fun GetLaptopAll.Queries.toPageable(): Pageable = PageRequest.of(page ?: 0, size ?: 20, parseSort(sort?.split(",")))
+    private fun GetLaptopAll.Queries.toPageable(): PageRequest = PageRequest.of(page ?: 0, size ?: 20, parseSort(sort?.split(",")))
 
     private fun String.toUuidOrNull(): UUID? = runCatching { UUID.fromString(trim()) }.getOrNull()
 }
