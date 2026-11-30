@@ -3,9 +3,6 @@ package community.flock.eco.workday.helpers
 import community.flock.eco.workday.application.assignment.Assignment
 import community.flock.eco.workday.application.assignment.AssignmentForm
 import community.flock.eco.workday.application.assignment.AssignmentService
-import community.flock.eco.workday.application.client.Client
-import community.flock.eco.workday.application.client.ClientForm
-import community.flock.eco.workday.application.client.ClientService
 import community.flock.eco.workday.application.common.Authority
 import community.flock.eco.workday.application.contract.ContractExternalForm
 import community.flock.eco.workday.application.contract.ContractInternalForm
@@ -35,6 +32,9 @@ import community.flock.eco.workday.application.user.UserService
 import community.flock.eco.workday.application.user.toDomain
 import community.flock.eco.workday.application.workday.WorkDayForm
 import community.flock.eco.workday.application.workday.WorkDayService
+import community.flock.eco.workday.domain.client.Client
+import community.flock.eco.workday.domain.client.ClientForm
+import community.flock.eco.workday.domain.client.ClientService
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.stereotype.Component
@@ -85,7 +85,7 @@ class CreateHelper(
             name = name,
         ).run {
             clientService.create(this)
-        } ?: error("Cannot create client")
+        }
 
     fun createPerson() = createPersonEntity().toDomain()
 

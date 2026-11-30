@@ -5,13 +5,12 @@ import community.flock.eco.workday.api.endpoint.GetProjectAll
 import community.flock.eco.workday.api.endpoint.GetProjectByCode
 import community.flock.eco.workday.api.endpoint.PostProject
 import community.flock.eco.workday.api.endpoint.PutProject
+import community.flock.eco.workday.application.common.toDomain
+import community.flock.eco.workday.domain.project.ProjectService
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.RestController
-import community.flock.eco.workday.api.model.Project as ProjectApi
-import community.flock.eco.workday.api.model.ProjectForm as ProjectFormApi
-import community.flock.eco.workday.application.project.Project as ProjectInternal
 
 @RestController
 class ProjectController(
@@ -31,9 +30,9 @@ class ProjectController(
             )
         return GetProjectAll.Response200(
             projectService
-                .findAll(page)
+                .findAll(page.toDomain())
                 .content
-                .map { it.externalize() },
+                .map { it.produce() },
         )
     }
 
@@ -42,19 +41,19 @@ class ProjectController(
         val project =
             projectService.findByCode(request.path.code)
                 ?: error("Project with code ${request.path.code} not found")
-        return GetProjectByCode.Response200(project.externalize())
+        return GetProjectByCode.Response200(project.produce())
     }
 
     @PreAuthorize("hasAuthority('ProjectAuthority.WRITE')")
     override suspend fun postProject(request: PostProject.Request): PostProject.Response<*> {
-        val project = projectService.create(request.body.internalize())
-        return PostProject.Response200(project.externalize())
+        val project = projectService.create(request.body.consume())
+        return PostProject.Response200(project.produce())
     }
 
     @PreAuthorize("hasAuthority('ProjectAuthority.WRITE')")
     override suspend fun putProject(request: PutProject.Request): PutProject.Response<*> {
-        val project = projectService.update(request.path.code, request.body.internalize())
-        return PutProject.Response200(project.externalize())
+        val project = projectService.update(request.path.code, request.body.consume())
+        return PutProject.Response200(project.produce())
     }
 
     @PreAuthorize("hasAuthority('ProjectAuthority.WRITE')")
@@ -62,18 +61,6 @@ class ProjectController(
         projectService.deleteByCode(request.path.code)
         return DeleteProject.Response200
     }
-
-    private fun ProjectInternal.externalize() =
-        ProjectApi(
-            id = id,
-            code = code,
-            name = name,
-        )
-
-    private fun ProjectFormApi.internalize() =
-        ProjectForm(
-            name = name ?: "",
-        )
 
     private fun String.toSort(): Sort =
         split(",")

@@ -3,7 +3,7 @@ package community.flock.eco.workday.application.aggregation
 import community.flock.eco.workday.application.ApplicationConstants
 import community.flock.eco.workday.application.assignment.Assignment
 import community.flock.eco.workday.application.budget.BudgetCategory
-import community.flock.eco.workday.application.client.ClientService
+import community.flock.eco.workday.application.client.ClientRepository
 import community.flock.eco.workday.application.common.DateUtils.countWorkDaysInMonth
 import community.flock.eco.workday.application.common.DateUtils.dateRange
 import community.flock.eco.workday.application.common.DateUtils.isWorkingDay
@@ -40,7 +40,7 @@ import java.time.temporal.ChronoUnit
 
 @Service
 class AggregationService(
-    private val clientService: ClientService,
+    private val clientRepository: ClientRepository,
     private val dataService: DataService,
     private val applicationConstants: ApplicationConstants,
     private val workDayService: WorkDayService,
@@ -228,7 +228,7 @@ class AggregationService(
             all.workDay
                 .filter { it.status != Status.REJECTED }
                 .groupBy { it.assignment.client }
-        return clientService
+        return clientRepository
             .findAll()
             .map { client ->
                 val hoursPerWorkDay =

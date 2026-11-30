@@ -5,13 +5,12 @@ import community.flock.eco.workday.api.endpoint.GetClientAll
 import community.flock.eco.workday.api.endpoint.GetClientByCode
 import community.flock.eco.workday.api.endpoint.PostClient
 import community.flock.eco.workday.api.endpoint.PutClient
+import community.flock.eco.workday.application.common.toDomain
+import community.flock.eco.workday.domain.client.ClientService
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.RestController
-import community.flock.eco.workday.api.model.Client as ClientApi
-import community.flock.eco.workday.api.model.ClientForm as ClientFormApi
-import community.flock.eco.workday.application.client.Client as ClientInternal
 
 @RestController
 class ClientController(
@@ -31,9 +30,9 @@ class ClientController(
             )
         return GetClientAll.Response200(
             clientService
-                .findAll(page)
+                .findAll(page.toDomain())
                 .content
-                .map { it.externalize() },
+                .map { it.produce() },
         )
     }
 
@@ -42,23 +41,21 @@ class ClientController(
         val client =
             clientService.findByCode(request.path.code)
                 ?: error("Client with code ${request.path.code} not found")
-        return GetClientByCode.Response200(client.externalize())
+        return GetClientByCode.Response200(client.produce())
     }
 
     @PreAuthorize("hasAuthority('ClientAuthority.WRITE')")
     override suspend fun postClient(request: PostClient.Request): PostClient.Response<*> {
-        val client =
-            clientService.create(request.body.internalize())
-                ?: error("Could not create client")
-        return PostClient.Response200(client.externalize())
+        val client = clientService.create(request.body.consume())
+        return PostClient.Response200(client.produce())
     }
 
     @PreAuthorize("hasAuthority('ClientAuthority.WRITE')")
     override suspend fun putClient(request: PutClient.Request): PutClient.Response<*> {
         val client =
-            clientService.update(request.path.code, request.body.internalize())
+            clientService.update(request.path.code, request.body.consume())
                 ?: error("Client with code ${request.path.code} not found")
-        return PutClient.Response200(client.externalize())
+        return PutClient.Response200(client.produce())
     }
 
     @PreAuthorize("hasAuthority('ClientAuthority.WRITE')")
@@ -66,18 +63,6 @@ class ClientController(
         clientService.delete(request.path.code)
         return DeleteClient.Response200
     }
-
-    private fun ClientInternal.externalize() =
-        ClientApi(
-            id = id,
-            code = code,
-            name = name,
-        )
-
-    private fun ClientFormApi.internalize() =
-        ClientForm(
-            name = name ?: "",
-        )
 
     private fun String.toSort(): Sort =
         split(",")
