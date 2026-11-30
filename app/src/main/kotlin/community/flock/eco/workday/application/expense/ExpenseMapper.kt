@@ -7,7 +7,7 @@ import community.flock.eco.workday.application.common.toEntity
 import community.flock.eco.workday.application.document.toDomain
 import community.flock.eco.workday.application.document.toEntity
 import community.flock.eco.workday.application.person.Person
-import community.flock.eco.workday.application.person.PersonService
+import community.flock.eco.workday.application.person.PersonEntityFinder
 import community.flock.eco.workday.application.person.toDomain
 import community.flock.eco.workday.application.person.toEntity
 import community.flock.eco.workday.domain.common.ApprovalStatus
@@ -25,7 +25,7 @@ import community.flock.eco.workday.application.expense.TravelExpense as TravelEx
 
 @Component
 class TravelExpenseMapper(
-    private val personService: PersonService,
+    private val personService: PersonEntityFinder,
 ) {
     fun consume(
         input: TravelExpenseInput,
@@ -47,7 +47,7 @@ class TravelExpenseMapper(
 
 @Component
 class CostExpenseMapper(
-    private val personService: PersonService,
+    private val personService: PersonEntityFinder,
 ) {
     fun consume(
         input: CostExpenseInput,

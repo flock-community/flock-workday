@@ -4,14 +4,15 @@ import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.budget.BudgetCategory
 import community.flock.eco.workday.application.leaveday.LeaveDayForm
 import community.flock.eco.workday.application.leaveday.LeaveDayService
-import community.flock.eco.workday.application.person.PersonForm
-import community.flock.eco.workday.application.person.PersonService
+import community.flock.eco.workday.application.person.PersonRepository
 import community.flock.eco.workday.application.sickday.SickDayForm
 import community.flock.eco.workday.application.sickday.SickDayService
 import community.flock.eco.workday.application.user.UserAccountPasswordForm
 import community.flock.eco.workday.application.user.UserAccountService
 import community.flock.eco.workday.application.user.UserSecurityService
 import community.flock.eco.workday.application.user.UserService
+import community.flock.eco.workday.domain.person.PersonForm
+import community.flock.eco.workday.domain.person.PersonService
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
@@ -66,6 +67,9 @@ class EventControllerTest : WorkdayIntegrationTest() {
     @Autowired
     private lateinit var personService: PersonService
 
+    @Autowired
+    private lateinit var personRepository: PersonRepository
+
     fun createUser(authorities: Set<String>) =
         UserAccountPasswordForm(
             email = UUID.randomUUID().toString(),
@@ -85,8 +89,9 @@ class EventControllerTest : WorkdayIntegrationTest() {
             number = null,
             active = true,
         ).run {
-            personService.create(this)
-        } ?: error("Cannot create person")
+            // The event slice still builds on the person's JPA entity.
+            personRepository.findByUuid(personService.create(this).uuid).orElseThrow()
+        }
 
     fun createEvent(
         from: LocalDate,

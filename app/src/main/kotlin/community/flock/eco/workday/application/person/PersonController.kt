@@ -9,14 +9,21 @@ import community.flock.eco.workday.api.endpoint.GetPersonPeriodicReviewsInternal
 import community.flock.eco.workday.api.endpoint.GetPersonSpecialDates
 import community.flock.eco.workday.api.endpoint.PostPerson
 import community.flock.eco.workday.api.endpoint.PutPerson
+import community.flock.eco.workday.application.common.toDomain
 import community.flock.eco.workday.application.event.PeriodicReviewDue
 import community.flock.eco.workday.application.event.PeriodicReviewService
 import community.flock.eco.workday.application.user.User
 import community.flock.eco.workday.application.user.UserService
+import community.flock.eco.workday.domain.common.Page
 import community.flock.eco.workday.domain.person.Address
-import org.springframework.data.domain.Page
+import community.flock.eco.workday.domain.person.Person
+import community.flock.eco.workday.domain.person.PersonForm
+import community.flock.eco.workday.domain.person.PersonPhotoInvalidException
+import community.flock.eco.workday.domain.person.PersonService
+import community.flock.eco.workday.domain.person.PhotoChange
+import community.flock.eco.workday.domain.person.decodeImage
+import community.flock.kmapper.mapper
 import org.springframework.data.domain.PageRequest
-import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.http.HttpStatus
 import org.springframework.security.access.prepost.PreAuthorize
@@ -24,16 +31,11 @@ import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ResponseStatusException
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.util.UUID
 import community.flock.eco.workday.api.model.Address as AddressApi
 import community.flock.eco.workday.api.model.PeriodicReviewDue as PeriodicReviewDueApi
 import community.flock.eco.workday.api.model.Person as PersonApi
-import community.flock.eco.workday.api.model.PersonEvent as PersonEventApi
-import community.flock.eco.workday.api.model.PersonEventEventType as PersonEventEventTypeApi
 import community.flock.eco.workday.api.model.PersonForm as PersonFormApi
-import community.flock.eco.workday.api.model.User as UserApi
-import community.flock.eco.workday.application.person.Address as AddressEntity
 
 @RestController
 class PersonController(
@@ -62,7 +64,7 @@ class PersonController(
     override suspend fun getPersonAll(request: GetPersonAll.Request): GetPersonAll.Response<*> {
         requireAuthority(PersonAuthority.ADMIN)
         val q = request.queries
-        val pageable = q.toPageable()
+        val pageable = q.toPageable().toDomain()
 
         val page: Page<Person> =
             when {
@@ -72,7 +74,7 @@ class PersonController(
             }
         val photos = service.findPhotos(page.content)
         return GetPersonAll.Response200(
-            body = page.content.map { it.externalize(photos[it.id]) },
+            body = page.content.map { it.produce(photos[it.internalId]) },
             xTotal = page.totalElements.toInt(),
         )
     }
@@ -96,7 +98,7 @@ class PersonController(
         val end = LocalDate.parse(request.queries.end)
         val events = service.findAllPersonEvents(start, end)
         val photos = service.findPhotos(events.map { it.person })
-        return GetPersonSpecialDates.Response200(events.map { it.externalize(photos[it.person.id]) })
+        return GetPersonSpecialDates.Response200(events.map { it.produce(photos[it.person.internalId]) })
     }
 
     @PreAuthorize("hasAuthority('PersonAuthority.READ')")
@@ -123,7 +125,7 @@ class PersonController(
         val user = requireAuthority(PersonAuthority.WRITE)
         val form = request.body.internalize()
         val userCode = if (user.isAdmin()) form.userCode else user.code
-        val created = service.create(form.copy(userCode = userCode))
+        val created = checkingPhoto { service.create(form.copy(userCode = userCode)) }
         return PostPerson.Response200(created.externalize())
     }
 
@@ -148,7 +150,7 @@ class PersonController(
                     }
             }
         val updated =
-            allowed?.let { service.update(uuid, it) }
+            allowed?.let { checkingPhoto { service.update(uuid, it) } }
                 ?: throw ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Cannot perform PUT on given item. PersonUui cannot be found. Use POST Method",
@@ -183,7 +185,7 @@ class PersonController(
 
     private fun User.isAdmin(): Boolean = authorities.contains(PersonAuthority.ADMIN.toName())
 
-    private fun GetPersonAll.Queries.toPageable(): Pageable {
+    private fun GetPersonAll.Queries.toPageable(): PageRequest {
         val sort = sort?.takeIf { it.isNotBlank() }?.let(::parseSort) ?: Sort.unsorted()
         return PageRequest.of(page ?: 0, size ?: 20, sort)
     }
@@ -205,68 +207,15 @@ class PersonController(
                 }
             }
 
-    private fun Person.externalize(): PersonApi = externalize(service.findPhoto(this))
+    private fun Person.externalize(): PersonApi = produce(service.findPhoto(this))
 
-    private fun Person.externalize(photo: PersonPhoto?): PersonApi {
-        // person/user columns lack NOT NULL; JPA can hydrate null into these non-null properties.
-        val uuid: UUID? = uuid
-        val firstname: String? = firstname
-        val lastname: String? = lastname
-        return PersonApi(
-            id = id,
-            uuid = uuid?.toString(),
-            firstname = firstname,
-            lastname = lastname,
-            email = email,
-            position = position,
-            number = number,
-            birthdate = birthdate?.toString(),
-            joinDate = joinDate?.toString(),
-            active = active,
-            lastActiveAt = lastActiveAt?.toString(),
-            reminders = reminders,
-            receiveEmail = receiveEmail,
-            shoeSize = shoeSize,
-            shirtSize = shirtSize,
-            googleDriveId = googleDriveId,
-            address = address?.externalize(),
-            user = user?.externalize(),
-            fullName = listOfNotNull(firstname, lastname).joinToString(" ").ifBlank { null },
-            photo = photo?.dataUrl(),
-        )
-    }
-
-    private fun AddressEntity.externalize(): AddressApi =
-        AddressApi(
-            street = street,
-            houseNumber = houseNumber,
-            houseNumberAddition = houseNumberAddition,
-            postalCode = postalCode,
-            city = city,
-        )
-
-    private fun User.externalize(): UserApi {
-        val created: LocalDateTime? = created
-        return UserApi(
-            id = code,
-            name = name,
-            email = email,
-            authorities = authorities.toList(),
-            accounts = null,
-            created = created?.toString(),
-        )
-    }
-
-    private fun PersonEvent.externalize(photo: PersonPhoto?): PersonEventApi =
-        PersonEventApi(
-            person = person.externalize(photo),
-            eventType =
-                when (eventType) {
-                    PersonEvent.EventType.BIRTHDAY -> PersonEventEventTypeApi.BIRTHDAY
-                    PersonEvent.EventType.JOIN_DAY -> PersonEventEventTypeApi.JOIN_DAY
-                },
-            eventDate = eventDate.toString(),
-        )
+    /** A photo the service rejects is a mistake in the request. */
+    private fun <T> checkingPhoto(block: () -> T): T =
+        try {
+            block()
+        } catch (e: PersonPhotoInvalidException) {
+            throw badRequest(e.message)
+        }
 
     private fun PeriodicReviewDue.externalize(): PeriodicReviewDueApi =
         PeriodicReviewDueApi(
@@ -277,24 +226,19 @@ class PersonController(
         )
 
     private fun PersonFormApi.internalize(): PersonForm =
-        PersonForm(
-            firstname = firstname ?: "",
-            lastname = lastname ?: "",
-            email = email ?: "",
-            position = position ?: "",
-            number = number,
-            birthdate = birthdate?.let(LocalDate::parse),
-            joinDate = joinDate?.let(LocalDate::parse),
-            active = active ?: true,
-            userCode = userCode,
-            reminders = reminders ?: false,
-            receiveEmail = receiveEmail ?: true,
-            shoeSize = shoeSize,
-            shirtSize = shirtSize,
-            googleDriveId = googleDriveId,
-            address = address?.internalize(),
-            photo = photo.toPhotoChange(),
-        )
+        mapper {
+            firstname = it.firstname ?: ""
+            lastname = it.lastname ?: ""
+            email = it.email ?: ""
+            position = it.position ?: ""
+            birthdate = it.birthdate?.let(LocalDate::parse)
+            joinDate = it.joinDate?.let(LocalDate::parse)
+            active = it.active ?: true
+            reminders = it.reminders ?: false
+            receiveEmail = it.receiveEmail ?: true
+            address = it.address?.internalize()
+            photo = it.photo.toPhotoChange()
+        }
 
     /**
      * The photo belongs to the person: left out it stays as it is, an empty string removes
@@ -361,18 +305,15 @@ class PersonController(
      * Only the personal details of this form, the rest kept as [person] has it: who someone is
      * and works as (number, position, join date, active, login user, Drive folder) is up to an admin.
      */
-    private fun PersonForm.personalDetailsOf(person: Person): PersonForm {
-        // person columns lack NOT NULL; JPA can hydrate null into this non-null property.
-        val position: String? = person.position
-        return copy(
+    private fun PersonForm.personalDetailsOf(person: Person): PersonForm =
+        copy(
             number = person.number,
-            position = position.orEmpty(),
+            position = person.position,
             joinDate = person.joinDate,
             active = person.active,
             userCode = person.user?.code,
             googleDriveId = person.googleDriveId,
         )
-    }
 
     private fun badRequest(reason: String) = ResponseStatusException(HttpStatus.BAD_REQUEST, reason)
 

@@ -8,7 +8,7 @@ import community.flock.eco.workday.api.endpoint.PutSickDay
 import community.flock.eco.workday.application.common.applyAllowedToUpdate
 import community.flock.eco.workday.application.common.isAssociatedWith
 import community.flock.eco.workday.application.person.Person
-import community.flock.eco.workday.application.person.PersonService
+import community.flock.eco.workday.application.person.PersonEntityFinder
 import community.flock.eco.workday.domain.common.Status
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
@@ -30,7 +30,7 @@ import community.flock.eco.workday.api.model.SickDayStatus as SickDayStatusApi
 @RestController
 class SickdayController(
     private val service: SickDayService,
-    private val personService: PersonService,
+    private val personService: PersonEntityFinder,
 ) : GetSickDayAll.Handler,
     GetSickDayByCode.Handler,
     PostSickDay.Handler,

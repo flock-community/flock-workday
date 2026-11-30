@@ -1,14 +1,14 @@
 package community.flock.eco.workday.application.cv
 
 import community.flock.eco.workday.application.logo.LogoService
-import community.flock.eco.workday.application.person.PersonService
+import community.flock.eco.workday.application.person.PersonEntityFinder
 import org.springframework.stereotype.Service
 
 /** A CV as a document to download: PDF or Word, in the Flock template. */
 @Service
 class CvDocumentService(
     private val logoService: LogoService,
-    private val personService: PersonService,
+    private val personService: PersonEntityFinder,
 ) {
     private val disc by lazy { CvImages.disc(DISC_SIZE) }
 

@@ -45,7 +45,7 @@ private fun SpringSort.Direction.toDomain(): Direction =
 
 fun Pageable.toEntity(): PageRequest {
     val sort1 = sort
-    return if (sort1 == null) {
+    return if (sort1.isNullOrEmpty()) {
         PageRequest.of(page, size)
     } else {
         PageRequest.of(

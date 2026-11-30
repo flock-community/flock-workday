@@ -10,5 +10,6 @@ data class User(
     val enabled: Boolean,
     val authorities: Set<String>,
     val accounts: Set<UserAccount>,
-    val created: LocalDateTime,
+    // The column lacks NOT NULL, so rows from before it was filled can have none.
+    val created: LocalDateTime?,
 )

@@ -3,7 +3,7 @@ package community.flock.eco.workday.application.budget
 import community.flock.eco.workday.api.endpoint.BudgetSummary
 import community.flock.eco.workday.application.aggregation.AggregationAuthority
 import community.flock.eco.workday.application.person.Person
-import community.flock.eco.workday.application.person.PersonService
+import community.flock.eco.workday.application.person.PersonEntityFinder
 import org.springframework.http.HttpStatus
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.Authentication
@@ -18,7 +18,7 @@ import community.flock.eco.workday.api.model.BudgetSummaryResponse as BudgetSumm
 
 @RestController
 class BudgetController(
-    private val personService: PersonService,
+    private val personService: PersonEntityFinder,
     private val budgetSummaryService: BudgetSummaryService,
 ) : BudgetSummary.Handler {
     private fun authentication(): Authentication =

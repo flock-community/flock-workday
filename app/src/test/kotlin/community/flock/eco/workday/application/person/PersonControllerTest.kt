@@ -2,11 +2,14 @@ package community.flock.eco.workday.application.person
 
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.databind.node.ObjectNode
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.user.UserAccountPasswordForm
 import community.flock.eco.workday.application.user.UserAccountService
 import community.flock.eco.workday.application.user.UserSecurityService
 import community.flock.eco.workday.domain.person.Address
+import community.flock.eco.workday.domain.person.PersonForm
+import community.flock.eco.workday.domain.person.PersonService
 import org.hamcrest.Matchers
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -109,7 +112,7 @@ class PersonControllerTest : WorkdayIntegrationTest() {
             .perform(
                 post(baseUrl)
                     .with(user)
-                    .content(mapper.writeValueAsString(personForm))
+                    .content(personForm.toJson())
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -146,7 +149,7 @@ class PersonControllerTest : WorkdayIntegrationTest() {
             .perform(
                 post(baseUrl)
                     .with(user)
-                    .content(mapper.writeValueAsString(personForm))
+                    .content(personForm.toJson())
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -194,7 +197,7 @@ class PersonControllerTest : WorkdayIntegrationTest() {
             .perform(
                 post(baseUrl)
                     .with(user)
-                    .content(mapper.writeValueAsString(personForm))
+                    .content(personForm.toJson())
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -221,7 +224,7 @@ class PersonControllerTest : WorkdayIntegrationTest() {
             .perform(
                 put("$baseUrl/${person("uuid")}")
                     .with(user)
-                    .content(mapper.writeValueAsString(personUpdate))
+                    .content(personUpdate.toJson())
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -259,7 +262,7 @@ class PersonControllerTest : WorkdayIntegrationTest() {
             .perform(
                 post(baseUrl)
                     .with(user)
-                    .content(mapper.writeValueAsString(personForm))
+                    .content(personForm.toJson())
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -319,7 +322,7 @@ class PersonControllerTest : WorkdayIntegrationTest() {
             .perform(
                 post(baseUrl)
                     .with(createUser())
-                    .content(mapper.writeValueAsString(personForm))
+                    .content(personForm.toJson())
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -360,7 +363,7 @@ class PersonControllerTest : WorkdayIntegrationTest() {
             .perform(
                 put("$baseUrl/$uuid")
                     .with(user)
-                    .content(mapper.writeValueAsString(aPersonForm().copy(address = blankAddress)))
+                    .content(aPersonForm().copy(address = blankAddress).toJson())
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -392,7 +395,7 @@ class PersonControllerTest : WorkdayIntegrationTest() {
             .perform(
                 post(baseUrl)
                     .with(createUser())
-                    .content(mapper.writeValueAsString(personForm))
+                    .content(personForm.toJson())
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -417,7 +420,7 @@ class PersonControllerTest : WorkdayIntegrationTest() {
             .perform(
                 post(baseUrl)
                     .with(createUser())
-                    .content(mapper.writeValueAsString(personForm))
+                    .content(personForm.toJson())
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -434,7 +437,7 @@ class PersonControllerTest : WorkdayIntegrationTest() {
             .perform(
                 put("$baseUrl/$uuid")
                     .with(user)
-                    .content(mapper.writeValueAsString(aPersonForm().copy(address = incompleteAddress)))
+                    .content(aPersonForm().copy(address = incompleteAddress).toJson())
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -450,6 +453,9 @@ class PersonControllerTest : WorkdayIntegrationTest() {
     // A 1x1 transparent PNG, the smallest valid image LogoService.contentTypeOf recognises
     private val aPngDataUrl =
         "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg=="
+
+    /** The form as the request body: its `photo` is a [PhotoChange], which is not part of the wire contract. */
+    private fun PersonForm.toJson(): String = mapper.writeValueAsString(mapper.valueToTree<ObjectNode>(this).without<ObjectNode>("photo"))
 
     private fun MockHttpServletRequestBuilder.json(body: String) = content(body).contentType(APPLICATION_JSON).accept(APPLICATION_JSON)
 
@@ -692,7 +698,7 @@ class PersonControllerTest : WorkdayIntegrationTest() {
             .perform(
                 post(baseUrl)
                     .with(user)
-                    .content(mapper.writeValueAsString(personForm))
+                    .content(personForm.toJson())
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()

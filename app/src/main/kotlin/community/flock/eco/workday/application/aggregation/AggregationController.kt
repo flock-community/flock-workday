@@ -12,10 +12,10 @@ import community.flock.eco.workday.api.endpoint.PersonReports
 import community.flock.eco.workday.api.endpoint.RevenuePerClientByYear
 import community.flock.eco.workday.api.endpoint.TotalsPerMonthByYear
 import community.flock.eco.workday.api.endpoint.TotalsPerPersonByYear
+import community.flock.eco.workday.application.person.PersonEntityFinder
 import community.flock.eco.workday.application.person.PersonReport
 import community.flock.eco.workday.application.person.PersonReportMonth
 import community.flock.eco.workday.application.person.PersonReportService
-import community.flock.eco.workday.application.person.PersonService
 import org.springframework.http.HttpStatus
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.Authentication
@@ -63,7 +63,7 @@ interface AggregationHandler :
 
 @RestController
 class AggregationController(
-    private val personService: PersonService,
+    private val personService: PersonEntityFinder,
     private val aggregationService: AggregationService,
     private val personReportService: PersonReportService,
 ) : AggregationHandler {

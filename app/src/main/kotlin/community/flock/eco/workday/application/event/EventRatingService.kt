@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.event
 
-import community.flock.eco.workday.application.person.PersonService
+import community.flock.eco.workday.application.person.PersonEntityFinder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -8,7 +8,7 @@ import java.util.UUID
 @Service
 class EventRatingService(
     private val eventRatingRepository: EventRatingRepository,
-    private val personService: PersonService,
+    private val personService: PersonEntityFinder,
     private val eventService: EventService,
 ) {
     fun findAll(): Iterable<EventRating> = eventRatingRepository.findAll()

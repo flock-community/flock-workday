@@ -22,6 +22,6 @@ class PersonPhoto(
 
     companion object {
         /** The photo is small: half a megabyte is plenty, same ceiling as a [Logo]. */
-        const val MAX_SIZE = 512 * 1024
+        const val MAX_SIZE = community.flock.eco.workday.domain.person.PersonPhoto.MAX_SIZE
     }
 }

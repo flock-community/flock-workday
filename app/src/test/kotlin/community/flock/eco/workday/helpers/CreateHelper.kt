@@ -21,8 +21,7 @@ import community.flock.eco.workday.application.laptop.LaptopService
 import community.flock.eco.workday.application.leaveday.LeaveDayForm
 import community.flock.eco.workday.application.leaveday.LeaveDayService
 import community.flock.eco.workday.application.person.Person
-import community.flock.eco.workday.application.person.PersonForm
-import community.flock.eco.workday.application.person.PersonService
+import community.flock.eco.workday.application.person.PersonRepository
 import community.flock.eco.workday.application.person.toDomain
 import community.flock.eco.workday.application.sickday.SickDayForm
 import community.flock.eco.workday.application.sickday.SickDayService
@@ -35,6 +34,8 @@ import community.flock.eco.workday.application.workday.WorkDayService
 import community.flock.eco.workday.domain.client.Client
 import community.flock.eco.workday.domain.client.ClientForm
 import community.flock.eco.workday.domain.client.ClientService
+import community.flock.eco.workday.domain.person.PersonForm
+import community.flock.eco.workday.domain.person.PersonService
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.stereotype.Component
@@ -50,6 +51,7 @@ class CreateHelper(
     private val contractService: ContractService,
     private val clientService: ClientService,
     private val personService: PersonService,
+    private val personRepository: PersonRepository,
     private val userService: UserService,
     private val sickDayService: SickDayService,
     private val leaveDayService: LeaveDayService,
@@ -153,7 +155,8 @@ class CreateHelper(
         number = null,
         active = true,
     ).run {
-        personService.create(this)
+        // Slices without an isolated domain still build on the person's JPA entity.
+        personRepository.findByUuid(personService.create(this).uuid).orElseThrow()
     }
 
     fun createAssignment(

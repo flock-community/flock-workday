@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.cv
 
-import community.flock.eco.workday.application.logo.LogoService
+import community.flock.eco.workday.domain.common.ImageContentType
 import org.apache.batik.transcoder.SVGAbstractTranscoder
 import org.apache.batik.transcoder.TranscoderInput
 import org.apache.batik.transcoder.TranscoderOutput
@@ -52,7 +52,7 @@ object CvImages {
         size: Double,
     ): BufferedImage? =
         try {
-            when (LogoService.contentTypeOf(data)) {
+            when (ImageContentType.of(data)) {
                 "image/svg+xml" -> readSvg(data, (size * PIXELS_PER_POINT * 2).toFloat())
                 null -> null
                 else -> readRaster(data)

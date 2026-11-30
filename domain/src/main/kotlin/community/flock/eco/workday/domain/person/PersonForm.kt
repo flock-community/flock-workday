@@ -1,7 +1,5 @@
-package community.flock.eco.workday.application.person
+package community.flock.eco.workday.domain.person
 
-import com.fasterxml.jackson.annotation.JsonIgnore
-import community.flock.eco.workday.domain.person.Address
 import java.time.LocalDate
 
 data class PersonForm(
@@ -21,7 +19,6 @@ data class PersonForm(
     val googleDriveId: String? = null,
     val address: Address? = null,
     /** What saving does to the person's photo. */
-    @get:JsonIgnore
     val photo: PhotoChange = PhotoChange.Keep,
 )
 

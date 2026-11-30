@@ -4,7 +4,7 @@ import community.flock.eco.workday.application.budget.BudgetCategory
 import community.flock.eco.workday.application.common.toNullable
 import community.flock.eco.workday.application.common.validate
 import community.flock.eco.workday.application.person.Person
-import community.flock.eco.workday.application.person.PersonService
+import community.flock.eco.workday.application.person.PersonEntityFinder
 import jakarta.persistence.EntityManager
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.domain.Page
@@ -22,7 +22,7 @@ class EventService(
     private val eventRepository: EventRepository,
     private val eventDayRepository: EventDayRepository,
     private val eventRatingRepository: EventRatingRepository,
-    private val personService: PersonService,
+    private val personService: PersonEntityFinder,
     private val entityManager: EntityManager,
     private val publisher: ApplicationEventPublisher,
 ) {

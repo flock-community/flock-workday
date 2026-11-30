@@ -7,7 +7,7 @@ import community.flock.eco.workday.api.endpoint.PostLeaveDay
 import community.flock.eco.workday.api.endpoint.PutLeaveDay
 import community.flock.eco.workday.application.common.applyAllowedToUpdate
 import community.flock.eco.workday.application.common.isAssociatedWith
-import community.flock.eco.workday.application.person.PersonService
+import community.flock.eco.workday.application.person.PersonEntityFinder
 import community.flock.eco.workday.domain.common.Status
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
@@ -31,7 +31,7 @@ import community.flock.eco.workday.api.model.LeaveDayType as LeaveDayTypeApi
 @RestController
 class LeaveDayController(
     private val service: LeaveDayService,
-    private val personService: PersonService,
+    private val personService: PersonEntityFinder,
 ) : GetLeaveDayAll.Handler,
     GetLeaveDayByCode.Handler,
     PostLeaveDay.Handler,

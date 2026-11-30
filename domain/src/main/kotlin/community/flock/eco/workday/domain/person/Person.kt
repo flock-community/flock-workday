@@ -26,4 +26,6 @@ data class Person(
     val user: User?,
 ) {
     fun getFullName(): String = "$firstname $lastname"
+
+    fun isUser(userCode: String?): Boolean = user?.code == userCode
 }

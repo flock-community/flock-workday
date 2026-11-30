@@ -3,7 +3,7 @@ package community.flock.eco.workday.application.sickday
 import community.flock.eco.workday.application.common.toNullable
 import community.flock.eco.workday.application.common.validate
 import community.flock.eco.workday.application.event.AbsenceChanged
-import community.flock.eco.workday.application.person.PersonService
+import community.flock.eco.workday.application.person.PersonEntityFinder
 import community.flock.eco.workday.domain.common.Status
 import jakarta.persistence.EntityManager
 import org.springframework.context.ApplicationEventPublisher
@@ -16,7 +16,7 @@ import java.util.UUID
 @Service
 class SickDayService(
     private val repository: SickdayRepository,
-    private val personService: PersonService,
+    private val personService: PersonEntityFinder,
     private val entityManager: EntityManager,
     private val emailService: SickDayMailService,
     private val publisher: ApplicationEventPublisher,

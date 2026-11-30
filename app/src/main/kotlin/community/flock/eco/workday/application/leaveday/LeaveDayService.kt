@@ -3,7 +3,7 @@ package community.flock.eco.workday.application.leaveday
 import community.flock.eco.workday.application.common.toNullable
 import community.flock.eco.workday.application.common.validate
 import community.flock.eco.workday.application.event.AbsenceChanged
-import community.flock.eco.workday.application.person.PersonService
+import community.flock.eco.workday.application.person.PersonEntityFinder
 import community.flock.eco.workday.application.user.User
 import community.flock.eco.workday.domain.common.Status
 import jakarta.persistence.EntityManager
@@ -18,7 +18,7 @@ import java.util.UUID
 @Transactional
 class LeaveDayService(
     private val leaveDayRepository: LeaveDayRepository,
-    private val personService: PersonService,
+    private val personService: PersonEntityFinder,
     private val entityManager: EntityManager,
     private val emailService: LeaveDayMailService,
     private val publisher: ApplicationEventPublisher,

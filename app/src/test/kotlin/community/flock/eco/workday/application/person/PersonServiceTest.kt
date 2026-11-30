@@ -1,14 +1,14 @@
 package community.flock.eco.workday.application.person
 
-import community.flock.eco.workday.application.user.UserRepository
+import community.flock.eco.workday.domain.person.PersonPersistencePort
+import community.flock.eco.workday.domain.person.PersonService
+import community.flock.eco.workday.domain.user.UserPersistencePort
 import io.mockk.every
 import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK
 import io.mockk.junit5.MockKExtension
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
-import org.springframework.data.domain.PageImpl
-import org.springframework.data.domain.Pageable
 import java.time.LocalDate
 import java.time.Month
 import kotlin.test.assertEquals
@@ -16,13 +16,10 @@ import kotlin.test.assertEquals
 @ExtendWith(MockKExtension::class)
 class PersonServiceTest {
     @MockK
-    lateinit var repository: PersonRepository
+    lateinit var repository: PersonPersistencePort
 
     @MockK
-    lateinit var userRepository: UserRepository
-
-    @MockK
-    lateinit var photoRepository: PersonPhotoRepository
+    lateinit var userRepository: UserPersistencePort
 
     @InjectMockKs
     lateinit var personService: PersonService
@@ -42,7 +39,7 @@ class PersonServiceTest {
                 birthdate = LocalDate.of(1985, Month.JANUARY, 1),
             )
 
-        every { repository.findAllByActive(Pageable.unpaged(), true) } returns PageImpl(listOf(person))
+        every { repository.findAllByActive(true) } returns listOf(person.toDomain())
 
         val result = personService.findAllPersonEvents(start, end)
 
@@ -64,7 +61,7 @@ class PersonServiceTest {
                 birthdate = LocalDate.of(1985, Month.DECEMBER, 15),
             )
 
-        every { repository.findAllByActive(Pageable.unpaged(), true) } returns PageImpl(listOf(person))
+        every { repository.findAllByActive(true) } returns listOf(person.toDomain())
 
         val result = personService.findAllPersonEvents(start, end)
 

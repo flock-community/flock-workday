@@ -17,7 +17,7 @@ import community.flock.eco.workday.api.model.MissedHackDay
 import community.flock.eco.workday.application.budget.BudgetCategory
 import community.flock.eco.workday.application.budget.HackDayAbsenceReason
 import community.flock.eco.workday.application.person.Person
-import community.flock.eco.workday.application.person.PersonService
+import community.flock.eco.workday.application.person.PersonEntityFinder
 import community.flock.eco.workday.application.person.isUser
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
@@ -49,7 +49,7 @@ import community.flock.eco.workday.api.model.PersonProjection as PersonProjectio
 class EventController(
     private val eventService: EventService,
     private val eventRatingService: EventRatingService,
-    private val personService: PersonService,
+    private val personService: PersonEntityFinder,
     private val hackDayAbsenceService: HackDayAbsenceService,
 ) : GetEventAll.Handler,
     GetEventByCode.Handler,

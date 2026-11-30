@@ -2,7 +2,7 @@ package community.flock.eco.workday.application.email
 
 import community.flock.eco.workday.api.endpoint.GetTaskReminder
 import community.flock.eco.workday.application.aggregation.AggregationService
-import community.flock.eco.workday.application.person.PersonService
+import community.flock.eco.workday.application.person.PersonEntityFinder
 import org.springframework.web.bind.annotation.RestController
 import java.math.BigDecimal
 import java.time.YearMonth
@@ -10,7 +10,7 @@ import java.time.YearMonth
 @RestController
 class TaskController(
     private val aggregationService: AggregationService,
-    private val personService: PersonService,
+    private val personService: PersonEntityFinder,
     private val emailService: WorkdayEmailService,
 ) : GetTaskReminder.Handler {
     override suspend fun getTaskReminder(request: GetTaskReminder.Request): GetTaskReminder.Response<*> {

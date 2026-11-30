@@ -2,13 +2,13 @@ package community.flock.eco.workday.application.user
 
 import community.flock.eco.workday.api.endpoint.Bootstrap
 import community.flock.eco.workday.api.model.BootstrapResponse
-import community.flock.eco.workday.application.person.PersonService
+import community.flock.eco.workday.application.person.PersonEntityFinder
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
 class BootstrapController(
-    private val personService: PersonService,
+    private val personService: PersonEntityFinder,
 ) : Bootstrap.Handler {
     override suspend fun bootstrap(request: Bootstrap.Request): Bootstrap.Response<*> {
         val authentication = SecurityContextHolder.getContext().authentication
