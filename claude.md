@@ -43,7 +43,8 @@ A slice keeps its business logic free of Spring and JPA in its `domain` package,
 
 - `<feature>/domain/`: the domain model (plain Kotlin), the form the service takes, `<Feature>PersistencePort` and `<Feature>Service` (a plain class)
 - `<feature>/model/` holds the JPA entity, `<feature>/repository/` the Spring Data repository and `<Feature>PersistenceAdapter` (implements the port, owns the transaction), `<feature>/config/<Feature>Configuration` creates the domain service as a bean
-- A `domain` package may only import the JDK, Kotlin and other `domain` packages. `DomainIsolationTest` checks this
+- A `domain` package may only use the JDK, Kotlin and the `domain` packages `byterails.kts` allows. [byterails](https://github.com/flock-community/byterails) checks this on the compiled classes during the build
+- byterails is a whitelist: a new slice has to be added to `<slices>` in `app/pom.xml`, and a new kind of package inside a slice to `byterails.kts`, or the build fails with `UNDECLARED`
 - A domain object carries the entity's numeric id as `internalId`; an adapter that needs another slice's entity takes a reference with `entityManager.getReference`
 - Slices that are not isolated yet (see the list in `readme.md`) still work on JPA entities; they get a person's entity from `PersonEntityFinder`
 
