@@ -51,10 +51,23 @@ jobs:
       - name: Cache Maven packages
         uses: actions/cache@v5
         with:
-          path: ~/.m2/repository
+          # The wrapper directory holds the Maven distribution mvnw downloads
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
             ${{ runner.os }}-maven-
+
+      # Maven Central answers 429 (rate limited) now and then, and mvnw gives up on the first failure.
+      - name: Install Maven through the wrapper
+        run: |
+          for attempt in 1 2 3 4 5; do
+            ./mvnw -v && exit 0
+            echo "Installing Maven failed (attempt $attempt), retrying in $((attempt * 15))s"
+            sleep $((attempt * 15))
+          done
+          exit 1
 
       - name: Full build
         run: ./mvnw -B -T 1C package
@@ -80,10 +93,23 @@ jobs:
       - name: Cache Maven packages
         uses: actions/cache@v5
         with:
-          path: ~/.m2/repository
+          # The wrapper directory holds the Maven distribution mvnw downloads
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
             ${{ runner.os }}-maven-
+
+      # Maven Central answers 429 (rate limited) now and then, and mvnw gives up on the first failure.
+      - name: Install Maven through the wrapper
+        run: |
+          for attempt in 1 2 3 4 5; do
+            ./mvnw -v && exit 0
+            echo "Installing Maven failed (attempt $attempt), retrying in $((attempt * 15))s"
+            sleep $((attempt * 15))
+          done
+          exit 1
 
       - uses: actions/setup-node@v6
         with:
@@ -246,10 +272,23 @@ jobs:
       - name: Cache Maven packages
         uses: actions/cache@v5
         with:
-          path: ~/.m2/repository
+          # The wrapper directory holds the Maven distribution mvnw downloads
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
             ${{ runner.os }}-maven-
+
+      # Maven Central answers 429 (rate limited) now and then, and mvnw gives up on the first failure.
+      - name: Install Maven through the wrapper
+        run: |
+          for attempt in 1 2 3 4 5; do
+            ./mvnw -v && exit 0
+            echo "Installing Maven failed (attempt $attempt), retrying in $((attempt * 15))s"
+            sleep $((attempt * 15))
+          done
+          exit 1
 
       - uses: actions/setup-node@v6
         with:
@@ -357,10 +396,23 @@ jobs:
       - name: Cache Maven packages
         uses: actions/cache@v5
         with:
-          path: ~/.m2/repository
+          # The wrapper directory holds the Maven distribution mvnw downloads
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
             ${{ runner.os }}-maven-
+
+      # Maven Central answers 429 (rate limited) now and then, and mvnw gives up on the first failure.
+      - name: Install Maven through the wrapper
+        run: |
+          for attempt in 1 2 3 4 5; do
+            ./mvnw -v && exit 0
+            echo "Installing Maven failed (attempt $attempt), retrying in $((attempt * 15))s"
+            sleep $((attempt * 15))
+          done
+          exit 1
 
       - uses: actions/setup-node@v6
         with:
