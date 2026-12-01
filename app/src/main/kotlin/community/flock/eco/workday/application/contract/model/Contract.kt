@@ -1,11 +1,11 @@
 package community.flock.eco.workday.application.contract.model
 
-import community.flock.eco.workday.application.common.AbstractCodeEntity
-import community.flock.eco.workday.application.common.DateUtils
-import community.flock.eco.workday.application.common.DateUtils.isWorkingDay
-import community.flock.eco.workday.application.common.NumericUtils.sum
-import community.flock.eco.workday.application.common.Period
-import community.flock.eco.workday.application.person.Person
+import community.flock.eco.workday.application.common.model.AbstractCodeEntity
+import community.flock.eco.workday.application.common.model.Period
+import community.flock.eco.workday.application.common.util.DateUtils
+import community.flock.eco.workday.application.common.util.DateUtils.isWorkingDay
+import community.flock.eco.workday.application.common.util.NumericUtils.sum
+import community.flock.eco.workday.application.person.model.Person
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated

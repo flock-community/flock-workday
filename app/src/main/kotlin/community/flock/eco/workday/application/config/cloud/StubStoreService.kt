@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.config.cloud
 
-import community.flock.eco.workday.application.document.PutObjectStorageEvent
-import community.flock.eco.workday.application.document.StorageService
+import community.flock.eco.workday.application.document.event.PutObjectStorageEvent
+import community.flock.eco.workday.application.document.service.StorageService
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.ApplicationEventPublisher

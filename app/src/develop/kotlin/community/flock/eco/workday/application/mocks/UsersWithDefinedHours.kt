@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.mocks
 
-import community.flock.eco.workday.application.person.Person
+import community.flock.eco.workday.application.person.model.Person
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
 

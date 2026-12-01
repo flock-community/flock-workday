@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.contract.model
 
-import community.flock.eco.workday.application.common.EventEntityListeners
-import community.flock.eco.workday.application.common.NumericUtils.sum
+import community.flock.eco.workday.application.common.event.EventEntityListeners
+import community.flock.eco.workday.application.common.util.NumericUtils.sum
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
 import java.math.BigDecimal

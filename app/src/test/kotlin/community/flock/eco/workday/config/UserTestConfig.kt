@@ -1,15 +1,15 @@
 package community.flock.eco.workday.config
 
-import community.flock.eco.workday.application.user.User
-import community.flock.eco.workday.application.user.UserAccountService
-import community.flock.eco.workday.application.user.UserAuthorityService
-import community.flock.eco.workday.application.user.UserConfiguration
-import community.flock.eco.workday.application.user.UserControllerAdvice
-import community.flock.eco.workday.application.user.UserGroupService
-import community.flock.eco.workday.application.user.UserKeyTokenFilter
-import community.flock.eco.workday.application.user.UserRepository
-import community.flock.eco.workday.application.user.UserSecurityService
-import community.flock.eco.workday.application.user.UserService
+import community.flock.eco.workday.application.user.config.UserConfiguration
+import community.flock.eco.workday.application.user.controller.UserControllerAdvice
+import community.flock.eco.workday.application.user.filter.UserKeyTokenFilter
+import community.flock.eco.workday.application.user.model.User
+import community.flock.eco.workday.application.user.repository.UserRepository
+import community.flock.eco.workday.application.user.service.UserAccountService
+import community.flock.eco.workday.application.user.service.UserAuthorityService
+import community.flock.eco.workday.application.user.service.UserGroupService
+import community.flock.eco.workday.application.user.service.UserSecurityService
+import community.flock.eco.workday.application.user.service.UserService
 import org.springframework.boot.autoconfigure.domain.EntityScan
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Import

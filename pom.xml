@@ -12,7 +12,6 @@
 
     <modules>
         <module>app</module>
-        <module>domain</module>
     </modules>
 
     <properties>

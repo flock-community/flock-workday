@@ -1,9 +1,9 @@
 package community.flock.eco.workday.application.mocks
 
-import community.flock.eco.workday.application.event.Event
-import community.flock.eco.workday.application.event.EventForm
-import community.flock.eco.workday.application.event.EventService
-import community.flock.eco.workday.application.event.EventType
+import community.flock.eco.workday.application.event.form.EventForm
+import community.flock.eco.workday.application.event.model.Event
+import community.flock.eco.workday.application.event.model.EventType
+import community.flock.eco.workday.application.event.service.EventService
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
 import java.time.DayOfWeek

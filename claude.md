@@ -4,39 +4,46 @@ This file provides AI-specific guidance when working with the Flock Workday code
 
 ## Project Context
 
-**Flock Workday** is a standalone workforce management application. Recently migrated from being a dependent sub-project of flock-eco to a fully independent multi-module Maven project.
+**Flock Workday** is a standalone workforce management application. Recently migrated from being a dependent sub-project of flock-eco to a fully independent Maven project.
 
 **Key architectural decision**: All dependencies from flock-eco have been vendored into `app` for complete independence.
 
 ## Module Architecture
 
 ```
-domain/                 # Domain model
-app/                    # The single application module
+app/                    # The single Maven module
   src/main/kotlin/community/flock/eco/workday/application/
     <feature>/          # One package per feature (vertical slice): person, assignment, workday, cv, ...
-    common/             # Shared by several slices: base entities, Day, Period, date and paging helpers
-    config/             # Spring, security and wirespec configuration
+      controller/       # REST controllers (wirespec handlers)
+      service/          # Spring services, mail services
+      repository/       # Spring Data repositories and persistence adapters
+      model/            # JPA entities, enums, value classes
+      form/             # Input types of the services
+      mapper/           # K-Mapper mappings (<Feature>Mapper.kt)
+      config/           # Spring configuration and properties
+      authority/        # Authority enum
+      domain/           # Isolated domain: model, form, persistence port, service (no Spring, no JPA)
+    common/             # Shared by several slices, with the same technical packages
+    config/             # Spring, security and wirespec configuration of the application
     migrations/         # Liquibase custom changes (class names are recorded by Liquibase, do not move)
 ```
 
-**Important**: the backend is organised in vertical slices. A feature's controller, service, repository, entity, form and authority all live together in that feature's package; there are no `controllers`, `services`, `model` or `repository` layer packages.
+**Important**: the backend is organised in vertical slices first, technical packages second. Everything for a feature lives under that feature's package; inside it the classes are grouped the usual Spring Boot way. A slice only has the packages it needs.
 
 ## Key Conventions & Patterns
 
 ### Package Structure
-- `community.flock.eco.workday.application.<feature>` - Everything for one feature. Slices are flat packages (see `expense` or `person`)
-- New features get their own package; code for an existing feature goes in that feature's package
+- `community.flock.eco.workday.application.<feature>.<layer>` - New features get their own slice; code for an existing feature goes in that feature's slice
 - `application.common` is only for code that several slices share. Do not put business logic of a single feature there
-- `application.contract.model` is the one sub-package: the `ContractService` entity would clash with the `ContractService` service
-- Tests live in the same package as the code they test (`app/src/test/kotlin/.../application/<feature>`); shared test infrastructure stays in `workday.helpers`, `workday.config` and `workday.utils`
+- Tests live in the same package as the code they test (`app/src/test/kotlin/.../application/<feature>/<layer>`); shared test infrastructure stays in `workday.helpers`, `workday.config` and `workday.utils`
 - The user-only test context is `community.flock.eco.workday.config.UserTestConfig`
 
 ### Isolated Domain per Slice
-A slice keeps its business logic free of Spring and JPA, the way `expense`, `person`, `client`, `project`, `laptop` and `logo` do:
+A slice keeps its business logic free of Spring and JPA in its `domain` package, the way `expense`, `person`, `client`, `project`, `laptop` and `logo` do:
 
-- `domain/.../domain/<feature>/`: the domain model (plain Kotlin), the form the service takes, `<Feature>PersistencePort` and `<Feature>Service` (a plain class)
-- `app/.../application/<feature>/`: the JPA entity and repository, `<Feature>PersistenceAdapter` (implements the port, owns the transaction), `<Feature>Configuration` (creates the domain service as a bean), `<Feature>Mapper.kt` and the controller
+- `<feature>/domain/`: the domain model (plain Kotlin), the form the service takes, `<Feature>PersistencePort` and `<Feature>Service` (a plain class)
+- `<feature>/model/` holds the JPA entity, `<feature>/repository/` the Spring Data repository and `<Feature>PersistenceAdapter` (implements the port, owns the transaction), `<feature>/config/<Feature>Configuration` creates the domain service as a bean
+- A `domain` package may only import the JDK, Kotlin and other `domain` packages. `DomainIsolationTest` checks this
 - A domain object carries the entity's numeric id as `internalId`; an adapter that needs another slice's entity takes a reference with `entityManager.getReference`
 - Slices that are not isolated yet (see the list in `readme.md`) still work on JPA entities; they get a person's entity from `PersonEntityFinder`
 
@@ -73,10 +80,6 @@ Map a nested object by hand when the generic mapping is not what you want, for e
 - `package.json`, `tsconfig.json`, `webpack.config.js` are at **ROOT**, not in app
 - Run all npm commands from root: `npm start`, `npm test`, etc.
 
-### Build Order Matters
-- Modules build in order: domain → app
-- If you modify domain, rebuild from root: `./mvnw clean install`
-
 ### Database Migrations
 - Liquibase changelogs in `app/src/main/database/`
 - When entities change: `cd app && ../mvnw clean compile liquibase:update liquibase:diff`
@@ -85,7 +88,7 @@ Map a nested object by hand when the generic mapping is not what you want, for e
 ## Finding Things
 
 ### Backend Code
-- Everything for a feature: `app/src/main/kotlin/community/flock/eco/workday/application/<feature>/` (e.g., `assignment/`, `expense/`, `person/`)
+- Everything for a feature: `app/src/main/kotlin/community/flock/eco/workday/application/<feature>/` (e.g., `assignment/`, `expense/`, `person/`), split in `controller/`, `service/`, `repository/`, `model/`, ...
 - User and auth: `application/user/`
 - Security config: `app/src/main/kotlin/community/flock/eco/workday/application/config/`
 

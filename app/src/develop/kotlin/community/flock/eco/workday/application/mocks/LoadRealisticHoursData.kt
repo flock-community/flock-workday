@@ -1,15 +1,15 @@
 package community.flock.eco.workday.application.mocks
 
-import community.flock.eco.workday.application.common.DateUtils.isWorkingDay
-import community.flock.eco.workday.application.leaveday.LeaveDayForm
-import community.flock.eco.workday.application.leaveday.LeaveDayService
-import community.flock.eco.workday.application.leaveday.LeaveDayType
-import community.flock.eco.workday.application.person.Person
-import community.flock.eco.workday.application.sickday.SickDayForm
-import community.flock.eco.workday.application.sickday.SickDayService
-import community.flock.eco.workday.application.workday.WorkDayForm
-import community.flock.eco.workday.application.workday.WorkDayService
-import community.flock.eco.workday.application.workday.WorkDaySheetForm
+import community.flock.eco.workday.application.common.util.DateUtils.isWorkingDay
+import community.flock.eco.workday.application.leaveday.form.LeaveDayForm
+import community.flock.eco.workday.application.leaveday.model.LeaveDayType
+import community.flock.eco.workday.application.leaveday.service.LeaveDayService
+import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.sickday.form.SickDayForm
+import community.flock.eco.workday.application.sickday.service.SickDayService
+import community.flock.eco.workday.application.workday.form.WorkDayForm
+import community.flock.eco.workday.application.workday.form.WorkDaySheetForm
+import community.flock.eco.workday.application.workday.service.WorkDayService
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
 import java.time.LocalDate

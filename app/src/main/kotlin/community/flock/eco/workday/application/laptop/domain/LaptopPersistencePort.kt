@@ -1,0 +1,26 @@
+package community.flock.eco.workday.application.laptop.domain
+
+import community.flock.eco.workday.application.common.domain.Page
+import community.flock.eco.workday.application.common.domain.Pageable
+import java.util.UUID
+
+interface LaptopPersistencePort {
+    fun findAll(pageable: Pageable): Page<Laptop>
+
+    fun findAllByPersonUuid(
+        personUuid: UUID,
+        pageable: Pageable,
+    ): Page<Laptop>
+
+    /** The laptops of the person behind the user with [userCode], sorted by name. */
+    fun findAllByUserCode(userCode: String): List<Laptop>
+
+    fun findByCode(code: String): Laptop?
+
+    fun findBySerialNumberIgnoreCase(serialNumber: String): Laptop?
+
+    /** Saves [laptop]; a new one has internal id 0. */
+    fun save(laptop: Laptop): Laptop
+
+    fun deleteByCode(code: String)
+}

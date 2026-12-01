@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.contract.model
 
-import community.flock.eco.workday.application.common.EventEntityListeners
-import community.flock.eco.workday.application.common.Hourly
-import community.flock.eco.workday.application.person.Person
+import community.flock.eco.workday.application.common.event.EventEntityListeners
+import community.flock.eco.workday.application.common.model.Hourly
+import community.flock.eco.workday.application.person.model.Person
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
 import java.math.BigDecimal
