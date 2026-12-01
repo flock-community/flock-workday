@@ -3,6 +3,8 @@
 *.ipr
 *.iws
 *.jar
+# The Maven wrapper jar is committed, so a build does not depend on downloading it
+!.mvn/wrapper/maven-wrapper.jar
 *.sw?
 *~
 .#*

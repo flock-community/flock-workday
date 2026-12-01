@@ -66,12 +66,6 @@
         </dependency>
 
         <dependency>
-            <groupId>flock.community.eco.workday</groupId>
-            <artifactId>domain</artifactId>
-            <version>develop-SNAPSHOT</version>
-        </dependency>
-
-        <dependency>
             <groupId>io.github.openhtmltopdf</groupId>
             <artifactId>openhtmltopdf-pdfbox</artifactId>
             <version>${openhtmltopdf.version}</version>
@@ -228,6 +222,49 @@
         <sourceDirectory>${project.basedir}/src/main/kotlin</sourceDirectory>
         <testSourceDirectory>${project.basedir}/src/test/kotlin</testSourceDirectory>
         <plugins>
+            <!-- Architecture rules on the compiled classes; the rules are in byterails.kts in the root -->
+            <plugin>
+                <groupId>community.flock.byterails</groupId>
+                <artifactId>byterails-maven-plugin</artifactId>
+                <version>${byterails.version}</version>
+                <configuration>
+                    <basePackage>community.flock.eco.workday</basePackage>
+                    <!-- Every package under application that is a vertical slice -->
+                    <slices>
+                        <slice>application.aggregation</slice>
+                        <slice>application.assignment</slice>
+                        <slice>application.budget</slice>
+                        <slice>application.calendar</slice>
+                        <slice>application.client</slice>
+                        <slice>application.common</slice>
+                        <slice>application.contract</slice>
+                        <slice>application.cv</slice>
+                        <slice>application.document</slice>
+                        <slice>application.email</slice>
+                        <slice>application.event</slice>
+                        <slice>application.expense</slice>
+                        <slice>application.google</slice>
+                        <slice>application.laptop</slice>
+                        <slice>application.leaveday</slice>
+                        <slice>application.logo</slice>
+                        <slice>application.person</slice>
+                        <slice>application.project</slice>
+                        <slice>application.sickday</slice>
+                        <slice>application.todo</slice>
+                        <slice>application.user</slice>
+                        <slice>application.workday</slice>
+                    </slices>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <!-- Before the tests, so that a package build (which CI runs) includes the check -->
+                        <phase>process-classes</phase>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.jetbrains.kotlin</groupId>
                 <artifactId>kotlin-maven-plugin</artifactId>

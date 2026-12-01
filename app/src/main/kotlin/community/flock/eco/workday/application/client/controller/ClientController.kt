@@ -1,0 +1,86 @@
+package community.flock.eco.workday.application.client.controller
+
+import community.flock.eco.workday.api.endpoint.DeleteClient
+import community.flock.eco.workday.api.endpoint.GetClientAll
+import community.flock.eco.workday.api.endpoint.GetClientByCode
+import community.flock.eco.workday.api.endpoint.PostClient
+import community.flock.eco.workday.api.endpoint.PutClient
+import community.flock.eco.workday.application.client.authority.ClientAuthority
+import community.flock.eco.workday.application.client.domain.ClientService
+import community.flock.eco.workday.application.client.mapper.consume
+import community.flock.eco.workday.application.client.mapper.produce
+import community.flock.eco.workday.application.client.model.Client
+import community.flock.eco.workday.application.common.mapper.toDomain
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Sort
+import org.springframework.security.access.prepost.PreAuthorize
+import org.springframework.web.bind.annotation.RestController
+
+@RestController
+class ClientController(
+    private val clientService: ClientService,
+) : GetClientAll.Handler,
+    GetClientByCode.Handler,
+    PostClient.Handler,
+    PutClient.Handler,
+    DeleteClient.Handler {
+    @PreAuthorize("hasAuthority('ClientAuthority.READ')")
+    override suspend fun getClientAll(request: GetClientAll.Request): GetClientAll.Response<*> {
+        val page =
+            PageRequest.of(
+                request.queries.page ?: 0,
+                request.queries.size ?: 20,
+                request.queries.sort?.toSort() ?: Sort.unsorted(),
+            )
+        return GetClientAll.Response200(
+            clientService
+                .findAll(page.toDomain())
+                .content
+                .map { it.produce() },
+        )
+    }
+
+    @PreAuthorize("hasAuthority('ClientAuthority.READ')")
+    override suspend fun getClientByCode(request: GetClientByCode.Request): GetClientByCode.Response<*> {
+        val client =
+            clientService.findByCode(request.path.code)
+                ?: error("Client with code ${request.path.code} not found")
+        return GetClientByCode.Response200(client.produce())
+    }
+
+    @PreAuthorize("hasAuthority('ClientAuthority.WRITE')")
+    override suspend fun postClient(request: PostClient.Request): PostClient.Response<*> {
+        val client = clientService.create(request.body.consume())
+        return PostClient.Response200(client.produce())
+    }
+
+    @PreAuthorize("hasAuthority('ClientAuthority.WRITE')")
+    override suspend fun putClient(request: PutClient.Request): PutClient.Response<*> {
+        val client =
+            clientService.update(request.path.code, request.body.consume())
+                ?: error("Client with code ${request.path.code} not found")
+        return PutClient.Response200(client.produce())
+    }
+
+    @PreAuthorize("hasAuthority('ClientAuthority.WRITE')")
+    override suspend fun deleteClient(request: DeleteClient.Request): DeleteClient.Response<*> {
+        clientService.delete(request.path.code)
+        return DeleteClient.Response200
+    }
+
+    private fun String.toSort(): Sort =
+        split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .let { parts ->
+                when {
+                    parts.isEmpty() -> Sort.unsorted()
+                    parts.size == 1 -> Sort.by(parts[0])
+                    parts.last().equals("asc", ignoreCase = true) ->
+                        Sort.by(Sort.Direction.ASC, *parts.dropLast(1).toTypedArray())
+                    parts.last().equals("desc", ignoreCase = true) ->
+                        Sort.by(Sort.Direction.DESC, *parts.dropLast(1).toTypedArray())
+                    else -> Sort.by(*parts.toTypedArray())
+                }
+            }
+}

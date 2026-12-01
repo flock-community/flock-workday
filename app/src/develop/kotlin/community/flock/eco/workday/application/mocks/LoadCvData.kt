@@ -1,10 +1,10 @@
 package community.flock.eco.workday.application.mocks
 
-import community.flock.eco.workday.application.model.Cv
-import community.flock.eco.workday.application.model.CvExperience
-import community.flock.eco.workday.application.model.CvLanguage
-import community.flock.eco.workday.application.model.CvSkill
-import community.flock.eco.workday.application.repository.CvRepository
+import community.flock.eco.workday.application.cv.model.Cv
+import community.flock.eco.workday.application.cv.model.CvExperience
+import community.flock.eco.workday.application.cv.model.CvLanguage
+import community.flock.eco.workday.application.cv.model.CvSkill
+import community.flock.eco.workday.application.cv.repository.CvRepository
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
 import java.time.YearMonth

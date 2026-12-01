@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.config.cloud
 
-import community.flock.eco.workday.core.model.MailMessage
-import community.flock.eco.workday.core.services.MailService
+import community.flock.eco.workday.application.email.model.MailMessage
+import community.flock.eco.workday.application.email.service.MailService
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component

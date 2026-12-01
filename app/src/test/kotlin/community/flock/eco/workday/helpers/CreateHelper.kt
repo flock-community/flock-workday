@@ -1,40 +1,41 @@
 package community.flock.eco.workday.helpers
 
-import community.flock.eco.workday.application.forms.AssignmentForm
-import community.flock.eco.workday.application.forms.ClientForm
-import community.flock.eco.workday.application.forms.ContractExternalForm
-import community.flock.eco.workday.application.forms.ContractInternalForm
-import community.flock.eco.workday.application.forms.CvExperienceForm
-import community.flock.eco.workday.application.forms.CvForm
-import community.flock.eco.workday.application.forms.EventForm
-import community.flock.eco.workday.application.forms.LaptopForm
-import community.flock.eco.workday.application.forms.LeaveDayForm
-import community.flock.eco.workday.application.forms.PersonForm
-import community.flock.eco.workday.application.forms.SickDayForm
-import community.flock.eco.workday.application.forms.WorkDayForm
-import community.flock.eco.workday.application.mappers.toDomain
-import community.flock.eco.workday.application.model.Assignment
-import community.flock.eco.workday.application.model.Client
-import community.flock.eco.workday.application.model.Cv
-import community.flock.eco.workday.application.model.CvLanguage
-import community.flock.eco.workday.application.model.EventType
-import community.flock.eco.workday.application.model.Laptop
-import community.flock.eco.workday.application.model.Person
-import community.flock.eco.workday.application.services.AssignmentService
-import community.flock.eco.workday.application.services.ClientService
-import community.flock.eco.workday.application.services.ContractService
-import community.flock.eco.workday.application.services.CvService
-import community.flock.eco.workday.application.services.EventService
-import community.flock.eco.workday.application.services.LaptopService
-import community.flock.eco.workday.application.services.LeaveDayService
-import community.flock.eco.workday.application.services.PersonService
-import community.flock.eco.workday.application.services.SickDayService
-import community.flock.eco.workday.application.services.WorkDayService
-import community.flock.eco.workday.core.authorities.Authority
-import community.flock.eco.workday.user.forms.UserForm
-import community.flock.eco.workday.user.mappers.toDomain
-import community.flock.eco.workday.user.model.User
-import community.flock.eco.workday.user.services.UserService
+import community.flock.eco.workday.application.assignment.form.AssignmentForm
+import community.flock.eco.workday.application.assignment.model.Assignment
+import community.flock.eco.workday.application.assignment.service.AssignmentService
+import community.flock.eco.workday.application.client.domain.Client
+import community.flock.eco.workday.application.client.domain.ClientForm
+import community.flock.eco.workday.application.client.domain.ClientService
+import community.flock.eco.workday.application.common.authority.Authority
+import community.flock.eco.workday.application.contract.form.ContractExternalForm
+import community.flock.eco.workday.application.contract.form.ContractInternalForm
+import community.flock.eco.workday.application.contract.service.ContractService
+import community.flock.eco.workday.application.cv.form.CvExperienceForm
+import community.flock.eco.workday.application.cv.form.CvForm
+import community.flock.eco.workday.application.cv.model.Cv
+import community.flock.eco.workday.application.cv.model.CvLanguage
+import community.flock.eco.workday.application.cv.service.CvService
+import community.flock.eco.workday.application.event.form.EventForm
+import community.flock.eco.workday.application.event.model.EventType
+import community.flock.eco.workday.application.event.service.EventService
+import community.flock.eco.workday.application.laptop.domain.Laptop
+import community.flock.eco.workday.application.laptop.domain.LaptopForm
+import community.flock.eco.workday.application.laptop.domain.LaptopService
+import community.flock.eco.workday.application.leaveday.form.LeaveDayForm
+import community.flock.eco.workday.application.leaveday.service.LeaveDayService
+import community.flock.eco.workday.application.person.domain.PersonForm
+import community.flock.eco.workday.application.person.domain.PersonService
+import community.flock.eco.workday.application.person.mapper.toDomain
+import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.person.repository.PersonRepository
+import community.flock.eco.workday.application.sickday.form.SickDayForm
+import community.flock.eco.workday.application.sickday.service.SickDayService
+import community.flock.eco.workday.application.user.form.UserForm
+import community.flock.eco.workday.application.user.mapper.toDomain
+import community.flock.eco.workday.application.user.model.User
+import community.flock.eco.workday.application.user.service.UserService
+import community.flock.eco.workday.application.workday.form.WorkDayForm
+import community.flock.eco.workday.application.workday.service.WorkDayService
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.stereotype.Component
@@ -50,6 +51,7 @@ class CreateHelper(
     private val contractService: ContractService,
     private val clientService: ClientService,
     private val personService: PersonService,
+    private val personRepository: PersonRepository,
     private val userService: UserService,
     private val sickDayService: SickDayService,
     private val leaveDayService: LeaveDayService,
@@ -85,7 +87,7 @@ class CreateHelper(
             name = name,
         ).run {
             clientService.create(this)
-        } ?: error("Cannot create client")
+        }
 
     fun createPerson() = createPersonEntity().toDomain()
 
@@ -153,7 +155,8 @@ class CreateHelper(
         number = null,
         active = true,
     ).run {
-        personService.create(this)
+        // Slices without an isolated domain still build on the person's JPA entity.
+        personRepository.findByUuid(personService.create(this).uuid).orElseThrow()
     }
 
     fun createAssignment(
@@ -300,7 +303,7 @@ class CreateHelper(
     }
 
     class UserSecurity(
-        val user: community.flock.eco.workday.domain.user.User,
+        val user: community.flock.eco.workday.application.user.domain.User,
     ) : UserDetails {
         override fun getAuthorities() = user.authorities.map { SimpleGrantedAuthority(it) }
 
