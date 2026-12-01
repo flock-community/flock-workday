@@ -147,10 +147,7 @@ class LaptopController(
                     ?.let(UUID::fromString)
         }
 
-    /**
-     * The pattern fixes the shape, the calendar decides whether 2024-13-45 exists. Kept out of the
-     * mapper block: K-Mapper miscompiles a lambda nested in another lambda there.
-     */
+    /** The pattern fixes the shape, the calendar decides whether 2024-13-45 exists. */
     private fun Wirespec.Refined<String>.toLocalDate(): LocalDate =
         runCatching { LocalDate.parse(value) }.getOrElse { throw LaptopInvalidInputException("purchaseDate is not a valid date") }
 

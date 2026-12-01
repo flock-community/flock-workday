@@ -28,10 +28,10 @@
         <java.version>25</java.version>
         <javax-mail.version>2.1.3</javax-mail.version>
         <jib-maven-plugin.version>3.4.4</jib-maven-plugin.version>
-        <kmapper.version>0.0.15</kmapper.version>
+        <kmapper.version>0.0.18</kmapper.version>
         <kotlin-maven-plugin.version>${kotlin.version}</kotlin-maven-plugin.version>
         <kotlin.compiler.incremental>true</kotlin.compiler.incremental>
-        <kotlin.version>2.3.20</kotlin.version>
+        <kotlin.version>2.4.21</kotlin.version>
         <liquibase.version>5.0.1</liquibase.version>
         <mailjet.version>6.0.1</mailjet.version>
         <maven-compiler-plugin.version>3.14.1</maven-compiler-plugin.version>

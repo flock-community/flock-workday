@@ -96,11 +96,17 @@ fun TravelExpense<*>.toEntity(personEntity: Person): TravelExpenseEntity =
         status = it.status.toEntity()
     }
 
+// Written out by hand: K-Mapper cannot map into a generic class such as TravelExpense<T>.
 fun TravelExpenseEntity.toDomain(): TravelExpense<ApprovalStatus> =
-    mapper {
-        person = it.person.toDomain()
-        status = it.status.toDomain()
-    }
+    TravelExpense(
+        id = id,
+        date = date,
+        description = description,
+        person = person.toDomain(),
+        status = status.toDomain(),
+        distance = distance,
+        allowance = allowance,
+    )
 
 fun CostExpense<*>.toEntity(personReference: Person): CostExpenseEntity =
     mapper {
@@ -109,9 +115,14 @@ fun CostExpense<*>.toEntity(personReference: Person): CostExpenseEntity =
         files = it.files.map { file -> file.toEntity() }.toMutableList()
     }
 
+// Written out by hand: K-Mapper cannot map into a generic class such as CostExpense<T>.
 fun CostExpenseEntity.toDomain(): CostExpense<ApprovalStatus> =
-    mapper {
-        person = it.person.toDomain()
-        status = it.status.toDomain()
-        files = it.files.map { file -> file.toDomain() }
-    }
+    CostExpense(
+        id = id,
+        date = date,
+        description = description,
+        person = person.toDomain(),
+        status = status.toDomain(),
+        amount = amount,
+        files = files.map { it.toDomain() },
+    )

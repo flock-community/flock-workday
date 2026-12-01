@@ -20,8 +20,6 @@ data class PersonHolidayDetails(
     val holidayHoursApproved: BigDecimal,
     val holidayHoursRequested: BigDecimal,
 ) {
-    // Initialised here rather than in an init block: the K-Mapper compiler plugin rewrites
-    // assignments to a val, which breaks deferred initialisation.
     val totalHoursAvailable: BigDecimal = holidayHoursFromContract + plusHours
     val totalHoursUsed: BigDecimal = holidayHoursDone + holidayHoursApproved
     val totalHoursRemaining: BigDecimal = totalHoursAvailable - totalHoursUsed

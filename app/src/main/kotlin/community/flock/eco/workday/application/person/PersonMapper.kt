@@ -11,7 +11,6 @@ import community.flock.eco.workday.api.model.Address as AddressApi
 import community.flock.eco.workday.api.model.Person as PersonApi
 import community.flock.eco.workday.api.model.PersonEvent as PersonEventApi
 import community.flock.eco.workday.api.model.User as UserApi
-import community.flock.eco.workday.api.model.UserAccount as UserAccountApi
 import community.flock.eco.workday.application.person.Address as AddressEntity
 import community.flock.eco.workday.application.person.Person as PersonEntity
 import community.flock.eco.workday.application.person.PersonPhoto as PersonPhotoEntity
@@ -25,7 +24,6 @@ fun PersonEntity.toDomain(): Person =
         lastname = orEmpty(it.lastname)
         email = orEmpty(it.email)
         position = orEmpty(it.position)
-        // K-Mapper does not null-check a nested object it maps itself, so nullable ones are mapped by hand.
         address = it.address?.toDomain()
         user = it.user?.toDomain()
     }
@@ -61,16 +59,14 @@ fun Person.produce(personPhoto: PersonPhoto?): PersonApi =
 
 fun Address.produce(): AddressApi = mapper()
 
-private fun User.produce(): UserApi {
-    // A person's user is shown without its accounts.
-    val noAccounts: List<UserAccountApi>? = null
-    return mapper {
+/** A person's user is shown without its accounts. */
+private fun User.produce(): UserApi =
+    mapper {
         id = it.code
         authorities = it.authorities.toList()
-        accounts = noAccounts
+        accounts = null
         created = it.created?.toString()
     }
-}
 
 fun PersonEvent.produce(personPhoto: PersonPhoto?): PersonEventApi =
     mapper {

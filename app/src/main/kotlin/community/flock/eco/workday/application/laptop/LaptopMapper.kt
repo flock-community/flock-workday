@@ -4,17 +4,16 @@ import community.flock.eco.workday.application.person.toDomain
 import community.flock.eco.workday.domain.laptop.Laptop
 import community.flock.eco.workday.domain.person.Person
 import community.flock.kmapper.mapper
-import community.flock.eco.workday.api.model.Address as AddressApi
 import community.flock.eco.workday.api.model.Laptop as LaptopApi
 import community.flock.eco.workday.api.model.Person as PersonApi
-import community.flock.eco.workday.api.model.User as UserApi
 import community.flock.eco.workday.application.laptop.Laptop as LaptopEntity
 import community.flock.eco.workday.application.person.Person as PersonEntity
 
 fun LaptopEntity.toDomain(): Laptop =
     mapper {
         internalId = it.id
-        // K-Mapper does not null-check a nested object it maps itself, so nullable ones are mapped by hand.
+        // K-Mapper does not see properties the entity inherits, so those are mapped by hand.
+        code = it.code
         person = it.person?.toDomain()
     }
 
@@ -33,19 +32,15 @@ fun Laptop.produce(): LaptopApi =
     }
 
 /** The person a laptop is handed out to, without address, user and photo. */
-private fun Person.produceHolder(): PersonApi {
-    val noAddress: AddressApi? = null
-    val noUser: UserApi? = null
-    val noPhoto: String? = null
-    return mapper {
+private fun Person.produceHolder(): PersonApi =
+    mapper {
         id = it.internalId
         uuid = it.uuid.toString()
         birthdate = it.birthdate?.toString()
         joinDate = it.joinDate?.toString()
         lastActiveAt = it.lastActiveAt?.toString()
-        address = noAddress
-        user = noUser
+        address = null
+        user = null
         fullName = it.getFullName()
-        photo = noPhoto
+        photo = null
     }
-}

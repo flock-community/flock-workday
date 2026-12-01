@@ -15,7 +15,6 @@ import community.flock.eco.workday.application.user.UserAccountPassword as UserA
 fun UserEntity.toDomain(): User =
     mapper {
         internalId = it.id
-        authorities = it.authorities
         accounts = it.accounts.map { account -> account.toDomain() }.toSet()
     }
 
@@ -31,16 +30,22 @@ private fun UserAccountPasswordEntity.toPasswordDomain(): UserAccountPassword =
     mapper {
         internalId = it.id
         userCode = it.user.code
+        // K-Mapper does not see properties the entity inherits, so those are mapped by hand.
+        created = it.created
     }
 
 private fun UserAccountOauthEntity.toOauthDomain(): UserAccountOauth =
     mapper {
         internalId = it.id
         userCode = it.user.code
+        // K-Mapper does not see properties the entity inherits, so those are mapped by hand.
+        created = it.created
     }
 
 private fun UserAccountKeyEntity.toKeyDomain(): UserAccountKey =
     mapper {
         internalId = it.id
         userCode = it.user.code
+        // K-Mapper does not see properties the entity inherits, so those are mapped by hand.
+        created = it.created
     }

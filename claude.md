@@ -41,14 +41,14 @@ A slice keeps its business logic free of Spring and JPA, the way `expense`, `per
 - Slices that are not isolated yet (see the list in `readme.md`) still work on JPA entities; they get a person's entity from `PersonEntityFinder`
 
 ### Mapping: K-Mapper
-Entity, domain and API types are mapped with [K-Mapper](https://github.com/flock-community/kmapper) (`mapper { }`), in `<Feature>Mapper.kt`: `toDomain()` / `toEntity()` between entity and domain, `produce()` / `consume()` between domain and API. Version 0.0.15 is the one built for Kotlin 2.3.20, and it has sharp edges (reported in [flock-community/kmapper#35](https://github.com/flock-community/kmapper/issues/35); 0.0.17 has them too). Stick to these rules:
+Entity, domain and API types are mapped with [K-Mapper](https://github.com/flock-community/kmapper) (`mapper { }`), in `<Feature>Mapper.kt`: `toDomain()` / `toEntity()` between entity and domain, `produce()` / `consume()` between domain and API. The compiler plugin is tied to the Kotlin version: K-Mapper 0.0.18 needs Kotlin 2.4.21, so upgrade the two together.
 
-- **Map a nullable nested object by hand** (`address = it.address?.toDomain()`). Left to K-Mapper it compiles, and throws a NullPointerException at runtime when the value is null
-- **Set every constructor parameter of the target class**, also the ones with a default: when the class comes from another module (or from an incremental build) K-Mapper cannot fall back on its default (compiler crash)
-- **Copy a mutable collection into a read-only one by hand** (`authorities = it.authorities.toSet()`): K-Mapper rejects a value whose type is a subtype of the parameter type, or crashes on it. Pass `null` through a typed `val` when the source has a property of the same name
-- **Keep the block to plain expressions.** One lambda (`it.files.map { file -> file.toDomain() }`) is fine; a lambda inside that lambda is miscompiled. Put such logic in a function and call it
-- **Do not assign a `val` in an `init` block** anywhere in the code base: the plugin rewrites assignments to a `val`, which breaks deferred initialisation
-- Build with `-Dkotlin.compiler.incremental=false` when in doubt: an incremental build can hide these errors
+Two things 0.0.18 does not do; the compiler reports both as "Missing mapping":
+
+- **Properties the source inherits from a superclass** (an entity's `code` from `AbstractCodeEntity`, `created` from `UserAccount`) are not seen. Map them by hand: `code = it.code`
+- **Generic target classes** (`CostExpense<T>`) cannot be mapped into. Write those constructors out
+
+Map a nested object by hand when the generic mapping is not what you want, for example `user = it.user?.toDomain()` to go through `UserMapper`.
 
 ### API Pattern: Wirespec
 - Contract definitions: `app/src/main/wirespec/*.ws`
