@@ -3,6 +3,7 @@ package community.flock.eco.workday.application.event.domain.ports
 import community.flock.eco.workday.application.common.domain.Page
 import community.flock.eco.workday.application.common.domain.Pageable
 import community.flock.eco.workday.application.event.domain.model.Event
+import community.flock.eco.workday.application.event.domain.model.EventAttendance
 import community.flock.eco.workday.application.event.domain.model.EventType
 import java.time.LocalDate
 import java.util.UUID
@@ -30,6 +31,21 @@ interface EventPersistencePort {
         to: LocalDate,
         personUuid: UUID,
     ): List<Event>
+
+    /**
+     * The attendances that have at least one day between [from] and [to], each with its event, as the
+     * database has them: an attendance is in the result even when its event does not list it yet.
+     */
+    fun findAllActiveAttendances(
+        from: LocalDate,
+        to: LocalDate,
+    ): List<EventAttendance>
+
+    fun findAllActiveAttendancesByPerson(
+        from: LocalDate,
+        to: LocalDate,
+        personUuid: UUID,
+    ): List<EventAttendance>
 
     /** Per person, by internal id, the latest start of an event of [type] that the person attends. */
     fun findLastDatePerPersonByEventType(type: EventType): Map<Long, LocalDate>

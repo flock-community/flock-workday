@@ -36,7 +36,7 @@ byterails {
 
     // Features that are not in the layout yet: anything goes, except in their domain package.
     listOf(
-        "aggregation", "common",
+        "common",
     ).forEach { pkg("application.$it", unrestricted) }
     pkg("application.common.domain") {
         isolated()
@@ -112,7 +112,7 @@ byterails {
             allow("com.google.api")
             allow("com.google.auth")
         }
-        // An adapter to the totals of aggregation, which is not in the layout yet
+        // The work day reminder of the email slice takes the hours per person from the reports of aggregation
         pkg("adapters.outbound.aggregation") {}
         // Document storage: a Google Cloud bucket or the local disk, chosen by a property
         pkg("adapters.outbound.storage") {
@@ -187,7 +187,7 @@ byterails {
             allow("$features.sickday.domain.ports")
             allow("$features.user.domain.ports")
             allow("$features.workday.domain.ports")
-            // The budget summary takes the hack days someone missed from the service that works them out
+            // The budget summary and the hack day reports take the hack days someone missed from the service that works them out
             allow("$features.event.domain.services")
         }
     }

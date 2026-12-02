@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.person.service
 
-import community.flock.eco.workday.application.aggregation.service.DataService
 import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.common.model.Day
 import community.flock.eco.workday.application.common.model.inRange

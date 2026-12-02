@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.common.util
 
-import community.flock.eco.workday.application.aggregation.service.FromToPeriod
-import community.flock.eco.workday.application.aggregation.service.countWorkDaysInPeriod
+import community.flock.eco.workday.application.common.model.FromToPeriod
 import community.flock.eco.workday.application.common.model.Period
+import community.flock.eco.workday.application.common.util.DateUtils.isWorkingDay
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -50,4 +50,15 @@ object DateUtils {
     val humanReadableDateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy")
 
     fun LocalDate.toHumanReadable(): String = format(humanReadableDateFormat)
+}
+
+fun countWorkDaysInPeriod(
+    from: LocalDate,
+    to: LocalDate,
+): Int {
+    val diff = ChronoUnit.DAYS.between(from, to)
+    return (0..diff)
+        .map { from.plusDays(it) }
+        .filter { it.isWorkingDay() }
+        .count()
 }

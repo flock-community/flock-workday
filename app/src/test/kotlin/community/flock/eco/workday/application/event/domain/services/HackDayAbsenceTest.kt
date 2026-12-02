@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.event.domain.services
 
 import community.flock.eco.workday.WorkdayIntegrationTest
-import community.flock.eco.workday.application.aggregation.service.AggregationService
+import community.flock.eco.workday.application.aggregation.domain.services.AggregationService
 import community.flock.eco.workday.application.budget.domain.services.BudgetSummaryService
 import community.flock.eco.workday.application.event.adapters.outbound.database.EventDayRepository
 import community.flock.eco.workday.application.event.domain.model.Event
@@ -10,6 +10,7 @@ import community.flock.eco.workday.application.event.domain.model.HackDayAbsence
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayForm
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
 import community.flock.eco.workday.application.leaveday.domain.services.LeaveDayService
+import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import community.flock.eco.workday.application.sickday.domain.model.SickDayForm
 import community.flock.eco.workday.application.sickday.domain.services.SickDayService
@@ -90,7 +91,7 @@ class HackDayAbsenceTest(
             assertEquals(0.0, it.holidayOnHackDayHours.toDouble())
         }
 
-        val details = aggregationService.getHackdayDetailsMe(year, onHoliday)
+        val details = aggregationService.getHackdayDetailsMe(year, onHoliday.toDomain())
         assertEquals(8.0, details.holidayOnHackDayHours.toDouble())
         assertEquals(152.0, details.totalHoursRemaining.toDouble())
     }

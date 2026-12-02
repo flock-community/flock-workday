@@ -1,4 +1,4 @@
-package community.flock.eco.workday.application.aggregation.model
+package community.flock.eco.workday.application.aggregation.domain.model
 
 import java.math.BigDecimal
 

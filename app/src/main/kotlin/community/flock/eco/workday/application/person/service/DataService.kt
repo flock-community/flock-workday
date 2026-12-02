@@ -1,4 +1,4 @@
-package community.flock.eco.workday.application.aggregation.service
+package community.flock.eco.workday.application.person.service
 
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
 import community.flock.eco.workday.application.assignment.service.AssignmentEntityFinder

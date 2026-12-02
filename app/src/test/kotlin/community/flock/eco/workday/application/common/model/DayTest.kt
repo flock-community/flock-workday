@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.common.model
 
-import community.flock.eco.workday.application.aggregation.service.FromToPeriod
 import community.flock.eco.workday.application.common.util.DateUtils
 import org.junit.jupiter.api.Test
 import java.time.LocalDate

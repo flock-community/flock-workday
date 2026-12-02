@@ -1,13 +1,13 @@
 package community.flock.eco.workday.application.budget.domain.services
 
-import community.flock.eco.workday.application.budget.domain.model.BudgetPeriod
 import community.flock.eco.workday.application.budget.domain.model.PersonBudgetEvent
 import community.flock.eco.workday.application.budget.domain.model.PersonBudgetItem
 import community.flock.eco.workday.application.budget.domain.model.PersonBudgetSummary
-import community.flock.eco.workday.application.budget.domain.model.hackHoursIn
-import community.flock.eco.workday.application.budget.domain.model.trainingHoursIn
-import community.flock.eco.workday.application.budget.domain.model.trainingMoneyIn
+import community.flock.eco.workday.application.contract.domain.model.ContractPeriod
 import community.flock.eco.workday.application.contract.domain.model.InternalContract
+import community.flock.eco.workday.application.contract.domain.model.hackHoursIn
+import community.flock.eco.workday.application.contract.domain.model.trainingHoursIn
+import community.flock.eco.workday.application.contract.domain.model.trainingMoneyIn
 import community.flock.eco.workday.application.contract.domain.ports.ContractPersistencePort
 import community.flock.eco.workday.application.event.domain.model.BudgetCategory
 import community.flock.eco.workday.application.event.domain.model.HackDayAbsenceReason
@@ -30,7 +30,7 @@ class BudgetSummaryService(
     ): PersonBudgetSummary {
         val from = LocalDate.of(year, 1, 1)
         val to = LocalDate.of(year, 12, 31)
-        val period = BudgetPeriod(from, to)
+        val period = ContractPeriod(from, to)
         val internalContracts =
             contractRepository.findAllActiveByPerson(from, to, personId).filterIsInstance<InternalContract>()
         // The attendances of the person, each with its event

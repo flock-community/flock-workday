@@ -66,6 +66,23 @@ class AssignmentPersistenceAdapter(
             .findByProjectCode(projectCode, paging.toEntity())
             .toDomainPage { toDomain() }
 
+    override fun findAllActive(
+        from: LocalDate,
+        to: LocalDate,
+    ): List<Assignment> =
+        assignmentRepository
+            .findAllActive(from, to)
+            .map { it.toDomain() }
+
+    override fun findAllActiveByPerson(
+        from: LocalDate,
+        to: LocalDate,
+        personUuid: UUID,
+    ): List<Assignment> =
+        assignmentRepository
+            .findAllActiveByPerson(from, to, personUuid)
+            .map { it.toDomain() }
+
     override fun save(assignment: Assignment): Assignment {
         val client = entityManager.getReference(ClientEntity::class.java, assignment.client.internalId)
         val person = entityManager.getReference(PersonEntity::class.java, assignment.person.internalId)

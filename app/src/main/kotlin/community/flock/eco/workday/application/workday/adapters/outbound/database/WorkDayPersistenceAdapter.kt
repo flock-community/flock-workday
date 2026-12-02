@@ -13,6 +13,7 @@ import community.flock.eco.workday.application.workday.domain.ports.WorkDayPersi
 import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDate
 import java.util.UUID
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment as AssignmentEntity
 
@@ -47,6 +48,26 @@ class WorkDayPersistenceAdapter(
     override fun findAllByStatus(status: ApprovalStatus): List<WorkDay> =
         workDayRepository
             .findAllByStatus(status.toEntity())
+            .map { it.toDomain() }
+
+    // The query fetches the days along, which repeats a work day for each of them
+    override fun findAllActive(
+        from: LocalDate,
+        to: LocalDate,
+    ): List<WorkDay> =
+        workDayRepository
+            .findAllActive(from, to)
+            .toSet()
+            .map { it.toDomain() }
+
+    override fun findAllActiveByPerson(
+        from: LocalDate,
+        to: LocalDate,
+        personUuid: UUID,
+    ): List<WorkDay> =
+        workDayRepository
+            .findAllActiveByPerson(from, to, personUuid)
+            .toSet()
             .map { it.toDomain() }
 
     override fun getTotalHoursByAssignmentId(assignmentId: Long): Int =

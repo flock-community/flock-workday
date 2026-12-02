@@ -31,6 +31,18 @@ interface AssignmentPersistencePort {
         paging: AssignmentPaging,
     ): Page<Assignment>
 
+    /** The assignments that run on at least one day between [from] and [to]. */
+    fun findAllActive(
+        from: LocalDate,
+        to: LocalDate,
+    ): List<Assignment>
+
+    fun findAllActiveByPerson(
+        from: LocalDate,
+        to: LocalDate,
+        personUuid: UUID,
+    ): List<Assignment>
+
     /** Saves [assignment]; a new one has internal id 0. */
     fun save(assignment: Assignment): Assignment
 

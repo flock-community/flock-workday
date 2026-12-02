@@ -1,4 +1,4 @@
-package community.flock.eco.workday.application.aggregation.model
+package community.flock.eco.workday.application.aggregation.domain.model
 
 import java.math.BigDecimal
 import java.util.UUID
@@ -54,4 +54,9 @@ data class AggregationPerson(
     val unpaidParentalLeaveUsed: BigDecimal,
     val revenue: AggregationPersonClientRevenueOverview? = null,
     val cost: BigDecimal? = null,
+)
+
+data class PersonAssignmentCompositeIdentifier(
+    val person: AggregationIdentifier,
+    val assignment: AggregationIdentifier,
 )

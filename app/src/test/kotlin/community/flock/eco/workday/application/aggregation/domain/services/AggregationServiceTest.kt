@@ -1,9 +1,11 @@
-package community.flock.eco.workday.application.aggregation.service
+package community.flock.eco.workday.application.aggregation.domain.services
 
 import community.flock.eco.workday.WorkdayIntegrationTest
+import community.flock.eco.workday.application.aggregation.domain.model.booking
+import community.flock.eco.workday.application.aggregation.domain.model.totalRevenueInPeriod
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
 import community.flock.eco.workday.application.common.domain.ApprovalStatus
-import community.flock.eco.workday.application.common.model.Period
+import community.flock.eco.workday.application.common.domain.countWorkDaysInPeriod
 import community.flock.eco.workday.application.common.util.DateUtils.countWorkDaysInMonth
 import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractType
 import community.flock.eco.workday.application.event.adapters.outbound.database.EventDayRepository
@@ -12,6 +14,8 @@ import community.flock.eco.workday.application.event.adapters.outbound.database.
 import community.flock.eco.workday.application.event.adapters.outbound.database.model.Event
 import community.flock.eco.workday.application.event.adapters.outbound.database.model.EventDay
 import community.flock.eco.workday.application.event.adapters.outbound.database.model.EventType
+import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
+import community.flock.eco.workday.application.workday.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.workday.adapters.outbound.database.model.WorkDay
 import community.flock.eco.workday.application.workday.domain.model.WorkDayForm
 import community.flock.eco.workday.application.workday.domain.services.WorkDayService
@@ -139,14 +143,8 @@ class AggregationServiceTest(
                     ),
             )
 
-        val period: Period =
-            object : Period {
-                override val from: LocalDate get() = from
-                override val to: LocalDate? get() = to
-            }
-
-        val hours = workDay.totalHoursInPeriod(period)
-        val revenue = workDay.totalRevenueInPeriod(period)
+        val hours = workDay.toDomain().booking().totalHoursInPeriod(from, to)
+        val revenue = workDay.toDomain().totalRevenueInPeriod(from, to)
 
         assertEquals(152.0.toBigDecimal(), hours)
         assertEquals(12160.0.toBigDecimal().setScale(2), revenue)
@@ -201,14 +199,8 @@ class AggregationServiceTest(
                     ),
             )
 
-        val period: Period =
-            object : Period {
-                override val from: LocalDate get() = from
-                override val to: LocalDate? get() = LocalDate.of(2020, 1, 15)
-            }
-
-        val hours = workDay.totalHoursInPeriod(period)
-        val revenue = workDay.totalRevenueInPeriod(period)
+        val hours = workDay.toDomain().booking().totalHoursInPeriod(from, LocalDate.of(2020, 1, 15))
+        val revenue = workDay.toDomain().totalRevenueInPeriod(from, LocalDate.of(2020, 1, 15))
 
         assertEquals(64.0.toBigDecimal(), hours)
         assertEquals(5120.0.toBigDecimal().setScale(2), revenue)
@@ -750,7 +742,7 @@ class AggregationServiceTest(
         val endDate = LocalDate.of(2021, 12, 31)
         val workdays = createMockDataForClientHourOverview(startDate, endDate)
 
-        val result = aggregationService.personClientRevenueOverview(workdays, startDate, endDate)
+        val result = aggregationService.personClientRevenueOverview(workdays.map { it.toDomain() }, startDate, endDate)
         val thomas = result.filter { it.key.name == "Thomas Creativelastname" }.values.flatMap { it.clients }
         val jesse = result.filter { it.key.name == "Jesse Pinkman" }.values.flatMap { it.clients }
 
@@ -828,7 +820,7 @@ class AggregationServiceTest(
         createHelper.createEvent(from, to, 40.0, listOf(8.0, 8.0, 8.0, 8.0, 8.0), listOf(person1.uuid, person2.uuid))
         createHelper.createEvent(from, to, 40.0, listOf(8.0, 8.0, 8.0, 8.0, 8.0), listOf(person2.uuid))
         createHelper.createSickDay(person1, from, to)
-        val result = aggregationService.totalPerPerson(from, to, person2)
+        val result = aggregationService.totalPerPerson(from, to, person2.toDomain())
         assertEquals(2, result.contractTypes.size)
         assertEquals(BigDecimal("40.0"), result.workDays)
         assertEquals(BigDecimal("40.0"), result.workDays)
@@ -859,8 +851,8 @@ class AggregationServiceTest(
         eventDayRepository.save(EventDay(from = day, to = day, hours = 4.0, days = mutableListOf(4.0), person = partTimer, event = event))
         eventDayRepository.save(EventDay(from = day, to = day, hours = 8.0, days = mutableListOf(8.0), person = fullDay, event = event))
 
-        assertEquals(4, aggregationService.totalPerPerson(day, day, partTimer).event)
-        assertEquals(8, aggregationService.totalPerPerson(day, day, fullDay).event)
+        assertEquals(4, aggregationService.totalPerPerson(day, day, partTimer.toDomain()).event)
+        assertEquals(8, aggregationService.totalPerPerson(day, day, fullDay.toDomain()).event)
     }
 
     @Test
@@ -903,6 +895,35 @@ class AggregationServiceTest(
             ),
         )
 
-        assertEquals(2.0, aggregationService.getHackdayDetailsMe(2021, person).hackHoursUsed.toDouble())
+        assertEquals(2.0, aggregationService.getHackdayDetailsMe(2021, person.toDomain()).hackHoursUsed.toDouble())
+    }
+
+    @Test
+    fun `everyone is in the totals once, by last name, with the kinds of contract as they are stored`() {
+        val from = LocalDate.of(2021, 12, 1)
+        val to = LocalDate.of(2021, 12, 31)
+        val client = createHelper.createClient("Named.client")
+        val last = createHelper.createPersonEntity("Aaron", "Zimmer")
+        val first = createHelper.createPersonEntity("Zoe", "Adams")
+        // Each of them is met several times in the data: on contracts, an assignment and work days
+        listOf(last, first).forEach { person ->
+            createHelper.createContractInternal(person, from, LocalDate.of(2021, 12, 15))
+            createHelper.createContractExternal(person, LocalDate.of(2021, 12, 16), to)
+            val assignment = createHelper.createAssignment(client, person, from, to)
+            createHelper.createWorkDay(assignment, LocalDate.of(2021, 12, 6), LocalDate.of(2021, 12, 10))
+            createHelper.createWorkDay(assignment, LocalDate.of(2021, 12, 13), LocalDate.of(2021, 12, 17))
+        }
+
+        val result = aggregationService.totalPerPerson(from, to)
+
+        assertEquals(listOf("Zoe Adams", "Aaron Zimmer"), result.map { it.name })
+        assertEquals(listOf(first.uuid, last.uuid), result.map { it.id })
+        result.forEach {
+            assertEquals(setOf("ContractInternal", "ContractExternal"), it.contractTypes)
+            assertEquals(BigDecimal("80.0"), it.workDays)
+            // The revenue of someone is found by number: both have their own, at the one client
+            assertEquals(listOf("Named.client"), it.revenue?.clients?.map { client -> client.client.name })
+            assertEquals(BigDecimal("6400.00"), it.revenue?.total)
+        }
     }
 }

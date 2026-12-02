@@ -8,6 +8,7 @@ import community.flock.eco.workday.application.common.util.toNullable
 import community.flock.eco.workday.application.event.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.event.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.event.domain.model.Event
+import community.flock.eco.workday.application.event.domain.model.EventAttendance
 import community.flock.eco.workday.application.event.domain.model.EventType
 import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
 import jakarta.persistence.EntityManager
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
 import java.util.UUID
 import community.flock.eco.workday.application.event.adapters.outbound.database.model.Event as EventEntity
+import community.flock.eco.workday.application.event.adapters.outbound.database.model.EventDay as EventDayEntity
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person as PersonEntity
 
 @Component
@@ -65,6 +67,23 @@ class EventPersistenceAdapter(
             .distinctBy { it.id }
             .map { it.toDomain() }
 
+    override fun findAllActiveAttendances(
+        from: LocalDate,
+        to: LocalDate,
+    ): List<EventAttendance> =
+        eventDayRepository
+            .findAllActive(from, to)
+            .toAttendances()
+
+    override fun findAllActiveAttendancesByPerson(
+        from: LocalDate,
+        to: LocalDate,
+        personUuid: UUID,
+    ): List<EventAttendance> =
+        eventDayRepository
+            .findAllActiveByPerson(from, to, personUuid)
+            .toAttendances()
+
     override fun findLastDatePerPersonByEventType(type: EventType): Map<Long, LocalDate> =
         eventDayRepository
             .findLastDatePerPersonByEventType(type.toEntity())
@@ -112,6 +131,12 @@ class EventPersistenceAdapter(
                 }
             }
         }
+    }
+
+    // In the order of the query. An event is mapped once, however many of its attendances are in the list.
+    private fun List<EventDayEntity>.toAttendances(): List<EventAttendance> {
+        val events = mutableMapOf<Long, Event>()
+        return map { EventAttendance(events.getOrPut(it.event.id) { it.event.toDomain() }, it.toDomain()) }
     }
 
     // The attendances of the event as the database has them now

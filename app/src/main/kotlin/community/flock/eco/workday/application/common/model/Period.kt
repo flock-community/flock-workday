@@ -82,3 +82,8 @@ fun <T : Period> Iterable<T>.filterInRange(date: LocalDate) =
 fun Period.inRange(date: LocalDate) =
     this
         .let { it.from <= date && it.to?.let { to -> to >= date } ?: true }
+
+data class FromToPeriod(
+    override val from: LocalDate = LocalDate.now(),
+    override val to: LocalDate = LocalDate.now(),
+) : Period

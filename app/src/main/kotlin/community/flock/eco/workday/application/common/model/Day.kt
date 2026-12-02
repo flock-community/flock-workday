@@ -1,9 +1,9 @@
 package community.flock.eco.workday.application.common.model
 
-import community.flock.eco.workday.application.aggregation.service.countWorkDaysInPeriod
 import community.flock.eco.workday.application.common.event.EventEntityListeners
 import community.flock.eco.workday.application.common.util.DateUtils
 import community.flock.eco.workday.application.common.util.DateUtils.isWorkingDay
+import community.flock.eco.workday.application.common.util.countWorkDaysInPeriod
 import jakarta.persistence.ElementCollection
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners

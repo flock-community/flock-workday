@@ -4,6 +4,7 @@ import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.Page
 import community.flock.eco.workday.application.common.domain.Pageable
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
+import java.time.LocalDate
 import java.util.UUID
 
 interface WorkDayPersistencePort {
@@ -22,6 +23,19 @@ interface WorkDayPersistencePort {
     ): Page<WorkDay>
 
     fun findAllByStatus(status: ApprovalStatus): List<WorkDay>
+
+    /** The work days that have at least one day between [from] and [to]; they may also have days outside of it. */
+    fun findAllActive(
+        from: LocalDate,
+        to: LocalDate,
+    ): List<WorkDay>
+
+    /** Those of the work days on the assignments of the person with [personUuid]. */
+    fun findAllActiveByPerson(
+        from: LocalDate,
+        to: LocalDate,
+        personUuid: UUID,
+    ): List<WorkDay>
 
     /** The hours worked on the assignment with internal id [assignmentId], over all its work days. */
     fun getTotalHoursByAssignmentId(assignmentId: Long): Int
