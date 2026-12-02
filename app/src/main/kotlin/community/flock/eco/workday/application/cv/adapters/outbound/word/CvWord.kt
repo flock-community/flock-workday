@@ -8,7 +8,6 @@ import community.flock.eco.workday.application.cv.domain.model.clientText
 import org.apache.poi.common.usermodel.PictureType
 import org.apache.poi.util.Units
 import org.apache.poi.wp.usermodel.HeaderFooterType
-import org.apache.poi.xwpf.usermodel.LineSpacingRule
 import org.apache.poi.xwpf.usermodel.ParagraphAlignment
 import org.apache.poi.xwpf.usermodel.UnderlinePatterns
 import org.apache.poi.xwpf.usermodel.XWPFAbstractNum
@@ -57,7 +56,6 @@ import java.io.ByteArrayOutputStream
 import java.math.BigInteger
 import javax.imageio.ImageIO
 import kotlin.math.roundToInt
-import org.commonmark.node.Paragraph as MarkdownParagraph
 
 /**
  * A CV in the Flock template as a Word document (.docx), laid out like the CV in the
