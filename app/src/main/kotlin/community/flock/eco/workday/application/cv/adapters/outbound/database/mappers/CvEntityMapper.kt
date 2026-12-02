@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.cv.adapters.outbound.database.mappers
 
-import community.flock.eco.workday.application.cv.adapters.outbound.database.CvClientExperienceRow
-import community.flock.eco.workday.application.cv.adapters.outbound.database.CvRevisionContentRow
-import community.flock.eco.workday.application.cv.adapters.outbound.database.CvRevisionSummaryRow
+import community.flock.eco.workday.application.cv.adapters.outbound.database.model.CvClientExperienceRow
+import community.flock.eco.workday.application.cv.adapters.outbound.database.model.CvRevisionContentRow
+import community.flock.eco.workday.application.cv.adapters.outbound.database.model.CvRevisionSummaryRow
 import community.flock.eco.workday.application.cv.domain.model.Cv
 import community.flock.eco.workday.application.cv.domain.model.CvClientExperience
 import community.flock.eco.workday.application.cv.domain.model.CvExperience
