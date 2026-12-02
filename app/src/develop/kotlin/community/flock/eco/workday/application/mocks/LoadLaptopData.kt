@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.mocks
 
-import community.flock.eco.workday.application.laptop.model.Laptop
-import community.flock.eco.workday.application.laptop.repository.LaptopRepository
+import community.flock.eco.workday.application.laptop.adapters.outbound.database.LaptopRepository
+import community.flock.eco.workday.application.laptop.adapters.outbound.database.model.Laptop
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
 import java.time.LocalDate

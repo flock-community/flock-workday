@@ -13,49 +13,56 @@ This file provides AI-specific guidance when working with the Flock Workday code
 ```
 app/                    # The single Maven module
   src/main/kotlin/community/flock/eco/workday/application/
-    <feature>/          # One package per feature (vertical slice): person, assignment, workday, cv, ...
-      controller/       # REST controllers (wirespec handlers)
-      service/          # Spring services, mail services
-      repository/       # Spring Data repositories and persistence adapters
-      model/            # JPA entities, enums, value classes
-      form/             # Input types of the services
-      mapper/           # K-Mapper mappings (<Feature>Mapper.kt)
-      config/           # Spring configuration and properties
+    <feature>/          # One package per feature (vertical slice), every one in the same hexagonal layout
+      domain/           # Isolated domain (no Spring, no JPA): model/, ports/, services/
+      adapters/inbound/ # controllers/ and mappers/ (domain <-> API); listeners/, security/
+      adapters/outbound/# database/ (repository, persistence adapter, model/, mappers/); mail/, storage/, ...
+      config/           # <Feature>Configuration creates the domain service as a bean
       authority/        # Authority enum
-      domain/           # Isolated domain: model, form, persistence port, service (no Spring, no JPA)
-    common/             # Shared by several slices, with the same technical packages
+    common/             # A slice like the others, for what several slices share: the shared kernel in domain/, shared adapter helpers in adapters/
     config/             # Spring, security and wirespec configuration of the application
     migrations/         # Liquibase custom changes (class names are recorded by Liquibase, do not move)
 ```
 
-**Important**: the backend is organised in vertical slices first, technical packages second. Everything for a feature lives under that feature's package; inside it the classes are grouped the usual Spring Boot way. A slice only has the packages it needs.
+**Important**: the backend is organised in vertical slices. Everything for a feature lives under that feature's package, in the one layout above and nothing beside it. A slice only has the packages it needs.
 
 ## Key Conventions & Patterns
 
 ### Package Structure
 - `community.flock.eco.workday.application.<feature>.<layer>` - New features get their own slice; code for an existing feature goes in that feature's slice
-- `application.common` is only for code that several slices share. Do not put business logic of a single feature there
+- `application.common` is only for code that several slices share. Do not put business logic of a single feature there. A helper for adapters goes on the side that uses it (`common/adapters/inbound` or `common/adapters/outbound`), so that a controller never needs the database side
 - Tests live in the same package as the code they test (`app/src/test/kotlin/.../application/<feature>/<layer>`); shared test infrastructure stays in `workday.helpers`, `workday.config` and `workday.utils`
 - The user-only test context is `community.flock.eco.workday.config.UserTestConfig`
 
-### Isolated Domain per Slice
-A slice keeps its business logic free of Spring and JPA in its `domain` package, the way `expense`, `person`, `client`, `project`, `laptop` and `logo` do:
+### Hexagonal Layout per Slice
+Every slice (all 22 packages under `application` except `config` and `migrations`) follows the `hexagonalSpring` layout of [byterails](https://github.com/flock-community/byterails), which checks it on the compiled classes during the build:
 
-- `<feature>/domain/`: the domain model (plain Kotlin), the form the service takes, `<Feature>PersistencePort` and `<Feature>Service` (a plain class)
-- `<feature>/model/` holds the JPA entity, `<feature>/repository/` the Spring Data repository and `<Feature>PersistenceAdapter` (implements the port, owns the transaction), `<feature>/config/<Feature>Configuration` creates the domain service as a bean
-- A `domain` package may only use the JDK, Kotlin and the `domain` packages `byterails.kts` allows. [byterails](https://github.com/flock-community/byterails) checks this on the compiled classes during the build
-- byterails is a whitelist: a new slice has to be added to `<slices>` in `app/pom.xml`, and a new kind of package inside a slice to `byterails.kts`, or the build fails with `UNDECLARED`
+- `<feature>/domain/model/`: the domain model (plain Kotlin), the form the service takes, domain exceptions and events
+- `<feature>/domain/ports/`: `<Feature>PersistencePort` and other ports; every class name ends with `Port`
+- `<feature>/domain/services/`: `<Feature>Service`, a plain class; every class name ends with `Service`
+- `<feature>/adapters/inbound/controllers/`: the controller. `<feature>/adapters/inbound/mappers/<Feature>ApiMapper.kt` maps between domain and API (in `calendar` it renders the feed as iCalendar). A listener to domain events is an inbound adapter too, such as `event/adapters/inbound/listeners/`
+- `<feature>/adapters/outbound/database/`: the Spring Data repository and `<Feature>PersistenceAdapter` (implements the port, owns the transaction), with the JPA entity in `database/model/` and `<Feature>EntityMapper.kt` in `database/mappers/`. Other outbound adapters get their own package, such as `expense/adapters/outbound/mail/`, `document/adapters/outbound/storage/`, `email/adapters/outbound/mailjet/`, `google/adapters/outbound/google/` and the document adapters of `cv` (`adapters/outbound/pdf/`, `word/`, `images/`, `markdown/`)
+- Mail: a slice writes its mails in `adapters/outbound/mail/` and sends them with the domain `EmailService` of `email`, which describes a mail as an `EmailMessage` with template variables in a map; only the Mailjet adapter of `email` knows Mailjet and JSON
+- Spring Security stays out of the domain: in `user` the principals, the API key filter and the login methods are in `adapters/inbound/security/`, and password hashing is a port with an adapter in `adapters/outbound/security/`
+- A domain service that stores several things as one unit of work asks for the transaction through a port: `CvService` runs those methods in `CvTransactionPort.inTransaction`, and the persistence adapters join it
+- JSON in a column is written and read in the database adapter (`cv/adapters/outbound/database/mappers/CvSnapshotJson`); the domain holds the parsed type
+- `<feature>/config/<Feature>Configuration` creates the domain service as a bean; `<feature>/authority/` holds the authority enum
+- The three `domain` packages may only use the JDK, Kotlin, their own slice's domain and the shared kernel `byterails.kts` names: the domain model of `common` (and its `ApplicationEventPublisherPort` for a domain service) and the domain model of `user`, `person`, `client`, `project`, `assignment`, `contract`, `event`, `expense`, `leaveday`, `logo`, `sickday` and `workday`
+- Dependencies point inwards: a controller may not use `adapters/outbound` or a port, an outbound adapter may not use a domain service or `adapters/inbound`
+- byterails is a whitelist: a slice is listed in `<slices>` in `app/pom.xml`, every extra kind of package and every library a package needs on top of the layout in `byterails.kts`, or the build fails with `UNDECLARED`. A package the layout declares gets extra rules by declaring it again in `slice { }`
+- In `slice { }` a name that starts with `application` means the application layer of the slice, so other features are named in full there
 - A domain object carries the entity's numeric id as `internalId`; an adapter that needs another slice's entity takes a reference with `entityManager.getReference`
-- Slices that are not isolated yet (see the list in `readme.md`) still work on JPA entities; they get a person's entity from `PersonEntityFinder`
+- A reporting slice reads the other slices through their ports, on domain models: `aggregation` loads a period with `AggregationDataService` and works its totals out in `domain/model`, with the working-day calendar of `common/domain/model` and the contract proration of `contract/domain/model` (`ContractPeriod`), which `budget` uses too. The figures are those of the calculations that once sat on the JPA entities, to the last digit; where that keeps something odd, the code says so
+- A slice that needs something of another slice calls its domain service or its port, and gets domain models. The person report (`person/domain/services/PersonReportService`) reads contracts, work days, sick days, leave days and event attendances that way. What the adapters of several slices share is in `common` on the side that uses it: page and status mapping, the base entities, `Day` and the entity listener under `common/adapters/outbound/database/`, request paging, the approval check and the request-body advice under `common/adapters/inbound/`
 
 ### Mapping: K-Mapper
-Entity, domain and API types are mapped with [K-Mapper](https://github.com/flock-community/kmapper) (`mapper { }`), in `<Feature>Mapper.kt`: `toDomain()` / `toEntity()` between entity and domain, `produce()` / `consume()` between domain and API. The compiler plugin is tied to the Kotlin version: K-Mapper 0.0.19 needs Kotlin 2.4.21, so upgrade the two together. On Maven Central that release is published as version `v0.0.19`, with the `v`.
+Entity, domain and API types are mapped with [K-Mapper](https://github.com/flock-community/kmapper) (`mapper { }`): `toDomain()` / `toEntity()` between entity and domain in `<Feature>EntityMapper.kt`, `produce()` / `consume()` between domain and API in `<Feature>ApiMapper.kt`. The compiler plugin is tied to the Kotlin version: K-Mapper 0.0.19 needs Kotlin 2.4.21, so upgrade the two together. On Maven Central that release is published as version `v0.0.19`, with the `v`.
 
 One thing 0.0.19 does not do; the compiler reports it as "Missing mapping":
 
 - **Generic target classes** (`CostExpense<T>`) cannot be mapped into. Write those constructors out
 
-Map a nested object by hand when the generic mapping is not what you want, for example `user = it.user?.toDomain()` to go through `UserMapper`.
+Map a nested object by hand when the generic mapping is not what you want, for example `user = it.user?.toDomain()` to go through `UserEntityMapper`.
 
 ### API Pattern: Wirespec
 - Contract definitions: `app/src/main/wirespec/*.ws`

@@ -1,11 +1,11 @@
 package community.flock.eco.workday.application.config
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
-import community.flock.eco.workday.application.user.exception.UserAccountExistsException
-import community.flock.eco.workday.application.user.form.UserAccountOauthForm
-import community.flock.eco.workday.application.user.model.User
-import community.flock.eco.workday.application.user.model.UserAccountOauthProvider
-import community.flock.eco.workday.application.user.service.UserAccountService
+import community.flock.eco.workday.application.user.domain.model.User
+import community.flock.eco.workday.application.user.domain.model.UserAccountExistsException
+import community.flock.eco.workday.application.user.domain.model.UserAccountOauthForm
+import community.flock.eco.workday.application.user.domain.model.UserAccountOauthProvider
+import community.flock.eco.workday.application.user.domain.services.UserAccountService
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.beans.factory.annotation.Value
@@ -74,8 +74,9 @@ class KratosIdentityUserResolver(
         }
 
     // Both catches re-read the winner of a find-or-create race. The DataIntegrityViolationException one
-    // depends on resolve() running outside a transaction: this @Transactional create must be the outermost
-    // tx so the unique-constraint violation flushes at its own commit and is caught here. An enclosing tx
+    // depends on resolve() running outside a transaction: the create, which is one transaction of the
+    // user's persistence adapter for the user and its account, must be the outermost tx so the
+    // unique-constraint violation flushes at its own commit and is caught here. An enclosing tx
     // would defer the throw past these catches and 500 the request.
     private fun findOrCreateAccount(
         sub: String,

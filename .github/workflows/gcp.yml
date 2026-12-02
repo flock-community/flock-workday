@@ -48,6 +48,9 @@ jobs:
           distribution: "temurin"
           java-version: "25"
 
+      # Each kind of job keeps a Maven cache of its own. With one shared key the job that finished first
+      # saved the cache, without the plugins only the other jobs use (spring-boot for e2e, jib for the
+      # deploy), and those jobs fetched them from Maven Central on every run.
       - name: Cache Maven packages
         uses: actions/cache@v5
         with:
@@ -55,8 +58,9 @@ jobs:
           path: |
             ~/.m2/repository
             ~/.m2/wrapper
-          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          key: ${{ runner.os }}-maven-backend-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
+            ${{ runner.os }}-maven-backend-
             ${{ runner.os }}-maven-
 
       # Maven Central answers 429 (rate limited) now and then, and mvnw gives up on the first failure.
@@ -97,8 +101,9 @@ jobs:
           path: |
             ~/.m2/repository
             ~/.m2/wrapper
-          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          key: ${{ runner.os }}-maven-e2e-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
+            ${{ runner.os }}-maven-e2e-
             ${{ runner.os }}-maven-
 
       # Maven Central answers 429 (rate limited) now and then, and mvnw gives up on the first failure.
@@ -130,6 +135,20 @@ jobs:
       - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx -y playwright install chromium --with-deps
+
+      # Maven Central stalls or answers 429 now and then, and the backend then never opens its port.
+      # Download and compile first, with a time limit and retries, so that a stalled download costs a
+      # retry instead of the job. Loading the spring-boot plugin for its help goal fetches what
+      # spring-boot:run needs.
+      - name: Download dependencies and compile the backend
+        run: |
+          for attempt in 1 2 3; do
+            timeout 600 ./mvnw -B -T 1C compile spring-boot:help -DskipTests -Pdevelop > backend-build.log 2>&1 && exit 0
+            echo "Building the backend failed or stalled (attempt $attempt):"
+            tail -20 backend-build.log
+            sleep $((attempt * 20))
+          done
+          exit 1
 
       - name: Start backend server in background
         run: |
@@ -276,8 +295,9 @@ jobs:
           path: |
             ~/.m2/repository
             ~/.m2/wrapper
-          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          key: ${{ runner.os }}-maven-deploy-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
+            ${{ runner.os }}-maven-deploy-
             ${{ runner.os }}-maven-
 
       # Maven Central answers 429 (rate limited) now and then, and mvnw gives up on the first failure.
@@ -400,8 +420,9 @@ jobs:
           path: |
             ~/.m2/repository
             ~/.m2/wrapper
-          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          key: ${{ runner.os }}-maven-deploy-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
+            ${{ runner.os }}-maven-deploy-
             ${{ runner.os }}-maven-
 
       # Maven Central answers 429 (rate limited) now and then, and mvnw gives up on the first failure.

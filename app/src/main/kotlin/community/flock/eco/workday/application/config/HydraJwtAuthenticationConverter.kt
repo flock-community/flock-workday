@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.config
 
-import community.flock.eco.workday.application.user.model.User
+import community.flock.eco.workday.application.user.domain.model.User
 import org.springframework.context.annotation.Conditional
 import org.springframework.core.convert.converter.Converter
 import org.springframework.security.authentication.AbstractAuthenticationToken

@@ -229,7 +229,7 @@
                 <version>${byterails.version}</version>
                 <configuration>
                     <basePackage>community.flock.eco.workday</basePackage>
-                    <!-- Every package under application that is a vertical slice -->
+                    <!-- Every feature is a slice in the hexagonalSpring layout; byterails.kts has what the layout gets on top -->
                     <slices>
                         <slice>application.aggregation</slice>
                         <slice>application.assignment</slice>

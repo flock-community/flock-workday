@@ -1,41 +1,49 @@
 package community.flock.eco.workday.helpers
 
-import community.flock.eco.workday.application.assignment.form.AssignmentForm
-import community.flock.eco.workday.application.assignment.model.Assignment
-import community.flock.eco.workday.application.assignment.service.AssignmentService
-import community.flock.eco.workday.application.client.domain.Client
-import community.flock.eco.workday.application.client.domain.ClientForm
-import community.flock.eco.workday.application.client.domain.ClientService
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.AssignmentRepository
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
+import community.flock.eco.workday.application.assignment.domain.model.AssignmentForm
+import community.flock.eco.workday.application.assignment.domain.services.AssignmentService
+import community.flock.eco.workday.application.client.domain.model.Client
+import community.flock.eco.workday.application.client.domain.model.ClientForm
+import community.flock.eco.workday.application.client.domain.services.ClientService
 import community.flock.eco.workday.application.common.authority.Authority
-import community.flock.eco.workday.application.contract.form.ContractExternalForm
-import community.flock.eco.workday.application.contract.form.ContractInternalForm
-import community.flock.eco.workday.application.contract.service.ContractService
-import community.flock.eco.workday.application.cv.form.CvExperienceForm
-import community.flock.eco.workday.application.cv.form.CvForm
-import community.flock.eco.workday.application.cv.model.Cv
-import community.flock.eco.workday.application.cv.model.CvLanguage
-import community.flock.eco.workday.application.cv.service.CvService
-import community.flock.eco.workday.application.event.form.EventForm
-import community.flock.eco.workday.application.event.model.EventType
-import community.flock.eco.workday.application.event.service.EventService
-import community.flock.eco.workday.application.laptop.domain.Laptop
-import community.flock.eco.workday.application.laptop.domain.LaptopForm
-import community.flock.eco.workday.application.laptop.domain.LaptopService
-import community.flock.eco.workday.application.leaveday.form.LeaveDayForm
-import community.flock.eco.workday.application.leaveday.service.LeaveDayService
-import community.flock.eco.workday.application.person.domain.PersonForm
-import community.flock.eco.workday.application.person.domain.PersonService
-import community.flock.eco.workday.application.person.mapper.toDomain
-import community.flock.eco.workday.application.person.model.Person
-import community.flock.eco.workday.application.person.repository.PersonRepository
-import community.flock.eco.workday.application.sickday.form.SickDayForm
-import community.flock.eco.workday.application.sickday.service.SickDayService
-import community.flock.eco.workday.application.user.form.UserForm
-import community.flock.eco.workday.application.user.mapper.toDomain
-import community.flock.eco.workday.application.user.model.User
-import community.flock.eco.workday.application.user.service.UserService
-import community.flock.eco.workday.application.workday.form.WorkDayForm
-import community.flock.eco.workday.application.workday.service.WorkDayService
+import community.flock.eco.workday.application.contract.adapters.outbound.database.ContractRepository
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractExternal
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractInternal
+import community.flock.eco.workday.application.contract.domain.model.ExternalContractForm
+import community.flock.eco.workday.application.contract.domain.model.InternalContractForm
+import community.flock.eco.workday.application.contract.domain.services.ContractService
+import community.flock.eco.workday.application.cv.domain.model.Cv
+import community.flock.eco.workday.application.cv.domain.model.CvExperienceForm
+import community.flock.eco.workday.application.cv.domain.model.CvForm
+import community.flock.eco.workday.application.cv.domain.model.CvLanguage
+import community.flock.eco.workday.application.cv.domain.services.CvService
+import community.flock.eco.workday.application.event.domain.model.EventForm
+import community.flock.eco.workday.application.event.domain.model.EventType
+import community.flock.eco.workday.application.event.domain.services.EventService
+import community.flock.eco.workday.application.laptop.domain.model.Laptop
+import community.flock.eco.workday.application.laptop.domain.model.LaptopForm
+import community.flock.eco.workday.application.laptop.domain.services.LaptopService
+import community.flock.eco.workday.application.leaveday.adapters.outbound.database.LeaveDayRepository
+import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayForm
+import community.flock.eco.workday.application.leaveday.domain.services.LeaveDayService
+import community.flock.eco.workday.application.person.adapters.outbound.database.PersonRepository
+import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
+import community.flock.eco.workday.application.person.domain.model.PersonForm
+import community.flock.eco.workday.application.person.domain.services.PersonService
+import community.flock.eco.workday.application.sickday.adapters.outbound.database.SickdayRepository
+import community.flock.eco.workday.application.sickday.domain.model.SickDayForm
+import community.flock.eco.workday.application.sickday.domain.services.SickDayService
+import community.flock.eco.workday.application.user.adapters.outbound.database.UserRepository
+import community.flock.eco.workday.application.user.adapters.outbound.database.mappers.toDomain
+import community.flock.eco.workday.application.user.adapters.outbound.database.model.User
+import community.flock.eco.workday.application.user.domain.model.UserForm
+import community.flock.eco.workday.application.user.domain.services.UserService
+import community.flock.eco.workday.application.workday.adapters.outbound.database.WorkDayRepository
+import community.flock.eco.workday.application.workday.domain.model.WorkDayForm
+import community.flock.eco.workday.application.workday.domain.services.WorkDayService
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.stereotype.Component
@@ -48,14 +56,20 @@ import java.util.UUID
 @Component
 class CreateHelper(
     private val assignmentService: AssignmentService,
+    private val assignmentRepository: AssignmentRepository,
     private val contractService: ContractService,
+    private val contractRepository: ContractRepository,
     private val clientService: ClientService,
     private val personService: PersonService,
     private val personRepository: PersonRepository,
     private val userService: UserService,
+    private val userRepository: UserRepository,
     private val sickDayService: SickDayService,
+    private val sickdayRepository: SickdayRepository,
     private val leaveDayService: LeaveDayService,
+    private val leaveDayRepository: LeaveDayRepository,
     private val workDayService: WorkDayService,
+    private val workDayRepository: WorkDayRepository,
     private val eventService: EventService,
     private val laptopService: LaptopService,
     private val cvService: CvService,
@@ -78,7 +92,7 @@ class CreateHelper(
         authorities = authorities.map { it.toName() }.toSet(),
     ).run {
         userService.create(this)
-    }
+    }.let { userRepository.findByCode(it.code).orElseThrow() }
 
     fun createClient() = createClient(UUID.randomUUID().toString())
 
@@ -155,7 +169,7 @@ class CreateHelper(
         number = null,
         active = true,
     ).run {
-        // Slices without an isolated domain still build on the person's JPA entity.
+        // Tests build their data on the person's JPA entity.
         personRepository.findByUuid(personService.create(this).uuid).orElseThrow()
     }
 
@@ -174,8 +188,9 @@ class CreateHelper(
         from = from,
         to = to,
     ).run {
-        assignmentService.create(this)
-    } ?: error("Cannot create assignment")
+        // Tests build their data on the assignment's JPA entity.
+        assignmentRepository.findByCode(assignmentService.create(this).code).orElseThrow()
+    }
 
     fun createContractInternal(
         person: Person,
@@ -188,7 +203,7 @@ class CreateHelper(
         hackTimeBudget: Int = 160,
         trainingTimeBudget: Int = 0,
         trainingMoneyBudget: BigDecimal = BigDecimal.ZERO,
-    ) = ContractInternalForm(
+    ) = InternalContractForm(
         personId = person.uuid,
         monthlySalary = monthlySalary,
         hoursPerWeek = hoursPerWeek,
@@ -200,14 +215,15 @@ class CreateHelper(
         trainingTimeBudget = trainingTimeBudget,
         trainingMoneyBudget = trainingMoneyBudget,
     ).run {
-        contractService.create(this)
-    } ?: error("Cannot create internal contract")
+        // Tests build their data on the contract's JPA entity.
+        contractRepository.findByCode(contractService.create(this).code).orElseThrow() as ContractInternal
+    }
 
     fun createContractExternal(
         person: Person,
         from: LocalDate,
         to: LocalDate?,
-    ) = ContractExternalForm(
+    ) = ExternalContractForm(
         personId = person.uuid,
         hourlyRate = 75.0,
         hoursPerWeek = 40,
@@ -215,8 +231,8 @@ class CreateHelper(
         to = to,
         billable = true,
     ).run {
-        contractService.create(this)
-    } ?: error("Cannot create external contract")
+        contractRepository.findByCode(contractService.create(this).code).orElseThrow() as ContractExternal
+    }
 
     fun createSickDay(
         person: Person,
@@ -229,7 +245,8 @@ class CreateHelper(
         hours = 40.0,
         days = mutableListOf(8.0, 8.0, 8.0, 8.0, 8.0),
     ).run {
-        sickDayService.create(this)
+        // Tests build their data on the sick day's JPA entity.
+        sickdayRepository.findByCode(sickDayService.create(this).code).orElseThrow()
     }
 
     fun createWorkDay(
@@ -246,7 +263,8 @@ class CreateHelper(
         days = days?.toMutableList() ?: (0L..ChronoUnit.DAYS.between(from, to)).map { 8.0 }.toMutableList(),
         sheets = listOf(),
     ).run {
-        workDayService.create(this)
+        // Tests build their data on the work day's JPA entity.
+        workDayRepository.findByCode(workDayService.create(this).code).orElseThrow()
     }
 
     fun createWorkDayWithoutDays(
@@ -263,7 +281,8 @@ class CreateHelper(
         days = days?.toMutableList(),
         sheets = listOf(),
     ).run {
-        workDayService.create(this)
+        // Tests build their data on the work day's JPA entity.
+        workDayRepository.findByCode(workDayService.create(this).code).orElseThrow()
     }
 
     fun createHoliDay(
@@ -278,7 +297,8 @@ class CreateHelper(
         hours = 40.0,
         days = mutableListOf(8.0, 8.0, 8.0, 8.0, 8.0),
     ).run {
-        leaveDayService.create(this)
+        // Tests build their data on the leave day's JPA entity.
+        leaveDayRepository.findByCode(leaveDayService.create(this).code).orElseThrow()
     }
 
     fun createEvent(
@@ -303,7 +323,7 @@ class CreateHelper(
     }
 
     class UserSecurity(
-        val user: community.flock.eco.workday.application.user.domain.User,
+        val user: community.flock.eco.workday.application.user.domain.model.User,
     ) : UserDetails {
         override fun getAuthorities() = user.authorities.map { SimpleGrantedAuthority(it) }
 

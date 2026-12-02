@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.logo.config
 
-import community.flock.eco.workday.application.logo.domain.LogoService
-import community.flock.eco.workday.application.logo.repository.LogoPersistenceAdapter
+import community.flock.eco.workday.application.logo.adapters.outbound.database.LogoPersistenceAdapter
+import community.flock.eco.workday.application.logo.domain.services.LogoService
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 

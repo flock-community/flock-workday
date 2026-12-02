@@ -1,7 +1,7 @@
 package community.flock.eco.workday.helpers
 
-import community.flock.eco.workday.application.contract.model.ContractType
-import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractType
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import org.springframework.context.annotation.Import
 import org.springframework.stereotype.Component
 import java.time.LocalDate
