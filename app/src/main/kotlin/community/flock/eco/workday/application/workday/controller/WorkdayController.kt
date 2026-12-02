@@ -5,7 +5,7 @@ import community.flock.eco.workday.api.endpoint.GetWorkDayAll
 import community.flock.eco.workday.api.endpoint.GetWorkDayByCode
 import community.flock.eco.workday.api.endpoint.PostWorkDay
 import community.flock.eco.workday.api.endpoint.PutWorkDay
-import community.flock.eco.workday.application.assignment.model.Assignment
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
 import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.common.util.applyAllowedToUpdate
 import community.flock.eco.workday.application.common.util.isAssociatedWith

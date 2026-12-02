@@ -1,4 +1,4 @@
-package community.flock.eco.workday.application.assignment.model
+package community.flock.eco.workday.application.assignment.adapters.outbound.database.model
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import community.flock.eco.workday.application.client.adapters.outbound.database.model.Client

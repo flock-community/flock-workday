@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.common.model
 
-import community.flock.eco.workday.application.assignment.model.Assignment
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
 import community.flock.eco.workday.application.common.util.DateUtils
 import community.flock.eco.workday.application.common.util.DateUtils.countWorkDaysInMonth
 import community.flock.eco.workday.application.common.util.DateUtils.filterInPeriod

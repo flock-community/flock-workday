@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.aggregation.service
 
-import community.flock.eco.workday.application.assignment.model.Assignment
-import community.flock.eco.workday.application.assignment.service.AssignmentService
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
+import community.flock.eco.workday.application.assignment.service.AssignmentEntityFinder
 import community.flock.eco.workday.application.contract.model.Contract
 import community.flock.eco.workday.application.contract.service.ContractService
 import community.flock.eco.workday.application.event.model.EventDay
@@ -27,7 +27,7 @@ data class Data(
 
 @Service
 class DataService(
-    private val assignmentService: AssignmentService,
+    private val assignmentEntityFinder: AssignmentEntityFinder,
     private val contractService: ContractService,
     private val leaveDayService: LeaveDayService,
     private val sickDayService: SickDayService,
@@ -42,7 +42,7 @@ class DataService(
         leaveDay = leaveDayService.findAllActive(from, to),
         workDay = workDayService.findAllActive(from, to),
         eventDay = eventDayService.findAllActive(from, to),
-        assignment = assignmentService.findAllActive(from, to),
+        assignment = assignmentEntityFinder.findAllActive(from, to),
         contract = contractService.findAllActive(from, to),
     )
 
@@ -55,7 +55,7 @@ class DataService(
         leaveDay = leaveDayService.findAllActiveByPerson(from, to, personId),
         workDay = workDayService.findAllActiveByPerson(from, to, personId),
         eventDay = eventDayService.findAllActiveByPerson(from, to, personId),
-        assignment = assignmentService.findAllActiveByPerson(from, to, personId),
+        assignment = assignmentEntityFinder.findAllActiveByPerson(from, to, personId),
         contract = contractService.findAllActiveByPerson(from, to, personId),
     )
 }

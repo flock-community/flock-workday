@@ -1,6 +1,6 @@
-package community.flock.eco.workday.application.assignment.repository
+package community.flock.eco.workday.application.assignment.adapters.outbound.database
 
-import community.flock.eco.workday.application.assignment.model.Assignment
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository

@@ -5,15 +5,14 @@ import community.flock.eco.workday.helpers.DataHelper
 import jakarta.transaction.Transactional
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.data.domain.Pageable
 import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @Transactional
-class AssignmentServiceTest(
-    @Autowired val assignmentService: AssignmentService,
+class AssignmentEntityFinderTest(
+    @Autowired val assignmentEntityFinder: AssignmentEntityFinder,
     @Autowired val dataHelper: DataHelper,
 ) : WorkdayIntegrationTest() {
     @Test
@@ -23,7 +22,7 @@ class AssignmentServiceTest(
 
         val data = dataHelper.createAssignmentData()
 
-        val res = assignmentService.findAllActive(from, to)
+        val res = assignmentEntityFinder.findAllActive(from, to)
 
         assertEquals(6, res.size)
         assertTrue(res.contains(data["in1"]))
@@ -35,25 +34,5 @@ class AssignmentServiceTest(
         assertFalse(res.contains(data["out1"]))
         assertFalse(res.contains(data["out2"]))
         assertFalse(res.contains(data["out3"]))
-    }
-
-    @Test
-    fun `when passing a date, find assigments with to date after`() {
-        val to = LocalDate.of(2021, 12, 31)
-
-        val data = dataHelper.createAssignmentData()
-
-        val res = assignmentService.findAllByToAfterOrToNull(to, Pageable.ofSize(10))
-
-        assertEquals(5, res.content.size)
-        assertTrue(res.contains(data["in3"]))
-        assertTrue(res.contains(data["in4"]))
-        assertTrue(res.contains(data["in5"]))
-        assertTrue(res.contains(data["in6"]))
-        assertTrue(res.contains(data["out3"]))
-        assertFalse(res.contains(data["in1"]))
-        assertFalse(res.contains(data["in2"]))
-        assertFalse(res.contains(data["out1"]))
-        assertFalse(res.contains(data["out2"]))
     }
 }

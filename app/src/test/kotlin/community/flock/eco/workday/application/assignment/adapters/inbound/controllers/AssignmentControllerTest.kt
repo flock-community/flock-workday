@@ -1,9 +1,9 @@
-package community.flock.eco.workday.application.assignment.controller
+package community.flock.eco.workday.application.assignment.adapters.inbound.controllers
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.assignment.authority.AssignmentAuthority
-import community.flock.eco.workday.application.assignment.form.AssignmentForm
+import community.flock.eco.workday.application.assignment.domain.model.AssignmentForm
 import community.flock.eco.workday.application.user.mapper.toDomain
 import community.flock.eco.workday.helpers.CreateHelper
 import org.junit.jupiter.api.Test

@@ -1,8 +1,9 @@
 package community.flock.eco.workday.helpers
 
-import community.flock.eco.workday.application.assignment.form.AssignmentForm
-import community.flock.eco.workday.application.assignment.model.Assignment
-import community.flock.eco.workday.application.assignment.service.AssignmentService
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.AssignmentRepository
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
+import community.flock.eco.workday.application.assignment.domain.model.AssignmentForm
+import community.flock.eco.workday.application.assignment.domain.services.AssignmentService
 import community.flock.eco.workday.application.client.domain.model.Client
 import community.flock.eco.workday.application.client.domain.model.ClientForm
 import community.flock.eco.workday.application.client.domain.services.ClientService
@@ -48,6 +49,7 @@ import java.util.UUID
 @Component
 class CreateHelper(
     private val assignmentService: AssignmentService,
+    private val assignmentRepository: AssignmentRepository,
     private val contractService: ContractService,
     private val clientService: ClientService,
     private val personService: PersonService,
@@ -174,8 +176,9 @@ class CreateHelper(
         from = from,
         to = to,
     ).run {
-        assignmentService.create(this)
-    } ?: error("Cannot create assignment")
+        // Slices without an isolated domain still build on the assignment's JPA entity.
+        assignmentRepository.findByCode(assignmentService.create(this).code).orElseThrow()
+    }
 
     fun createContractInternal(
         person: Person,

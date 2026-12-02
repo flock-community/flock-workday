@@ -1,36 +1,31 @@
-package community.flock.eco.workday.application.assignment.controller
+package community.flock.eco.workday.application.assignment.adapters.inbound.controllers
 
 import community.flock.eco.workday.api.endpoint.DeleteAssignment
 import community.flock.eco.workday.api.endpoint.GetAssignmentAll
 import community.flock.eco.workday.api.endpoint.GetAssignmentByCode
 import community.flock.eco.workday.api.endpoint.PostAssignment
 import community.flock.eco.workday.api.endpoint.PutAssignment
+import community.flock.eco.workday.application.assignment.adapters.inbound.mappers.consume
+import community.flock.eco.workday.application.assignment.adapters.inbound.mappers.produce
 import community.flock.eco.workday.application.assignment.authority.AssignmentAuthority
-import community.flock.eco.workday.application.assignment.form.AssignmentForm
-import community.flock.eco.workday.application.assignment.model.Assignment
-import community.flock.eco.workday.application.assignment.service.AssignmentService
+import community.flock.eco.workday.application.assignment.domain.model.Assignment
+import community.flock.eco.workday.application.assignment.domain.model.AssignmentPaging
+import community.flock.eco.workday.application.assignment.domain.services.AssignmentService
+import community.flock.eco.workday.application.common.domain.Direction
+import community.flock.eco.workday.application.common.domain.Sort
 import community.flock.eco.workday.application.common.mapper.parseSort
 import community.flock.eco.workday.application.user.model.User
 import community.flock.eco.workday.application.user.service.UserService
 import community.flock.eco.workday.application.workday.service.WorkDayService
-import org.springframework.data.domain.PageRequest
-import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ResponseStatusException
-import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
 import community.flock.eco.workday.api.model.Assignment as AssignmentApi
-import community.flock.eco.workday.api.model.AssignmentForm as AssignmentFormApi
-import community.flock.eco.workday.api.model.Client as ClientApi
-import community.flock.eco.workday.api.model.Person as PersonApi
-import community.flock.eco.workday.api.model.Project as ProjectApi
-import community.flock.eco.workday.application.client.adapters.outbound.database.model.Client as ClientInternal
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person as PersonInternal
-import community.flock.eco.workday.application.project.adapters.outbound.database.model.Project as ProjectInternal
+import org.springframework.data.domain.Sort as SpringSort
 
 @RestController
 class AssignmentController(
@@ -46,7 +41,7 @@ class AssignmentController(
     override suspend fun getAssignmentAll(request: GetAssignmentAll.Request): GetAssignmentAll.Response<*> {
         val user = requireAuthority(AssignmentAuthority.READ)
         val q = request.queries
-        val pageable = q.toPageable()
+        val paging = q.toPaging()
 
         val to = q.to?.let(LocalDate::parse)
         val personId = q.personId?.let(UUID::fromString)
@@ -54,10 +49,10 @@ class AssignmentController(
 
         val page =
             when {
-                to != null -> assignmentService.findAllByToAfterOrToNull(to, pageable)
-                isAdmin && personId != null -> assignmentService.findAllByPersonUuid(personId, pageable)
-                isAdmin && q.projectCode != null -> assignmentService.findByProjectCode(q.projectCode, pageable)
-                else -> assignmentService.findAllByPersonUserCode(user.code, pageable)
+                to != null -> assignmentService.findAllByToAfterOrToNull(to, paging)
+                isAdmin && personId != null -> assignmentService.findAllByPersonUuid(personId, paging)
+                isAdmin && q.projectCode != null -> assignmentService.findByProjectCode(q.projectCode, paging)
+                else -> assignmentService.findAllByPersonUserCode(user.code, paging)
             }
 
         return GetAssignmentAll.Response200(
@@ -84,11 +79,9 @@ class AssignmentController(
     override suspend fun postAssignment(request: PostAssignment.Request): PostAssignment.Response<*> {
         val user = requireAuthority(AssignmentAuthority.WRITE)
         val isAdmin = user.hasAuthority(AssignmentAuthority.ADMIN)
-        val form = request.body.internalize()
+        val form = request.body.consume()
         val personId = if (isAdmin) form.personId else UUID.fromString(user.code)
-        val created =
-            assignmentService.create(form.copy(personId = personId))
-                ?: throw ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not create assignment")
+        val created = assignmentService.create(form.copy(personId = personId))
         return PostAssignment.Response200(created.externalize(includeHours = false))
     }
 
@@ -96,7 +89,7 @@ class AssignmentController(
     override suspend fun putAssignment(request: PutAssignment.Request): PutAssignment.Response<*> {
         requireAuthority(AssignmentAuthority.WRITE)
         val updated =
-            assignmentService.update(request.path.code, request.body.internalize())
+            assignmentService.update(request.path.code, request.body.consume())
                 ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Assignment not found")
         return PutAssignment.Response200(updated.externalize(includeHours = false))
     }
@@ -123,76 +116,23 @@ class AssignmentController(
 
     private fun Assignment.applyHourlyRate(isAdmin: Boolean): Assignment = if (isAdmin) this else copy(hourlyRate = 0.0)
 
-    private fun Assignment.externalize(includeHours: Boolean): AssignmentApi {
-        val (totalHours, totalCosts) =
-            if (includeHours) {
-                val hours = workDayService.getTotalHoursByAssignment(this)
-                hours to (BigDecimal(hours) * BigDecimal(hourlyRate)).toDouble()
-            } else {
-                null to null
-            }
-        return AssignmentApi(
-            id = id,
-            code = code,
-            role = role,
-            from = from.toString(),
-            to = to?.toString(),
-            hourlyRate = hourlyRate,
-            hoursPerWeek = hoursPerWeek,
-            totalHours = totalHours,
-            totalCosts = totalCosts,
-            client = client.externalize(),
-            person = person.externalize(),
-            project = project?.externalize(),
-        )
-    }
-
-    private fun ClientInternal.externalize() = ClientApi(id = id, code = code, name = name)
-
-    private fun ProjectInternal.externalize() = ProjectApi(id = id, code = code, name = name)
-
-    private fun PersonInternal.externalize() =
-        PersonApi(
-            id = id,
-            uuid = uuid.toString(),
-            firstname = firstname,
-            lastname = lastname,
-            email = email,
-            position = position,
-            number = number,
-            birthdate = birthdate?.toString(),
-            joinDate = joinDate?.toString(),
-            active = active,
-            lastActiveAt = lastActiveAt?.toString(),
-            reminders = reminders,
-            receiveEmail = receiveEmail,
-            shoeSize = shoeSize,
-            shirtSize = shirtSize,
-            googleDriveId = googleDriveId,
-            address = null,
-            user = null,
-            fullName = "$firstname $lastname",
-            photo = null,
-        )
-
-    private fun AssignmentFormApi.internalize() =
-        AssignmentForm(
-            personId = personId?.let(UUID::fromString) ?: error("personId is required"),
-            clientCode = clientCode ?: error("clientCode is required"),
-            projectCode = projectCode,
-            hourlyRate = hourlyRate ?: 0.0,
-            hoursPerWeek = hoursPerWeek ?: 0,
-            role = role,
-            from = from?.let(LocalDate::parse) ?: error("from is required"),
-            to = to?.let(LocalDate::parse),
-        )
+    private fun Assignment.externalize(includeHours: Boolean): AssignmentApi =
+        produce(totalHours = if (includeHours) workDayService.getTotalHoursByAssignmentId(internalId) else null)
 
     // Without paging parameters the caller wants every assignment (e.g. the assignment selector),
     // so don't silently cut the list off at a default page size.
-    private fun GetAssignmentAll.Queries.toPageable(): Pageable =
+    private fun GetAssignmentAll.Queries.toPaging(): AssignmentPaging =
         if (page == null && size == null) {
-            Pageable.unpaged(parseSort(sort))
+            AssignmentPaging.Unpaged(parseSort(sort).toDomain())
         } else {
-            PageRequest.of(page ?: 0, size ?: 20, parseSort(sort))
+            AssignmentPaging.Paged(page ?: 0, size ?: 20, parseSort(sort).toDomain())
+        }
+
+    private fun SpringSort.toDomain(): List<Sort> =
+        toList().map {
+            Sort(
+                property = it.property,
+                direction = if (it.isAscending) Direction.ASC else Direction.DESC,
+            )
         }
 }

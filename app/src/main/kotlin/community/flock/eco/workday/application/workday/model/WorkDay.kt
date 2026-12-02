@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.workday.model
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo
-import community.flock.eco.workday.application.assignment.model.Assignment
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
 import community.flock.eco.workday.application.common.domain.Approve
 import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.common.event.EventEntityListeners

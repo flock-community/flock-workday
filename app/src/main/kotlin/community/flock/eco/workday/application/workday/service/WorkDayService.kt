@@ -2,8 +2,8 @@ package community.flock.eco.workday.application.workday.service
 
 import com.google.cloud.storage.Storage
 import com.google.cloud.storage.StorageOptions
-import community.flock.eco.workday.application.assignment.model.Assignment
-import community.flock.eco.workday.application.assignment.service.AssignmentService
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
+import community.flock.eco.workday.application.assignment.service.AssignmentEntityFinder
 import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.common.util.toNullable
 import community.flock.eco.workday.application.email.service.WorkdayEmailService
@@ -24,7 +24,7 @@ import java.util.UUID
 @Service
 class WorkDayService(
     private val workDayRepository: WorkDayRepository,
-    private val assignmentService: AssignmentService,
+    private val assignmentEntityFinder: AssignmentEntityFinder,
     private val entityManager: EntityManager,
     private val emailService: WorkdayEmailService,
     @Value("\${flock.eco.workday.bucket.documents}") val bucketName: String,
@@ -120,7 +120,9 @@ class WorkDayService(
     @Transactional
     fun deleteByCode(code: String) = workDayRepository.deleteByCode(code)
 
-    fun getTotalHoursByAssignment(assignment: Assignment) = workDayRepository.getTotalHoursByAssignment(assignment)
+    /** The hours worked on the assignment with id [assignmentId], over all its work days. */
+    fun getTotalHoursByAssignmentId(assignmentId: Long): Int =
+        workDayRepository.getTotalHoursByAssignment(entityManager.getReference(Assignment::class.java, assignmentId))
 
     private fun WorkDayForm.validate() =
         apply {
@@ -143,7 +145,7 @@ class WorkDayService(
 
     private fun WorkDayForm.consume(it: WorkDay? = null): WorkDay {
         val assignment =
-            assignmentService
+            assignmentEntityFinder
                 .findByCode(this.assignmentCode)
                 ?: error("Cannot find assignment: ${this.assignmentCode}")
 

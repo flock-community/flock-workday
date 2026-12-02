@@ -36,7 +36,7 @@ byterails {
 
     // Features that are not in the layout yet: anything goes, except in their domain package.
     listOf(
-        "aggregation", "assignment", "budget", "calendar", "common", "contract", "cv", "document",
+        "aggregation", "budget", "calendar", "common", "contract", "cv", "document",
         "email", "event", "google", "leaveday", "sickday", "todo", "user", "workday",
     ).forEach { pkg("application.$it", unrestricted) }
     listOf("application.common.domain", "application.user.domain").forEach {
@@ -80,16 +80,22 @@ byterails {
         pkg("adapters.outbound.database.model") { allow("com.fasterxml.jackson.annotation") }
         pkg("adapters.outbound.mail") { allow("org.json") }
 
-        // The shared kernel: paging and approval types, and the people and users other domains refer to
+        // The shared kernel: paging and approval types, and the people, users, clients and projects
+        // other domains refer to
         listOf("domain.model", "domain.ports", "domain.services").forEach {
             pkg(it) {
+                allow("$features.client.domain.model")
                 allow("$features.common.domain")
                 allow("$features.person.domain.model")
+                allow("$features.project.domain.model")
                 allow("$features.user.domain")
             }
         }
+        // A domain service looks these up through the port of the slice that owns them
         pkg("domain.services") {
+            allow("$features.client.domain.ports")
             allow("$features.person.domain.ports")
+            allow("$features.project.domain.ports")
         }
     }
 }

@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.workday.repository
 
-import community.flock.eco.workday.application.assignment.model.Assignment
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
 import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.workday.model.WorkDay
 import org.springframework.data.domain.Page

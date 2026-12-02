@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.workday.service
 
-import community.flock.eco.workday.application.assignment.model.Assignment
-import community.flock.eco.workday.application.assignment.model.anAssignment
-import community.flock.eco.workday.application.assignment.service.AssignmentService
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.anAssignment
+import community.flock.eco.workday.application.assignment.service.AssignmentEntityFinder
 import community.flock.eco.workday.application.email.service.WorkdayEmailService
 import community.flock.eco.workday.application.workday.form.aWorkDayForm
 import community.flock.eco.workday.application.workday.model.WorkDay
@@ -22,14 +22,14 @@ private const val BUCKET_NAME = "some-bucket-name"
 
 class WorkDayServiceTest {
     private val workDayRepository: WorkDayRepository = mockk()
-    private val assignmentService: AssignmentService = mockk()
+    private val assignmentEntityFinder: AssignmentEntityFinder = mockk()
     private val emailService: WorkdayEmailService = mockk()
     private val entityManager: EntityManager = mockk()
 
     private val service =
         WorkDayService(
             workDayRepository,
-            assignmentService,
+            assignmentEntityFinder,
             entityManager,
             emailService,
             BUCKET_NAME,
@@ -45,7 +45,7 @@ class WorkDayServiceTest {
         @BeforeEach
         fun beforeEach() {
             every { workDayRepository.findByCode(workDayCode) } returns Optional.of(workDay)
-            every { assignmentService.findByCode(form.assignmentCode) } returns assignment
+            every { assignmentEntityFinder.findByCode(form.assignmentCode) } returns assignment
             every { workDayRepository.save(workDay) } returns workDay
             every { emailService.sendUpdate(workDay) } returns Unit
         }

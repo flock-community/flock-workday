@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.mocks
 
-import community.flock.eco.workday.application.assignment.model.Assignment
-import community.flock.eco.workday.application.assignment.repository.AssignmentRepository
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.AssignmentRepository
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
 import java.time.LocalDate

@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.aggregation.service
 
 import community.flock.eco.workday.WorkdayIntegrationTest
-import community.flock.eco.workday.application.assignment.model.Assignment
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
 import community.flock.eco.workday.application.budget.model.BudgetCategory
 import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.common.model.Period

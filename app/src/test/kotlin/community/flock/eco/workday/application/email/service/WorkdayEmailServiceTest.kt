@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.email.service
 
-import community.flock.eco.workday.application.assignment.model.anAssignment
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.anAssignment
 import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
 import community.flock.eco.workday.application.workday.model.WorkDay

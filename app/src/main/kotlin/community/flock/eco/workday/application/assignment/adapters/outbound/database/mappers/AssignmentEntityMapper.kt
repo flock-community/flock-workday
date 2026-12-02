@@ -1,0 +1,32 @@
+package community.flock.eco.workday.application.assignment.adapters.outbound.database.mappers
+
+import community.flock.eco.workday.application.assignment.domain.model.Assignment
+import community.flock.eco.workday.application.client.adapters.outbound.database.mappers.toDomain
+import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
+import community.flock.eco.workday.application.project.adapters.outbound.database.mappers.toDomain
+import community.flock.kmapper.mapper
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment as AssignmentEntity
+import community.flock.eco.workday.application.client.adapters.outbound.database.model.Client as ClientEntity
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person as PersonEntity
+import community.flock.eco.workday.application.project.adapters.outbound.database.model.Project as ProjectEntity
+
+fun AssignmentEntity.toDomain(): Assignment =
+    mapper {
+        internalId = it.id
+        client = it.client.toDomain()
+        person = it.person.toDomain()
+        project = it.project?.toDomain()
+    }
+
+/** The entity to save for [this] assignment; [client], [person] and [project] are the entities it refers to. */
+fun Assignment.toEntity(
+    client: ClientEntity,
+    person: PersonEntity,
+    project: ProjectEntity?,
+): AssignmentEntity =
+    mapper {
+        id = it.internalId
+        this.client = client
+        this.person = person
+        this.project = project
+    }

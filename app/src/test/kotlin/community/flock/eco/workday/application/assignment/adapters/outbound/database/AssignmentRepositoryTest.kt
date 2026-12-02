@@ -1,7 +1,7 @@
-package community.flock.eco.workday.application.assignment.repository
+package community.flock.eco.workday.application.assignment.adapters.outbound.database
 
 import community.flock.eco.workday.WorkdayIntegrationTest
-import community.flock.eco.workday.application.assignment.model.Assignment
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
 import community.flock.eco.workday.application.client.adapters.outbound.database.ClientRepository
 import community.flock.eco.workday.application.client.adapters.outbound.database.model.Client
 import community.flock.eco.workday.application.person.adapters.outbound.database.PersonRepository

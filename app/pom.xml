@@ -231,6 +231,7 @@
                     <basePackage>community.flock.eco.workday</basePackage>
                     <!-- The slices that follow the hexagonalSpring layout; the other features are declared in byterails.kts -->
                     <slices>
+                        <slice>application.assignment</slice>
                         <slice>application.client</slice>
                         <slice>application.expense</slice>
                         <slice>application.laptop</slice>

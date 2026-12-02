@@ -15,7 +15,7 @@ import community.flock.eco.workday.application.aggregation.model.AggregationPers
 import community.flock.eco.workday.application.aggregation.model.AggregationPersonClientRevenueOverview
 import community.flock.eco.workday.application.aggregation.model.PersonHackdayDetails
 import community.flock.eco.workday.application.aggregation.model.PersonHolidayDetails
-import community.flock.eco.workday.application.assignment.model.Assignment
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
 import community.flock.eco.workday.application.budget.model.BudgetCategory
 import community.flock.eco.workday.application.client.adapters.outbound.database.ClientRepository
 import community.flock.eco.workday.application.common.domain.Status

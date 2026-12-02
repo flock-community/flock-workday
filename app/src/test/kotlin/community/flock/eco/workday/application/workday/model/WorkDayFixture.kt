@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.workday.model
 
-import community.flock.eco.workday.application.assignment.model.Assignment
-import community.flock.eco.workday.application.assignment.model.anAssignment
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.anAssignment
 import community.flock.eco.workday.application.common.domain.Status
 import java.time.LocalDate
 
