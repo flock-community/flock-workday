@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.user.domain.ports
 
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.user.domain.model.UserGroup
 
 interface UserGroupPersistencePort {

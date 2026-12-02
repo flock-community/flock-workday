@@ -2,7 +2,7 @@ package community.flock.eco.workday.application.todo.adapters.inbound.controller
 
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.common.authority.Authority
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.expense.authority.ExpenseAuthority
 import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.services.CostExpenseService

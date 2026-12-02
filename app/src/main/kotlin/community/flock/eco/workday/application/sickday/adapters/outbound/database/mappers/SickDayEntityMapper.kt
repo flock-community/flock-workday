@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.sickday.adapters.outbound.database.mappers
 
-import community.flock.eco.workday.application.common.domain.Status
-import community.flock.eco.workday.application.common.mapper.toDomain
-import community.flock.eco.workday.application.common.mapper.toEntity
+import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomain
+import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
+import community.flock.eco.workday.application.common.domain.model.Status
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.sickday.domain.model.SickDay
 import java.time.LocalDate

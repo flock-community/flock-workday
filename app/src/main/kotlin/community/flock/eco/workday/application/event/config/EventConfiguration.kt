@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.event.config
 
-import community.flock.eco.workday.application.common.domain.ApplicationEventPublisher
+import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
 import community.flock.eco.workday.application.contract.adapters.outbound.database.ContractPersistenceAdapter
 import community.flock.eco.workday.application.event.adapters.outbound.database.EventPersistenceAdapter
 import community.flock.eco.workday.application.event.adapters.outbound.database.EventRatingPersistenceAdapter
@@ -20,7 +20,7 @@ class EventConfiguration {
     fun eventService(
         eventPersistenceAdapter: EventPersistenceAdapter,
         personPersistenceAdapter: PersonPersistenceAdapter,
-        applicationEventPublisher: ApplicationEventPublisher,
+        applicationEventPublisher: ApplicationEventPublisherPort,
     ) = EventService(
         eventRepository = eventPersistenceAdapter,
         personRepository = personPersistenceAdapter,

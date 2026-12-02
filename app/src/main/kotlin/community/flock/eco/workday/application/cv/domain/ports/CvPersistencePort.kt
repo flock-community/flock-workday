@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.cv.domain.ports
 
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.cv.domain.model.Cv
 import community.flock.eco.workday.application.cv.domain.model.CvClientExperience
 import community.flock.eco.workday.application.cv.domain.model.CvLanguage

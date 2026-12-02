@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.project.domain.services
 
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.project.domain.model.Project
 import community.flock.eco.workday.application.project.domain.model.ProjectForm
 import community.flock.eco.workday.application.project.domain.ports.ProjectPersistencePort

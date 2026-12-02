@@ -13,10 +13,10 @@ import community.flock.eco.workday.api.endpoint.PostCvRevisionRestore
 import community.flock.eco.workday.api.endpoint.PostCvSync
 import community.flock.eco.workday.api.endpoint.PutCv
 import community.flock.eco.workday.api.model.Error
-import community.flock.eco.workday.application.common.domain.Pageable
-import community.flock.eco.workday.application.common.mapper.parseSort
-import community.flock.eco.workday.application.common.mapper.toDomain
-import community.flock.eco.workday.application.common.util.isAssociatedWith
+import community.flock.eco.workday.application.common.adapters.inbound.controllers.isAssociatedWith
+import community.flock.eco.workday.application.common.adapters.inbound.mappers.parseSort
+import community.flock.eco.workday.application.common.adapters.inbound.mappers.toDomain
+import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.cv.adapters.inbound.mappers.consume
 import community.flock.eco.workday.application.cv.adapters.inbound.mappers.produce
 import community.flock.eco.workday.application.cv.adapters.inbound.mappers.validated

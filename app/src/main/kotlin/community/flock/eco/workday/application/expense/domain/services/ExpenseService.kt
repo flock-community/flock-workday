@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.expense.domain.services
 
-import community.flock.eco.workday.application.common.domain.ApplicationEventPublisher
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
+import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
 import community.flock.eco.workday.application.expense.domain.model.DeleteExpenseEvent
 import community.flock.eco.workday.application.expense.domain.model.Expense
 import community.flock.eco.workday.application.expense.domain.ports.ExpensePersistencePort
@@ -10,7 +10,7 @@ import java.util.UUID
 
 class ExpenseService(
     private val expenseRepository: ExpensePersistencePort,
-    private val applicationEventPublisher: ApplicationEventPublisher,
+    private val applicationEventPublisher: ApplicationEventPublisherPort,
 ) {
     fun findAll(pageable: Pageable): Page<Expense<*>> =
         expenseRepository

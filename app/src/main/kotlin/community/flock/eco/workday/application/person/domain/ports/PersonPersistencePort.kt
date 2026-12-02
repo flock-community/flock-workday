@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.person.domain.ports
 
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.person.domain.model.Person
 import community.flock.eco.workday.application.person.domain.model.PersonName
 import community.flock.eco.workday.application.person.domain.model.PersonPhoto

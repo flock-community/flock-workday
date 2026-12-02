@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.sickday.config
 
-import community.flock.eco.workday.application.common.domain.ApplicationEventPublisher
+import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
 import community.flock.eco.workday.application.person.adapters.outbound.database.PersonPersistenceAdapter
 import community.flock.eco.workday.application.sickday.adapters.outbound.database.SickDayPersistenceAdapter
 import community.flock.eco.workday.application.sickday.adapters.outbound.mail.SickDayMailService
@@ -15,7 +15,7 @@ class SickDayConfiguration {
         sickDayPersistenceAdapter: SickDayPersistenceAdapter,
         personPersistenceAdapter: PersonPersistenceAdapter,
         sickDayMailService: SickDayMailService,
-        applicationEventPublisher: ApplicationEventPublisher,
+        applicationEventPublisher: ApplicationEventPublisherPort,
     ) = SickDayService(
         sickDayRepository = sickDayPersistenceAdapter,
         personRepository = personPersistenceAdapter,

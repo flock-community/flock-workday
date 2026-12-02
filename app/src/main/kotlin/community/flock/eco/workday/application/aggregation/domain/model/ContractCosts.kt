@@ -1,9 +1,9 @@
 package community.flock.eco.workday.application.aggregation.domain.model
 
 import community.flock.eco.workday.application.assignment.domain.model.Assignment
-import community.flock.eco.workday.application.common.domain.countWorkDaysInMonth
-import community.flock.eco.workday.application.common.domain.dateRange
-import community.flock.eco.workday.application.common.domain.isWorkingDay
+import community.flock.eco.workday.application.common.domain.model.countWorkDaysInMonth
+import community.flock.eco.workday.application.common.domain.model.dateRange
+import community.flock.eco.workday.application.common.domain.model.isWorkingDay
 import community.flock.eco.workday.application.contract.domain.model.Contract
 import community.flock.eco.workday.application.contract.domain.model.ContractPeriod
 import community.flock.eco.workday.application.contract.domain.model.ExternalContract

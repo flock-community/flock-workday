@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.person.domain.services
 
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
-import community.flock.eco.workday.application.common.domain.isWorkingDay
-import community.flock.eco.workday.application.common.domain.workingDayHoursPerDayInPeriod
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.isWorkingDay
+import community.flock.eco.workday.application.common.domain.model.workingDayHoursPerDayInPeriod
 import community.flock.eco.workday.application.contract.domain.model.Contract
 import community.flock.eco.workday.application.contract.domain.model.ExternalContract
 import community.flock.eco.workday.application.contract.domain.model.InternalContract

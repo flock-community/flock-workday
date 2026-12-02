@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.leaveday.domain.model
 
-import community.flock.eco.workday.application.common.domain.Event
+import community.flock.eco.workday.application.common.domain.model.Event
 
 sealed interface LeaveDayEvent : Event {
     val leaveDay: LeaveDay

@@ -5,11 +5,11 @@ import community.flock.eco.workday.application.assignment.adapters.outbound.data
 import community.flock.eco.workday.application.assignment.domain.model.Assignment
 import community.flock.eco.workday.application.assignment.domain.model.AssignmentPaging
 import community.flock.eco.workday.application.assignment.domain.ports.AssignmentPersistencePort
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Sort
-import community.flock.eco.workday.application.common.mapper.toDomainPage
-import community.flock.eco.workday.application.common.mapper.toEntity
-import community.flock.eco.workday.application.common.util.toNullable
+import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPage
+import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
+import community.flock.eco.workday.application.common.adapters.outbound.database.toNullable
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Sort
 import jakarta.persistence.EntityManager
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable

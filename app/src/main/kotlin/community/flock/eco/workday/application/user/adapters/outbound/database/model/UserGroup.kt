@@ -3,8 +3,8 @@ package community.flock.eco.workday.application.user.adapters.outbound.database.
 import com.fasterxml.jackson.annotation.JsonIdentityInfo
 import com.fasterxml.jackson.annotation.JsonIdentityReference
 import com.fasterxml.jackson.annotation.ObjectIdGenerators
-import community.flock.eco.workday.application.common.event.EventEntityListeners
-import community.flock.eco.workday.application.common.model.AbstractIdEntity
+import community.flock.eco.workday.application.common.adapters.outbound.database.EventEntityListeners
+import community.flock.eco.workday.application.common.adapters.outbound.database.model.AbstractIdEntity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners

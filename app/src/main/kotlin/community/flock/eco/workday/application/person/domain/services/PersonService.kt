@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.person.domain.services
 
-import community.flock.eco.workday.application.common.domain.ImageContentType
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.ImageContentType
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.person.domain.model.Person
 import community.flock.eco.workday.application.person.domain.model.PersonEvent
 import community.flock.eco.workday.application.person.domain.model.PersonForm

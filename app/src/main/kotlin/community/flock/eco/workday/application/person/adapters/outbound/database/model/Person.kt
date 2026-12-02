@@ -3,7 +3,7 @@ package community.flock.eco.workday.application.person.adapters.outbound.databas
 import com.fasterxml.jackson.annotation.JsonIdentityInfo
 import com.fasterxml.jackson.annotation.JsonIdentityReference
 import com.fasterxml.jackson.annotation.ObjectIdGenerators
-import community.flock.eco.workday.application.common.model.AbstractIdEntity
+import community.flock.eco.workday.application.common.adapters.outbound.database.model.AbstractIdEntity
 import community.flock.eco.workday.application.user.adapters.outbound.database.model.User
 import jakarta.persistence.Column
 import jakarta.persistence.Embedded

@@ -1,9 +1,9 @@
 package community.flock.eco.workday.application.leaveday.domain.services
 
-import community.flock.eco.workday.application.common.domain.ApplicationEventPublisher
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
+import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
 import community.flock.eco.workday.application.leaveday.domain.model.CreateLeaveDayEvent
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayForm
@@ -22,7 +22,7 @@ class LeaveDayService(
     private val leaveDayRepository: LeaveDayPersistencePort,
     private val personRepository: PersonPersistencePort,
     private val leaveDayMailService: LeaveDayMailPort,
-    private val applicationEventPublisher: ApplicationEventPublisher,
+    private val applicationEventPublisher: ApplicationEventPublisherPort,
 ) {
     fun findByCode(code: String): LeaveDay? = leaveDayRepository.findByCode(code)
 

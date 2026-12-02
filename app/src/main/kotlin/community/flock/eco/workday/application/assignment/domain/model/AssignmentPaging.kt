@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.assignment.domain.model
 
-import community.flock.eco.workday.application.common.domain.Sort
+import community.flock.eco.workday.application.common.domain.model.Sort
 
 /** Which part of a sorted list of assignments to return. */
 sealed interface AssignmentPaging {

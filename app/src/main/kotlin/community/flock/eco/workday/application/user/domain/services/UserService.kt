@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.user.domain.services
 
-import community.flock.eco.workday.application.common.domain.ApplicationEventPublisher
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
+import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
 import community.flock.eco.workday.application.user.domain.model.User
 import community.flock.eco.workday.application.user.domain.model.UserCreateEvent
 import community.flock.eco.workday.application.user.domain.model.UserForm
@@ -11,7 +11,7 @@ import community.flock.eco.workday.application.user.domain.ports.UserPersistence
 
 class UserService(
     private val userRepository: UserPersistencePort,
-    private val applicationEventPublisher: ApplicationEventPublisher,
+    private val applicationEventPublisher: ApplicationEventPublisherPort,
 ) {
     fun findAll(): List<User> = userRepository.findAll()
 

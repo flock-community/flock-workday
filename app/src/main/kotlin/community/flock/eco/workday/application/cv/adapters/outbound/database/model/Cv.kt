@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.cv.adapters.outbound.database.model
 
-import community.flock.eco.workday.application.common.event.EventEntityListeners
-import community.flock.eco.workday.application.common.model.AbstractCodeEntity
+import community.flock.eco.workday.application.common.adapters.outbound.database.EventEntityListeners
+import community.flock.eco.workday.application.common.adapters.outbound.database.model.AbstractCodeEntity
 import community.flock.eco.workday.application.cv.domain.model.CvLanguage
 import community.flock.eco.workday.application.logo.adapters.outbound.database.model.Logo
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person

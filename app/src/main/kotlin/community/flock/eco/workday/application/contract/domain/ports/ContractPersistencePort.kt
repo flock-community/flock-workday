@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.contract.domain.ports
 
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.contract.domain.model.Contract
 import community.flock.eco.workday.application.contract.domain.model.ExternalContract
 import community.flock.eco.workday.application.contract.domain.model.InternalContract

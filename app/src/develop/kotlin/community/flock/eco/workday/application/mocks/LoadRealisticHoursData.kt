@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.mocks
 
-import community.flock.eco.workday.application.common.util.DateUtils.isWorkingDay
+import community.flock.eco.workday.application.common.domain.model.isWorkingDay
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayForm
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
 import community.flock.eco.workday.application.leaveday.domain.services.LeaveDayService

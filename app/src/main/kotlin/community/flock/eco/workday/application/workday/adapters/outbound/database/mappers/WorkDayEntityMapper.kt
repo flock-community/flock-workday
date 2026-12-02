@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.workday.adapters.outbound.database.mappers
 
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.mappers.toDomain
-import community.flock.eco.workday.application.common.mapper.toDomain
-import community.flock.eco.workday.application.common.mapper.toEntity
+import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomain
+import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import community.flock.eco.workday.application.workday.domain.model.WorkDaySheet
 import community.flock.kmapper.mapper

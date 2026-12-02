@@ -2,8 +2,8 @@ package community.flock.eco.workday.application.client.domain.ports
 
 import community.flock.eco.workday.application.client.domain.model.Client
 import community.flock.eco.workday.application.client.domain.model.ClientForm
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
 
 interface ClientPersistencePort {
     fun findAll(): List<Client>

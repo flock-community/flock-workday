@@ -1,8 +1,7 @@
 package community.flock.eco.workday.application.event.adapters.outbound.database.model
 
-import community.flock.eco.workday.application.common.event.EventEntityListeners
-import community.flock.eco.workday.application.common.model.AbstractCodeEntity
-import community.flock.eco.workday.application.common.model.Daily
+import community.flock.eco.workday.application.common.adapters.outbound.database.EventEntityListeners
+import community.flock.eco.workday.application.common.adapters.outbound.database.model.AbstractCodeEntity
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import jakarta.persistence.ElementCollection
 import jakarta.persistence.Entity
@@ -21,19 +20,18 @@ class Event(
     val description: String,
     id: Long = 0,
     code: String = UUID.randomUUID().toString(),
-    override val from: LocalDate = LocalDate.now(),
-    override val to: LocalDate = LocalDate.now(),
-    override val hours: Double,
+    val from: LocalDate = LocalDate.now(),
+    val to: LocalDate = LocalDate.now(),
+    val hours: Double,
     val costs: Double,
     @Enumerated(EnumType.STRING)
     val type: EventType,
     @ElementCollection(fetch = FetchType.EAGER)
-    override val days: MutableList<Double>? = null,
+    val days: MutableList<Double>? = null,
     @OneToMany(mappedBy = "event", fetch = FetchType.EAGER)
     @BatchSize(size = 50)
     val eventDays: MutableList<EventDay> = mutableListOf(),
-) : AbstractCodeEntity(id, code),
-    Daily {
+) : AbstractCodeEntity(id, code) {
     val persons: List<Person> get() = eventDays.map { it.person }.distinct()
 
     val budgetCategory: BudgetCategory?

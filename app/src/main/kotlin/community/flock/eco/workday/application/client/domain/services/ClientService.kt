@@ -3,8 +3,8 @@ package community.flock.eco.workday.application.client.domain.services
 import community.flock.eco.workday.application.client.domain.model.Client
 import community.flock.eco.workday.application.client.domain.model.ClientForm
 import community.flock.eco.workday.application.client.domain.ports.ClientPersistencePort
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
 
 class ClientService(
     private val clientRepository: ClientPersistencePort,

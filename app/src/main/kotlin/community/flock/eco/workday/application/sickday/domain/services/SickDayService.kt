@@ -1,9 +1,9 @@
 package community.flock.eco.workday.application.sickday.domain.services
 
-import community.flock.eco.workday.application.common.domain.ApplicationEventPublisher
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
+import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
 import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
 import community.flock.eco.workday.application.sickday.domain.model.CreateSickDayEvent
 import community.flock.eco.workday.application.sickday.domain.model.SickDay
@@ -22,7 +22,7 @@ class SickDayService(
     private val sickDayRepository: SickDayPersistencePort,
     private val personRepository: PersonPersistencePort,
     private val sickDayMailService: SickDayMailPort,
-    private val applicationEventPublisher: ApplicationEventPublisher,
+    private val applicationEventPublisher: ApplicationEventPublisherPort,
 ) {
     fun findAll(pageable: Pageable): Page<SickDay> = sickDayRepository.findAll(pageable)
 

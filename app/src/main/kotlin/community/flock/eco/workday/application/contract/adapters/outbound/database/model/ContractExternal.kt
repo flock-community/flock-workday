@@ -1,7 +1,6 @@
 package community.flock.eco.workday.application.contract.adapters.outbound.database.model
 
-import community.flock.eco.workday.application.common.event.EventEntityListeners
-import community.flock.eco.workday.application.common.model.Hourly
+import community.flock.eco.workday.application.common.adapters.outbound.database.EventEntityListeners
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
@@ -16,11 +15,10 @@ class ContractExternal(
     person: Person,
     from: LocalDate,
     to: LocalDate? = null,
-    override val hourlyRate: Double,
-    override val hoursPerWeek: Int,
+    val hourlyRate: Double,
+    val hoursPerWeek: Int,
     val billable: Boolean = true,
-) : Contract(id, code, from, to, person, ContractType.EXTERNAL),
-    Hourly {
+) : Contract(id, code, from, to, person, ContractType.EXTERNAL) {
     init {
         require(person != null) {
             "External contracts must have a person"

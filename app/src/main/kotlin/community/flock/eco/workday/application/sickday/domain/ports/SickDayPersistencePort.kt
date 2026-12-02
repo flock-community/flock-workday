@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.sickday.domain.ports
 
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.sickday.domain.model.SickDay
 import java.time.LocalDate
 import java.util.UUID

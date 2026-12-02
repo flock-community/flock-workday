@@ -11,9 +11,9 @@ import community.flock.eco.workday.api.endpoint.PutContractExternal
 import community.flock.eco.workday.api.endpoint.PutContractInternal
 import community.flock.eco.workday.api.endpoint.PutContractManagement
 import community.flock.eco.workday.api.endpoint.PutContractService
-import community.flock.eco.workday.application.common.domain.Pageable
-import community.flock.eco.workday.application.common.mapper.parseSort
-import community.flock.eco.workday.application.common.mapper.toDomain
+import community.flock.eco.workday.application.common.adapters.inbound.mappers.parseSort
+import community.flock.eco.workday.application.common.adapters.inbound.mappers.toDomain
+import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.contract.adapters.inbound.mappers.consume
 import community.flock.eco.workday.application.contract.adapters.inbound.mappers.produce
 import community.flock.eco.workday.application.contract.adapters.inbound.mappers.produceContract

@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.cv.domain.services
 
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.cv.domain.model.Cv
 import community.flock.eco.workday.application.cv.domain.model.CvAlreadyExistsException
 import community.flock.eco.workday.application.cv.domain.model.CvBaseHasCopiesException

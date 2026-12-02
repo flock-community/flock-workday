@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.expense.adapters.outbound.mail
 
-import community.flock.eco.workday.application.common.util.DateUtils.toHumanReadable
+import community.flock.eco.workday.application.common.adapters.outbound.mail.toHumanReadable
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
 import community.flock.eco.workday.application.email.domain.services.EmailService
 import community.flock.eco.workday.application.expense.domain.model.CostExpense

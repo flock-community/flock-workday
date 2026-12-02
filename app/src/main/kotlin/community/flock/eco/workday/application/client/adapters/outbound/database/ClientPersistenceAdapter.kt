@@ -5,11 +5,11 @@ import community.flock.eco.workday.application.client.adapters.outbound.database
 import community.flock.eco.workday.application.client.domain.model.Client
 import community.flock.eco.workday.application.client.domain.model.ClientForm
 import community.flock.eco.workday.application.client.domain.ports.ClientPersistencePort
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
-import community.flock.eco.workday.application.common.mapper.toDomainPage
-import community.flock.eco.workday.application.common.mapper.toEntity
-import community.flock.eco.workday.application.common.util.toNullable
+import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPage
+import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
+import community.flock.eco.workday.application.common.adapters.outbound.database.toNullable
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 

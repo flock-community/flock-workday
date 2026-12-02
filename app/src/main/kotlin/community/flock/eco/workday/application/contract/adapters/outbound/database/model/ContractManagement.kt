@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.contract.adapters.outbound.database.model
 
-import community.flock.eco.workday.application.common.event.EventEntityListeners
+import community.flock.eco.workday.application.common.adapters.outbound.database.EventEntityListeners
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners

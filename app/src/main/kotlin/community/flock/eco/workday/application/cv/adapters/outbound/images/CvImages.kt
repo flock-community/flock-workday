@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.cv.adapters.outbound.images
 
-import community.flock.eco.workday.application.common.domain.ImageContentType
+import community.flock.eco.workday.application.common.domain.model.ImageContentType
 import community.flock.eco.workday.application.cv.domain.model.CvImage
 import org.apache.batik.transcoder.SVGAbstractTranscoder
 import org.apache.batik.transcoder.TranscoderInput

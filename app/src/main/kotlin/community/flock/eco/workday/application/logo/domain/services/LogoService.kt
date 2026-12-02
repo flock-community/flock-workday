@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.logo.domain.services
 
-import community.flock.eco.workday.application.common.domain.ImageContentType
+import community.flock.eco.workday.application.common.domain.model.ImageContentType
 import community.flock.eco.workday.application.logo.domain.model.Logo
 import community.flock.eco.workday.application.logo.domain.model.LogoInvalidInputException
 import community.flock.eco.workday.application.logo.domain.model.LogoNameInUseException

@@ -5,7 +5,7 @@ import community.flock.eco.workday.api.endpoint.GetProjectAll
 import community.flock.eco.workday.api.endpoint.GetProjectByCode
 import community.flock.eco.workday.api.endpoint.PostProject
 import community.flock.eco.workday.api.endpoint.PutProject
-import community.flock.eco.workday.application.common.mapper.toDomain
+import community.flock.eco.workday.application.common.adapters.inbound.mappers.toDomain
 import community.flock.eco.workday.application.project.adapters.inbound.mappers.consume
 import community.flock.eco.workday.application.project.adapters.inbound.mappers.produce
 import community.flock.eco.workday.application.project.adapters.outbound.database.model.Project

@@ -9,8 +9,8 @@ import community.flock.eco.workday.api.endpoint.GetPersonPeriodicReviewsInternal
 import community.flock.eco.workday.api.endpoint.GetPersonSpecialDates
 import community.flock.eco.workday.api.endpoint.PostPerson
 import community.flock.eco.workday.api.endpoint.PutPerson
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.mapper.toDomain
+import community.flock.eco.workday.application.common.adapters.inbound.mappers.toDomain
+import community.flock.eco.workday.application.common.domain.model.Page
 import community.flock.eco.workday.application.event.domain.model.PeriodicReviewDue
 import community.flock.eco.workday.application.event.domain.services.PeriodicReviewService
 import community.flock.eco.workday.application.person.adapters.inbound.mappers.produce

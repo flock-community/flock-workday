@@ -4,9 +4,9 @@ import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.aggregation.domain.model.booking
 import community.flock.eco.workday.application.aggregation.domain.model.totalRevenueInPeriod
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
-import community.flock.eco.workday.application.common.domain.countWorkDaysInPeriod
-import community.flock.eco.workday.application.common.util.DateUtils.countWorkDaysInMonth
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.countWorkDaysInMonth
+import community.flock.eco.workday.application.common.domain.model.countWorkDaysInPeriod
 import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractType
 import community.flock.eco.workday.application.event.adapters.outbound.database.EventDayRepository
 import community.flock.eco.workday.application.event.adapters.outbound.database.EventRepository
@@ -297,7 +297,7 @@ class AggregationServiceTest(
     @Test
     fun `count days month`() {
         val data = LocalDate.of(2020, 1, 1)
-        val res = data.countWorkDaysInMonth()
+        val res = YearMonth.from(data).countWorkDaysInMonth()
         assertEquals(23, res)
     }
 

@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.leaveday.adapters.outbound.database
 
-import community.flock.eco.workday.application.common.domain.Status
+import community.flock.eco.workday.application.common.domain.model.Status
 import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDayType
 import org.springframework.data.domain.Page

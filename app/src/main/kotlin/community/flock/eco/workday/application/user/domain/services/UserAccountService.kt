@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.user.domain.services
 
-import community.flock.eco.workday.application.common.domain.ApplicationEventPublisher
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
+import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
 import community.flock.eco.workday.application.user.domain.model.GeneratedKey
 import community.flock.eco.workday.application.user.domain.model.User
 import community.flock.eco.workday.application.user.domain.model.UserAccounNewPasswordMatchesOldPasswordException
@@ -32,7 +32,7 @@ class UserAccountService(
     private val userRepository: UserPersistencePort,
     private val userAccountRepository: UserAccountPersistencePort,
     private val passwordHashPort: PasswordHashPort,
-    private val applicationEventPublisher: ApplicationEventPublisher,
+    private val applicationEventPublisher: ApplicationEventPublisherPort,
 ) {
     fun findAll(pageable: Pageable): Page<UserAccount> = userAccountRepository.findAll(pageable)
 

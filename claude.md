@@ -28,7 +28,7 @@ app/                    # The single Maven module
       adapters/outbound/# database/ (repository, persistence adapter, model/, mappers/), mail/
       config/           # <Feature>Configuration creates the domain service as a bean
       authority/        # Authority enum
-    common/             # Shared by several slices, with the same technical packages
+    common/             # Shared by several slices, in the same layout: the shared kernel in domain/, shared adapter helpers in adapters/
     config/             # Spring, security and wirespec configuration of the application
     migrations/         # Liquibase custom changes (class names are recorded by Liquibase, do not move)
 ```
@@ -44,7 +44,7 @@ app/                    # The single Maven module
 - The user-only test context is `community.flock.eco.workday.config.UserTestConfig`
 
 ### Hexagonal Layout per Slice
-`aggregation`, `assignment`, `budget`, `calendar`, `contract`, `cv`, `document`, `email`, `event`, `expense`, `google`, `leaveday`, `sickday`, `workday`, `person`, `client`, `project`, `laptop`, `logo`, `todo` and `user` follow the `hexagonalSpring` layout of [byterails](https://github.com/flock-community/byterails), which checks it on the compiled classes during the build. A slice that moves to an isolated domain moves to this layout:
+`aggregation`, `assignment`, `budget`, `calendar`, `common`, `contract`, `cv`, `document`, `email`, `event`, `expense`, `google`, `leaveday`, `sickday`, `workday`, `person`, `client`, `project`, `laptop`, `logo`, `todo` and `user` follow the `hexagonalSpring` layout of [byterails](https://github.com/flock-community/byterails), which checks it on the compiled classes during the build. A slice that moves to an isolated domain moves to this layout:
 
 - `<feature>/domain/model/`: the domain model (plain Kotlin), the form the service takes, domain exceptions and events
 - `<feature>/domain/ports/`: `<Feature>PersistencePort` and other ports; every class name ends with `Port`
@@ -56,13 +56,13 @@ app/                    # The single Maven module
 - A domain service that stores several things as one unit of work asks for the transaction through a port: `CvService` runs those methods in `CvTransactionPort.inTransaction`, and the persistence adapters join it
 - JSON in a column is written and read in the database adapter (`cv/adapters/outbound/database/mappers/CvSnapshotJson`); the domain holds the parsed type
 - `<feature>/config/<Feature>Configuration` creates the domain service as a bean; `<feature>/authority/` holds the authority enum
-- The three `domain` packages may only use the JDK, Kotlin, their own slice's domain and the shared kernel `byterails.kts` names: the domain of `common` and the domain model of `user`, `person`, `client`, `project`, `assignment`, `contract`, `event`, `expense`, `leaveday`, `logo`, `sickday` and `workday`
+- The three `domain` packages may only use the JDK, Kotlin, their own slice's domain and the shared kernel `byterails.kts` names: the domain model of `common` (and its `ApplicationEventPublisherPort` for a domain service) and the domain model of `user`, `person`, `client`, `project`, `assignment`, `contract`, `event`, `expense`, `leaveday`, `logo`, `sickday` and `workday`
 - Dependencies point inwards: a controller may not use `adapters/outbound` or a port, an outbound adapter may not use a domain service or `adapters/inbound`
 - byterails is a whitelist: a slice in the layout is listed in `<slices>` in `app/pom.xml`, every other feature and every extra kind of package in `byterails.kts`, or the build fails with `UNDECLARED`. A package the layout declares gets extra rules by declaring it again in `slice { }`
 - In `slice { }` a name that starts with `application` means the application layer of the slice, so other features are named in full there
 - A domain object carries the entity's numeric id as `internalId`; an adapter that needs another slice's entity takes a reference with `entityManager.getReference`
-- A reporting slice reads the other slices through their ports, on domain models: `aggregation` loads a period with `AggregationDataService` and works its totals out in `domain/model`, with the working-day calendar of `common/domain` and the contract proration of `contract/domain/model` (`ContractPeriod`), which `budget` uses too. The figures are those of the calculations that once sat on the JPA entities, to the last digit; where that keeps something odd, the code says so
-- There are no entity finders: a slice that needs something of another slice calls its domain service or its port, and gets domain models. The person report (`person/domain/services/PersonReportService`) reads contracts, work days, sick days, leave days and event attendances that way. Only `common` still has the technical packages (`model`, `util`, `service`, `mapper`, `controller`)
+- A reporting slice reads the other slices through their ports, on domain models: `aggregation` loads a period with `AggregationDataService` and works its totals out in `domain/model`, with the working-day calendar of `common/domain/model` and the contract proration of `contract/domain/model` (`ContractPeriod`), which `budget` uses too. The figures are those of the calculations that once sat on the JPA entities, to the last digit; where that keeps something odd, the code says so
+- There are no entity finders: a slice that needs something of another slice calls its domain service or its port, and gets domain models. The person report (`person/domain/services/PersonReportService`) reads contracts, work days, sick days, leave days and event attendances that way. What the adapters of several slices share is in `common` on the side that uses it: page and status mapping, the base entities, `Day` and the entity listener under `common/adapters/outbound/database/`, request paging, the approval check and the request-body advice under `common/adapters/inbound/`
 
 ### Mapping: K-Mapper
 Entity, domain and API types are mapped with [K-Mapper](https://github.com/flock-community/kmapper) (`mapper { }`): `toDomain()` / `toEntity()` between entity and domain in `<Feature>EntityMapper.kt`, `produce()` / `consume()` between domain and API in `<Feature>ApiMapper.kt` (one `<Feature>Mapper.kt` in a slice that is not in the hexagonal layout). The compiler plugin is tied to the Kotlin version: K-Mapper 0.0.19 needs Kotlin 2.4.21, so upgrade the two together. On Maven Central that release is published as version `v0.0.19`, with the `v`.

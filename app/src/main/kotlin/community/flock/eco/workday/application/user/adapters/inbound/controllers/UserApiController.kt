@@ -11,7 +11,7 @@ import community.flock.eco.workday.api.endpoint.PostUserSearch
 import community.flock.eco.workday.api.endpoint.PutUser
 import community.flock.eco.workday.api.endpoint.PutUserResetPassword
 import community.flock.eco.workday.api.endpoint.PutUserResetPasswordByCode
-import community.flock.eco.workday.application.common.mapper.toDomain
+import community.flock.eco.workday.application.common.adapters.inbound.mappers.toDomain
 import community.flock.eco.workday.application.user.adapters.inbound.mappers.consume
 import community.flock.eco.workday.application.user.adapters.inbound.mappers.produce
 import community.flock.eco.workday.application.user.domain.model.UserAccountPasswordForm

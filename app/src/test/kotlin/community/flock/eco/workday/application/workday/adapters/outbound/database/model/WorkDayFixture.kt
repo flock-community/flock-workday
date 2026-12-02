@@ -2,7 +2,7 @@ package community.flock.eco.workday.application.workday.adapters.outbound.databa
 
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.anAssignment
-import community.flock.eco.workday.application.common.domain.Status
+import community.flock.eco.workday.application.common.domain.model.Status
 import java.time.LocalDate
 
 fun aWorkDay(assignment: Assignment = anAssignment()) =

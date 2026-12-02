@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.leaveday.adapters.inbound.mappers
 
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayForm
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType

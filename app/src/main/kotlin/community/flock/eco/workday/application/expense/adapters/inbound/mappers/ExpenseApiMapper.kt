@@ -2,9 +2,9 @@ package community.flock.eco.workday.application.expense.adapters.inbound.mappers
 
 import community.flock.eco.workday.api.model.CostExpenseInput
 import community.flock.eco.workday.api.model.TravelExpenseInput
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
-import community.flock.eco.workday.application.common.domain.Document
-import community.flock.eco.workday.application.common.domain.Status
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.Document
+import community.flock.eco.workday.application.common.domain.model.Status
 import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.model.TravelExpense
 import community.flock.eco.workday.application.person.domain.services.PersonService

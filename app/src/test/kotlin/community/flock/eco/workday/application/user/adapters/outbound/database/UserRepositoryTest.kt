@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.user.adapters.outbound.database
 
-import community.flock.eco.workday.application.common.util.toNullable
+import community.flock.eco.workday.application.common.adapters.outbound.database.toNullable
 import community.flock.eco.workday.application.user.adapters.outbound.database.model.User
 import community.flock.eco.workday.config.UserTestConfig
 import jakarta.transaction.Transactional

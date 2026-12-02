@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.logo.adapters.outbound.database
 
-import community.flock.eco.workday.application.common.util.toNullable
+import community.flock.eco.workday.application.common.adapters.outbound.database.toNullable
 import community.flock.eco.workday.application.logo.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.logo.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.logo.domain.model.Logo

@@ -2,7 +2,7 @@ package community.flock.eco.workday.application.workday.adapters.inbound.control
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import community.flock.eco.workday.WorkdayIntegrationTest
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.user.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.workday.authority.WorkDayAuthority
 import community.flock.eco.workday.application.workday.domain.model.WorkDayForm

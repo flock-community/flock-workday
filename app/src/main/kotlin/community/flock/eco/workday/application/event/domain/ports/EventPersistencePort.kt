@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.event.domain.ports
 
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.event.domain.model.Event
 import community.flock.eco.workday.application.event.domain.model.EventAttendance
 import community.flock.eco.workday.application.event.domain.model.EventType

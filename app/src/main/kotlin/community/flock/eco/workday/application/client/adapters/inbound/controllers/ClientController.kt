@@ -10,7 +10,7 @@ import community.flock.eco.workday.application.client.adapters.inbound.mappers.p
 import community.flock.eco.workday.application.client.adapters.outbound.database.model.Client
 import community.flock.eco.workday.application.client.authority.ClientAuthority
 import community.flock.eco.workday.application.client.domain.services.ClientService
-import community.flock.eco.workday.application.common.mapper.toDomain
+import community.flock.eco.workday.application.common.adapters.inbound.mappers.toDomain
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.security.access.prepost.PreAuthorize

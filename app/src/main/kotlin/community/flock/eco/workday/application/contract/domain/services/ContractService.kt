@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.contract.domain.services
 
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.contract.domain.model.Contract
 import community.flock.eco.workday.application.contract.domain.model.ContractPersonNotFoundException
 import community.flock.eco.workday.application.contract.domain.model.ExternalContract

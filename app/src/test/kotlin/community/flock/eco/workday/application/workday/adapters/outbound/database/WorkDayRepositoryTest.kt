@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.workday.adapters.outbound.database
 
 import community.flock.eco.workday.WorkdayIntegrationTest
-import community.flock.eco.workday.application.common.domain.Status
+import community.flock.eco.workday.application.common.domain.model.Status
 import community.flock.eco.workday.application.workday.adapters.outbound.database.model.WorkDay
 import community.flock.eco.workday.helpers.CreateHelper
 import org.junit.jupiter.api.Test

@@ -6,7 +6,7 @@ import community.flock.eco.workday.api.endpoint.PostUserAccountGenerateKey
 import community.flock.eco.workday.api.endpoint.PostUserAccountRevokeKey
 import community.flock.eco.workday.api.endpoint.PutUserAccountNewPassword
 import community.flock.eco.workday.api.endpoint.PutUserAccountResetPassword
-import community.flock.eco.workday.application.common.mapper.toDomain
+import community.flock.eco.workday.application.common.adapters.inbound.mappers.toDomain
 import community.flock.eco.workday.application.user.adapters.inbound.mappers.produce
 import community.flock.eco.workday.application.user.domain.services.UserAccountService
 import org.springframework.data.domain.PageRequest

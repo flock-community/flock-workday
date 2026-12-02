@@ -14,9 +14,9 @@ import community.flock.eco.workday.api.endpoint.SubscribeToEvent
 import community.flock.eco.workday.api.endpoint.UnsubscribeFromEvent
 import community.flock.eco.workday.api.model.Error
 import community.flock.eco.workday.api.model.MissedHackDay
-import community.flock.eco.workday.application.common.domain.Direction
-import community.flock.eco.workday.application.common.domain.Pageable
-import community.flock.eco.workday.application.common.domain.Sort
+import community.flock.eco.workday.application.common.domain.model.Direction
+import community.flock.eco.workday.application.common.domain.model.Pageable
+import community.flock.eco.workday.application.common.domain.model.Sort
 import community.flock.eco.workday.application.event.adapters.inbound.mappers.consume
 import community.flock.eco.workday.application.event.adapters.inbound.mappers.produce
 import community.flock.eco.workday.application.event.adapters.inbound.mappers.produceProjection

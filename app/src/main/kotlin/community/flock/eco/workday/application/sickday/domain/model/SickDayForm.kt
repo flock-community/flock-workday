@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.sickday.domain.model
 
-import community.flock.eco.workday.application.common.domain.Approvable
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.Approvable
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.UUID

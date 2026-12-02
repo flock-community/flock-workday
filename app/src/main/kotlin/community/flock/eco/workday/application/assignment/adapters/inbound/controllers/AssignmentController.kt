@@ -11,9 +11,9 @@ import community.flock.eco.workday.application.assignment.authority.AssignmentAu
 import community.flock.eco.workday.application.assignment.domain.model.Assignment
 import community.flock.eco.workday.application.assignment.domain.model.AssignmentPaging
 import community.flock.eco.workday.application.assignment.domain.services.AssignmentService
-import community.flock.eco.workday.application.common.domain.Direction
-import community.flock.eco.workday.application.common.domain.Sort
-import community.flock.eco.workday.application.common.mapper.parseSort
+import community.flock.eco.workday.application.common.adapters.inbound.mappers.parseSort
+import community.flock.eco.workday.application.common.domain.model.Direction
+import community.flock.eco.workday.application.common.domain.model.Sort
 import community.flock.eco.workday.application.user.domain.model.User
 import community.flock.eco.workday.application.user.domain.services.UserService
 import community.flock.eco.workday.application.workday.domain.services.WorkDayService

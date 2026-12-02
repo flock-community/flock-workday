@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.aggregation.domain.model
 
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.sickday.domain.model.SickDay
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows

@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.leaveday.adapters.outbound.database.mappers
 
-import community.flock.eco.workday.application.common.mapper.toDomain
-import community.flock.eco.workday.application.common.mapper.toEntity
+import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomain
+import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain

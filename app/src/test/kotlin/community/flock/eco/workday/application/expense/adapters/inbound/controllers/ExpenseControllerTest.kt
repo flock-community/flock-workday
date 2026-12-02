@@ -6,9 +6,8 @@ import community.flock.eco.workday.api.model.CostExpenseFileInput
 import community.flock.eco.workday.api.model.CostExpenseInput
 import community.flock.eco.workday.api.model.ExpenseStatus
 import community.flock.eco.workday.api.model.UUID
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
-import community.flock.eco.workday.application.common.domain.Document
-import community.flock.eco.workday.application.common.util.produce
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.Document
 import community.flock.eco.workday.application.expense.authority.ExpenseAuthority
 import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.model.TravelExpense
@@ -79,7 +78,7 @@ class ExpenseControllerTest : WorkdayIntegrationTest() {
             val person = createHelper.createPerson("john", "doe", user.code)
             val costExpenseInput =
                 CostExpenseInput(
-                    personId = person.uuid.produce(),
+                    personId = UUID(person.uuid.toString()),
                     description = "Lucy in the sky with diamonds",
                     status = ExpenseStatus.REQUESTED,
                     date = "2025-01-22",
@@ -298,7 +297,7 @@ class ExpenseControllerTest : WorkdayIntegrationTest() {
             val person = createHelper.createPerson("john", "doe", user.code)
             val costExpenseInput =
                 CostExpenseInput(
-                    personId = person.uuid.produce(),
+                    personId = UUID(person.uuid.toString()),
                     description = "Lucy in the sky with diamonds",
                     status = ExpenseStatus.REQUESTED,
                     date = "2025-01-22",

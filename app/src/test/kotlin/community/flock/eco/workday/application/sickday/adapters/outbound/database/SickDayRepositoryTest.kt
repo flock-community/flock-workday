@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.sickday.adapters.outbound.database
 
 import community.flock.eco.workday.WorkdayIntegrationTest
-import community.flock.eco.workday.application.common.domain.Status
+import community.flock.eco.workday.application.common.domain.model.Status
 import community.flock.eco.workday.application.person.adapters.outbound.database.PersonRepository
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import community.flock.eco.workday.application.sickday.adapters.outbound.database.model.SickDay

@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.event.domain.services
 
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.contract.domain.model.InternalContract
 import community.flock.eco.workday.application.contract.domain.ports.ContractPersistencePort
 import community.flock.eco.workday.application.event.domain.model.AbsenceChanged

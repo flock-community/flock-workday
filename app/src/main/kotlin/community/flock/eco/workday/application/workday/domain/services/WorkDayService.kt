@@ -1,9 +1,9 @@
 package community.flock.eco.workday.application.workday.domain.services
 
 import community.flock.eco.workday.application.assignment.domain.ports.AssignmentPersistencePort
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import community.flock.eco.workday.application.workday.domain.model.WorkDayAssignmentNotFoundException
 import community.flock.eco.workday.application.workday.domain.model.WorkDayForm

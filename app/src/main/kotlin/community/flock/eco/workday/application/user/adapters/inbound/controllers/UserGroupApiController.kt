@@ -5,7 +5,7 @@ import community.flock.eco.workday.api.endpoint.GetUserGroupAll
 import community.flock.eco.workday.api.endpoint.GetUserGroupByCode
 import community.flock.eco.workday.api.endpoint.PostUserGroup
 import community.flock.eco.workday.api.endpoint.PutUserGroup
-import community.flock.eco.workday.application.common.mapper.toDomain
+import community.flock.eco.workday.application.common.adapters.inbound.mappers.toDomain
 import community.flock.eco.workday.application.user.adapters.inbound.mappers.consume
 import community.flock.eco.workday.application.user.adapters.inbound.mappers.produce
 import community.flock.eco.workday.application.user.domain.services.UserGroupService

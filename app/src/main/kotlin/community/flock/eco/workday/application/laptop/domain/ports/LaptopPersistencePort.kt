@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.laptop.domain.ports
 
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.laptop.domain.model.Laptop
 import java.util.UUID
 

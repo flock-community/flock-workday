@@ -2,7 +2,7 @@ package community.flock.eco.workday.application.google.domain.services
 
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.anAssignment
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.google.domain.model.DriveFile
 import community.flock.eco.workday.application.google.domain.ports.GoogleDrivePort
 import community.flock.eco.workday.application.google.domain.ports.GoogleSheetsPort

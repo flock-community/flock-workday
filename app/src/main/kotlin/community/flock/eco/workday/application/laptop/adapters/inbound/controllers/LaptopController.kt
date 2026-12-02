@@ -7,9 +7,9 @@ import community.flock.eco.workday.api.endpoint.GetLaptopMe
 import community.flock.eco.workday.api.endpoint.PostLaptop
 import community.flock.eco.workday.api.endpoint.PutLaptop
 import community.flock.eco.workday.api.model.Error
-import community.flock.eco.workday.application.common.controller.WirespecRequestBodyAdvice
-import community.flock.eco.workday.application.common.mapper.parseSort
-import community.flock.eco.workday.application.common.mapper.toDomain
+import community.flock.eco.workday.application.common.adapters.inbound.controllers.WirespecRequestBodyAdvice
+import community.flock.eco.workday.application.common.adapters.inbound.mappers.parseSort
+import community.flock.eco.workday.application.common.adapters.inbound.mappers.toDomain
 import community.flock.eco.workday.application.laptop.adapters.inbound.mappers.produce
 import community.flock.eco.workday.application.laptop.adapters.outbound.database.model.Laptop
 import community.flock.eco.workday.application.laptop.authority.LaptopAuthority

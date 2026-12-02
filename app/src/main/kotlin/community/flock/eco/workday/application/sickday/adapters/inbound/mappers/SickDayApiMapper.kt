@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.sickday.adapters.inbound.mappers
 
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.sickday.domain.model.SickDay
 import community.flock.eco.workday.application.sickday.domain.model.SickDayForm
 import java.time.LocalDate

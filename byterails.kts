@@ -34,16 +34,6 @@ byterails {
     // Only compiled with the develop profile
     pkg("application.mocks", unrestricted)
 
-    // What the slices share is not split up into the layout yet: anything goes, except in its domain package.
-    listOf(
-        "common",
-    ).forEach { pkg("application.$it", unrestricted) }
-    pkg("application.common.domain") {
-        isolated()
-        allow("application.common.domain")
-        allow("application.person.domain.model")
-    }
-
     slice {
         // A name that starts with "application" would be read as the application layer of the slice,
         // so the other features are named in full here.
@@ -86,10 +76,16 @@ byterails {
             allow("org.springframework.context.i18n")
             // The export to Google only exists when the integration is enabled
             allow("org.springframework.boot.autoconfigure.condition")
+            // The advice of the common slice answers a request body Jackson cannot read with a 400
+            allow("com.fasterxml.jackson.databind")
         }
 
         // The persistence adapter owns the transaction
-        pkg("adapters.outbound.database") { allow("org.springframework.transaction.annotation") }
+        pkg("adapters.outbound.database") {
+            allow("org.springframework.transaction.annotation")
+            // The entity listener of the common slice publishes what happens to an entity as Spring events
+            allow("org.springframework.context.ApplicationEventPublisher")
+        }
         pkg("adapters.outbound.database.model") {
             allow("com.fasterxml.jackson.annotation")
             // How an entity fetches a collection, such as the attendances of an event in batches
@@ -132,10 +128,18 @@ byterails {
         pkg("adapters.outbound.authority") { allow("org.reflections") }
 
         // The calendar feed is rendered as iCalendar with biweekly
-        pkg("adapters.inbound.mappers") { allow("biweekly") }
+        pkg("adapters.inbound.mappers") {
+            allow("biweekly")
+            // The common slice reads the paging and sorting of a request into the domain Pageable
+            allow("org.springframework.data.domain")
+        }
 
         // The cv slice keeps the content of a revision as JSON, written and read next to the entity mappers
-        pkg("adapters.outbound.database.mappers") { allow("com.fasterxml.jackson") }
+        pkg("adapters.outbound.database.mappers") {
+            allow("com.fasterxml.jackson")
+            // The common slice maps the domain Pageable and Page to and from the Spring Data ones
+            allow("org.springframework.data.domain")
+        }
         // The cv slice as documents: Markdown read with commonmark, a PDF drawn from a Thymeleaf template
         // with OpenHTMLtoPDF, a Word document written with Apache POI, and images drawn with Batik
         pkg("adapters.outbound.markdown") { allow("org.commonmark") }
@@ -160,7 +164,7 @@ byterails {
             pkg(it) {
                 allow("$features.assignment.domain.model")
                 allow("$features.client.domain.model")
-                allow("$features.common.domain")
+                allow("$features.common.domain.model")
                 allow("$features.contract.domain.model")
                 allow("$features.event.domain.model")
                 allow("$features.expense.domain.model")
@@ -177,6 +181,7 @@ byterails {
         pkg("domain.services") {
             allow("$features.assignment.domain.ports")
             allow("$features.client.domain.ports")
+            allow("$features.common.domain.ports")
             allow("$features.contract.domain.ports")
             allow("$features.event.domain.ports")
             allow("$features.expense.domain.ports")

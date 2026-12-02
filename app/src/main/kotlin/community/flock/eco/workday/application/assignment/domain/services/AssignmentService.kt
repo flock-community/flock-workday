@@ -7,7 +7,7 @@ import community.flock.eco.workday.application.assignment.domain.model.Assignmen
 import community.flock.eco.workday.application.assignment.domain.model.AssignmentPersonNotFoundException
 import community.flock.eco.workday.application.assignment.domain.ports.AssignmentPersistencePort
 import community.flock.eco.workday.application.client.domain.ports.ClientPersistencePort
-import community.flock.eco.workday.application.common.domain.Page
+import community.flock.eco.workday.application.common.domain.model.Page
 import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
 import community.flock.eco.workday.application.project.domain.ports.ProjectPersistencePort
 import java.time.LocalDate

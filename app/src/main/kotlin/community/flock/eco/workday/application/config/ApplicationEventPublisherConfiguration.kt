@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.config
 
-import community.flock.eco.workday.application.common.domain.ApplicationEventPublisher
+import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.ApplicationEventPublisher as SpringApplicationEventPublisher
@@ -9,5 +9,5 @@ import org.springframework.context.ApplicationEventPublisher as SpringApplicatio
 class ApplicationEventPublisherConfiguration {
     @Bean
     fun applicationEventPublisher(eventPublisher: SpringApplicationEventPublisher) =
-        ApplicationEventPublisher { eventPublisher.publishEvent(it) }
+        ApplicationEventPublisherPort { eventPublisher.publishEvent(it) }
 }

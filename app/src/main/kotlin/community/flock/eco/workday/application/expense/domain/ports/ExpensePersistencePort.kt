@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.expense.domain.ports
 
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
-import community.flock.eco.workday.application.common.domain.Status
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
+import community.flock.eco.workday.application.common.domain.model.Status
 import community.flock.eco.workday.application.expense.domain.model.Expense
 import java.util.UUID
 

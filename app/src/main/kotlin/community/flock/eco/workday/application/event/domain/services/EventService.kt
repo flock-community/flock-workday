@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.event.domain.services
 
-import community.flock.eco.workday.application.common.domain.ApplicationEventPublisher
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
+import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
 import community.flock.eco.workday.application.event.domain.model.AbsenceChanged
 import community.flock.eco.workday.application.event.domain.model.BudgetCategory
 import community.flock.eco.workday.application.event.domain.model.Event
@@ -25,7 +25,7 @@ import java.util.UUID
 class EventService(
     private val eventRepository: EventPersistencePort,
     private val personRepository: PersonPersistencePort,
-    private val applicationEventPublisher: ApplicationEventPublisher,
+    private val applicationEventPublisher: ApplicationEventPublisherPort,
 ) {
     fun findAll(pageable: Pageable): Page<Event> = eventRepository.findAll(pageable)
 

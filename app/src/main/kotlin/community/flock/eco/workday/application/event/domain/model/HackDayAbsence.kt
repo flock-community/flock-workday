@@ -3,7 +3,7 @@ package community.flock.eco.workday.application.event.domain.model
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
-import community.flock.eco.workday.application.common.domain.Event as DomainEvent
+import community.flock.eco.workday.application.common.domain.model.Event as DomainEvent
 
 /**
  * A hack day someone missed because of holiday or sickness still costs them hack budget.

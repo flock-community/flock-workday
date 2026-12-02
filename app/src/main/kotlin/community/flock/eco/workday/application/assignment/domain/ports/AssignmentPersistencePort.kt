@@ -2,7 +2,7 @@ package community.flock.eco.workday.application.assignment.domain.ports
 
 import community.flock.eco.workday.application.assignment.domain.model.Assignment
 import community.flock.eco.workday.application.assignment.domain.model.AssignmentPaging
-import community.flock.eco.workday.application.common.domain.Page
+import community.flock.eco.workday.application.common.domain.model.Page
 import java.time.LocalDate
 import java.util.UUID
 

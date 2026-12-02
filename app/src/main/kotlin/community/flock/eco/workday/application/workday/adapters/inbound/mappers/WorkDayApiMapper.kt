@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.workday.adapters.inbound.mappers
 
 import community.flock.eco.workday.application.assignment.adapters.inbound.mappers.produce
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import community.flock.eco.workday.application.workday.domain.model.WorkDayForm
 import community.flock.eco.workday.application.workday.domain.model.WorkDaySheetForm

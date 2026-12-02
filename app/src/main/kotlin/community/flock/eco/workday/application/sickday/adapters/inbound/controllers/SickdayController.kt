@@ -5,11 +5,11 @@ import community.flock.eco.workday.api.endpoint.GetSickDayAll
 import community.flock.eco.workday.api.endpoint.GetSickDayByCode
 import community.flock.eco.workday.api.endpoint.PostSickDay
 import community.flock.eco.workday.api.endpoint.PutSickDay
-import community.flock.eco.workday.application.common.domain.Direction
-import community.flock.eco.workday.application.common.domain.Pageable
-import community.flock.eco.workday.application.common.domain.Sort
-import community.flock.eco.workday.application.common.util.applyAllowedToUpdate
-import community.flock.eco.workday.application.common.util.isAssociatedWith
+import community.flock.eco.workday.application.common.adapters.inbound.controllers.applyAllowedToUpdate
+import community.flock.eco.workday.application.common.adapters.inbound.controllers.isAssociatedWith
+import community.flock.eco.workday.application.common.domain.model.Direction
+import community.flock.eco.workday.application.common.domain.model.Pageable
+import community.flock.eco.workday.application.common.domain.model.Sort
 import community.flock.eco.workday.application.person.domain.services.PersonService
 import community.flock.eco.workday.application.sickday.adapters.inbound.mappers.consume
 import community.flock.eco.workday.application.sickday.adapters.inbound.mappers.produce

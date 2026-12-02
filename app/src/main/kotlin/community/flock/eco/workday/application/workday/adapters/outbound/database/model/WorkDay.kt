@@ -2,10 +2,9 @@ package community.flock.eco.workday.application.workday.adapters.outbound.databa
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
-import community.flock.eco.workday.application.common.domain.Approve
-import community.flock.eco.workday.application.common.domain.Status
-import community.flock.eco.workday.application.common.event.EventEntityListeners
-import community.flock.eco.workday.application.common.model.Day
+import community.flock.eco.workday.application.common.adapters.outbound.database.EventEntityListeners
+import community.flock.eco.workday.application.common.adapters.outbound.database.model.Day
+import community.flock.eco.workday.application.common.domain.model.Status
 import jakarta.persistence.ElementCollection
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
@@ -29,8 +28,7 @@ class WorkDay(
     @ManyToOne
     val assignment: Assignment,
     @Enumerated(EnumType.STRING)
-    override val status: Status,
+    val status: Status,
     @ElementCollection(fetch = FetchType.EAGER)
     val sheets: List<WorkDaySheet>,
-) : Day(id, code, from, to, hours, days),
-    Approve
+) : Day(id, code, from, to, hours, days)

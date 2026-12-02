@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.user.config
 
-import community.flock.eco.workday.application.common.domain.ApplicationEventPublisher
+import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
 import community.flock.eco.workday.application.user.adapters.outbound.authority.ReflectionAuthorityAdapter
 import community.flock.eco.workday.application.user.adapters.outbound.database.UserAccountPersistenceAdapter
 import community.flock.eco.workday.application.user.adapters.outbound.database.UserGroupPersistenceAdapter
@@ -29,7 +29,7 @@ class UserConfiguration {
     @Bean
     fun userService(
         userPersistenceAdapter: UserPersistenceAdapter,
-        applicationEventPublisher: ApplicationEventPublisher,
+        applicationEventPublisher: ApplicationEventPublisherPort,
     ) = UserService(
         userRepository = userPersistenceAdapter,
         applicationEventPublisher = applicationEventPublisher,
@@ -40,7 +40,7 @@ class UserConfiguration {
         userPersistenceAdapter: UserPersistenceAdapter,
         userAccountPersistenceAdapter: UserAccountPersistenceAdapter,
         passwordEncoderHashAdapter: PasswordEncoderHashAdapter,
-        applicationEventPublisher: ApplicationEventPublisher,
+        applicationEventPublisher: ApplicationEventPublisherPort,
     ) = UserAccountService(
         userRepository = userPersistenceAdapter,
         userAccountRepository = userAccountPersistenceAdapter,

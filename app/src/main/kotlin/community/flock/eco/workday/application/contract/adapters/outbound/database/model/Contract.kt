@@ -1,7 +1,6 @@
 package community.flock.eco.workday.application.contract.adapters.outbound.database.model
 
-import community.flock.eco.workday.application.common.model.AbstractCodeEntity
-import community.flock.eco.workday.application.common.model.Period
+import community.flock.eco.workday.application.common.adapters.outbound.database.model.AbstractCodeEntity
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
@@ -18,11 +17,10 @@ import java.util.UUID
 abstract class Contract(
     id: Long = 0,
     code: String = UUID.randomUUID().toString(),
-    override val from: LocalDate,
-    override val to: LocalDate?,
+    open val from: LocalDate,
+    open val to: LocalDate?,
     @ManyToOne(fetch = FetchType.EAGER)
     open val person: Person?,
     @Enumerated(EnumType.STRING)
     open val type: ContractType,
-) : AbstractCodeEntity(id, code),
-    Period
+) : AbstractCodeEntity(id, code)

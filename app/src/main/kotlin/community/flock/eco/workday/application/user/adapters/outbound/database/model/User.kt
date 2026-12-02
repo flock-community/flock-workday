@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.user.adapters.outbound.database.model
 
 import com.fasterxml.jackson.annotation.JsonBackReference
-import community.flock.eco.workday.application.common.event.EventEntityListeners
-import community.flock.eco.workday.application.common.model.AbstractIdEntity
+import community.flock.eco.workday.application.common.adapters.outbound.database.EventEntityListeners
+import community.flock.eco.workday.application.common.adapters.outbound.database.model.AbstractIdEntity
 import jakarta.persistence.Column
 import jakarta.persistence.ElementCollection
 import jakarta.persistence.Entity

@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.expense.domain.services
 
-import community.flock.eco.workday.application.common.domain.ApplicationEventPublisher
+import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
 import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.model.CreateExpenseEvent
 import community.flock.eco.workday.application.expense.domain.model.UpdateExpenseEvent
@@ -10,7 +10,7 @@ import java.util.UUID
 
 class CostExpenseService(
     private val costExpenseRepository: CostExpensePersistencePort,
-    private val applicationEventPublisher: ApplicationEventPublisher,
+    private val applicationEventPublisher: ApplicationEventPublisherPort,
     private val costExpenseMailService: CostExpenseMailPort,
 ) {
     fun create(costExpense: CostExpense<*>): CostExpense<*> =

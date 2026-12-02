@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.sickday.adapters.outbound.database
 
-import community.flock.eco.workday.application.common.domain.Status
+import community.flock.eco.workday.application.common.domain.model.Status
 import community.flock.eco.workday.application.sickday.adapters.outbound.database.model.SickDay
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable

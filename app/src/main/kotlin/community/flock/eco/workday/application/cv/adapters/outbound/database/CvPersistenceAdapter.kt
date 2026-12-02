@@ -1,9 +1,9 @@
 package community.flock.eco.workday.application.cv.adapters.outbound.database
 
-import community.flock.eco.workday.application.common.domain.Page
-import community.flock.eco.workday.application.common.domain.Pageable
-import community.flock.eco.workday.application.common.mapper.toDomainPage
-import community.flock.eco.workday.application.common.mapper.toEntity
+import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPage
+import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
+import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.cv.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.cv.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.cv.domain.model.Cv

@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.google.domain.model
 
 import community.flock.eco.workday.application.assignment.domain.model.Assignment
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import io.mockk.mockk
 import org.junit.jupiter.api.Test

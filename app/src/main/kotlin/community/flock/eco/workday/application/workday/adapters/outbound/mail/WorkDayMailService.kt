@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.workday.adapters.outbound.mail
 
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
-import community.flock.eco.workday.application.common.util.DateUtils.toHumanReadable
+import community.flock.eco.workday.application.common.adapters.outbound.mail.toHumanReadable
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
 import community.flock.eco.workday.application.email.domain.services.EmailService
 import community.flock.eco.workday.application.workday.domain.model.WorkDay

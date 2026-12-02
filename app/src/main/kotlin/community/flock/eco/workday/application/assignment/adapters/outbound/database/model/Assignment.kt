@@ -2,10 +2,8 @@ package community.flock.eco.workday.application.assignment.adapters.outbound.dat
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import community.flock.eco.workday.application.client.adapters.outbound.database.model.Client
-import community.flock.eco.workday.application.common.event.EventEntityListeners
-import community.flock.eco.workday.application.common.model.AbstractCodeEntity
-import community.flock.eco.workday.application.common.model.Hourly
-import community.flock.eco.workday.application.common.model.Period
+import community.flock.eco.workday.application.common.adapters.outbound.database.EventEntityListeners
+import community.flock.eco.workday.application.common.adapters.outbound.database.model.AbstractCodeEntity
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import community.flock.eco.workday.application.project.adapters.outbound.database.model.Project
 import jakarta.persistence.Entity
@@ -20,10 +18,10 @@ data class Assignment(
     override val id: Long = 0,
     override val code: String = UUID.randomUUID().toString(),
     val role: String? = null,
-    override val from: LocalDate,
-    override val to: LocalDate?,
-    override val hourlyRate: Double,
-    override val hoursPerWeek: Int,
+    val from: LocalDate,
+    val to: LocalDate?,
+    val hourlyRate: Double,
+    val hoursPerWeek: Int,
     @ManyToOne
     val client: Client,
     @ManyToOne
@@ -31,6 +29,4 @@ data class Assignment(
     @ManyToOne
     @JsonIgnoreProperties("assignments")
     val project: Project? = null,
-) : AbstractCodeEntity(id, code),
-    Hourly,
-    Period
+) : AbstractCodeEntity(id, code)

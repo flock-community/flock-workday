@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.document.adapters.outbound.database.mappers
 
-import community.flock.eco.workday.application.common.domain.Document
+import community.flock.eco.workday.application.common.domain.model.Document
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.util.UUID

@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.user.domain.services
 
-import community.flock.eco.workday.application.common.util.toNullable
+import community.flock.eco.workday.application.common.adapters.outbound.database.toNullable
 import community.flock.eco.workday.application.user.adapters.outbound.database.UserGroupRepository
 import community.flock.eco.workday.application.user.domain.model.UserForm
 import community.flock.eco.workday.application.user.domain.model.UserGroupForm

@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.aggregation.domain.model
 
-import community.flock.eco.workday.application.common.domain.dateRange
-import community.flock.eco.workday.application.common.domain.workingDayHoursPerDayInPeriod
+import community.flock.eco.workday.application.common.domain.model.dateRange
+import community.flock.eco.workday.application.common.domain.model.workingDayHoursPerDayInPeriod
 import community.flock.eco.workday.application.event.domain.model.EventDay
 import community.flock.eco.workday.application.event.domain.model.hoursPerDay
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay

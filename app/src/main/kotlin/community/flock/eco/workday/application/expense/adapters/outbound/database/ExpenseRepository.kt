@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.expense.adapters.outbound.database
 
-import community.flock.eco.workday.application.common.domain.Status
+import community.flock.eco.workday.application.common.domain.model.Status
 import community.flock.eco.workday.application.expense.adapters.outbound.database.model.CostExpense
 import community.flock.eco.workday.application.expense.adapters.outbound.database.model.Expense
 import community.flock.eco.workday.application.expense.adapters.outbound.database.model.TravelExpense

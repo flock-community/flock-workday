@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.calendar.adapters.inbound.mappers
 
 import community.flock.eco.workday.application.calendar.domain.model.toCalendar
-import community.flock.eco.workday.application.common.domain.ApprovalStatus.APPROVED
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus.APPROVED
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain

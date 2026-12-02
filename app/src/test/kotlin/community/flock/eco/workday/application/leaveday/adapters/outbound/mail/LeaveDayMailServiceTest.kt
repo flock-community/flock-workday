@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.leaveday.adapters.outbound.mail
 
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
 import community.flock.eco.workday.application.email.domain.services.EmailService
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
