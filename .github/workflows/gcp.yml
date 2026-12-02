@@ -48,6 +48,9 @@ jobs:
           distribution: "temurin"
           java-version: "25"
 
+      # Each kind of job keeps a Maven cache of its own. With one shared key the job that finished first
+      # saved the cache, without the plugins only the other jobs use (spring-boot for e2e, jib for the
+      # deploy), and those jobs fetched them from Maven Central on every run.
       - name: Cache Maven packages
         uses: actions/cache@v5
         with:
@@ -55,8 +58,9 @@ jobs:
           path: |
             ~/.m2/repository
             ~/.m2/wrapper
-          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          key: ${{ runner.os }}-maven-backend-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
+            ${{ runner.os }}-maven-backend-
             ${{ runner.os }}-maven-
 
       # Maven Central answers 429 (rate limited) now and then, and mvnw gives up on the first failure.
@@ -97,8 +101,9 @@ jobs:
           path: |
             ~/.m2/repository
             ~/.m2/wrapper
-          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          key: ${{ runner.os }}-maven-e2e-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
+            ${{ runner.os }}-maven-e2e-
             ${{ runner.os }}-maven-
 
       # Maven Central answers 429 (rate limited) now and then, and mvnw gives up on the first failure.
@@ -290,8 +295,9 @@ jobs:
           path: |
             ~/.m2/repository
             ~/.m2/wrapper
-          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          key: ${{ runner.os }}-maven-deploy-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
+            ${{ runner.os }}-maven-deploy-
             ${{ runner.os }}-maven-
 
       # Maven Central answers 429 (rate limited) now and then, and mvnw gives up on the first failure.
@@ -414,8 +420,9 @@ jobs:
           path: |
             ~/.m2/repository
             ~/.m2/wrapper
-          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          key: ${{ runner.os }}-maven-deploy-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
+            ${{ runner.os }}-maven-deploy-
             ${{ runner.os }}-maven-
 
       # Maven Central answers 429 (rate limited) now and then, and mvnw gives up on the first failure.
