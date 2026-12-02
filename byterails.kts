@@ -15,37 +15,127 @@ byterails {
     val webAnnotations = "org.springframework.web.bind.annotation"
     val configuration = "org.springframework.context.annotation.Configuration"
 
-    // The layout gives the web annotations to the controllers and @Configuration to config. A package
-    // that claims the same exclusive owns it together with them.
-    val unrestricted: PackageBuilder.() -> Unit = {
-        allowAnything()
-        exclusive(webAnnotations)
-        exclusive(configuration)
-    }
+    // The features, named in full: in a slice a name that starts with "application" would be read as
+    // the application layer of that slice
+    val features = "community.flock.eco.workday.application"
+
+    // Allows one layer of the named slices, such as their domain.model
+    fun PackageBuilder.allowLayer(
+        layer: String,
+        vararg slices: String,
+    ) = slices.forEach { allow("$features.$it.$layer") }
 
     // ---- What is not a slice ----
+    // Each package gets only what it uses. The layout gives the web annotations to the controllers and
+    // @Configuration to config; a package that claims the same exclusive owns it together with them.
 
-    // Generated from the wirespec contracts: the handler interfaces carry the mapping annotations
-    pkg("api", unrestricted)
-    // Application.kt and the configuration that starts the scans
+    // Generated from the wirespec contracts: the handler interfaces carry the mapping annotations, and
+    // the native hints register the generated types for reflection
+    pkg("api") {
+        exclusive(webAnnotations)
+        exclusive(configuration)
+        allow("community.flock.wirespec.kotlin")
+        allow("org.springframework.aot.hint")
+        allow("org.springframework.context.annotation.ImportRuntimeHints")
+    }
+
+    // Application.kt and the configuration that starts the scans and imports the configuration of the
+    // application and of the slices that need it up front
     pkg("application") {
         flat()
-        allowAnything()
         exclusive(configuration)
+        allow("$features.config")
+        allowLayer("config", "email", "expense", "google", "user")
+        allow("community.flock.wirespec.integration.spring.kotlin.configuration")
+        allow("org.springframework.beans.factory.annotation.Value")
+        allow("org.springframework.boot.SpringApplication")
+        allow("org.springframework.boot.autoconfigure.SpringBootApplication")
+        allow("org.springframework.boot.autoconfigure.data.rest")
+        allow("org.springframework.boot.autoconfigure.domain")
+        allow("org.springframework.boot.web.servlet.support")
+        allow("org.springframework.context.ConfigurableApplicationContext")
+        allow("org.springframework.context.annotation")
+        allow("org.springframework.data.jpa.repository.config")
+        allow("org.springframework.stereotype")
     }
+
     // Spring, security and wirespec configuration of the whole application
-    pkg("application.config", unrestricted)
+    pkg("application.config") {
+        exclusive(configuration)
+        allow("org.slf4j")
+        allow("org.springframework.beans.factory.annotation")
+        allow("org.springframework.boot.autoconfigure.condition")
+        allow("org.springframework.context.annotation")
+        allow("org.springframework.core")
+        allow("org.springframework.stereotype")
+        // Domain events published through the port of common, with the Spring event publisher
+        allowLayer("domain.model", "common")
+        allowLayer("domain.ports", "common")
+        allow("org.springframework.context.ApplicationEventPublisher")
+        // The security filter chain: form login and the API key filter of the user slice, or Hydra
+        // tokens of which the Kratos identity is resolved to a user
+        allowLayer("adapters.inbound.security", "user")
+        allowLayer("domain.model", "user")
+        allowLayer("domain.services", "user")
+        allow("jakarta.servlet")
+        allow("org.springframework.dao")
+        allow("org.springframework.http")
+        allow("org.springframework.security")
+        allow("org.springframework.web.client")
+        allow("com.fasterxml.jackson.annotation")
+        // The serialization of the wirespec endpoints
+        allow("com.fasterxml.jackson.databind")
+        allow("community.flock.wirespec.integration.jackson")
+        // Serving the frontend, and the OpenAPI documentation
+        allow("org.springframework.web.servlet")
+        allow("org.springdoc.core.models")
+    }
+    // Stand-ins for the mail and the document storage, for tests and development
+    pkg("application.config.cloud") {
+        exclusive(configuration)
+        allowLayer("domain.model", "document")
+        allowLayer("domain.ports", "document")
+        allow("jakarta.mail.internet")
+        allow("org.slf4j")
+        allow("org.springframework.boot.autoconfigure.condition")
+        allow("org.springframework.boot.context.properties")
+        allow("org.springframework.context.ApplicationEventPublisher")
+        allow("org.springframework.context.annotation")
+        allow("org.springframework.stereotype")
+        allow("org.springframework.web.multipart")
+    }
+    // The properties of the application
+    pkg("application.config.properties") {
+        exclusive(configuration)
+        allow("org.springframework.boot.context.properties")
+        allow("org.springframework.context.annotation")
+    }
+
     // Liquibase custom changes
-    pkg("application.migrations") { allowAnything() }
-    // The mock data loaders, only compiled with the develop profile
-    pkg("application.mocks", unrestricted)
+    pkg("application.migrations") {
+        allow("liquibase.change.custom")
+        allow("liquibase.database")
+        allow("liquibase.exception")
+        allow("liquibase.resource")
+    }
+
+    // The mock data loaders, only compiled with the develop profile. They write through the
+    // repositories of a slice or through its domain service, as a user with the authorities it needs.
+    pkg("application.mocks") {
+        allow("org.slf4j")
+        allow("org.springframework.boot.autoconfigure.condition")
+        allow("org.springframework.stereotype")
+        allowLayer(
+            "adapters.outbound.database",
+            "assignment", "client", "contract", "cv", "laptop", "logo", "person", "project", "user", "workday",
+        )
+        allowLayer("authority", "assignment", "common", "cv", "event", "expense", "leaveday", "sickday", "workday")
+        allowLayer("domain.model", "common", "cv", "event", "expense", "leaveday", "person", "sickday", "user", "workday")
+        allowLayer("domain.services", "event", "expense", "leaveday", "sickday", "user", "workday")
+    }
 
     // ---- What the slices get on top of the layout ----
     slice {
-        // A name that starts with "application" would be read as the application layer of the slice,
-        // so the other features are named in full here.
-        val features = "community.flock.eco.workday.application"
-
         // -- Every layer outside the domain --
         // The generated API types, the other slices (through their domain services, ports and models,
         // and the adapter helpers of common), wirespec, logging and the Spring stereotypes
