@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.workday.service
 
-import community.flock.eco.workday.application.common.util.toNullable
 import community.flock.eco.workday.application.workday.adapters.outbound.database.WorkDayRepository
 import community.flock.eco.workday.application.workday.adapters.outbound.database.model.WorkDay
 import org.springframework.stereotype.Component
@@ -15,8 +14,6 @@ import java.util.UUID
 class WorkDayEntityFinder(
     private val workDayRepository: WorkDayRepository,
 ) {
-    fun findByCode(code: String): WorkDay? = workDayRepository.findByCode(code).toNullable()
-
     fun findAllActive(
         from: LocalDate,
         to: LocalDate,

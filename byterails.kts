@@ -36,7 +36,7 @@ byterails {
 
     // Features that are not in the layout yet: anything goes, except in their domain package.
     listOf(
-        "aggregation", "common", "cv", "google",
+        "aggregation", "common", "cv",
     ).forEach { pkg("application.$it", unrestricted) }
     pkg("application.common.domain") {
         isolated()
@@ -66,6 +66,11 @@ byterails {
             allow("org.springframework.security.crypto")
             // The email slice creates the Mailjet client, or its stand-in for tests and development
             allow("com.mailjet.client")
+            // The google slice creates its Drive and Sheets clients from the credentials, the sheet
+            // template named in a property, and only when the integration is enabled
+            allow("com.google.api.gax.core")
+            allow("org.springframework.beans.factory.annotation")
+            allow("org.springframework.boot.autoconfigure.condition")
         }
 
         // On top of the HTTP types the layout gives a controller: paging, the signed-in user and error responses
@@ -79,6 +84,8 @@ byterails {
             allow("org.springframework.security.authentication")
             // The reminder mail names the month in the locale of the request
             allow("org.springframework.context.i18n")
+            // The export to Google only exists when the integration is enabled
+            allow("org.springframework.boot.autoconfigure.condition")
         }
 
         // The persistence adapter owns the transaction
@@ -99,6 +106,11 @@ byterails {
             allow("org.json")
             allow("org.springframework.context.i18n")
             allow("org.springframework.http")
+        }
+        // The Google Drive and Sheets clients of the google slice
+        pkg("adapters.outbound.google") {
+            allow("com.google.api")
+            allow("com.google.auth")
         }
         // An adapter to the totals of aggregation, which is not in the layout yet
         pkg("adapters.outbound.aggregation") {}

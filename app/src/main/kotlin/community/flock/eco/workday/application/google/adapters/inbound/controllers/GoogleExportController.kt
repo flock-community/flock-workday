@@ -1,13 +1,12 @@
-package community.flock.eco.workday.application.google.controller
+package community.flock.eco.workday.application.google.adapters.inbound.controllers
 
 import community.flock.eco.workday.application.expense.authority.ExpenseAuthority
-import community.flock.eco.workday.application.google.service.WorkDaySheet
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.isUser
-import community.flock.eco.workday.application.workday.adapters.outbound.database.model.WorkDay
-import community.flock.eco.workday.application.workday.service.WorkDayEntityFinder
+import community.flock.eco.workday.application.google.domain.services.WorkDayExportService
+import community.flock.eco.workday.application.workday.domain.model.WorkDay
+import community.flock.eco.workday.application.workday.domain.services.WorkDayService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.PathVariable
@@ -20,12 +19,20 @@ data class ExportResponse(
     val link: String,
 )
 
+// The condition of GoogleConfiguration, which creates the export service. It was a condition on the
+// bean itself, which only holds when the configuration is read before this controller; in this
+// package the controller comes first.
 @RestController()
 @RequestMapping("/export")
-@ConditionalOnBean(WorkDaySheet::class)
+@ConditionalOnProperty(
+    prefix = "flock.eco.workday.google",
+    name = ["enabled"],
+    havingValue = "true",
+    matchIfMissing = true,
+)
 class GoogleExportController(
-    private val workDayEntityFinder: WorkDayEntityFinder,
-    private val workdaySheet: WorkDaySheet,
+    private val workDayService: WorkDayService,
+    private val workDayExportService: WorkDayExportService,
 ) {
     private val log: Logger = LoggerFactory.getLogger(GoogleExportController::class.java)
 
@@ -36,15 +43,17 @@ class GoogleExportController(
     ): ExportResponse {
         log.info("Exporting workday $code to google drive")
         val workday: WorkDay =
-            workDayEntityFinder.findByCode(code)?.applyAuthentication(authentication)
+            workDayService.findByCode(code)?.applyAuthentication(authentication)
                 ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Workday not found with Id $code")
         if (workday.days == null) {
             throw ResponseStatusException(HttpStatus.NOT_ACCEPTABLE, "Workday days are empty for Id $code")
         }
-        val link = workdaySheet.export(workday)
+        val link = workDayExportService.export(workday, authentication.name)
         return ExportResponse(link)
     }
 
+    // The admin authority of expenses decides who may export the work day of someone else, not the one
+    // of work days. That looks like a mistake; kept as it was.
     private fun Authentication.isAdmin(): Boolean =
         this.authorities
             .map { it.authority }

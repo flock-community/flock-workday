@@ -68,5 +68,3 @@ interface PersonProjection {
 
     fun getEmail(): String
 }
-
-fun Person.isUser(userCode: String?) = this.user?.code == userCode

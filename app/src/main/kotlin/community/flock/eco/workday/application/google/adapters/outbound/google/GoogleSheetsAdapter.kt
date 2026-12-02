@@ -1,20 +1,21 @@
-package community.flock.eco.workday.application.google.service
+package community.flock.eco.workday.application.google.adapters.outbound.google
 
 import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport
 import com.google.api.client.json.gson.GsonFactory
 import com.google.api.gax.core.CredentialsProvider
 import com.google.api.services.sheets.v4.Sheets
 import com.google.api.services.sheets.v4.model.BatchUpdateSpreadsheetRequest
-import com.google.api.services.sheets.v4.model.BatchUpdateSpreadsheetResponse
 import com.google.api.services.sheets.v4.model.BatchUpdateValuesRequest
 import com.google.api.services.sheets.v4.model.FindReplaceRequest
 import com.google.api.services.sheets.v4.model.Request
 import com.google.api.services.sheets.v4.model.ValueRange
 import com.google.auth.http.HttpCredentialsAdapter
+import community.flock.eco.workday.application.google.domain.ports.GoogleSheetsPort
 
-class WorkdayGoogleSheets(
+// Created by GoogleConfiguration, and only when the Google integration is enabled
+class GoogleSheetsAdapter(
     credentialsProvider: CredentialsProvider,
-) {
+) : GoogleSheetsPort {
     private val sheetsService =
         Sheets
             .Builder(
@@ -24,11 +25,11 @@ class WorkdayGoogleSheets(
             ).setApplicationName("Your Application Name")
             .build()
 
-    fun findAndReplaceCellByTag(
+    override fun findAndReplaceCellByTag(
         sheetId: String,
         tag: String,
         newValue: String,
-    ): BatchUpdateSpreadsheetResponse =
+    ) {
         BatchUpdateSpreadsheetRequest()
             .apply {
                 requests =
@@ -46,8 +47,9 @@ class WorkdayGoogleSheets(
             }.let {
                 sheetsService.spreadsheets().batchUpdate(sheetId, it).execute()
             }
+    }
 
-    fun findCellAndInsertRowByTag(
+    override fun findCellAndInsertRowByTag(
         id: String,
         tag: String,
         values: List<List<Any?>>,

@@ -1,14 +1,16 @@
-package community.flock.eco.workday.application.google.service
+package community.flock.eco.workday.application.google.domain.model
 
-import community.flock.eco.workday.application.workday.adapters.outbound.database.model.WorkDay
+import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import java.time.LocalDate
 import java.time.temporal.WeekFields
 
+/** The hours worked on [date]. */
 data class WorkWeekDay(
     val date: LocalDate,
     val value: Double,
 )
 
+/** The days of a work day per ISO week number, in the order of the period; empty when it has no hours per day. */
 fun WorkDay.toWorkWeeks(): Map<Int, List<WorkWeekDay>> {
     val workWeeks = mutableMapOf<Int, MutableList<WorkWeekDay>>()
     val days = days

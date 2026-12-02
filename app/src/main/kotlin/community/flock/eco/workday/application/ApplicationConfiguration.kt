@@ -5,7 +5,7 @@ import community.flock.eco.workday.application.config.cloud.StubCloudConfigurati
 import community.flock.eco.workday.application.config.properties.PropertyConfig
 import community.flock.eco.workday.application.email.config.EmailConfiguration
 import community.flock.eco.workday.application.expense.config.ExpenseConfiguration
-import community.flock.eco.workday.application.google.config.GoogleDriveConfiguration
+import community.flock.eco.workday.application.google.config.GoogleConfiguration
 import community.flock.eco.workday.application.user.config.UserConfiguration
 import community.flock.wirespec.integration.spring.kotlin.configuration.EnableWirespecController
 import community.flock.wirespec.integration.spring.kotlin.configuration.WirespecSerializationConfiguration
@@ -28,7 +28,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories
     ApplicationEventPublisherConfiguration::class,
     PropertyConfig::class,
     EmailConfiguration::class,
-    GoogleDriveConfiguration::class,
+    GoogleConfiguration::class,
     StubCloudConfiguration::class,
 )
 class ApplicationConfiguration
