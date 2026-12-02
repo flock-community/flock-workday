@@ -1,6 +1,7 @@
 package community.flock.eco.workday.application.cv.adapters.outbound.database
 
 import community.flock.eco.workday.application.cv.adapters.outbound.database.model.Cv
+import community.flock.eco.workday.application.cv.adapters.outbound.database.model.CvClientExperienceRow
 import community.flock.eco.workday.application.cv.adapters.outbound.database.model.CvExperience
 import community.flock.eco.workday.application.cv.domain.model.CvLanguage
 import org.springframework.data.domain.Page
@@ -68,13 +69,3 @@ interface CvRepository : JpaRepository<Cv, Long> {
     @Query("update Cv c set c.base = true, c.basedOn = null, c.basedOnUpdatedAt = null, c.baseSnapshot = null where c.id = :id")
     fun makeBase(id: Long)
 }
-
-/** An assignment on a base CV with the CV and person it belongs to; see [CvRepository.findBaseExperiencesByClient]. */
-data class CvClientExperienceRow(
-    val cvCode: String,
-    val language: CvLanguage,
-    val personUuid: UUID,
-    val firstname: String,
-    val lastname: String,
-    val experience: CvExperience,
-)

@@ -118,13 +118,22 @@ byterails {
 
     // ---- What the slices get on top of the layout ----
     slice {
+        // In slice { } a name that starts with a package of the layout, such as "domain", means that
+        // package of the same slice; other features are named in full
+
+        // -- What a slice offers the other slices --
+        // Another slice may only use its domain services, the domain model they take and return, and the
+        // authorities that guard its endpoints
+        exported("domain.services")
+        exported("domain.model")
+        exported("authority")
+
         // -- Every layer outside the domain --
-        // The generated API types, the other slices (through their domain services, ports and models,
-        // and the adapter helpers of common), wirespec, logging and the Spring stereotypes
-        // In slice { } a name that starts with "application" would be read as the application layer of
-        // the slice, so the other features are named in full
+        // The generated API types, the shared kernel in common (base entities, mappers, paging, the
+        // approval check), the properties of the application, wirespec, logging and the Spring stereotypes
         allow("api")
-        allow("community.flock.eco.workday.application")
+        allow("community.flock.eco.workday.application.common")
+        allow("community.flock.eco.workday.application.config.properties")
         allow("community.flock.wirespec.kotlin")
         allow("org.slf4j")
         allow("org.springframework.stereotype")
@@ -132,6 +141,38 @@ byterails {
         // -- config: <Feature>Configuration creates the domain service as a bean --
         pkg("config") {
             exclusive("org.springframework.context.annotation.Configuration")
+            // The domain of the slice and the adapters that implement its ports
+            allow("domain")
+            allow("adapters.outbound")
+            // The aggregation slice reads the average sick, holiday, public and training days of the application
+            allow("community.flock.eco.workday.application.ApplicationConstants")
+            // To be removed: a domain service still reads other slices through their persistence ports, so
+            // its configuration passes in those ports and their adapters. Once a service asks the other
+            // slice's domain service through a port of its own, these go
+            allow("community.flock.eco.workday.application.assignment.domain.ports")
+            allow("community.flock.eco.workday.application.client.domain.ports")
+            allow("community.flock.eco.workday.application.contract.domain.ports")
+            allow("community.flock.eco.workday.application.event.domain.ports")
+            allow("community.flock.eco.workday.application.expense.domain.ports")
+            allow("community.flock.eco.workday.application.leaveday.domain.ports")
+            allow("community.flock.eco.workday.application.logo.domain.ports")
+            allow("community.flock.eco.workday.application.person.domain.ports")
+            allow("community.flock.eco.workday.application.project.domain.ports")
+            allow("community.flock.eco.workday.application.sickday.domain.ports")
+            allow("community.flock.eco.workday.application.user.domain.ports")
+            allow("community.flock.eco.workday.application.workday.domain.ports")
+            allow("community.flock.eco.workday.application.assignment.adapters.outbound.database")
+            allow("community.flock.eco.workday.application.client.adapters.outbound.database")
+            allow("community.flock.eco.workday.application.contract.adapters.outbound.database")
+            allow("community.flock.eco.workday.application.event.adapters.outbound.database")
+            allow("community.flock.eco.workday.application.expense.adapters.outbound.database")
+            allow("community.flock.eco.workday.application.leaveday.adapters.outbound.database")
+            allow("community.flock.eco.workday.application.logo.adapters.outbound.database")
+            allow("community.flock.eco.workday.application.person.adapters.outbound.database")
+            allow("community.flock.eco.workday.application.project.adapters.outbound.database")
+            allow("community.flock.eco.workday.application.sickday.adapters.outbound.database")
+            allow("community.flock.eco.workday.application.user.adapters.outbound.database")
+            allow("community.flock.eco.workday.application.workday.adapters.outbound.database")
             allow("org.springframework.context.annotation")
             // The properties of a slice, and the password encoder the user slice shares with the form login
             allow("org.springframework.boot.context.properties")
@@ -145,9 +186,14 @@ byterails {
             allow("org.springframework.boot.autoconfigure.condition")
         }
 
+        // The authorities of the slice, which its controllers check
+        pkg("authority") { }
+
         // -- Inbound adapters --
         // On top of the HTTP types the layout gives a controller: paging, the signed-in user and error responses
         pkg("adapters.inbound.controllers") {
+            allow("adapters.inbound.mappers")
+            allow("authority")
             allow("org.springframework.boot.web.server")
             allow("org.springframework.data.domain")
             allow("org.springframework.security.core")
@@ -163,6 +209,11 @@ byterails {
             allow("com.fasterxml.jackson.databind")
         }
         pkg("adapters.inbound.mappers") {
+            // To be removed: an API mapper reuses the API mapper of another slice for the parts it embeds,
+            // the assignment of a work day and the client and project of an assignment
+            allow("community.flock.eco.workday.application.assignment.adapters.inbound.mappers")
+            allow("community.flock.eco.workday.application.client.adapters.inbound.mappers")
+            allow("community.flock.eco.workday.application.project.adapters.inbound.mappers")
             // The calendar feed is rendered as iCalendar with biweekly
             allow("biweekly")
             // The common slice reads the paging and sorting of a request into the domain Pageable
@@ -179,17 +230,46 @@ byterails {
 
         // -- Outbound adapters: the database --
         pkg("adapters.outbound.database") {
+            // To be removed: an entity refers to the entity of another slice (a JPA relation), so its
+            // repository and persistence adapter use that entity too
+            allow("community.flock.eco.workday.application.assignment.adapters.outbound.database.model")
+            allow("community.flock.eco.workday.application.client.adapters.outbound.database.model")
+            allow("community.flock.eco.workday.application.person.adapters.outbound.database.model")
+            allow("community.flock.eco.workday.application.project.adapters.outbound.database.model")
+            allow("community.flock.eco.workday.application.user.adapters.outbound.database.model")
             // The persistence adapter owns the transaction
             allow("org.springframework.transaction.annotation")
             // The entity listener of the common slice publishes what happens to an entity as Spring events
             allow("org.springframework.context.ApplicationEventPublisher")
         }
         pkg("adapters.outbound.database.model") {
+            // To be removed: the JPA relations to the entities of other slices, such as the person of a
+            // leave day, the client and project of an assignment and the documents of an expense
+            allow("community.flock.eco.workday.application.assignment.adapters.outbound.database.model")
+            allow("community.flock.eco.workday.application.client.adapters.outbound.database.model")
+            allow("community.flock.eco.workday.application.document.adapters.outbound.database.model")
+            allow("community.flock.eco.workday.application.person.adapters.outbound.database.model")
+            allow("community.flock.eco.workday.application.project.adapters.outbound.database.model")
+            allow("community.flock.eco.workday.application.user.adapters.outbound.database.model")
             allow("com.fasterxml.jackson.annotation")
             // How an entity fetches a collection, such as the attendances of an event in batches
             allow("org.hibernate.annotations")
         }
         pkg("adapters.outbound.database.mappers") {
+            // To be removed: with the JPA relations, an entity mapper maps the related entity of another
+            // slice with that slice's entity mapper
+            allow("community.flock.eco.workday.application.assignment.adapters.outbound.database.mappers")
+            allow("community.flock.eco.workday.application.assignment.adapters.outbound.database.model")
+            allow("community.flock.eco.workday.application.client.adapters.outbound.database.mappers")
+            allow("community.flock.eco.workday.application.client.adapters.outbound.database.model")
+            allow("community.flock.eco.workday.application.document.adapters.outbound.database.mappers")
+            allow("community.flock.eco.workday.application.document.adapters.outbound.database.model")
+            allow("community.flock.eco.workday.application.person.adapters.outbound.database.mappers")
+            allow("community.flock.eco.workday.application.person.adapters.outbound.database.model")
+            allow("community.flock.eco.workday.application.project.adapters.outbound.database.mappers")
+            allow("community.flock.eco.workday.application.project.adapters.outbound.database.model")
+            allow("community.flock.eco.workday.application.user.adapters.outbound.database.mappers")
+            allow("community.flock.eco.workday.application.user.adapters.outbound.database.model")
             // The cv slice keeps the content of a revision as JSON, written and read next to the entity mappers
             allow("com.fasterxml.jackson")
             // The common slice maps the domain Pageable and Page to and from the Spring Data ones
@@ -227,10 +307,12 @@ byterails {
         // with OpenHTMLtoPDF, a Word document written with Apache POI, and images drawn with Batik
         pkg("adapters.outbound.markdown") { allow("org.commonmark") }
         pkg("adapters.outbound.pdf") {
+            allow("adapters.outbound.markdown")
             allow("com.openhtmltopdf")
             allow("org.thymeleaf")
         }
         pkg("adapters.outbound.word") {
+            allow("adapters.outbound.markdown")
             allow("org.apache.poi")
             allow("org.apache.xmlbeans")
             allow("org.commonmark")
@@ -239,18 +321,18 @@ byterails {
         pkg("adapters.outbound.images") { allow("org.apache.batik") }
 
         // -- The domain: isolated, on top of the JDK and Kotlin only what is named here --
-        // The shared kernel: the domain model of common (paging, approval, events, the working-day
-        // calendar), and the people, users, clients, projects, assignments, contracts, events, expenses,
-        // leave days, logos, sick days and work days other domains refer to
+        // The goal: a domain uses only its own slice and the shared kernel, the domain model of common
+        // (paging, approval, events, the working-day calendar). What it needs of another slice it asks
+        // through a port of its own, which an outbound adapter implements with that slice's domain service.
         pkg("domain.model") {
+            allow("community.flock.eco.workday.application.common.domain.model")
+            // To be removed: a model that embeds the model of another slice, such as the person of a
+            // contract or the client and project of an assignment, instead of an id or a type of its own
             allow("community.flock.eco.workday.application.assignment.domain.model")
             allow("community.flock.eco.workday.application.client.domain.model")
-            allow("community.flock.eco.workday.application.common.domain.model")
             allow("community.flock.eco.workday.application.contract.domain.model")
             allow("community.flock.eco.workday.application.event.domain.model")
-            allow("community.flock.eco.workday.application.expense.domain.model")
             allow("community.flock.eco.workday.application.leaveday.domain.model")
-            allow("community.flock.eco.workday.application.logo.domain.model")
             allow("community.flock.eco.workday.application.person.domain.model")
             allow("community.flock.eco.workday.application.project.domain.model")
             allow("community.flock.eco.workday.application.sickday.domain.model")
@@ -258,26 +340,16 @@ byterails {
             allow("community.flock.eco.workday.application.workday.domain.model")
         }
         pkg("domain.ports") {
-            allow("community.flock.eco.workday.application.assignment.domain.model")
-            allow("community.flock.eco.workday.application.client.domain.model")
             allow("community.flock.eco.workday.application.common.domain.model")
-            allow("community.flock.eco.workday.application.contract.domain.model")
-            allow("community.flock.eco.workday.application.event.domain.model")
-            allow("community.flock.eco.workday.application.expense.domain.model")
-            allow("community.flock.eco.workday.application.leaveday.domain.model")
-            allow("community.flock.eco.workday.application.logo.domain.model")
-            allow("community.flock.eco.workday.application.person.domain.model")
-            allow("community.flock.eco.workday.application.project.domain.model")
-            allow("community.flock.eco.workday.application.sickday.domain.model")
-            allow("community.flock.eco.workday.application.user.domain.model")
-            allow("community.flock.eco.workday.application.workday.domain.model")
         }
-        // A domain service looks these up through the port of the slice that owns them, and publishes
-        // its events through the port of common
         pkg("domain.services") {
+            // It publishes its events through the port of common
+            allow("community.flock.eco.workday.application.common.domain.model")
+            allow("community.flock.eco.workday.application.common.domain.ports")
+            // To be removed: a service that reads another slice through that slice's persistence port and
+            // model, and the hack days the budget summary and the hack day reports take from the event service
             allow("community.flock.eco.workday.application.assignment.domain.model")
             allow("community.flock.eco.workday.application.client.domain.model")
-            allow("community.flock.eco.workday.application.common.domain.model")
             allow("community.flock.eco.workday.application.contract.domain.model")
             allow("community.flock.eco.workday.application.event.domain.model")
             allow("community.flock.eco.workday.application.expense.domain.model")
@@ -290,7 +362,6 @@ byterails {
             allow("community.flock.eco.workday.application.workday.domain.model")
             allow("community.flock.eco.workday.application.assignment.domain.ports")
             allow("community.flock.eco.workday.application.client.domain.ports")
-            allow("community.flock.eco.workday.application.common.domain.ports")
             allow("community.flock.eco.workday.application.contract.domain.ports")
             allow("community.flock.eco.workday.application.event.domain.ports")
             allow("community.flock.eco.workday.application.expense.domain.ports")
@@ -301,7 +372,6 @@ byterails {
             allow("community.flock.eco.workday.application.sickday.domain.ports")
             allow("community.flock.eco.workday.application.user.domain.ports")
             allow("community.flock.eco.workday.application.workday.domain.ports")
-            // The budget summary and the hack day reports take the hack days someone missed from the service that works them out
             allow("community.flock.eco.workday.application.event.domain.services")
         }
     }
