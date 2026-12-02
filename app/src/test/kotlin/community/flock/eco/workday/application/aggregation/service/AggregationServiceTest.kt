@@ -2,13 +2,13 @@ package community.flock.eco.workday.application.aggregation.service
 
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
-import community.flock.eco.workday.application.budget.model.BudgetCategory
 import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.common.model.Period
 import community.flock.eco.workday.application.common.util.DateUtils.countWorkDaysInMonth
 import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractType
 import community.flock.eco.workday.application.event.adapters.outbound.database.EventDayRepository
 import community.flock.eco.workday.application.event.adapters.outbound.database.EventRepository
+import community.flock.eco.workday.application.event.adapters.outbound.database.model.BudgetCategory
 import community.flock.eco.workday.application.event.adapters.outbound.database.model.Event
 import community.flock.eco.workday.application.event.adapters.outbound.database.model.EventDay
 import community.flock.eco.workday.application.event.adapters.outbound.database.model.EventType

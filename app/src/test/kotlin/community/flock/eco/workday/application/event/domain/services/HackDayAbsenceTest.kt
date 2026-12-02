@@ -2,7 +2,7 @@ package community.flock.eco.workday.application.event.domain.services
 
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.aggregation.service.AggregationService
-import community.flock.eco.workday.application.budget.service.BudgetSummaryService
+import community.flock.eco.workday.application.budget.domain.services.BudgetSummaryService
 import community.flock.eco.workday.application.event.adapters.outbound.database.EventDayRepository
 import community.flock.eco.workday.application.event.domain.model.Event
 import community.flock.eco.workday.application.event.domain.model.EventType

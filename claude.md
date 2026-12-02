@@ -44,7 +44,7 @@ app/                    # The single Maven module
 - The user-only test context is `community.flock.eco.workday.config.UserTestConfig`
 
 ### Hexagonal Layout per Slice
-`assignment`, `calendar`, `contract`, `document`, `event`, `expense`, `leaveday`, `sickday`, `workday`, `person`, `client`, `project`, `laptop`, `logo` and `user` follow the `hexagonalSpring` layout of [byterails](https://github.com/flock-community/byterails), which checks it on the compiled classes during the build. A slice that moves to an isolated domain moves to this layout:
+`assignment`, `budget`, `calendar`, `contract`, `document`, `event`, `expense`, `leaveday`, `sickday`, `workday`, `person`, `client`, `project`, `laptop`, `logo` and `user` follow the `hexagonalSpring` layout of [byterails](https://github.com/flock-community/byterails), which checks it on the compiled classes during the build. A slice that moves to an isolated domain moves to this layout:
 
 - `<feature>/domain/model/`: the domain model (plain Kotlin), the form the service takes, domain exceptions and events
 - `<feature>/domain/ports/`: `<Feature>PersistencePort` and other ports; every class name ends with `Port`
@@ -53,7 +53,7 @@ app/                    # The single Maven module
 - `<feature>/adapters/outbound/database/`: the Spring Data repository and `<Feature>PersistenceAdapter` (implements the port, owns the transaction), with the JPA entity in `database/model/` and `<Feature>EntityMapper.kt` in `database/mappers/`. Other outbound adapters get their own package, such as `expense/adapters/outbound/mail/` and `document/adapters/outbound/storage/`
 - Spring Security stays out of the domain: in `user` the principals, the API key filter and the login methods are in `adapters/inbound/security/`, and password hashing is a port with an adapter in `adapters/outbound/security/`
 - `<feature>/config/<Feature>Configuration` creates the domain service as a bean; `<feature>/authority/` holds the authority enum
-- The three `domain` packages may only use the JDK, Kotlin, their own slice's domain and the shared kernel `byterails.kts` names: the domain of `common` and the domain model of `user`, `person`, `client`, `project`, `assignment`, `contract`, `leaveday` and `sickday`
+- The three `domain` packages may only use the JDK, Kotlin, their own slice's domain and the shared kernel `byterails.kts` names: the domain of `common` and the domain model of `user`, `person`, `client`, `project`, `assignment`, `contract`, `event`, `leaveday` and `sickday`
 - Dependencies point inwards: a controller may not use `adapters/outbound` or a port, an outbound adapter may not use a domain service or `adapters/inbound`
 - byterails is a whitelist: a slice in the layout is listed in `<slices>` in `app/pom.xml`, every other feature and every extra kind of package in `byterails.kts`, or the build fails with `UNDECLARED`. A package the layout declares gets extra rules by declaring it again in `slice { }`
 - In `slice { }` a name that starts with `application` means the application layer of the slice, so other features are named in full there

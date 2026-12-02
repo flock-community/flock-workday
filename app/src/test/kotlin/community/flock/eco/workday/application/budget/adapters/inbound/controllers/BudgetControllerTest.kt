@@ -1,4 +1,4 @@
-package community.flock.eco.workday.application.budget.controller
+package community.flock.eco.workday.application.budget.adapters.inbound.controllers
 
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.aggregation.authority.AggregationAuthority

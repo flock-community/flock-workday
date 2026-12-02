@@ -7,7 +7,7 @@ import community.flock.eco.workday.application.event.domain.model.EventRating
 import community.flock.eco.workday.application.event.domain.model.EventType
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.kmapper.mapper
-import community.flock.eco.workday.application.budget.model.BudgetCategory as BudgetCategoryEntity
+import community.flock.eco.workday.application.event.adapters.outbound.database.model.BudgetCategory as BudgetCategoryEntity
 import community.flock.eco.workday.application.event.adapters.outbound.database.model.Event as EventEntity
 import community.flock.eco.workday.application.event.adapters.outbound.database.model.EventDay as EventDayEntity
 import community.flock.eco.workday.application.event.adapters.outbound.database.model.EventRating as EventRatingEntity

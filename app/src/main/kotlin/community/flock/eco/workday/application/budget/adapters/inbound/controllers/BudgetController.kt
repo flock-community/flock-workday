@@ -1,13 +1,11 @@
-package community.flock.eco.workday.application.budget.controller
+package community.flock.eco.workday.application.budget.adapters.inbound.controllers
 
 import community.flock.eco.workday.api.endpoint.BudgetSummary
 import community.flock.eco.workday.application.aggregation.authority.AggregationAuthority
-import community.flock.eco.workday.application.budget.service.BudgetSummaryService
-import community.flock.eco.workday.application.budget.service.PersonBudgetEvent
-import community.flock.eco.workday.application.budget.service.PersonBudgetItem
-import community.flock.eco.workday.application.budget.service.PersonBudgetSummary
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
-import community.flock.eco.workday.application.person.service.PersonEntityFinder
+import community.flock.eco.workday.application.budget.adapters.inbound.mappers.produce
+import community.flock.eco.workday.application.budget.domain.services.BudgetSummaryService
+import community.flock.eco.workday.application.person.domain.model.Person
+import community.flock.eco.workday.application.person.domain.services.PersonService
 import org.springframework.http.HttpStatus
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.Authentication
@@ -16,13 +14,10 @@ import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ResponseStatusException
 import java.time.LocalDate
 import java.util.UUID
-import community.flock.eco.workday.api.model.BudgetEvent as BudgetEventApi
-import community.flock.eco.workday.api.model.BudgetItem as BudgetItemApi
-import community.flock.eco.workday.api.model.BudgetSummaryResponse as BudgetSummaryResponseApi
 
 @RestController
 class BudgetController(
-    private val personService: PersonEntityFinder,
+    private val personService: PersonService,
     private val budgetSummaryService: BudgetSummaryService,
 ) : BudgetSummary.Handler {
     private fun authentication(): Authentication =
@@ -62,29 +57,3 @@ class BudgetController(
 
     private fun Authentication.canQueryOthers(): Boolean = authorities.any { it.authority == AggregationAuthority.READ.toName() }
 }
-
-private fun PersonBudgetSummary.produce(): BudgetSummaryResponseApi =
-    BudgetSummaryResponseApi(
-        hackTimeBudget = hackTimeBudget.produce(),
-        trainingTimeBudget = trainingTimeBudget.produce(),
-        trainingMoneyBudget = trainingMoneyBudget.produce(),
-        events = events.map { it.produce() },
-    )
-
-private fun PersonBudgetEvent.produce(): BudgetEventApi =
-    BudgetEventApi(
-        eventCode = eventCode,
-        description = description,
-        from = from.toString(),
-        hours = hours,
-        cost = cost?.toDouble(),
-        category = category.name,
-        absence = absence?.name,
-    )
-
-private fun PersonBudgetItem.produce(): BudgetItemApi =
-    BudgetItemApi(
-        budget = budget.toDouble(),
-        used = used.toDouble(),
-        available = available.toDouble(),
-    )

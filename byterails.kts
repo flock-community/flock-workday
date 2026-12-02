@@ -36,7 +36,7 @@ byterails {
 
     // Features that are not in the layout yet: anything goes, except in their domain package.
     listOf(
-        "aggregation", "budget", "common", "cv", "email", "google", "todo",
+        "aggregation", "common", "cv", "email", "google", "todo",
     ).forEach { pkg("application.$it", unrestricted) }
     pkg("application.common.domain") {
         isolated()
@@ -113,13 +113,14 @@ byterails {
         pkg("adapters.inbound.listeners") { allow("org.springframework.context.event") }
 
         // The shared kernel: paging and approval types, and the people, users, clients, projects,
-        // assignments, contracts, leave days and sick days other domains refer to
+        // assignments, contracts, events, leave days and sick days other domains refer to
         listOf("domain.model", "domain.ports", "domain.services").forEach {
             pkg(it) {
                 allow("$features.assignment.domain.model")
                 allow("$features.client.domain.model")
                 allow("$features.common.domain")
                 allow("$features.contract.domain.model")
+                allow("$features.event.domain.model")
                 allow("$features.leaveday.domain.model")
                 allow("$features.person.domain.model")
                 allow("$features.project.domain.model")
@@ -132,11 +133,14 @@ byterails {
             allow("$features.assignment.domain.ports")
             allow("$features.client.domain.ports")
             allow("$features.contract.domain.ports")
+            allow("$features.event.domain.ports")
             allow("$features.leaveday.domain.ports")
             allow("$features.person.domain.ports")
             allow("$features.project.domain.ports")
             allow("$features.sickday.domain.ports")
             allow("$features.user.domain.ports")
+            // The budget summary takes the hack days someone missed from the service that works them out
+            allow("$features.event.domain.services")
         }
     }
 }

@@ -37,7 +37,7 @@ import java.time.LocalDate
 import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import community.flock.eco.workday.application.budget.model.BudgetCategory as BudgetCategoryEntity
+import community.flock.eco.workday.application.event.adapters.outbound.database.model.BudgetCategory as BudgetCategoryEntity
 
 class EventControllerTest : WorkdayIntegrationTest() {
     private val baseUrl: String = "/api/events"

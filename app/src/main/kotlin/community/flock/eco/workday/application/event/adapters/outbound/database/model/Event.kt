@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.event.adapters.outbound.database.model
 
-import community.flock.eco.workday.application.budget.model.BudgetCategory
 import community.flock.eco.workday.application.common.event.EventEntityListeners
 import community.flock.eco.workday.application.common.model.AbstractCodeEntity
 import community.flock.eco.workday.application.common.model.Daily
