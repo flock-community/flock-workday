@@ -3,8 +3,8 @@ package community.flock.eco.workday.application.logo.adapters.inbound.controller
 import com.fasterxml.jackson.databind.ObjectMapper
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.cv.authority.CvAuthority
-import community.flock.eco.workday.application.cv.form.CvExperienceForm
-import community.flock.eco.workday.application.cv.service.CvService
+import community.flock.eco.workday.application.cv.domain.model.CvExperienceForm
+import community.flock.eco.workday.application.cv.domain.services.CvService
 import community.flock.eco.workday.application.user.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.helpers.CreateHelper
 import org.junit.jupiter.api.Test

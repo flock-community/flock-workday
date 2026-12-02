@@ -236,6 +236,7 @@
                         <slice>application.calendar</slice>
                         <slice>application.client</slice>
                         <slice>application.contract</slice>
+                        <slice>application.cv</slice>
                         <slice>application.document</slice>
                         <slice>application.email</slice>
                         <slice>application.event</slice>

@@ -36,7 +36,7 @@ byterails {
 
     // Features that are not in the layout yet: anything goes, except in their domain package.
     listOf(
-        "aggregation", "common", "cv",
+        "aggregation", "common",
     ).forEach { pkg("application.$it", unrestricted) }
     pkg("application.common.domain") {
         isolated()
@@ -134,11 +134,28 @@ byterails {
         // The calendar feed is rendered as iCalendar with biweekly
         pkg("adapters.inbound.mappers") { allow("biweekly") }
 
+        // The cv slice keeps the content of a revision as JSON, written and read next to the entity mappers
+        pkg("adapters.outbound.database.mappers") { allow("com.fasterxml.jackson") }
+        // The cv slice as documents: Markdown read with commonmark, a PDF drawn from a Thymeleaf template
+        // with OpenHTMLtoPDF, a Word document written with Apache POI, and images drawn with Batik
+        pkg("adapters.outbound.markdown") { allow("org.commonmark") }
+        pkg("adapters.outbound.pdf") {
+            allow("com.openhtmltopdf")
+            allow("org.thymeleaf")
+        }
+        pkg("adapters.outbound.word") {
+            allow("org.apache.poi")
+            allow("org.apache.xmlbeans")
+            allow("org.commonmark")
+            allow("org.openxmlformats")
+        }
+        pkg("adapters.outbound.images") { allow("org.apache.batik") }
+
         // A listener takes the domain events other slices publish to a domain service
         pkg("adapters.inbound.listeners") { allow("org.springframework.context.event") }
 
         // The shared kernel: paging and approval types, and the people, users, clients, projects,
-        // assignments, contracts, events, expenses, leave days, sick days and work days other domains refer to
+        // assignments, contracts, events, expenses, leave days, logos, sick days and work days other domains refer to
         listOf("domain.model", "domain.ports", "domain.services").forEach {
             pkg(it) {
                 allow("$features.assignment.domain.model")
@@ -148,6 +165,7 @@ byterails {
                 allow("$features.event.domain.model")
                 allow("$features.expense.domain.model")
                 allow("$features.leaveday.domain.model")
+                allow("$features.logo.domain.model")
                 allow("$features.person.domain.model")
                 allow("$features.project.domain.model")
                 allow("$features.sickday.domain.model")
@@ -163,6 +181,7 @@ byterails {
             allow("$features.event.domain.ports")
             allow("$features.expense.domain.ports")
             allow("$features.leaveday.domain.ports")
+            allow("$features.logo.domain.ports")
             allow("$features.person.domain.ports")
             allow("$features.project.domain.ports")
             allow("$features.sickday.domain.ports")

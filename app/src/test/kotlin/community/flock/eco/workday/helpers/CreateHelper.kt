@@ -14,11 +14,11 @@ import community.flock.eco.workday.application.contract.adapters.outbound.databa
 import community.flock.eco.workday.application.contract.domain.model.ExternalContractForm
 import community.flock.eco.workday.application.contract.domain.model.InternalContractForm
 import community.flock.eco.workday.application.contract.domain.services.ContractService
-import community.flock.eco.workday.application.cv.form.CvExperienceForm
-import community.flock.eco.workday.application.cv.form.CvForm
-import community.flock.eco.workday.application.cv.model.Cv
-import community.flock.eco.workday.application.cv.model.CvLanguage
-import community.flock.eco.workday.application.cv.service.CvService
+import community.flock.eco.workday.application.cv.domain.model.Cv
+import community.flock.eco.workday.application.cv.domain.model.CvExperienceForm
+import community.flock.eco.workday.application.cv.domain.model.CvForm
+import community.flock.eco.workday.application.cv.domain.model.CvLanguage
+import community.flock.eco.workday.application.cv.domain.services.CvService
 import community.flock.eco.workday.application.event.domain.model.EventForm
 import community.flock.eco.workday.application.event.domain.model.EventType
 import community.flock.eco.workday.application.event.domain.services.EventService
