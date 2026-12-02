@@ -26,9 +26,9 @@ import community.flock.eco.workday.application.aggregation.model.AggregationPers
 import community.flock.eco.workday.application.aggregation.model.PersonHackdayDetails
 import community.flock.eco.workday.application.aggregation.model.PersonHolidayDetails
 import community.flock.eco.workday.application.aggregation.service.AggregationService
-import community.flock.eco.workday.application.person.model.PersonReport
-import community.flock.eco.workday.application.person.model.PersonReportMonth
 import community.flock.eco.workday.application.person.service.PersonEntityFinder
+import community.flock.eco.workday.application.person.service.PersonReport
+import community.flock.eco.workday.application.person.service.PersonReportMonth
 import community.flock.eco.workday.application.person.service.PersonReportService
 import org.springframework.http.HttpStatus
 import org.springframework.security.access.prepost.PreAuthorize

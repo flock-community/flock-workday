@@ -5,7 +5,7 @@ import com.mailjet.client.MailjetRequest
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
 import community.flock.eco.workday.application.config.properties.NotificationProperties
 import community.flock.eco.workday.application.email.config.DummyMailjetClient
-import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import io.mockk.every
 import io.mockk.slot
 import io.mockk.spyk

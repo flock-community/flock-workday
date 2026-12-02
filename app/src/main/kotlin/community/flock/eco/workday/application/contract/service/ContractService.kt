@@ -11,7 +11,7 @@ import community.flock.eco.workday.application.contract.model.ContractInternal
 import community.flock.eco.workday.application.contract.model.ContractManagement
 import community.flock.eco.workday.application.contract.model.ContractService
 import community.flock.eco.workday.application.contract.repository.ContractRepository
-import community.flock.eco.workday.application.person.repository.PersonRepository
+import community.flock.eco.workday.application.person.adapters.outbound.database.PersonRepository
 import jakarta.persistence.EntityManager
 import jakarta.transaction.Transactional
 import org.springframework.data.domain.Page

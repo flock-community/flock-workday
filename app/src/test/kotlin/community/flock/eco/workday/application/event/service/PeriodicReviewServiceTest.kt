@@ -3,8 +3,8 @@ package community.flock.eco.workday.application.event.service
 import community.flock.eco.workday.application.event.model.EventType
 import community.flock.eco.workday.application.event.repository.EventDayRepository
 import community.flock.eco.workday.application.event.repository.PersonLastDate
-import community.flock.eco.workday.application.person.repository.PersonName
-import community.flock.eco.workday.application.person.repository.PersonRepository
+import community.flock.eco.workday.application.person.adapters.outbound.database.PersonName
+import community.flock.eco.workday.application.person.adapters.outbound.database.PersonRepository
 import io.mockk.every
 import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK

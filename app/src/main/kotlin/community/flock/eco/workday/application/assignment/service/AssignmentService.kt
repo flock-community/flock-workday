@@ -3,10 +3,10 @@ package community.flock.eco.workday.application.assignment.service
 import community.flock.eco.workday.application.assignment.form.AssignmentForm
 import community.flock.eco.workday.application.assignment.model.Assignment
 import community.flock.eco.workday.application.assignment.repository.AssignmentRepository
-import community.flock.eco.workday.application.client.repository.ClientRepository
+import community.flock.eco.workday.application.client.adapters.outbound.database.ClientRepository
 import community.flock.eco.workday.application.common.util.toNullable
-import community.flock.eco.workday.application.person.repository.PersonRepository
-import community.flock.eco.workday.application.project.repository.ProjectRepository
+import community.flock.eco.workday.application.person.adapters.outbound.database.PersonRepository
+import community.flock.eco.workday.application.project.adapters.outbound.database.ProjectRepository
 import jakarta.transaction.Transactional
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable

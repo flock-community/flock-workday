@@ -13,7 +13,7 @@ This file provides AI-specific guidance when working with the Flock Workday code
 ```
 app/                    # The single Maven module
   src/main/kotlin/community/flock/eco/workday/application/
-    <feature>/          # One package per feature (vertical slice): person, assignment, workday, cv, ...
+    <feature>/          # One package per feature (vertical slice): assignment, workday, cv, ...
       controller/       # REST controllers (wirespec handlers)
       service/          # Spring services, mail services
       repository/       # Spring Data repositories and persistence adapters
@@ -22,7 +22,12 @@ app/                    # The single Maven module
       mapper/           # K-Mapper mappings (<Feature>Mapper.kt)
       config/           # Spring configuration and properties
       authority/        # Authority enum
-      domain/           # Isolated domain: model, form, persistence port, service (no Spring, no JPA)
+    <feature>/          # A slice in the hexagonal layout (client, expense, laptop, logo, person, project)
+      domain/           # Isolated domain (no Spring, no JPA): model/, ports/, services/
+      adapters/inbound/ # controllers/ and mappers/ (domain <-> API)
+      adapters/outbound/# database/ (repository, persistence adapter, model/, mappers/), mail/
+      config/           # <Feature>Configuration creates the domain service as a bean
+      authority/        # Authority enum
     common/             # Shared by several slices, with the same technical packages
     config/             # Spring, security and wirespec configuration of the application
     migrations/         # Liquibase custom changes (class names are recorded by Liquibase, do not move)
@@ -38,18 +43,24 @@ app/                    # The single Maven module
 - Tests live in the same package as the code they test (`app/src/test/kotlin/.../application/<feature>/<layer>`); shared test infrastructure stays in `workday.helpers`, `workday.config` and `workday.utils`
 - The user-only test context is `community.flock.eco.workday.config.UserTestConfig`
 
-### Isolated Domain per Slice
-A slice keeps its business logic free of Spring and JPA in its `domain` package, the way `expense`, `person`, `client`, `project`, `laptop` and `logo` do:
+### Hexagonal Layout per Slice
+`expense`, `person`, `client`, `project`, `laptop` and `logo` follow the `hexagonalSpring` layout of [byterails](https://github.com/flock-community/byterails), which checks it on the compiled classes during the build. A slice that moves to an isolated domain moves to this layout:
 
-- `<feature>/domain/`: the domain model (plain Kotlin), the form the service takes, `<Feature>PersistencePort` and `<Feature>Service` (a plain class)
-- `<feature>/model/` holds the JPA entity, `<feature>/repository/` the Spring Data repository and `<Feature>PersistenceAdapter` (implements the port, owns the transaction), `<feature>/config/<Feature>Configuration` creates the domain service as a bean
-- A `domain` package may only use the JDK, Kotlin and the `domain` packages `byterails.kts` allows. [byterails](https://github.com/flock-community/byterails) checks this on the compiled classes during the build
-- byterails is a whitelist: a new slice has to be added to `<slices>` in `app/pom.xml`, and a new kind of package inside a slice to `byterails.kts`, or the build fails with `UNDECLARED`
+- `<feature>/domain/model/`: the domain model (plain Kotlin), the form the service takes, domain exceptions and events
+- `<feature>/domain/ports/`: `<Feature>PersistencePort` and other ports; every class name ends with `Port`
+- `<feature>/domain/services/`: `<Feature>Service`, a plain class; every class name ends with `Service`
+- `<feature>/adapters/inbound/controllers/`: the controller. `<feature>/adapters/inbound/mappers/<Feature>ApiMapper.kt` maps between domain and API
+- `<feature>/adapters/outbound/database/`: the Spring Data repository and `<Feature>PersistenceAdapter` (implements the port, owns the transaction), with the JPA entity in `database/model/` and `<Feature>EntityMapper.kt` in `database/mappers/`. Other outbound adapters get their own package, such as `expense/adapters/outbound/mail/`
+- `<feature>/config/<Feature>Configuration` creates the domain service as a bean; `<feature>/authority/` holds the authority enum
+- The three `domain` packages may only use the JDK, Kotlin, their own slice's domain and the shared kernel `byterails.kts` names: the domain of `common` and `user` and the domain model of `person`
+- Dependencies point inwards: a controller may not use `adapters/outbound` or a port, an outbound adapter may not use a domain service or `adapters/inbound`
+- byterails is a whitelist: a slice in the layout is listed in `<slices>` in `app/pom.xml`, every other feature and every extra kind of package in `byterails.kts`, or the build fails with `UNDECLARED`. A package the layout declares gets extra rules by declaring it again in `slice { }`
+- In `slice { }` a name that starts with `application` means the application layer of the slice, so other features are named in full there
 - A domain object carries the entity's numeric id as `internalId`; an adapter that needs another slice's entity takes a reference with `entityManager.getReference`
-- Slices that are not isolated yet (see the list in `readme.md`) still work on JPA entities; they get a person's entity from `PersonEntityFinder`
+- Slices that are not in the layout yet (see the list in `readme.md`) still work on JPA entities; they get a person's entity from `PersonEntityFinder`
 
 ### Mapping: K-Mapper
-Entity, domain and API types are mapped with [K-Mapper](https://github.com/flock-community/kmapper) (`mapper { }`), in `<Feature>Mapper.kt`: `toDomain()` / `toEntity()` between entity and domain, `produce()` / `consume()` between domain and API. The compiler plugin is tied to the Kotlin version: K-Mapper 0.0.19 needs Kotlin 2.4.21, so upgrade the two together. On Maven Central that release is published as version `v0.0.19`, with the `v`.
+Entity, domain and API types are mapped with [K-Mapper](https://github.com/flock-community/kmapper) (`mapper { }`): `toDomain()` / `toEntity()` between entity and domain in `<Feature>EntityMapper.kt`, `produce()` / `consume()` between domain and API in `<Feature>ApiMapper.kt` (one `<Feature>Mapper.kt` in a slice that is not in the hexagonal layout). The compiler plugin is tied to the Kotlin version: K-Mapper 0.0.19 needs Kotlin 2.4.21, so upgrade the two together. On Maven Central that release is published as version `v0.0.19`, with the `v`.
 
 One thing 0.0.19 does not do; the compiler reports it as "Missing mapping":
 

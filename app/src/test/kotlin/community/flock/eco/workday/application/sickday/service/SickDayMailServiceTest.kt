@@ -3,7 +3,7 @@ package community.flock.eco.workday.application.sickday.service
 import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
 import community.flock.eco.workday.application.email.service.EmailService
-import community.flock.eco.workday.application.person.model.aPerson
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.aPerson
 import community.flock.eco.workday.application.sickday.model.SickDay
 import io.mockk.every
 import io.mockk.mockk

@@ -4,7 +4,7 @@ import community.flock.eco.workday.application.common.event.EventEntityListeners
 import community.flock.eco.workday.application.common.model.Monthly
 import community.flock.eco.workday.application.common.model.Period
 import community.flock.eco.workday.application.common.util.NumericUtils.sum
-import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners

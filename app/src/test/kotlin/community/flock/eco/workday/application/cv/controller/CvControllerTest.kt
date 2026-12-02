@@ -7,7 +7,7 @@ import community.flock.eco.workday.application.cv.form.CvExperienceForm
 import community.flock.eco.workday.application.cv.model.CvLanguage
 import community.flock.eco.workday.application.cv.repository.CvRepository
 import community.flock.eco.workday.application.cv.service.CvService
-import community.flock.eco.workday.application.logo.domain.LogoService
+import community.flock.eco.workday.application.logo.domain.services.LogoService
 import community.flock.eco.workday.application.person.authority.PersonAuthority
 import community.flock.eco.workday.application.user.mapper.toDomain
 import community.flock.eco.workday.helpers.CreateHelper
@@ -95,7 +95,7 @@ class CvControllerTest(
     private fun aWorker(
         firstname: String = "Tommy",
         lastname: String = "Dog",
-    ): Pair<UserEntity, community.flock.eco.workday.application.person.model.Person> {
+    ): Pair<UserEntity, community.flock.eco.workday.application.person.adapters.outbound.database.model.Person> {
         val user = createHelper.createUserEntity(workerAuthorities)
         return user to createHelper.createPersonEntity(firstname, lastname, user.code)
     }

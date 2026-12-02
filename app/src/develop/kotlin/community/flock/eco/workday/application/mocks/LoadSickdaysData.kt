@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.mocks
 
 import community.flock.eco.workday.application.event.model.EventType
-import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import community.flock.eco.workday.application.sickday.form.SickDayForm
 import community.flock.eco.workday.application.sickday.model.SickDay
 import community.flock.eco.workday.application.sickday.service.SickDayService

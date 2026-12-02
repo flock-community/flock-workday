@@ -2,7 +2,7 @@ package community.flock.eco.workday.application.event.model
 
 import com.fasterxml.jackson.annotation.JsonIgnore
 import community.flock.eco.workday.application.common.event.EventEntityListeners
-import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
 import jakarta.persistence.Id

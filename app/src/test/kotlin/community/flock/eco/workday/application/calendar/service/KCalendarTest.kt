@@ -3,7 +3,7 @@ package community.flock.eco.workday.application.calendar.service
 import community.flock.eco.workday.application.common.domain.Status.APPROVED
 import community.flock.eco.workday.application.leaveday.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.model.LeaveDayType
-import community.flock.eco.workday.application.person.model.aPerson
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.aPerson
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.time.LocalDate

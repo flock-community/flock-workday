@@ -46,9 +46,9 @@ import community.flock.eco.workday.api.model.WorkDayForm as WorkDayFormApi
 import community.flock.eco.workday.api.model.WorkDayFormStatus as WorkDayFormStatusApi
 import community.flock.eco.workday.api.model.WorkDaySheet as WorkDaySheetApi
 import community.flock.eco.workday.api.model.WorkDayStatus as WorkDayStatusApi
-import community.flock.eco.workday.application.client.model.Client as ClientInternal
-import community.flock.eco.workday.application.person.model.Person as PersonInternal
-import community.flock.eco.workday.application.project.model.Project as ProjectInternal
+import community.flock.eco.workday.application.client.adapters.outbound.database.model.Client as ClientInternal
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person as PersonInternal
+import community.flock.eco.workday.application.project.adapters.outbound.database.model.Project as ProjectInternal
 
 @RestController
 class WorkdayController(

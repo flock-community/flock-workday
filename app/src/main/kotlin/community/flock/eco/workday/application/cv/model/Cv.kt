@@ -2,8 +2,8 @@ package community.flock.eco.workday.application.cv.model
 
 import community.flock.eco.workday.application.common.event.EventEntityListeners
 import community.flock.eco.workday.application.common.model.AbstractCodeEntity
-import community.flock.eco.workday.application.logo.model.Logo
-import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.logo.adapters.outbound.database.model.Logo
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import jakarta.persistence.AttributeConverter
 import jakarta.persistence.CollectionTable
 import jakarta.persistence.Column

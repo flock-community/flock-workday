@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.common.util
 
-import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import org.springframework.security.core.Authentication
 import java.util.UUID
 import community.flock.eco.workday.api.model.UUID as UUIDApi
@@ -15,7 +15,7 @@ fun UUID.produce(): UUIDApi = UUIDApi(toString()).also(UUIDApi::validate)
  * @return True if the person's user code matches the authentication name; otherwise, false.
  * @deprecated
  */
-@Deprecated("Use isAssociatedWith(person: community.flock.eco.workday.application.person.domain.Person) instead")
+@Deprecated("Use isAssociatedWith(person: community.flock.eco.workday.application.person.domain.model.Person) instead")
 fun Authentication.isAssociatedWith(person: Person) = person.user?.code == this.name
 
 /**
@@ -25,4 +25,5 @@ fun Authentication.isAssociatedWith(person: Person) = person.user?.code == this.
  * @param person The person whose user code is being checked.
  * @return True if the person's user code matches the authentication name; otherwise, false.
  */
-fun Authentication.isAssociatedWith(person: community.flock.eco.workday.application.person.domain.Person) = person.user?.code == this.name
+fun Authentication.isAssociatedWith(person: community.flock.eco.workday.application.person.domain.model.Person) =
+    person.user?.code == this.name

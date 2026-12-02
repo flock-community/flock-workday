@@ -64,7 +64,7 @@ import community.flock.eco.workday.api.model.CvSyncAction as CvSyncActionApi
 import community.flock.eco.workday.api.model.CvSyncItem as CvSyncItemApi
 import community.flock.eco.workday.api.model.CvSyncKind as CvSyncKindApi
 import community.flock.eco.workday.api.model.Person as PersonApi
-import community.flock.eco.workday.application.person.model.Person as PersonInternal
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person as PersonInternal
 
 /**
  * CVs. [CvAuthority.READ] lets you read your own CVs and [CvAuthority.WRITE] write

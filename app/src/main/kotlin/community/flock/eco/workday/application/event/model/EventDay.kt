@@ -3,7 +3,7 @@ package community.flock.eco.workday.application.event.model
 import community.flock.eco.workday.application.budget.model.BudgetCategory
 import community.flock.eco.workday.application.common.event.EventEntityListeners
 import community.flock.eco.workday.application.common.model.Day
-import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
 import jakarta.persistence.EnumType

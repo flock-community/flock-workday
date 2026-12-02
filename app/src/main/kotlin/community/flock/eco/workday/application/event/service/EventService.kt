@@ -11,7 +11,7 @@ import community.flock.eco.workday.application.event.model.EventType
 import community.flock.eco.workday.application.event.repository.EventDayRepository
 import community.flock.eco.workday.application.event.repository.EventRatingRepository
 import community.flock.eco.workday.application.event.repository.EventRepository
-import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import community.flock.eco.workday.application.person.service.PersonEntityFinder
 import jakarta.persistence.EntityManager
 import org.springframework.context.ApplicationEventPublisher

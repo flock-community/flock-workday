@@ -2,12 +2,12 @@ package community.flock.eco.workday.application.assignment.repository
 
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.assignment.model.Assignment
-import community.flock.eco.workday.application.client.model.Client
-import community.flock.eco.workday.application.client.repository.ClientRepository
-import community.flock.eco.workday.application.person.model.Person
-import community.flock.eco.workday.application.person.repository.PersonRepository
-import community.flock.eco.workday.application.project.model.Project
-import community.flock.eco.workday.application.project.repository.ProjectRepository
+import community.flock.eco.workday.application.client.adapters.outbound.database.ClientRepository
+import community.flock.eco.workday.application.client.adapters.outbound.database.model.Client
+import community.flock.eco.workday.application.person.adapters.outbound.database.PersonRepository
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
+import community.flock.eco.workday.application.project.adapters.outbound.database.ProjectRepository
+import community.flock.eco.workday.application.project.adapters.outbound.database.model.Project
 import jakarta.transaction.Transactional
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

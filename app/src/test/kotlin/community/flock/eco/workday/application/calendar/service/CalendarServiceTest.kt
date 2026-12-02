@@ -5,7 +5,7 @@ import community.flock.eco.workday.application.common.domain.Status.DONE
 import community.flock.eco.workday.application.leaveday.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.model.LeaveDayType.HOLIDAY
 import community.flock.eco.workday.application.leaveday.repository.LeaveDayRepository
-import community.flock.eco.workday.application.person.model.aPerson
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.aPerson
 import io.mockk.every
 import io.mockk.mockk
 import org.assertj.core.api.Assertions.assertThat

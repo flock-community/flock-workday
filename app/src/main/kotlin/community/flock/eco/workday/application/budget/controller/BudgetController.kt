@@ -6,7 +6,7 @@ import community.flock.eco.workday.application.budget.service.BudgetSummaryServi
 import community.flock.eco.workday.application.budget.service.PersonBudgetEvent
 import community.flock.eco.workday.application.budget.service.PersonBudgetItem
 import community.flock.eco.workday.application.budget.service.PersonBudgetSummary
-import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import community.flock.eco.workday.application.person.service.PersonEntityFinder
 import org.springframework.http.HttpStatus
 import org.springframework.security.access.prepost.PreAuthorize

@@ -11,10 +11,7 @@ import community.flock.eco.workday.application.contract.model.ContractExternal
 import community.flock.eco.workday.application.contract.model.ContractInternal
 import community.flock.eco.workday.application.contract.model.ContractManagement
 import community.flock.eco.workday.application.leaveday.model.LeaveDayType
-import community.flock.eco.workday.application.person.model.Person
-import community.flock.eco.workday.application.person.model.PersonReport
-import community.flock.eco.workday.application.person.model.PersonReportFigures
-import community.flock.eco.workday.application.person.model.PersonReportMonth
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
 import java.math.RoundingMode

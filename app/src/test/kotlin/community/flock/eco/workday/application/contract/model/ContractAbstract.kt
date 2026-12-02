@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.contract.model
 
-import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import java.time.LocalDate
 import java.util.UUID
 

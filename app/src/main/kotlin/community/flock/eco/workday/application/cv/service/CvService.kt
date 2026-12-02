@@ -15,9 +15,9 @@ import community.flock.eco.workday.application.cv.repository.CvClientExperienceR
 import community.flock.eco.workday.application.cv.repository.CvRepository
 import community.flock.eco.workday.application.cv.repository.CvRevisionRepository
 import community.flock.eco.workday.application.cv.repository.CvRevisionSummary
-import community.flock.eco.workday.application.logo.domain.LogoService
-import community.flock.eco.workday.application.person.model.Person
-import community.flock.eco.workday.application.person.repository.PersonRepository
+import community.flock.eco.workday.application.logo.domain.services.LogoService
+import community.flock.eco.workday.application.person.adapters.outbound.database.PersonRepository
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import jakarta.transaction.Transactional
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest

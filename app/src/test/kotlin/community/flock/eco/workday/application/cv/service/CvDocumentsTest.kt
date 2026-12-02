@@ -4,7 +4,7 @@ import community.flock.eco.workday.application.cv.model.Cv
 import community.flock.eco.workday.application.cv.model.CvExperience
 import community.flock.eco.workday.application.cv.model.CvLanguage
 import community.flock.eco.workday.application.cv.model.CvSkill
-import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.text.PDFTextStripper
 import org.assertj.core.api.Assertions.assertThat

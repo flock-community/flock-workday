@@ -2,10 +2,11 @@ package community.flock.eco.workday.application.event.service
 
 import community.flock.eco.workday.application.event.model.EventType
 import community.flock.eco.workday.application.event.repository.EventDayRepository
-import community.flock.eco.workday.application.person.repository.PersonName
-import community.flock.eco.workday.application.person.repository.PersonRepository
+import community.flock.eco.workday.application.person.adapters.outbound.database.PersonName
+import community.flock.eco.workday.application.person.adapters.outbound.database.PersonRepository
 import org.springframework.stereotype.Service
 import java.time.LocalDate
+import java.util.UUID
 
 @Service
 class PeriodicReviewService(
@@ -51,4 +52,8 @@ data class PeriodicReviewDue(
     // Null when the person never had a review, and then nothing is due yet either.
     val lastReview: LocalDate?,
     val dueDate: LocalDate?,
-)
+) {
+    val personUuid: UUID get() = person.uuid
+
+    val personName: String get() = "${person.firstname} ${person.lastname}"
+}

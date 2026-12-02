@@ -17,7 +17,7 @@ import community.flock.eco.workday.application.aggregation.model.PersonHackdayDe
 import community.flock.eco.workday.application.aggregation.model.PersonHolidayDetails
 import community.flock.eco.workday.application.assignment.model.Assignment
 import community.flock.eco.workday.application.budget.model.BudgetCategory
-import community.flock.eco.workday.application.client.repository.ClientRepository
+import community.flock.eco.workday.application.client.adapters.outbound.database.ClientRepository
 import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.common.model.Day
 import community.flock.eco.workday.application.common.model.Period
@@ -40,7 +40,7 @@ import community.flock.eco.workday.application.event.service.holidayHours
 import community.flock.eco.workday.application.event.service.sickHours
 import community.flock.eco.workday.application.leaveday.model.LeaveDayType
 import community.flock.eco.workday.application.leaveday.service.LeaveDayService
-import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import community.flock.eco.workday.application.sickday.service.SickDayService
 import community.flock.eco.workday.application.workday.model.WorkDay
 import community.flock.eco.workday.application.workday.service.WorkDayService

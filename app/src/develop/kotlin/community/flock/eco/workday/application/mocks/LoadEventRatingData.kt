@@ -4,7 +4,7 @@ import community.flock.eco.workday.application.event.form.EventRatingForm
 import community.flock.eco.workday.application.event.model.Event
 import community.flock.eco.workday.application.event.model.EventRating
 import community.flock.eco.workday.application.event.service.EventRatingService
-import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
 import java.time.LocalDate

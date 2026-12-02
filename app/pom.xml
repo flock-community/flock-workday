@@ -229,30 +229,14 @@
                 <version>${byterails.version}</version>
                 <configuration>
                     <basePackage>community.flock.eco.workday</basePackage>
-                    <!-- Every package under application that is a vertical slice -->
+                    <!-- The slices that follow the hexagonalSpring layout; the other features are declared in byterails.kts -->
                     <slices>
-                        <slice>application.aggregation</slice>
-                        <slice>application.assignment</slice>
-                        <slice>application.budget</slice>
-                        <slice>application.calendar</slice>
                         <slice>application.client</slice>
-                        <slice>application.common</slice>
-                        <slice>application.contract</slice>
-                        <slice>application.cv</slice>
-                        <slice>application.document</slice>
-                        <slice>application.email</slice>
-                        <slice>application.event</slice>
                         <slice>application.expense</slice>
-                        <slice>application.google</slice>
                         <slice>application.laptop</slice>
-                        <slice>application.leaveday</slice>
                         <slice>application.logo</slice>
                         <slice>application.person</slice>
                         <slice>application.project</slice>
-                        <slice>application.sickday</slice>
-                        <slice>application.todo</slice>
-                        <slice>application.user</slice>
-                        <slice>application.workday</slice>
                     </slices>
                 </configuration>
                 <executions>

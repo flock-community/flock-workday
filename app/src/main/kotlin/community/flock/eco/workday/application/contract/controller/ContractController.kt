@@ -47,7 +47,7 @@ import community.flock.eco.workday.api.model.ContractType as ContractTypeApi
 import community.flock.eco.workday.api.model.Person as PersonApi
 import community.flock.eco.workday.application.contract.model.ContractType as ContractTypeInternal
 import community.flock.eco.workday.application.contract.service.ContractService as ContractDomainService
-import community.flock.eco.workday.application.person.model.Person as PersonInternal
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person as PersonInternal
 
 @RestController
 class ContractController(

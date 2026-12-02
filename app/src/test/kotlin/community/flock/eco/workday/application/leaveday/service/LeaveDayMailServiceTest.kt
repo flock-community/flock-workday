@@ -5,7 +5,7 @@ import community.flock.eco.workday.application.config.properties.MailjetTemplate
 import community.flock.eco.workday.application.email.service.EmailService
 import community.flock.eco.workday.application.leaveday.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.model.LeaveDayType
-import community.flock.eco.workday.application.person.model.aPerson
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.aPerson
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify

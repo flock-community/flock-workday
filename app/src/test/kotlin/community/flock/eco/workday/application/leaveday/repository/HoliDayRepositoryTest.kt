@@ -5,8 +5,8 @@ import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.common.util.toNullable
 import community.flock.eco.workday.application.leaveday.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.model.LeaveDayType
-import community.flock.eco.workday.application.person.model.Person
-import community.flock.eco.workday.application.person.repository.PersonRepository
+import community.flock.eco.workday.application.person.adapters.outbound.database.PersonRepository
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import community.flock.eco.workday.utils.dayFromLocalDate
 import jakarta.transaction.Transactional
 import org.assertj.core.api.Assertions.assertThat

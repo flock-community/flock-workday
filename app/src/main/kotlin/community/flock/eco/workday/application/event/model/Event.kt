@@ -4,7 +4,7 @@ import community.flock.eco.workday.application.budget.model.BudgetCategory
 import community.flock.eco.workday.application.common.event.EventEntityListeners
 import community.flock.eco.workday.application.common.model.AbstractCodeEntity
 import community.flock.eco.workday.application.common.model.Daily
-import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import jakarta.persistence.ElementCollection
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners

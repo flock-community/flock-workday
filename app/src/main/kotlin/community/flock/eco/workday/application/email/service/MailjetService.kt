@@ -5,7 +5,7 @@ import com.mailjet.client.MailjetRequest
 import com.mailjet.client.resource.Emailv31
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
 import community.flock.eco.workday.application.config.properties.NotificationProperties
-import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import org.json.JSONArray
 import org.json.JSONObject
 import org.slf4j.Logger

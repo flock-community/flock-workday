@@ -27,8 +27,8 @@ import community.flock.eco.workday.application.event.model.EventType
 import community.flock.eco.workday.application.event.service.EventRatingService
 import community.flock.eco.workday.application.event.service.EventService
 import community.flock.eco.workday.application.event.service.HackDayAbsenceService
-import community.flock.eco.workday.application.person.model.Person
-import community.flock.eco.workday.application.person.model.isUser
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.isUser
 import community.flock.eco.workday.application.person.service.PersonEntityFinder
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable

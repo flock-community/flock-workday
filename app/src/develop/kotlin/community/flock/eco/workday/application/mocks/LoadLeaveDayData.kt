@@ -4,7 +4,7 @@ import community.flock.eco.workday.application.event.model.EventType
 import community.flock.eco.workday.application.leaveday.form.LeaveDayForm
 import community.flock.eco.workday.application.leaveday.model.LeaveDayType
 import community.flock.eco.workday.application.leaveday.service.LeaveDayService
-import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component

@@ -28,9 +28,9 @@ import community.flock.eco.workday.api.model.AssignmentForm as AssignmentFormApi
 import community.flock.eco.workday.api.model.Client as ClientApi
 import community.flock.eco.workday.api.model.Person as PersonApi
 import community.flock.eco.workday.api.model.Project as ProjectApi
-import community.flock.eco.workday.application.client.model.Client as ClientInternal
-import community.flock.eco.workday.application.person.model.Person as PersonInternal
-import community.flock.eco.workday.application.project.model.Project as ProjectInternal
+import community.flock.eco.workday.application.client.adapters.outbound.database.model.Client as ClientInternal
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person as PersonInternal
+import community.flock.eco.workday.application.project.adapters.outbound.database.model.Project as ProjectInternal
 
 @RestController
 class AssignmentController(

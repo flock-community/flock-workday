@@ -1,40 +1,95 @@
+import community.flock.byterails.dsl.PackageBuilder
+
 // Architecture rules, checked on the compiled classes by the byterails Maven plugin (app/pom.xml).
 // Names are relative to the base package community.flock.eco.workday. Byterails is a whitelist:
 // a package that is not declared here may not exist.
 byterails {
     kotlin()
 
-    // Generated from the wirespec contracts
-    pkg("api") { allowAnything() }
+    // The layout of a slice: an isolated domain.model, domain.ports and domain.services, an application
+    // layer, and adapters.inbound and adapters.outbound with the controllers and the database code.
+    // The slices that follow it are listed in app/pom.xml.
+    hexagonalSpring()
+
+    val webAnnotations = "org.springframework.web.bind.annotation"
+    val configuration = "org.springframework.context.annotation.Configuration"
+
+    // The layout gives the web annotations to the controllers and @Configuration to config. A package
+    // that claims the same exclusive owns it together with them.
+    val unrestricted: PackageBuilder.() -> Unit = {
+        allowAnything()
+        exclusive(webAnnotations)
+        exclusive(configuration)
+    }
+
+    // Generated from the wirespec contracts: the handler interfaces carry the mapping annotations
+    pkg("api", unrestricted)
     pkg("application") {
         flat()
         allowAnything()
+        exclusive(configuration)
     }
-    pkg("application.config") { allowAnything() }
+    pkg("application.config", unrestricted)
     pkg("application.migrations") { allowAnything() }
     // Only compiled with the develop profile
-    pkg("application.mocks") { allowAnything() }
+    pkg("application.mocks", unrestricted)
 
-    // What every vertical slice may contain; the slices themselves are listed in app/pom.xml.
-    slice {
-        // The isolated domain: no Spring, no JPA, nothing of the application but other domain packages.
-        pkg("domain") {
+    // Features that are not in the layout yet: anything goes, except in their domain package.
+    listOf(
+        "aggregation", "assignment", "budget", "calendar", "common", "contract", "cv", "document",
+        "email", "event", "google", "leaveday", "sickday", "todo", "user", "workday",
+    ).forEach { pkg("application.$it", unrestricted) }
+    listOf("application.common.domain", "application.user.domain").forEach {
+        pkg(it) {
             isolated()
             allow("application.common.domain")
-            allow("application.person.domain")
+            allow("application.person.domain.model")
             allow("application.user.domain")
         }
-        pkg("authority") { allowAnything() }
-        pkg("config") { allowAnything() }
-        pkg("controller") { allowAnything() }
-        pkg("event") { allowAnything() }
-        pkg("exception") { allowAnything() }
-        pkg("filter") { allowAnything() }
-        pkg("form") { allowAnything() }
-        pkg("mapper") { allowAnything() }
-        pkg("model") { allowAnything() }
-        pkg("repository") { allowAnything() }
-        pkg("service") { allowAnything() }
-        pkg("util") { allowAnything() }
+    }
+
+    slice {
+        // A name that starts with "application" would be read as the application layer of the slice,
+        // so the other features are named in full here.
+        val features = "community.flock.eco.workday.application"
+
+        // What every layer outside the domain may use
+        allow("api")
+        allow(features)
+        allow("community.flock.kmapper")
+        allow("community.flock.wirespec.kotlin")
+        allow("org.slf4j")
+        allow("org.springframework.stereotype")
+
+        // <Feature>Configuration creates the domain service as a bean
+        pkg("config") {
+            exclusive(configuration)
+            allow("org.springframework.context.annotation")
+        }
+
+        // On top of the HTTP types the layout gives a controller: paging, the signed-in user and error responses
+        pkg("adapters.inbound.controllers") {
+            allow("org.springframework.boot.web.server")
+            allow("org.springframework.data.domain")
+            allow("org.springframework.security.core")
+            allow("org.springframework.web.server")
+        }
+
+        // The persistence adapter owns the transaction
+        pkg("adapters.outbound.database") { allow("org.springframework.transaction.annotation") }
+        pkg("adapters.outbound.database.model") { allow("com.fasterxml.jackson.annotation") }
+        pkg("adapters.outbound.mail") { allow("org.json") }
+
+        // The shared kernel: paging and approval types, and the people and users other domains refer to
+        listOf("domain.model", "domain.ports", "domain.services").forEach {
+            pkg(it) {
+                allow("$features.common.domain")
+                allow("$features.person.domain.model")
+                allow("$features.user.domain")
+            }
+        }
+        pkg("domain.services") {
+            allow("$features.person.domain.ports")
+        }
     }
 }

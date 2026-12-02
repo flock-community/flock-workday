@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.cv.service
 
 import community.flock.eco.workday.application.cv.model.Cv
-import community.flock.eco.workday.application.logo.domain.LogoService
+import community.flock.eco.workday.application.logo.domain.services.LogoService
 import community.flock.eco.workday.application.person.service.PersonEntityFinder
 import org.springframework.stereotype.Service
 

@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.mocks
 
-import community.flock.eco.workday.application.logo.model.Logo
-import community.flock.eco.workday.application.logo.repository.LogoRepository
+import community.flock.eco.workday.application.logo.adapters.outbound.database.LogoRepository
+import community.flock.eco.workday.application.logo.adapters.outbound.database.model.Logo
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
 

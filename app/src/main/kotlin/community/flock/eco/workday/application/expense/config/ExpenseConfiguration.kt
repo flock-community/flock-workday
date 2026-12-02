@@ -1,14 +1,14 @@
 package community.flock.eco.workday.application.expense.config
 
 import community.flock.eco.workday.application.common.domain.ApplicationEventPublisher
-import community.flock.eco.workday.application.expense.domain.CostExpenseService
-import community.flock.eco.workday.application.expense.domain.ExpenseService
-import community.flock.eco.workday.application.expense.domain.TravelExpenseService
-import community.flock.eco.workday.application.expense.repository.CostExpensePersistenceAdapter
-import community.flock.eco.workday.application.expense.repository.ExpensePersistenceAdapter
-import community.flock.eco.workday.application.expense.repository.TravelExpensePersistenceAdapter
-import community.flock.eco.workday.application.expense.service.CostExpenseMailService
-import community.flock.eco.workday.application.expense.service.TravelExpenseMailService
+import community.flock.eco.workday.application.expense.adapters.outbound.database.CostExpensePersistenceAdapter
+import community.flock.eco.workday.application.expense.adapters.outbound.database.ExpensePersistenceAdapter
+import community.flock.eco.workday.application.expense.adapters.outbound.database.TravelExpensePersistenceAdapter
+import community.flock.eco.workday.application.expense.adapters.outbound.mail.CostExpenseMailService
+import community.flock.eco.workday.application.expense.adapters.outbound.mail.TravelExpenseMailService
+import community.flock.eco.workday.application.expense.domain.services.CostExpenseService
+import community.flock.eco.workday.application.expense.domain.services.ExpenseService
+import community.flock.eco.workday.application.expense.domain.services.TravelExpenseService
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 

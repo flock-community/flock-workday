@@ -1,0 +1,153 @@
+package community.flock.eco.workday.application.person.domain.services
+
+import community.flock.eco.workday.application.common.domain.ImageContentType
+import community.flock.eco.workday.application.common.domain.Page
+import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.person.domain.model.Person
+import community.flock.eco.workday.application.person.domain.model.PersonEvent
+import community.flock.eco.workday.application.person.domain.model.PersonForm
+import community.flock.eco.workday.application.person.domain.model.PersonPhoto
+import community.flock.eco.workday.application.person.domain.model.PersonPhotoInvalidException
+import community.flock.eco.workday.application.person.domain.model.PersonPhotoUpdate
+import community.flock.eco.workday.application.person.domain.model.PhotoChange
+import community.flock.eco.workday.application.person.domain.model.isBetweenIgnoreYear
+import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
+import community.flock.eco.workday.application.user.domain.UserPersistencePort
+import java.time.Instant
+import java.time.LocalDate
+import java.util.UUID
+
+class PersonService(
+    private val personRepository: PersonPersistencePort,
+    private val userRepository: UserPersistencePort,
+) {
+    fun findAll(pageable: Pageable): Page<Person> = personRepository.findAll(pageable)
+
+    fun findAllByActive(
+        pageable: Pageable,
+        active: Boolean,
+    ): Page<Person> = personRepository.findAllByActive(pageable, active)
+
+    fun findByUuid(code: UUID): Person? = personRepository.findByUuid(code)
+
+    fun findByUserCode(userCode: String): Person? = personRepository.findByUserCode(userCode)
+
+    fun findByPersonCodeIdIn(personCodes: List<UUID>): List<Person> = personRepository.findByUuidIn(personCodes)
+
+    fun findAllByFullName(
+        pageable: Pageable,
+        search: String,
+    ): Page<Person> = personRepository.findAllByFullName(pageable, search)
+
+    fun findAllPersonEvents(
+        start: LocalDate,
+        end: LocalDate,
+    ): List<PersonEvent> =
+        with(personRepository.findAllByActive(active = true)) {
+            val birthdays =
+                this
+                    .filter { it.birthdate?.isBetweenIgnoreYear(start, end) ?: false }
+                    .map { PersonEvent(it, PersonEvent.EventType.BIRTHDAY, it.birthdate!!) }
+            val joinDays =
+                this
+                    .filter { it.joinDate?.isBetweenIgnoreYear(start, end) ?: false }
+                    .map { PersonEvent(it, PersonEvent.EventType.JOIN_DAY, it.joinDate!!) }
+            birthdays.plus(joinDays).sortedBy { it.eventDate.withYear(1970) }
+        }
+
+    fun create(form: PersonForm): Person =
+        Person(
+            internalId = 0,
+            uuid = UUID.randomUUID(),
+            firstname = form.firstname,
+            lastname = form.lastname,
+            email = form.email,
+            position = form.position,
+            number = form.number,
+            birthdate = form.birthdate,
+            joinDate = form.joinDate,
+            active = form.active,
+            lastActiveAt = if (form.active) null else Instant.now(),
+            reminders = form.reminders,
+            receiveEmail = form.receiveEmail,
+            shoeSize = form.shoeSize,
+            shirtSize = form.shirtSize,
+            googleDriveId = form.googleDriveId,
+            address = form.address,
+            user = form.userCode?.let(userRepository::findByCode),
+        ).save(form.photo)
+
+    fun update(
+        code: UUID,
+        form: PersonForm,
+    ): Person? = findByUuid(code)?.render(form)?.save(form.photo)
+
+    fun findPhoto(person: Person): PersonPhoto? = personRepository.findPhoto(person.internalId)
+
+    /** The photos of [persons] in one go, by person id; a person without a photo is left out. */
+    fun findPhotos(persons: Iterable<Person>): Map<Long, PersonPhoto> =
+        personRepository.findPhotos(persons.map { it.internalId }.toSet()).associateBy { it.personId }
+
+    fun deleteByUuid(uuid: UUID) = personRepository.deleteByUuid(uuid)
+
+    private fun Person.render(form: PersonForm): Person =
+        Person(
+            internalId = internalId,
+            uuid = uuid,
+            firstname = form.firstname,
+            lastname = form.lastname,
+            email = form.email,
+            position = form.position,
+            number = form.number,
+            birthdate = form.birthdate,
+            joinDate = form.joinDate,
+            active = form.active,
+            lastActiveAt = lastActiveAt(form),
+            reminders = form.reminders,
+            receiveEmail = form.receiveEmail,
+            shoeSize = form.shoeSize,
+            shirtSize = form.shirtSize,
+            googleDriveId = form.googleDriveId,
+            address = form.address,
+            user = form.userCode?.let(userRepository::findByCode),
+        )
+
+    private fun Person.save(photo: PhotoChange): Person = personRepository.save(this, photo.checked())
+
+    private fun PhotoChange.checked(): PersonPhotoUpdate =
+        when (this) {
+            PhotoChange.Keep -> PersonPhotoUpdate.Keep
+            PhotoChange.Remove -> PersonPhotoUpdate.Remove
+            is PhotoChange.Replace -> PersonPhotoUpdate.Replace(photoContentType(data), data)
+        }
+
+    /** The photo's content type, after checking it is a real image within [PersonPhoto.MAX_SIZE]. */
+    private fun photoContentType(photo: ByteArray): String {
+        if (photo.size > PersonPhoto.MAX_SIZE) {
+            throw PersonPhotoInvalidException("photo may be at most ${PersonPhoto.MAX_SIZE / 1024} KB")
+        }
+        return ImageContentType.of(photo)
+            ?: throw PersonPhotoInvalidException("photo must be a PNG, JPEG, GIF, WebP or SVG")
+    }
+
+    /**
+     * Last active at is the point at which the person makes the transition from
+     * active to inactive.
+     */
+    private fun Person.lastActiveAt(form: PersonForm): Instant? =
+        when (form.active) {
+            // When the person is (made) active, last active at is not relevant
+            // If it is set, clear it
+            true -> null
+            false ->
+                when (this.active) {
+                    // Form is inactive, but the saved person is active, which means the
+                    // person is made inactive in this request
+                    true -> Instant.now()
+                    // The saved person was already inactive, don't update last active at
+                    // Other properties could be updated, but as long as the person stays
+                    // inactive, we should keep the last active at
+                    false -> this.lastActiveAt
+                }
+        }
+}

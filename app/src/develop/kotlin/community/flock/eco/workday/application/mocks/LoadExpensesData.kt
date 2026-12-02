@@ -1,13 +1,13 @@
 package community.flock.eco.workday.application.mocks
 
 import community.flock.eco.workday.application.common.domain.ApprovalStatus
-import community.flock.eco.workday.application.expense.domain.CostExpense
-import community.flock.eco.workday.application.expense.domain.CostExpenseService
-import community.flock.eco.workday.application.expense.domain.Expense
-import community.flock.eco.workday.application.expense.domain.TravelExpense
-import community.flock.eco.workday.application.expense.domain.TravelExpenseService
-import community.flock.eco.workday.application.person.domain.Person
-import community.flock.eco.workday.application.person.mapper.toDomain
+import community.flock.eco.workday.application.expense.domain.model.CostExpense
+import community.flock.eco.workday.application.expense.domain.model.Expense
+import community.flock.eco.workday.application.expense.domain.model.TravelExpense
+import community.flock.eco.workday.application.expense.domain.services.CostExpenseService
+import community.flock.eco.workday.application.expense.domain.services.TravelExpenseService
+import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
+import community.flock.eco.workday.application.person.domain.model.Person
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
 import java.time.LocalDate

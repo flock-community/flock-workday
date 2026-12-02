@@ -2,7 +2,7 @@ package community.flock.eco.workday.application.google.controller
 
 import community.flock.eco.workday.application.expense.authority.ExpenseAuthority
 import community.flock.eco.workday.application.google.service.WorkDaySheet
-import community.flock.eco.workday.application.person.model.isUser
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.isUser
 import community.flock.eco.workday.application.workday.model.WorkDay
 import community.flock.eco.workday.application.workday.service.WorkDayService
 import org.slf4j.Logger

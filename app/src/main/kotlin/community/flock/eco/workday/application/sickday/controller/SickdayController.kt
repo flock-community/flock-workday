@@ -8,7 +8,7 @@ import community.flock.eco.workday.api.endpoint.PutSickDay
 import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.common.util.applyAllowedToUpdate
 import community.flock.eco.workday.application.common.util.isAssociatedWith
-import community.flock.eco.workday.application.person.model.Person
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import community.flock.eco.workday.application.person.service.PersonEntityFinder
 import community.flock.eco.workday.application.sickday.authority.SickdayAuthority
 import community.flock.eco.workday.application.sickday.form.SickDayForm
