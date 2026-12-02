@@ -1,15 +1,10 @@
 package community.flock.eco.workday.application.contract.adapters.outbound.database.model
 
 import community.flock.eco.workday.application.common.event.EventEntityListeners
-import community.flock.eco.workday.application.common.util.NumericUtils.sum
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
-import java.math.BigDecimal
-import java.math.BigInteger
-import java.math.RoundingMode
 import java.time.LocalDate
-import java.time.YearMonth
 import java.util.UUID
 
 @Entity
@@ -27,21 +22,4 @@ class ContractManagement(
             "External contracts must have a person"
         }
     }
-
-    override fun totalCostsInPeriod(
-        from: LocalDate,
-        to: LocalDate,
-    ): BigDecimal = totalCostInPeriod(from, to, monthlyFee)
-
-    override fun totalDaysInPeriod(
-        from: LocalDate,
-        to: LocalDate,
-    ): BigDecimal = BigDecimal(BigInteger.ZERO)
-
-    fun totalCostInPeriod(yearMonth: YearMonth): BigDecimal =
-        this
-            .toDateRangeInPeriod(yearMonth)
-            .map { this.monthlyFee.toBigDecimal() }
-            .sum()
-            .divide(yearMonth.lengthOfMonth().toBigDecimal(), 10, RoundingMode.HALF_UP)
 }

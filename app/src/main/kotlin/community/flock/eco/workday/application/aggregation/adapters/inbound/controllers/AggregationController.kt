@@ -14,9 +14,8 @@ import community.flock.eco.workday.api.endpoint.TotalsPerMonthByYear
 import community.flock.eco.workday.api.endpoint.TotalsPerPersonByYear
 import community.flock.eco.workday.application.aggregation.adapters.inbound.mappers.produce
 import community.flock.eco.workday.application.aggregation.domain.services.AggregationService
+import community.flock.eco.workday.application.person.domain.services.PersonReportService
 import community.flock.eco.workday.application.person.domain.services.PersonService
-import community.flock.eco.workday.application.person.service.PersonEntityFinder
-import community.flock.eco.workday.application.person.service.PersonReportService
 import org.springframework.http.HttpStatus
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.Authentication
@@ -47,8 +46,6 @@ interface AggregationHandler :
 @RestController
 class AggregationController(
     private val personService: PersonService,
-    // The person report is not in the layout of its slice yet: it still takes the person as an entity
-    private val personEntityFinder: PersonEntityFinder,
     private val aggregationService: AggregationService,
     private val personReportService: PersonReportService,
 ) : AggregationHandler {
@@ -175,7 +172,7 @@ class AggregationController(
                         } catch (e: IllegalArgumentException) {
                             throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid person id: $personId")
                         }
-                    val person = personEntityFinder.findByUuid(uuid) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
+                    val person = personService.findByUuid(uuid) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
                     personReportService.personReport(from, to, person)
                 }
             }

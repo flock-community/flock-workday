@@ -34,7 +34,7 @@ byterails {
     // Only compiled with the develop profile
     pkg("application.mocks", unrestricted)
 
-    // Features that are not in the layout yet: anything goes, except in their domain package.
+    // What the slices share is not split up into the layout yet: anything goes, except in its domain package.
     listOf(
         "common",
     ).forEach { pkg("application.$it", unrestricted) }

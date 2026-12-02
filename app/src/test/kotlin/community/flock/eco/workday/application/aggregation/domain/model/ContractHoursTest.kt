@@ -1,10 +1,10 @@
-package community.flock.eco.workday.application.contract.adapters.outbound.database.model
+package community.flock.eco.workday.application.aggregation.domain.model
 
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import kotlin.test.assertEquals
 
-class ContractTest : ContractAbstract() {
+class ContractHoursTest : ContractCostsFixture() {
     @Test
     fun `sum hours with two contracts in the same month`() {
         val startDateFirstContract = LocalDate.of(2020, 10, 27)

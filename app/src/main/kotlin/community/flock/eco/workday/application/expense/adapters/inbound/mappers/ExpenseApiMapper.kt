@@ -5,11 +5,9 @@ import community.flock.eco.workday.api.model.TravelExpenseInput
 import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.Document
 import community.flock.eco.workday.application.common.domain.Status
-import community.flock.eco.workday.application.common.mapper.toDomain
 import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.model.TravelExpense
-import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
-import community.flock.eco.workday.application.person.service.PersonEntityFinder
+import community.flock.eco.workday.application.person.domain.services.PersonService
 import org.springframework.stereotype.Component
 import java.time.LocalDate
 import java.util.UUID
@@ -17,7 +15,7 @@ import community.flock.eco.workday.api.model.ExpenseStatus as StatusApi
 
 @Component
 class TravelExpenseMapper(
-    private val personService: PersonEntityFinder,
+    private val personService: PersonService,
 ) {
     fun consume(
         input: TravelExpenseInput,
@@ -32,14 +30,13 @@ class TravelExpenseMapper(
         person =
             personService
                 .findByUuid(UUID.fromString(input.personId.value))
-                ?.toDomain()
                 ?: error("Cannot find person"),
     )
 }
 
 @Component
 class CostExpenseMapper(
-    private val personService: PersonEntityFinder,
+    private val personService: PersonService,
 ) {
     fun consume(
         input: CostExpenseInput,
@@ -61,7 +58,6 @@ class CostExpenseMapper(
         person =
             personService
                 .findByUuid(UUID.fromString(input.personId.value))
-                ?.toDomain()
                 ?: error("Cannot find person"),
     )
 }

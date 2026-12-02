@@ -1,13 +1,9 @@
 package community.flock.eco.workday.application.contract.adapters.outbound.database.model
 
 import community.flock.eco.workday.application.common.event.EventEntityListeners
-import community.flock.eco.workday.application.common.util.NumericUtils.sum
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
-import java.math.BigDecimal
-import java.math.RoundingMode
 import java.time.LocalDate
-import java.time.YearMonth
 import java.util.UUID
 
 @Entity
@@ -19,25 +15,4 @@ class ContractService(
     to: LocalDate? = null,
     val monthlyCosts: Double,
     val description: String,
-) : Contract(id, code, from, to, null, ContractType.SERVICE) {
-    override fun totalCostsInPeriod(
-        from: LocalDate,
-        to: LocalDate,
-    ): BigDecimal {
-        TODO("Not yet implemented")
-    }
-
-    override fun totalDaysInPeriod(
-        from: LocalDate,
-        to: LocalDate,
-    ): BigDecimal {
-        TODO("Not yet implemented")
-    }
-
-    fun totalCostInPeriod(yearMonth: YearMonth): BigDecimal =
-        this
-            .toDateRangeInPeriod(yearMonth)
-            .map { this.monthlyCosts.toBigDecimal() }
-            .sum()
-            .divide(yearMonth.lengthOfMonth().toBigDecimal(), 10, RoundingMode.HALF_UP)
-}
+) : Contract(id, code, from, to, null, ContractType.SERVICE)

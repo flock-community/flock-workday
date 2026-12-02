@@ -13,8 +13,8 @@ import community.flock.eco.workday.application.aggregation.domain.model.Aggregat
 import community.flock.eco.workday.application.aggregation.domain.model.NonProductiveHours
 import community.flock.eco.workday.application.aggregation.domain.model.PersonHackdayDetails
 import community.flock.eco.workday.application.aggregation.domain.model.PersonHolidayDetails
-import community.flock.eco.workday.application.person.service.PersonReport
-import community.flock.eco.workday.application.person.service.PersonReportMonth
+import community.flock.eco.workday.application.person.domain.model.PersonReport
+import community.flock.eco.workday.application.person.domain.model.PersonReportMonth
 import java.math.BigDecimal
 import community.flock.eco.workday.api.model.AggregationClient as AggregationClientApi
 import community.flock.eco.workday.api.model.AggregationClientPersonAssignmentItem as AggregationClientPersonAssignmentItemApi

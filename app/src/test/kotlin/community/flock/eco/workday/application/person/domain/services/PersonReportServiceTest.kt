@@ -1,7 +1,8 @@
-package community.flock.eco.workday.application.person.service
+package community.flock.eco.workday.application.person.domain.services
 
 import community.flock.eco.workday.WorkdayIntegrationTest
-import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractType
+import community.flock.eco.workday.application.contract.domain.model.ContractType
+import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.helpers.CreateHelper
 import jakarta.transaction.Transactional
 import org.junit.jupiter.api.Test
@@ -40,9 +41,9 @@ class PersonReportServiceTest(
     fun `report has the figures per month of an internal person`() {
         val person = createInternalPerson()
 
-        val report = personReportService.personReport(person = person).single()
+        val report = personReportService.personReport(person = person.toDomain()).single()
 
-        assertEquals(person, report.person)
+        assertEquals(person.toDomain(), report.person)
         assertEquals(listOf("2024-01", "2024-02", "2024-03"), report.months.map { it.yearMonth.toString() })
         assertTrue(report.months.all { it.contractTypes == setOf(ContractType.INTERNAL) })
 
@@ -69,7 +70,7 @@ class PersonReportServiceTest(
     fun `report totals are the sum of the months`() {
         val person = createInternalPerson()
 
-        val total = personReportService.personReport(person = person).single().total
+        val total = personReportService.personReport(person = person.toDomain()).single().total
 
         assertNumber("520", total.contractHours)
         assertNumber("40", total.workHours)
@@ -89,7 +90,7 @@ class PersonReportServiceTest(
 
         val report =
             personReportService
-                .personReport(from = YearMonth.of(2024, 2), to = YearMonth.of(2024, 2), person = person)
+                .personReport(from = YearMonth.of(2024, 2), to = YearMonth.of(2024, 2), person = person.toDomain())
                 .single()
 
         assertEquals(listOf(YearMonth.of(2024, 2)), report.months.map { it.yearMonth })
@@ -104,7 +105,7 @@ class PersonReportServiceTest(
 
         val month =
             personReportService
-                .personReport(person = person)
+                .personReport(person = person.toDomain())
                 .single()
                 .months
                 .single()
@@ -123,7 +124,7 @@ class PersonReportServiceTest(
 
         val month =
             personReportService
-                .personReport(person = person)
+                .personReport(person = person.toDomain())
                 .single()
                 .months
                 .single()
@@ -141,6 +142,6 @@ class PersonReportServiceTest(
 
         val persons = personReportService.personReport().map { it.person }
 
-        assertTrue(persons.containsAll(listOf(first, second)))
+        assertTrue(persons.containsAll(listOf(first.toDomain(), second.toDomain())))
     }
 }

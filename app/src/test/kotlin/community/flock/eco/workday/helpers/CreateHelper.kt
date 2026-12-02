@@ -169,7 +169,7 @@ class CreateHelper(
         number = null,
         active = true,
     ).run {
-        // Slices without an isolated domain still build on the person's JPA entity.
+        // Tests build their data on the person's JPA entity.
         personRepository.findByUuid(personService.create(this).uuid).orElseThrow()
     }
 
@@ -188,7 +188,7 @@ class CreateHelper(
         from = from,
         to = to,
     ).run {
-        // Slices without an isolated domain still build on the assignment's JPA entity.
+        // Tests build their data on the assignment's JPA entity.
         assignmentRepository.findByCode(assignmentService.create(this).code).orElseThrow()
     }
 
@@ -215,7 +215,7 @@ class CreateHelper(
         trainingTimeBudget = trainingTimeBudget,
         trainingMoneyBudget = trainingMoneyBudget,
     ).run {
-        // Slices without an isolated domain still build on the contract's JPA entity.
+        // Tests build their data on the contract's JPA entity.
         contractRepository.findByCode(contractService.create(this).code).orElseThrow() as ContractInternal
     }
 
@@ -245,7 +245,7 @@ class CreateHelper(
         hours = 40.0,
         days = mutableListOf(8.0, 8.0, 8.0, 8.0, 8.0),
     ).run {
-        // Slices without an isolated domain still build on the sick day's JPA entity.
+        // Tests build their data on the sick day's JPA entity.
         sickdayRepository.findByCode(sickDayService.create(this).code).orElseThrow()
     }
 
@@ -263,7 +263,7 @@ class CreateHelper(
         days = days?.toMutableList() ?: (0L..ChronoUnit.DAYS.between(from, to)).map { 8.0 }.toMutableList(),
         sheets = listOf(),
     ).run {
-        // Slices without an isolated domain still build on the work day's JPA entity.
+        // Tests build their data on the work day's JPA entity.
         workDayRepository.findByCode(workDayService.create(this).code).orElseThrow()
     }
 
@@ -281,7 +281,7 @@ class CreateHelper(
         days = days?.toMutableList(),
         sheets = listOf(),
     ).run {
-        // Slices without an isolated domain still build on the work day's JPA entity.
+        // Tests build their data on the work day's JPA entity.
         workDayRepository.findByCode(workDayService.create(this).code).orElseThrow()
     }
 
@@ -297,7 +297,7 @@ class CreateHelper(
         hours = 40.0,
         days = mutableListOf(8.0, 8.0, 8.0, 8.0, 8.0),
     ).run {
-        // Slices without an isolated domain still build on the leave day's JPA entity.
+        // Tests build their data on the leave day's JPA entity.
         leaveDayRepository.findByCode(leaveDayService.create(this).code).orElseThrow()
     }
 

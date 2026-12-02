@@ -1,8 +1,6 @@
-package community.flock.eco.workday.application.person.service
+package community.flock.eco.workday.application.person.domain.model
 
-import community.flock.eco.workday.application.contract.adapters.outbound.database.model.Contract
-import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractType
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
+import community.flock.eco.workday.application.contract.domain.model.ContractType
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.YearMonth

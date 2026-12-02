@@ -5,7 +5,6 @@ import community.flock.eco.workday.application.common.model.Hourly
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
-import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
 
@@ -27,16 +26,4 @@ class ContractExternal(
             "External contracts must have a person"
         }
     }
-
-    override fun totalCostsInPeriod(
-        from: LocalDate,
-        to: LocalDate,
-    ): BigDecimal =
-        totalDaysInPeriod(from, to, hoursPerWeek)
-            .times(hourlyRate.toBigDecimal())
-
-    override fun totalDaysInPeriod(
-        from: LocalDate,
-        to: LocalDate,
-    ): BigDecimal = totalDaysInPeriod(from, to, hoursPerWeek)
 }

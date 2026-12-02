@@ -12,9 +12,9 @@ import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayTyp
 import community.flock.eco.workday.application.leaveday.domain.services.LeaveDayService
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
+import community.flock.eco.workday.application.sickday.adapters.outbound.database.SickDayPersistenceAdapter
 import community.flock.eco.workday.application.sickday.domain.model.SickDayForm
 import community.flock.eco.workday.application.sickday.domain.services.SickDayService
-import community.flock.eco.workday.application.sickday.service.SickDayEntityFinder
 import community.flock.eco.workday.helpers.CreateHelper
 import jakarta.transaction.Transactional
 import org.junit.jupiter.api.Test
@@ -29,7 +29,7 @@ class HackDayAbsenceTest(
     @Autowired val budgetSummaryService: BudgetSummaryService,
     @Autowired val aggregationService: AggregationService,
     @Autowired val sickDayService: SickDayService,
-    @Autowired val sickDayEntityFinder: SickDayEntityFinder,
+    @Autowired val sickDayPersistenceAdapter: SickDayPersistenceAdapter,
     @Autowired val leaveDayService: LeaveDayService,
     @Autowired val eventDayRepository: EventDayRepository,
 ) : WorkdayIntegrationTest() {
@@ -226,7 +226,7 @@ class HackDayAbsenceTest(
         }
 
         // Editing the sick day again must not cut the hours a second time.
-        val halfDaySick = sickDayEntityFinder.findAllActiveByPerson(hackDay, hackDay, halfDay.uuid).single()
+        val halfDaySick = sickDayPersistenceAdapter.findAllActiveByPerson(hackDay, hackDay, halfDay.uuid).single()
         sickDayService.update(halfDaySick.code, sickForm(halfDay.uuid, 4.0), isUpdatedByOwner = true)
         assertEquals(mapOf(halfDay.uuid to 4.0), signUpHours(event))
     }

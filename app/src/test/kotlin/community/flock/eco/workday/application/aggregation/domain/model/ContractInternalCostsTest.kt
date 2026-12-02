@@ -1,38 +1,38 @@
-package community.flock.eco.workday.application.contract.adapters.outbound.database.model
+package community.flock.eco.workday.application.aggregation.domain.model
 
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 import java.time.LocalDate
 import kotlin.test.assertEquals
 
-class ContractExternalTest : ContractAbstract() {
+class ContractInternalCostsTest : ContractCostsFixture() {
     @Test
-    fun `total cost for external contract when it is within request date range `() {
+    fun `total cost for internal contract when it is within request date range `() {
         val contractStart = LocalDate.of(2021, 12, 1)
-        val contractEnd = LocalDate.of(2021, 12, 31)
+        val contractEnd = LocalDate.of(2021, 12, 15)
 
         val periodStart = LocalDate.of(2021, 12, 1)
-        val periodEnd = LocalDate.of(2021, 12, 31)
+        val periodEnd = LocalDate.of(2021, 12, 10)
 
         val cost =
-            createContractExternal(contractStart, contractEnd, 100.0, 36)
+            createContractInternal(contractStart, contractEnd, 3000.0)
                 .totalCostsInPeriod(periodStart, periodEnd)
-        assertEquals(BigDecimal("16560.00000000000"), cost)
+        assertEquals(BigDecimal("967.7419354839"), cost)
     }
 
     @Test
-    fun `total cost for external contract when it is within request date range and less beautiful numbers`() {
-        val contractStart = LocalDate.of(2021, 12, 1)
+    fun `total cost of internal contract when date range starts sooner than the contract`() {
+        val contractStart = LocalDate.of(2021, 12, 15)
         val contractEnd = LocalDate.of(2021, 12, 31)
 
         val periodStart = LocalDate.of(2021, 12, 1)
         val periodEnd = LocalDate.of(2021, 12, 31)
 
         val cost =
-            createContractExternal(contractStart, contractEnd, 123.46, 37)
+            createContractInternal(contractStart, contractEnd, 1234.56)
                 .totalCostsInPeriod(periodStart, periodEnd)
 
-        assertEquals(BigDecimal("21012.892000000000"), cost)
+        assertEquals(BigDecimal("677.0167741935"), cost)
     }
 
     @Test
@@ -44,14 +44,14 @@ class ContractExternalTest : ContractAbstract() {
         val periodEnd = LocalDate.of(2022, 1, 15)
 
         val cost =
-            createContractExternal(contractStart, contractEnd, 50.0, 40)
+            createContractInternal(contractStart, contractEnd, 3000.0)
                 .totalCostsInPeriod(periodStart, periodEnd)
 
-        assertEquals(BigDecimal("13200.00000000000"), cost)
+        assertEquals(BigDecimal("4451.6129032258"), cost)
     }
 
     @Test
-    fun `total cost of external contract when contract has no end date and date ranges between mutiple months`() {
+    fun `total cost of internal contract when contract has no end date and date ranges between mutiple months`() {
         val contractStart = LocalDate.of(2021, 12, 1)
         val contractEnd = null
 
@@ -59,12 +59,13 @@ class ContractExternalTest : ContractAbstract() {
         val periodEnd = LocalDate.of(2022, 1, 15)
 
         val cost =
-            createContractExternal(contractStart, contractEnd, 50.0, 36)
+            createContractInternal(contractStart, contractEnd, 3000.0)
                 .totalCostsInPeriod(periodStart, periodEnd)
 
-        assertEquals(BigDecimal("11880.00000000000"), cost)
+        assertEquals(BigDecimal("4451.6129032258"), cost)
     }
 
+    // CASE 1
     @Test
     fun `total cost of internal contract when contract has no end date`() {
         val contractStart = LocalDate.of(2021, 12, 1)
@@ -74,10 +75,10 @@ class ContractExternalTest : ContractAbstract() {
         val periodEnd = LocalDate.of(2022, 1, 15)
 
         val cost =
-            createContractExternal(contractStart, contractEnd, 75.0, 20)
+            createContractInternal(contractStart, contractEnd, 41985.58)
                 .totalCostsInPeriod(periodStart, periodEnd)
 
-        assertEquals(BigDecimal("9900.00000000000"), cost)
+        assertEquals(BigDecimal("62301.1832258065"), cost)
     }
 
     @Test
@@ -89,10 +90,10 @@ class ContractExternalTest : ContractAbstract() {
         val periodEnd = LocalDate.of(2022, 12, 31)
 
         val cost =
-            createContractExternal(contractStart, contractEnd, 123.45, 11)
+            createContractInternal(contractStart, contractEnd, 41985.58)
                 .totalCostsInPeriod(periodStart, periodEnd)
 
-        assertEquals(BigDecimal("0.00"), cost)
+        assertEquals(BigDecimal("0"), cost)
     }
 
     @Test
@@ -104,12 +105,13 @@ class ContractExternalTest : ContractAbstract() {
         val periodEnd = LocalDate.of(2021, 12, 31)
 
         val cost =
-            createContractExternal(contractStart, contractEnd, 0.1, 1)
+            createContractInternal(contractStart, contractEnd, 41985.58)
                 .totalCostsInPeriod(periodStart, periodEnd)
 
-        assertEquals(BigDecimal("0.46000000000"), cost)
+        assertEquals(BigDecimal("41985.5800000000"), cost)
     }
 
+    // TODO goes wrong with rounding
     @Test
     fun `total cost of internal contract when the date range is between two days`() {
         val contractStart = LocalDate.of(2021, 12, 1)
@@ -119,9 +121,9 @@ class ContractExternalTest : ContractAbstract() {
         val periodEnd = LocalDate.of(2021, 12, 2)
 
         val cost =
-            createContractExternal(contractStart, contractEnd, 123.45, 15)
+            createContractInternal(contractStart, contractEnd, 3100.0)
                 .totalCostsInPeriod(periodStart, periodEnd)
 
-        assertEquals(BigDecimal("740.700000000000"), cost)
+        assertEquals(BigDecimal("200.0000000000"), cost)
     }
 }
