@@ -242,6 +242,7 @@
                         <slice>application.person</slice>
                         <slice>application.project</slice>
                         <slice>application.sickday</slice>
+                        <slice>application.workday</slice>
                     </slices>
                 </configuration>
                 <executions>

@@ -1,0 +1,57 @@
+package community.flock.eco.workday.application.workday.adapters.outbound.database
+
+import community.flock.eco.workday.application.common.domain.Page
+import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.mapper.toDomainPage
+import community.flock.eco.workday.application.common.mapper.toEntity
+import community.flock.eco.workday.application.common.util.toNullable
+import community.flock.eco.workday.application.workday.adapters.outbound.database.mappers.toDomain
+import community.flock.eco.workday.application.workday.adapters.outbound.database.mappers.toEntity
+import community.flock.eco.workday.application.workday.domain.model.WorkDay
+import community.flock.eco.workday.application.workday.domain.ports.WorkDayPersistencePort
+import jakarta.persistence.EntityManager
+import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
+import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment as AssignmentEntity
+
+@Component
+@Transactional
+class WorkDayPersistenceAdapter(
+    private val workDayRepository: WorkDayRepository,
+    private val entityManager: EntityManager,
+) : WorkDayPersistencePort {
+    override fun findByCode(code: String): WorkDay? =
+        workDayRepository
+            .findByCode(code)
+            .toNullable()
+            ?.toDomain()
+
+    override fun findAllByPersonUuid(
+        personUuid: UUID,
+        pageable: Pageable,
+    ): Page<WorkDay> =
+        workDayRepository
+            .findAllByAssignmentPersonUuid(personUuid, pageable.toEntity())
+            .toDomainPage { toDomain() }
+
+    override fun findAllByPersonUserCode(
+        userCode: String,
+        pageable: Pageable,
+    ): Page<WorkDay> =
+        workDayRepository
+            .findAllByAssignmentPersonUserCode(userCode, pageable.toEntity())
+            .toDomainPage { toDomain() }
+
+    override fun getTotalHoursByAssignmentId(assignmentId: Long): Int =
+        workDayRepository.getTotalHoursByAssignment(entityManager.getReference(AssignmentEntity::class.java, assignmentId))
+
+    override fun save(workDay: WorkDay): WorkDay {
+        val assignment = entityManager.getReference(AssignmentEntity::class.java, workDay.assignment.internalId)
+        return workDayRepository
+            .save(workDay.toEntity(assignment))
+            .toDomain()
+    }
+
+    override fun deleteByCode(code: String) = workDayRepository.deleteByCode(code)
+}

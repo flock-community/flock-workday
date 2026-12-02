@@ -4,7 +4,7 @@ import community.flock.eco.workday.application.assignment.adapters.outbound.data
 import community.flock.eco.workday.application.contract.adapters.outbound.database.model.Contract
 import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDay
 import community.flock.eco.workday.application.sickday.adapters.outbound.database.model.SickDay
-import community.flock.eco.workday.application.workday.model.WorkDay
+import community.flock.eco.workday.application.workday.adapters.outbound.database.model.WorkDay
 import org.springframework.context.annotation.Import
 import org.springframework.stereotype.Component
 import java.time.LocalDate

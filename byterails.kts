@@ -36,7 +36,7 @@ byterails {
 
     // Features that are not in the layout yet: anything goes, except in their domain package.
     listOf(
-        "aggregation", "budget", "calendar", "common", "cv", "email", "event", "google", "todo", "user", "workday",
+        "aggregation", "budget", "calendar", "common", "cv", "email", "event", "google", "todo", "user",
     ).forEach { pkg("application.$it", unrestricted) }
     listOf("application.common.domain", "application.user.domain").forEach {
         pkg(it) {
@@ -77,7 +77,11 @@ byterails {
         // The persistence adapter owns the transaction
         pkg("adapters.outbound.database") { allow("org.springframework.transaction.annotation") }
         pkg("adapters.outbound.database.model") { allow("com.fasterxml.jackson.annotation") }
-        pkg("adapters.outbound.mail") { allow("org.json") }
+        pkg("adapters.outbound.mail") {
+            allow("org.json")
+            // The work day mail names the month in the locale of the request
+            allow("org.springframework.context.i18n")
+        }
         // Document storage: a Google Cloud bucket or the local disk, chosen by a property
         pkg("adapters.outbound.storage") {
             allow("com.google.cloud")
@@ -85,10 +89,11 @@ byterails {
             allow("org.springframework.boot.autoconfigure.condition")
         }
 
-        // The shared kernel: paging and approval types, and the people, users, clients and projects
-        // other domains refer to
+        // The shared kernel: paging and approval types, and the people, users, clients, projects and
+        // assignments other domains refer to
         listOf("domain.model", "domain.ports", "domain.services").forEach {
             pkg(it) {
+                allow("$features.assignment.domain.model")
                 allow("$features.client.domain.model")
                 allow("$features.common.domain")
                 allow("$features.person.domain.model")
@@ -98,6 +103,7 @@ byterails {
         }
         // A domain service looks these up through the port of the slice that owns them
         pkg("domain.services") {
+            allow("$features.assignment.domain.ports")
             allow("$features.client.domain.ports")
             allow("$features.person.domain.ports")
             allow("$features.project.domain.ports")

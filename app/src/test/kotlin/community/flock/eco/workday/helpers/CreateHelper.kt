@@ -40,8 +40,9 @@ import community.flock.eco.workday.application.user.form.UserForm
 import community.flock.eco.workday.application.user.mapper.toDomain
 import community.flock.eco.workday.application.user.model.User
 import community.flock.eco.workday.application.user.service.UserService
-import community.flock.eco.workday.application.workday.form.WorkDayForm
-import community.flock.eco.workday.application.workday.service.WorkDayService
+import community.flock.eco.workday.application.workday.adapters.outbound.database.WorkDayRepository
+import community.flock.eco.workday.application.workday.domain.model.WorkDayForm
+import community.flock.eco.workday.application.workday.domain.services.WorkDayService
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.stereotype.Component
@@ -66,6 +67,7 @@ class CreateHelper(
     private val leaveDayService: LeaveDayService,
     private val leaveDayRepository: LeaveDayRepository,
     private val workDayService: WorkDayService,
+    private val workDayRepository: WorkDayRepository,
     private val eventService: EventService,
     private val laptopService: LaptopService,
     private val cvService: CvService,
@@ -259,7 +261,8 @@ class CreateHelper(
         days = days?.toMutableList() ?: (0L..ChronoUnit.DAYS.between(from, to)).map { 8.0 }.toMutableList(),
         sheets = listOf(),
     ).run {
-        workDayService.create(this)
+        // Slices without an isolated domain still build on the work day's JPA entity.
+        workDayRepository.findByCode(workDayService.create(this).code).orElseThrow()
     }
 
     fun createWorkDayWithoutDays(
@@ -276,7 +279,8 @@ class CreateHelper(
         days = days?.toMutableList(),
         sheets = listOf(),
     ).run {
-        workDayService.create(this)
+        // Slices without an isolated domain still build on the work day's JPA entity.
+        workDayRepository.findByCode(workDayService.create(this).code).orElseThrow()
     }
 
     fun createHoliDay(

@@ -3,8 +3,8 @@ package community.flock.eco.workday.application.google.controller
 import community.flock.eco.workday.application.expense.authority.ExpenseAuthority
 import community.flock.eco.workday.application.google.service.WorkDaySheet
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.isUser
-import community.flock.eco.workday.application.workday.model.WorkDay
-import community.flock.eco.workday.application.workday.service.WorkDayService
+import community.flock.eco.workday.application.workday.adapters.outbound.database.model.WorkDay
+import community.flock.eco.workday.application.workday.service.WorkDayEntityFinder
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean
@@ -24,7 +24,7 @@ data class ExportResponse(
 @RequestMapping("/export")
 @ConditionalOnBean(WorkDaySheet::class)
 class GoogleExportController(
-    private val service: WorkDayService,
+    private val workDayEntityFinder: WorkDayEntityFinder,
     private val workdaySheet: WorkDaySheet,
 ) {
     private val log: Logger = LoggerFactory.getLogger(GoogleExportController::class.java)
@@ -36,7 +36,7 @@ class GoogleExportController(
     ): ExportResponse {
         log.info("Exporting workday $code to google drive")
         val workday: WorkDay =
-            service.findByCode(code)?.applyAuthentication(authentication)
+            workDayEntityFinder.findByCode(code)?.applyAuthentication(authentication)
                 ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Workday not found with Id $code")
         if (workday.days == null) {
             throw ResponseStatusException(HttpStatus.NOT_ACCEPTABLE, "Workday days are empty for Id $code")

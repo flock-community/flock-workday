@@ -42,8 +42,8 @@ import community.flock.eco.workday.application.leaveday.adapters.outbound.databa
 import community.flock.eco.workday.application.leaveday.service.LeaveDayEntityFinder
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import community.flock.eco.workday.application.sickday.service.SickDayEntityFinder
-import community.flock.eco.workday.application.workday.model.WorkDay
-import community.flock.eco.workday.application.workday.service.WorkDayService
+import community.flock.eco.workday.application.workday.adapters.outbound.database.model.WorkDay
+import community.flock.eco.workday.application.workday.service.WorkDayEntityFinder
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
 import java.math.BigInteger
@@ -57,7 +57,7 @@ class AggregationService(
     private val clientRepository: ClientRepository,
     private val dataService: DataService,
     private val applicationConstants: ApplicationConstants,
-    private val workDayService: WorkDayService,
+    private val workDayEntityFinder: WorkDayEntityFinder,
     private val leaveDayEntityFinder: LeaveDayEntityFinder,
     private val sickDayEntityFinder: SickDayEntityFinder,
     private val hackDayAbsenceService: HackDayAbsenceService,
@@ -552,7 +552,7 @@ class AggregationService(
         from: LocalDate,
         to: LocalDate,
     ): List<AggregationClientPersonOverview> =
-        workDayService
+        workDayEntityFinder
             .findAllActive(from, to)
             .groupBy {
                 it.assignment.client
@@ -609,7 +609,7 @@ class AggregationService(
         from: LocalDate,
         to: LocalDate,
     ): List<AggregationClientPersonAssignmentOverview> =
-        workDayService
+        workDayEntityFinder
             .findAllActive(from, to)
             .groupBy {
                 it.assignment.client

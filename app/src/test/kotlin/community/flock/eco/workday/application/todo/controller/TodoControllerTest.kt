@@ -3,7 +3,6 @@ package community.flock.eco.workday.application.todo.controller
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.common.authority.Authority
 import community.flock.eco.workday.application.common.domain.ApprovalStatus
-import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.expense.authority.ExpenseAuthority
 import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.services.CostExpenseService
@@ -17,8 +16,8 @@ import community.flock.eco.workday.application.sickday.domain.model.SickDayForm
 import community.flock.eco.workday.application.sickday.domain.services.SickDayService
 import community.flock.eco.workday.application.todo.authority.TodoAuthority
 import community.flock.eco.workday.application.workday.authority.WorkDayAuthority
-import community.flock.eco.workday.application.workday.form.WorkDayForm
-import community.flock.eco.workday.application.workday.service.WorkDayService
+import community.flock.eco.workday.application.workday.domain.model.WorkDayForm
+import community.flock.eco.workday.application.workday.domain.services.WorkDayService
 import community.flock.eco.workday.helpers.CreateHelper
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -420,7 +419,7 @@ class TodoControllerTest : WorkdayIntegrationTest() {
         // Create a workday with APPROVED status (should not be returned)
         val approvedWorkDayForm =
             WorkDayForm(
-                status = Status.APPROVED,
+                status = ApprovalStatus.APPROVED,
                 from = from,
                 to = to,
                 assignmentCode = assignment.code,

@@ -2,7 +2,6 @@ package community.flock.eco.workday.application.assignment.service
 
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.AssignmentRepository
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
-import community.flock.eco.workday.application.common.util.toNullable
 import org.springframework.stereotype.Component
 import java.time.LocalDate
 import java.util.UUID
@@ -16,8 +15,6 @@ import java.util.UUID
 class AssignmentEntityFinder(
     private val assignmentRepository: AssignmentRepository,
 ) {
-    fun findByCode(code: String): Assignment? = assignmentRepository.findByCode(code).toNullable()
-
     fun findAllActive(
         from: LocalDate,
         to: LocalDate,

@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.google.service
 
-import community.flock.eco.workday.application.workday.model.WorkDay
-import community.flock.eco.workday.application.workday.util.toWorkWeeks
+import community.flock.eco.workday.application.google.service.toWorkWeeks
+import community.flock.eco.workday.application.workday.adapters.outbound.database.model.WorkDay
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter

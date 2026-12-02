@@ -9,7 +9,7 @@ import community.flock.eco.workday.application.contract.adapters.outbound.databa
 import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractInternal
 import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractManagement
 import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractService
-import community.flock.eco.workday.application.workday.model.WorkDay
+import community.flock.eco.workday.application.workday.adapters.outbound.database.model.WorkDay
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate

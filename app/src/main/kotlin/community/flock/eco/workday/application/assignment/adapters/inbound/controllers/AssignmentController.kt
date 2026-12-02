@@ -16,7 +16,7 @@ import community.flock.eco.workday.application.common.domain.Sort
 import community.flock.eco.workday.application.common.mapper.parseSort
 import community.flock.eco.workday.application.user.model.User
 import community.flock.eco.workday.application.user.service.UserService
-import community.flock.eco.workday.application.workday.service.WorkDayService
+import community.flock.eco.workday.application.workday.domain.services.WorkDayService
 import org.springframework.http.HttpStatus
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.context.SecurityContextHolder

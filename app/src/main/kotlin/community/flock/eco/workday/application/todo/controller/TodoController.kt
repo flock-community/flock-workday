@@ -21,9 +21,9 @@ import community.flock.eco.workday.application.sickday.adapters.outbound.databas
 import community.flock.eco.workday.application.sickday.authority.SickdayAuthority
 import community.flock.eco.workday.application.sickday.service.SickDayEntityFinder
 import community.flock.eco.workday.application.todo.authority.TodoAuthority
+import community.flock.eco.workday.application.workday.adapters.outbound.database.model.WorkDay
 import community.flock.eco.workday.application.workday.authority.WorkDayAuthority
-import community.flock.eco.workday.application.workday.model.WorkDay
-import community.flock.eco.workday.application.workday.service.WorkDayService
+import community.flock.eco.workday.application.workday.service.WorkDayEntityFinder
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContextHolder
@@ -34,7 +34,7 @@ import community.flock.eco.workday.api.model.UUID as UUIDApi
 class TodoController(
     private val leaveDayEntityFinder: LeaveDayEntityFinder,
     private val sickDayEntityFinder: SickDayEntityFinder,
-    private val workDayService: WorkDayService,
+    private val workDayEntityFinder: WorkDayEntityFinder,
     private val expenseService: ExpenseService,
 ) : GetTodoAll.Handler {
     @PreAuthorize("hasAuthority('TodoAuthority.READ')")
@@ -74,7 +74,7 @@ class TodoController(
             .map { it.mapTodo() }
 
     private fun findWorkDayTodo() =
-        workDayService
+        workDayEntityFinder
             .findAllByStatus(Status.REQUESTED)
             .map { it.mapTodo() }
 

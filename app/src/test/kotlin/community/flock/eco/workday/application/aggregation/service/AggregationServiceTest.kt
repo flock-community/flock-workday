@@ -3,7 +3,7 @@ package community.flock.eco.workday.application.aggregation.service
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
 import community.flock.eco.workday.application.budget.model.BudgetCategory
-import community.flock.eco.workday.application.common.domain.Status
+import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.common.model.Period
 import community.flock.eco.workday.application.common.util.DateUtils.countWorkDaysInMonth
 import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractType
@@ -12,9 +12,9 @@ import community.flock.eco.workday.application.event.model.EventDay
 import community.flock.eco.workday.application.event.model.EventType
 import community.flock.eco.workday.application.event.repository.EventDayRepository
 import community.flock.eco.workday.application.event.repository.EventRepository
-import community.flock.eco.workday.application.workday.form.WorkDayForm
-import community.flock.eco.workday.application.workday.model.WorkDay
-import community.flock.eco.workday.application.workday.service.WorkDayService
+import community.flock.eco.workday.application.workday.adapters.outbound.database.model.WorkDay
+import community.flock.eco.workday.application.workday.domain.model.WorkDayForm
+import community.flock.eco.workday.application.workday.domain.services.WorkDayService
 import community.flock.eco.workday.helpers.CreateHelper
 import community.flock.eco.workday.helpers.DataHelper
 import community.flock.eco.workday.helpers.OrganisationHelper
@@ -786,7 +786,7 @@ class AggregationServiceTest(
                 to = rejected.to,
                 hours = 40.0,
                 days = MutableList(5) { 8.0 },
-                status = Status.REJECTED,
+                status = ApprovalStatus.REJECTED,
                 assignmentCode = employeeAssignment.code,
                 sheets = listOf(),
             ),
