@@ -107,45 +107,13 @@ byterails {
         allow("liquibase.resource")
     }
 
-    // The mock data loaders, only compiled with the develop profile. They write through the
-    // repositories of a slice or through its domain service, as a user with the authorities it needs.
+    // The mock data loaders, only compiled with the develop profile. They may use the whole
+    // application: the repositories and domain services of every slice, and its authorities.
     pkg("application.mocks") {
+        allow("community.flock.eco.workday.application")
         allow("org.slf4j")
         allow("org.springframework.boot.autoconfigure.condition")
         allow("org.springframework.stereotype")
-        allow("community.flock.eco.workday.application.assignment.adapters.outbound.database")
-        allow("community.flock.eco.workday.application.client.adapters.outbound.database")
-        allow("community.flock.eco.workday.application.contract.adapters.outbound.database")
-        allow("community.flock.eco.workday.application.cv.adapters.outbound.database")
-        allow("community.flock.eco.workday.application.laptop.adapters.outbound.database")
-        allow("community.flock.eco.workday.application.logo.adapters.outbound.database")
-        allow("community.flock.eco.workday.application.person.adapters.outbound.database")
-        allow("community.flock.eco.workday.application.project.adapters.outbound.database")
-        allow("community.flock.eco.workday.application.user.adapters.outbound.database")
-        allow("community.flock.eco.workday.application.workday.adapters.outbound.database")
-        allow("community.flock.eco.workday.application.assignment.authority")
-        allow("community.flock.eco.workday.application.common.authority")
-        allow("community.flock.eco.workday.application.cv.authority")
-        allow("community.flock.eco.workday.application.event.authority")
-        allow("community.flock.eco.workday.application.expense.authority")
-        allow("community.flock.eco.workday.application.leaveday.authority")
-        allow("community.flock.eco.workday.application.sickday.authority")
-        allow("community.flock.eco.workday.application.workday.authority")
-        allow("community.flock.eco.workday.application.common.domain.model")
-        allow("community.flock.eco.workday.application.cv.domain.model")
-        allow("community.flock.eco.workday.application.event.domain.model")
-        allow("community.flock.eco.workday.application.expense.domain.model")
-        allow("community.flock.eco.workday.application.leaveday.domain.model")
-        allow("community.flock.eco.workday.application.person.domain.model")
-        allow("community.flock.eco.workday.application.sickday.domain.model")
-        allow("community.flock.eco.workday.application.user.domain.model")
-        allow("community.flock.eco.workday.application.workday.domain.model")
-        allow("community.flock.eco.workday.application.event.domain.services")
-        allow("community.flock.eco.workday.application.expense.domain.services")
-        allow("community.flock.eco.workday.application.leaveday.domain.services")
-        allow("community.flock.eco.workday.application.sickday.domain.services")
-        allow("community.flock.eco.workday.application.user.domain.services")
-        allow("community.flock.eco.workday.application.workday.domain.services")
     }
 
     // ---- What the slices get on top of the layout ----
