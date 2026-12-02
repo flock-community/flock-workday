@@ -1,8 +1,9 @@
-package community.flock.eco.workday.application.document.service
+package community.flock.eco.workday.application.document.adapters.outbound.storage
 
 import com.google.cloud.storage.BlobInfo
 import com.google.cloud.storage.Storage
 import com.google.cloud.storage.StorageOptions
+import community.flock.eco.workday.application.document.domain.ports.DocumentStoragePort
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -14,7 +15,7 @@ import java.util.UUID
 @ConditionalOnProperty(name = ["flock.eco.workday.google.enabled"], havingValue = "true", matchIfMissing = true)
 class GcpDocumentService(
     @Value("\${flock.eco.workday.bucket.documents}") val bucketName: String,
-) : DocumentStorage {
+) : DocumentStoragePort {
     companion object {
         val storage: Storage = StorageOptions.getDefaultInstance().service
         var logger: Logger = LoggerFactory.getLogger(GcpDocumentService::class.java)

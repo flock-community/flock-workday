@@ -3,8 +3,8 @@ package community.flock.eco.workday.application.expense.adapters.outbound.databa
 import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.common.mapper.toDomain
 import community.flock.eco.workday.application.common.mapper.toEntity
-import community.flock.eco.workday.application.document.mapper.toDomain
-import community.flock.eco.workday.application.document.mapper.toEntity
+import community.flock.eco.workday.application.document.adapters.outbound.database.mappers.toDomain
+import community.flock.eco.workday.application.document.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.model.TravelExpense
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain

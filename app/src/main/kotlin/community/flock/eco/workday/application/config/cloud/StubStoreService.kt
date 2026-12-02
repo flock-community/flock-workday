@@ -1,7 +1,10 @@
 package community.flock.eco.workday.application.config.cloud
 
-import community.flock.eco.workday.application.document.event.PutObjectStorageEvent
-import community.flock.eco.workday.application.document.service.StorageService
+import community.flock.eco.workday.application.document.domain.model.PutObjectStorageEvent
+import community.flock.eco.workday.application.document.domain.model.StorageChuck
+import community.flock.eco.workday.application.document.domain.model.StorageMultipartObject
+import community.flock.eco.workday.application.document.domain.model.StorageObject
+import community.flock.eco.workday.application.document.domain.ports.ObjectStoragePort
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.ApplicationEventPublisher
@@ -14,7 +17,7 @@ import java.io.InputStream
 @ConditionalOnProperty("flock.eco.cloud.stub.enabled")
 class StubStoreService(
     private val publisher: ApplicationEventPublisher,
-) : StorageService {
+) : ObjectStoragePort {
     private val logger = LoggerFactory.getLogger(javaClass)
 
     private val store: MutableMap<String, MutableMap<String, ByteArray>> = mutableMapOf()
@@ -67,46 +70,48 @@ class StubStoreService(
         bucket: String,
         key: String,
         file: File,
-    ): StorageService.StorageObject =
+    ): StorageObject =
         put(bucket, key, file.readBytes())
-            .let { StorageService.StorageObject() }
+            .let { StorageObject() }
 
-    override fun putObject(
+    // Not part of the port, which cannot refer to Spring
+    fun putObject(
         bucket: String,
         key: String,
         file: MultipartFile,
-    ): StorageService.StorageObject =
+    ): StorageObject =
         put(bucket, key, file.bytes)
-            .let { StorageService.StorageObject() }
+            .let { StorageObject() }
 
     override fun putObject(
         bucket: String,
         key: String,
         input: InputStream,
         length: Long,
-    ): StorageService.StorageObject =
+    ): StorageObject =
         put(bucket, key, input.readBytes())
-            .let { StorageService.StorageObject() }
+            .let { StorageObject() }
 
     override fun initChunk(
         bucket: String,
         key: String,
         metadata: Map<String, String>?,
-    ): StorageService.StorageMultipartObject =
+    ): StorageMultipartObject =
         put(bucket, key, ByteArray(0))
-            .let { StorageService.StorageMultipartObject(uploadId = "0") }
+            .let { StorageMultipartObject(uploadId = "0") }
 
-    override fun putChunk(
+    // Not part of the port, which cannot refer to Spring
+    fun putChunk(
         bucket: String,
         key: String,
         uploadId: String,
         index: Int,
         file: MultipartFile,
-    ): StorageService.StorageChuck =
+    ): StorageChuck =
         get(bucket, key)
             ?.let {
                 put(bucket, key, (it + file.bytes))
-            }.let { StorageService.StorageChuck() }
+            }.let { StorageChuck() }
 
     override fun putChunk(
         bucket: String,
@@ -114,11 +119,11 @@ class StubStoreService(
         uploadId: String,
         index: Int,
         file: File,
-    ): StorageService.StorageChuck =
+    ): StorageChuck =
         get(bucket, key)
             ?.let {
                 put(bucket, key, it + file.readBytes())
-            }.let { StorageService.StorageChuck() }
+            }.let { StorageChuck() }
 
     override fun putChunk(
         bucket: String,
@@ -127,15 +132,15 @@ class StubStoreService(
         index: Int,
         length: Long,
         input: InputStream,
-    ): StorageService.StorageChuck =
+    ): StorageChuck =
         get(bucket, key)
             ?.let {
                 put(bucket, key, (it + input.readBytes()))
-            }.let { StorageService.StorageChuck() }
+            }.let { StorageChuck() }
 
     override fun completeChunk(
         bucket: String,
         key: String,
         uploadId: String,
-    ): StorageService.StorageObject = StorageService.StorageObject()
+    ): StorageObject = StorageObject()
 }

@@ -2,7 +2,7 @@ package community.flock.eco.workday.application.expense.adapters.outbound.databa
 
 import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.common.event.EventEntityListeners
-import community.flock.eco.workday.application.document.model.Document
+import community.flock.eco.workday.application.document.adapters.outbound.database.model.Document
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import jakarta.persistence.ElementCollection
 import jakarta.persistence.Entity

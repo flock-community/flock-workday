@@ -10,7 +10,7 @@ import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.common.util.applyAllowedToUpdate
 import community.flock.eco.workday.application.common.util.isAssociatedWith
 import community.flock.eco.workday.application.common.util.toResponse
-import community.flock.eco.workday.application.document.service.DocumentStorage
+import community.flock.eco.workday.application.document.domain.services.DocumentService
 import community.flock.eco.workday.application.workday.authority.WorkDayAuthority
 import community.flock.eco.workday.application.workday.form.WorkDayForm
 import community.flock.eco.workday.application.workday.form.WorkDaySheetForm
@@ -53,7 +53,7 @@ import community.flock.eco.workday.application.project.adapters.outbound.databas
 @RestController
 class WorkdayController(
     private val service: WorkDayService,
-    private val documentStorage: DocumentStorage,
+    private val documentStorage: DocumentService,
 ) : GetWorkDayAll.Handler,
     GetWorkDayByCode.Handler,
     PostWorkDay.Handler,

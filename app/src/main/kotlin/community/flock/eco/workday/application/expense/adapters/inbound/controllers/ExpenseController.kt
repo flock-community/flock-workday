@@ -20,7 +20,7 @@ import community.flock.eco.workday.application.common.mapper.toDomain
 import community.flock.eco.workday.application.common.util.applyAllowedToUpdate
 import community.flock.eco.workday.application.common.util.isAssociatedWith
 import community.flock.eco.workday.application.common.util.toResponse
-import community.flock.eco.workday.application.document.service.DocumentStorage
+import community.flock.eco.workday.application.document.domain.services.DocumentService
 import community.flock.eco.workday.application.expense.adapters.inbound.mappers.CostExpenseMapper
 import community.flock.eco.workday.application.expense.adapters.inbound.mappers.TravelExpenseMapper
 import community.flock.eco.workday.application.expense.adapters.inbound.mappers.consume
@@ -63,7 +63,7 @@ interface ExpenseHandler :
 
 @RestController
 class ExpenseController(
-    private val documentService: DocumentStorage,
+    private val documentService: DocumentService,
     private val expenseService: ExpenseService,
     private val travelExpenseMapper: TravelExpenseMapper,
     private val travelExpenseService: TravelExpenseService,

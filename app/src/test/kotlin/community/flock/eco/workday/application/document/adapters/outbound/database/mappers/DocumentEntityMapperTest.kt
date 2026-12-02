@@ -1,11 +1,11 @@
-package community.flock.eco.workday.application.document.mapper
+package community.flock.eco.workday.application.document.adapters.outbound.database.mappers
 
 import community.flock.eco.workday.application.common.domain.Document
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.util.UUID
 
-class DocumentMapperTest {
+class DocumentEntityMapperTest {
     @Test
     fun `maps a document to its entity and back`() {
         val document = Document(name = "receipt.jpg", file = UUID.randomUUID())

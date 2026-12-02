@@ -22,7 +22,7 @@ app/                    # The single Maven module
       mapper/           # K-Mapper mappings (<Feature>Mapper.kt)
       config/           # Spring configuration and properties
       authority/        # Authority enum
-    <feature>/          # A slice in the hexagonal layout (assignment, client, contract, expense, laptop, leaveday, logo, person, project, sickday)
+    <feature>/          # A slice in the hexagonal layout (assignment, client, contract, document, expense, laptop, leaveday, logo, person, project, sickday)
       domain/           # Isolated domain (no Spring, no JPA): model/, ports/, services/
       adapters/inbound/ # controllers/ and mappers/ (domain <-> API)
       adapters/outbound/# database/ (repository, persistence adapter, model/, mappers/), mail/
@@ -44,13 +44,13 @@ app/                    # The single Maven module
 - The user-only test context is `community.flock.eco.workday.config.UserTestConfig`
 
 ### Hexagonal Layout per Slice
-`assignment`, `contract`, `expense`, `leaveday`, `sickday`, `person`, `client`, `project`, `laptop` and `logo` follow the `hexagonalSpring` layout of [byterails](https://github.com/flock-community/byterails), which checks it on the compiled classes during the build. A slice that moves to an isolated domain moves to this layout:
+`assignment`, `contract`, `document`, `expense`, `leaveday`, `sickday`, `person`, `client`, `project`, `laptop` and `logo` follow the `hexagonalSpring` layout of [byterails](https://github.com/flock-community/byterails), which checks it on the compiled classes during the build. A slice that moves to an isolated domain moves to this layout:
 
 - `<feature>/domain/model/`: the domain model (plain Kotlin), the form the service takes, domain exceptions and events
 - `<feature>/domain/ports/`: `<Feature>PersistencePort` and other ports; every class name ends with `Port`
 - `<feature>/domain/services/`: `<Feature>Service`, a plain class; every class name ends with `Service`
 - `<feature>/adapters/inbound/controllers/`: the controller. `<feature>/adapters/inbound/mappers/<Feature>ApiMapper.kt` maps between domain and API
-- `<feature>/adapters/outbound/database/`: the Spring Data repository and `<Feature>PersistenceAdapter` (implements the port, owns the transaction), with the JPA entity in `database/model/` and `<Feature>EntityMapper.kt` in `database/mappers/`. Other outbound adapters get their own package, such as `expense/adapters/outbound/mail/`
+- `<feature>/adapters/outbound/database/`: the Spring Data repository and `<Feature>PersistenceAdapter` (implements the port, owns the transaction), with the JPA entity in `database/model/` and `<Feature>EntityMapper.kt` in `database/mappers/`. Other outbound adapters get their own package, such as `expense/adapters/outbound/mail/` and `document/adapters/outbound/storage/`
 - `<feature>/config/<Feature>Configuration` creates the domain service as a bean; `<feature>/authority/` holds the authority enum
 - The three `domain` packages may only use the JDK, Kotlin, their own slice's domain and the shared kernel `byterails.kts` names: the domain of `common` and `user` and the domain model of `person`, `client` and `project`
 - Dependencies point inwards: a controller may not use `adapters/outbound` or a port, an outbound adapter may not use a domain service or `adapters/inbound`

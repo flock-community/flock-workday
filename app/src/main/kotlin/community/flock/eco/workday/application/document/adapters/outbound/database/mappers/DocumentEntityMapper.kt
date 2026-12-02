@@ -1,8 +1,8 @@
-package community.flock.eco.workday.application.document.mapper
+package community.flock.eco.workday.application.document.adapters.outbound.database.mappers
 
 import community.flock.eco.workday.application.common.domain.Document
 import community.flock.kmapper.mapper
-import community.flock.eco.workday.application.document.model.Document as DocumentEntity
+import community.flock.eco.workday.application.document.adapters.outbound.database.model.Document as DocumentEntity
 
 fun Document.toEntity(): DocumentEntity = mapper()
 

@@ -1,4 +1,4 @@
-package community.flock.eco.workday.application.document.event
+package community.flock.eco.workday.application.document.domain.model
 
 import community.flock.eco.workday.application.common.domain.Event
 

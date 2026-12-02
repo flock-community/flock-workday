@@ -1,8 +1,8 @@
-package community.flock.eco.workday.application.document.service
+package community.flock.eco.workday.application.document.domain.ports
 
 import java.util.UUID
 
-interface DocumentStorage {
+interface DocumentStoragePort {
     fun storeDocument(byteArray: ByteArray): UUID
 
     fun readDocument(uuid: UUID): ByteArray

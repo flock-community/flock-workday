@@ -1,6 +1,6 @@
-package community.flock.eco.workday.application.document.service
+package community.flock.eco.workday.application.document.adapters.outbound.storage
 
-import community.flock.eco.workday.application.document.model.Document
+import community.flock.eco.workday.application.document.domain.ports.DocumentStoragePort
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
@@ -12,7 +12,7 @@ import java.util.UUID
 
 @Service
 @ConditionalOnProperty(name = ["flock.eco.workday.google.enabled"], havingValue = "false", matchIfMissing = false)
-class LocalDocumentService : DocumentStorage {
+class LocalDocumentService : DocumentStoragePort {
     companion object {
         const val DOCUMENTS_PATH = "database/documents"
         var logger: Logger = LoggerFactory.getLogger(LocalDocumentService::class.java)

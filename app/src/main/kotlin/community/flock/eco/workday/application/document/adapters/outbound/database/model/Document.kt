@@ -1,4 +1,4 @@
-package community.flock.eco.workday.application.document.model
+package community.flock.eco.workday.application.document.adapters.outbound.database.model
 
 import jakarta.persistence.Embeddable
 import java.util.UUID

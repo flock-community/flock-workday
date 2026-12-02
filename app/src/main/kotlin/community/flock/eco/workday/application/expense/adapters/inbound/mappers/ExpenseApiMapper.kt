@@ -6,7 +6,6 @@ import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.Document
 import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.common.mapper.toDomain
-import community.flock.eco.workday.application.document.mapper.toDomain
 import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.model.TravelExpense
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain

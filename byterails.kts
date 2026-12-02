@@ -36,8 +36,7 @@ byterails {
 
     // Features that are not in the layout yet: anything goes, except in their domain package.
     listOf(
-        "aggregation", "budget", "calendar", "common", "cv", "document",
-        "email", "event", "google", "todo", "user", "workday",
+        "aggregation", "budget", "calendar", "common", "cv", "email", "event", "google", "todo", "user", "workday",
     ).forEach { pkg("application.$it", unrestricted) }
     listOf("application.common.domain", "application.user.domain").forEach {
         pkg(it) {
@@ -79,6 +78,12 @@ byterails {
         pkg("adapters.outbound.database") { allow("org.springframework.transaction.annotation") }
         pkg("adapters.outbound.database.model") { allow("com.fasterxml.jackson.annotation") }
         pkg("adapters.outbound.mail") { allow("org.json") }
+        // Document storage: a Google Cloud bucket or the local disk, chosen by a property
+        pkg("adapters.outbound.storage") {
+            allow("com.google.cloud")
+            allow("org.springframework.beans.factory.annotation")
+            allow("org.springframework.boot.autoconfigure.condition")
+        }
 
         // The shared kernel: paging and approval types, and the people, users, clients and projects
         // other domains refer to
