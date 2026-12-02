@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.person.service
 
-import community.flock.eco.workday.application.contract.model.Contract
-import community.flock.eco.workday.application.contract.model.ContractType
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.Contract
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractType
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import java.math.BigDecimal
 import java.math.RoundingMode

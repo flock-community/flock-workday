@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.person.service
 
 import community.flock.eco.workday.WorkdayIntegrationTest
-import community.flock.eco.workday.application.contract.model.ContractType
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractType
 import community.flock.eco.workday.helpers.CreateHelper
 import jakarta.transaction.Transactional
 import org.junit.jupiter.api.Test

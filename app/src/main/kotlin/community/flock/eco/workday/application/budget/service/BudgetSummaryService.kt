@@ -3,8 +3,8 @@ package community.flock.eco.workday.application.budget.service
 import community.flock.eco.workday.application.aggregation.service.FromToPeriod
 import community.flock.eco.workday.application.budget.model.BudgetCategory
 import community.flock.eco.workday.application.common.util.NumericUtils.sum
-import community.flock.eco.workday.application.contract.model.ContractInternal
-import community.flock.eco.workday.application.contract.service.ContractService
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractInternal
+import community.flock.eco.workday.application.contract.service.ContractEntityFinder
 import community.flock.eco.workday.application.event.service.EventDayService
 import community.flock.eco.workday.application.event.service.HackDayAbsenceService
 import community.flock.eco.workday.application.event.service.holidayHours
@@ -16,7 +16,7 @@ import java.util.UUID
 
 @Service
 class BudgetSummaryService(
-    private val contractService: ContractService,
+    private val contractEntityFinder: ContractEntityFinder,
     private val eventDayService: EventDayService,
     private val hackDayAbsenceService: HackDayAbsenceService,
 ) {
@@ -28,7 +28,7 @@ class BudgetSummaryService(
         val to = LocalDate.of(year, 12, 31)
         val period = FromToPeriod(from, to)
         val internalContracts =
-            contractService.findAllActiveByPerson(from, to, personId).filterIsInstance<ContractInternal>()
+            contractEntityFinder.findAllActiveByPerson(from, to, personId).filterIsInstance<ContractInternal>()
         val eventDays = eventDayService.findAllActiveByPerson(from, to, personId)
 
         val hackHoursBudget = internalContracts.map { it.totalHackDayHoursInPeriod(period) }.sum()

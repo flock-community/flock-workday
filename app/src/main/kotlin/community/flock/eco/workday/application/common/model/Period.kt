@@ -5,10 +5,10 @@ import community.flock.eco.workday.application.common.util.DateUtils
 import community.flock.eco.workday.application.common.util.DateUtils.countWorkDaysInMonth
 import community.flock.eco.workday.application.common.util.DateUtils.filterInPeriod
 import community.flock.eco.workday.application.common.util.DateUtils.toDateRange
-import community.flock.eco.workday.application.contract.model.ContractExternal
-import community.flock.eco.workday.application.contract.model.ContractInternal
-import community.flock.eco.workday.application.contract.model.ContractManagement
-import community.flock.eco.workday.application.contract.model.ContractService
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractExternal
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractInternal
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractManagement
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractService
 import community.flock.eco.workday.application.workday.model.WorkDay
 import java.math.BigDecimal
 import java.math.RoundingMode

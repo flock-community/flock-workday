@@ -6,7 +6,7 @@ import community.flock.eco.workday.application.budget.model.BudgetCategory
 import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.common.model.Period
 import community.flock.eco.workday.application.common.util.DateUtils.countWorkDaysInMonth
-import community.flock.eco.workday.application.contract.model.ContractType
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractType
 import community.flock.eco.workday.application.event.model.Event
 import community.flock.eco.workday.application.event.model.EventDay
 import community.flock.eco.workday.application.event.model.EventType

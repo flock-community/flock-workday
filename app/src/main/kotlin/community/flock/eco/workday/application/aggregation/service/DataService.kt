@@ -2,8 +2,8 @@ package community.flock.eco.workday.application.aggregation.service
 
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
 import community.flock.eco.workday.application.assignment.service.AssignmentEntityFinder
-import community.flock.eco.workday.application.contract.model.Contract
-import community.flock.eco.workday.application.contract.service.ContractService
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.Contract
+import community.flock.eco.workday.application.contract.service.ContractEntityFinder
 import community.flock.eco.workday.application.event.model.EventDay
 import community.flock.eco.workday.application.event.service.EventDayService
 import community.flock.eco.workday.application.leaveday.model.LeaveDay
@@ -28,7 +28,7 @@ data class Data(
 @Service
 class DataService(
     private val assignmentEntityFinder: AssignmentEntityFinder,
-    private val contractService: ContractService,
+    private val contractEntityFinder: ContractEntityFinder,
     private val leaveDayService: LeaveDayService,
     private val sickDayService: SickDayService,
     private val workDayService: WorkDayService,
@@ -43,7 +43,7 @@ class DataService(
         workDay = workDayService.findAllActive(from, to),
         eventDay = eventDayService.findAllActive(from, to),
         assignment = assignmentEntityFinder.findAllActive(from, to),
-        contract = contractService.findAllActive(from, to),
+        contract = contractEntityFinder.findAllActive(from, to),
     )
 
     fun findAllData(
@@ -56,6 +56,6 @@ class DataService(
         workDay = workDayService.findAllActiveByPerson(from, to, personId),
         eventDay = eventDayService.findAllActiveByPerson(from, to, personId),
         assignment = assignmentEntityFinder.findAllActiveByPerson(from, to, personId),
-        contract = contractService.findAllActiveByPerson(from, to, personId),
+        contract = contractEntityFinder.findAllActiveByPerson(from, to, personId),
     )
 }

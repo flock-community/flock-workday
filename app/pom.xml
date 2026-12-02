@@ -233,6 +233,7 @@
                     <slices>
                         <slice>application.assignment</slice>
                         <slice>application.client</slice>
+                        <slice>application.contract</slice>
                         <slice>application.expense</slice>
                         <slice>application.laptop</slice>
                         <slice>application.logo</slice>

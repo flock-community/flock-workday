@@ -6,10 +6,10 @@ import community.flock.eco.workday.application.common.model.Day
 import community.flock.eco.workday.application.common.model.inRange
 import community.flock.eco.workday.application.common.util.DateUtils.isWorkingDay
 import community.flock.eco.workday.application.common.util.NumericUtils.sum
-import community.flock.eco.workday.application.contract.model.Contract
-import community.flock.eco.workday.application.contract.model.ContractExternal
-import community.flock.eco.workday.application.contract.model.ContractInternal
-import community.flock.eco.workday.application.contract.model.ContractManagement
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.Contract
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractExternal
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractInternal
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractManagement
 import community.flock.eco.workday.application.leaveday.model.LeaveDayType
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import org.springframework.stereotype.Service

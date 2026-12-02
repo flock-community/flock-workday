@@ -1,0 +1,51 @@
+package community.flock.eco.workday.application.contract.domain.ports
+
+import community.flock.eco.workday.application.common.domain.Page
+import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.contract.domain.model.Contract
+import community.flock.eco.workday.application.contract.domain.model.ExternalContract
+import community.flock.eco.workday.application.contract.domain.model.InternalContract
+import community.flock.eco.workday.application.contract.domain.model.ManagementContract
+import community.flock.eco.workday.application.contract.domain.model.ServiceContract
+import java.time.LocalDate
+import java.util.UUID
+
+interface ContractPersistencePort {
+    fun findAll(pageable: Pageable): Page<Contract>
+
+    fun findByCode(code: String): Contract?
+
+    fun findAllByPersonUuid(
+        personUuid: UUID,
+        pageable: Pageable,
+    ): Page<Contract>
+
+    /** The contracts of the person behind the user with [userCode]. */
+    fun findAllByPersonUserCode(
+        userCode: String,
+        pageable: Pageable,
+    ): Page<Contract>
+
+    /** The contracts that end between [start] and [end], both included. */
+    fun findAllByToBetween(
+        start: LocalDate?,
+        end: LocalDate?,
+    ): List<Contract>
+
+    /** The contracts that end after [to] or do not end at all. */
+    fun findAllByToAfterOrToNull(
+        to: LocalDate,
+        pageable: Pageable,
+    ): Page<Contract>
+
+    /** Saves [contract]; a new one has internal id 0. */
+    fun save(contract: InternalContract): InternalContract
+
+    fun save(contract: ExternalContract): ExternalContract
+
+    fun save(contract: ManagementContract): ManagementContract
+
+    fun save(contract: ServiceContract): ServiceContract
+
+    fun deleteByCode(code: String)
+}

@@ -8,9 +8,12 @@ import community.flock.eco.workday.application.client.domain.model.Client
 import community.flock.eco.workday.application.client.domain.model.ClientForm
 import community.flock.eco.workday.application.client.domain.services.ClientService
 import community.flock.eco.workday.application.common.authority.Authority
-import community.flock.eco.workday.application.contract.form.ContractExternalForm
-import community.flock.eco.workday.application.contract.form.ContractInternalForm
-import community.flock.eco.workday.application.contract.service.ContractService
+import community.flock.eco.workday.application.contract.adapters.outbound.database.ContractRepository
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractExternal
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractInternal
+import community.flock.eco.workday.application.contract.domain.model.ExternalContractForm
+import community.flock.eco.workday.application.contract.domain.model.InternalContractForm
+import community.flock.eco.workday.application.contract.domain.services.ContractService
 import community.flock.eco.workday.application.cv.form.CvExperienceForm
 import community.flock.eco.workday.application.cv.form.CvForm
 import community.flock.eco.workday.application.cv.model.Cv
@@ -51,6 +54,7 @@ class CreateHelper(
     private val assignmentService: AssignmentService,
     private val assignmentRepository: AssignmentRepository,
     private val contractService: ContractService,
+    private val contractRepository: ContractRepository,
     private val clientService: ClientService,
     private val personService: PersonService,
     private val personRepository: PersonRepository,
@@ -191,7 +195,7 @@ class CreateHelper(
         hackTimeBudget: Int = 160,
         trainingTimeBudget: Int = 0,
         trainingMoneyBudget: BigDecimal = BigDecimal.ZERO,
-    ) = ContractInternalForm(
+    ) = InternalContractForm(
         personId = person.uuid,
         monthlySalary = monthlySalary,
         hoursPerWeek = hoursPerWeek,
@@ -203,14 +207,15 @@ class CreateHelper(
         trainingTimeBudget = trainingTimeBudget,
         trainingMoneyBudget = trainingMoneyBudget,
     ).run {
-        contractService.create(this)
-    } ?: error("Cannot create internal contract")
+        // Slices without an isolated domain still build on the contract's JPA entity.
+        contractRepository.findByCode(contractService.create(this).code).orElseThrow() as ContractInternal
+    }
 
     fun createContractExternal(
         person: Person,
         from: LocalDate,
         to: LocalDate?,
-    ) = ContractExternalForm(
+    ) = ExternalContractForm(
         personId = person.uuid,
         hourlyRate = 75.0,
         hoursPerWeek = 40,
@@ -218,8 +223,8 @@ class CreateHelper(
         to = to,
         billable = true,
     ).run {
-        contractService.create(this)
-    } ?: error("Cannot create external contract")
+        contractRepository.findByCode(contractService.create(this).code).orElseThrow() as ContractExternal
+    }
 
     fun createSickDay(
         person: Person,

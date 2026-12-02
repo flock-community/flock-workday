@@ -36,7 +36,7 @@ byterails {
 
     // Features that are not in the layout yet: anything goes, except in their domain package.
     listOf(
-        "aggregation", "budget", "calendar", "common", "contract", "cv", "document",
+        "aggregation", "budget", "calendar", "common", "cv", "document",
         "email", "event", "google", "leaveday", "sickday", "todo", "user", "workday",
     ).forEach { pkg("application.$it", unrestricted) }
     listOf("application.common.domain", "application.user.domain").forEach {

@@ -2,8 +2,8 @@ package community.flock.eco.workday.application.event.service
 
 import community.flock.eco.workday.application.budget.service.HackDayAbsenceReason
 import community.flock.eco.workday.application.common.domain.Status
-import community.flock.eco.workday.application.contract.model.ContractInternal
-import community.flock.eco.workday.application.contract.service.ContractService
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractInternal
+import community.flock.eco.workday.application.contract.service.ContractEntityFinder
 import community.flock.eco.workday.application.event.model.Event
 import community.flock.eco.workday.application.event.model.EventType
 import community.flock.eco.workday.application.leaveday.model.LeaveDay
@@ -47,7 +47,7 @@ fun Iterable<HackDayAbsence>.sickHours(): BigDecimal = fold(BigDecimal.ZERO) { a
 @Service
 class HackDayAbsenceService(
     private val eventService: EventService,
-    private val contractService: ContractService,
+    private val contractEntityFinder: ContractEntityFinder,
     private val leaveDayService: LeaveDayService,
     private val sickDayService: SickDayService,
 ) {
@@ -56,7 +56,7 @@ class HackDayAbsenceService(
         val to = LocalDate.of(year, 12, 31)
         return hackDayAbsences(
             hackDays = eventService.findAllEventsOf(year),
-            contracts = contractService.findAllActive(from, to).filterIsInstance<ContractInternal>(),
+            contracts = contractEntityFinder.findAllActive(from, to).filterIsInstance<ContractInternal>(),
             leaveDays = leaveDayService.findAllActive(from, to),
             sickDays = sickDayService.findAllActive(from, to),
         )
@@ -70,7 +70,7 @@ class HackDayAbsenceService(
         val to = LocalDate.of(year, 12, 31)
         return hackDayAbsences(
             hackDays = eventService.findAllEventsOf(year),
-            contracts = contractService.findAllActiveByPerson(from, to, personId).filterIsInstance<ContractInternal>(),
+            contracts = contractEntityFinder.findAllActiveByPerson(from, to, personId).filterIsInstance<ContractInternal>(),
             leaveDays = leaveDayService.findAllActiveByPerson(from, to, personId),
             sickDays = sickDayService.findAllActiveByPerson(from, to, personId),
         )
