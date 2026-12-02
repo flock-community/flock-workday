@@ -1,30 +1,33 @@
-package community.flock.eco.workday.application.sickday.service
+package community.flock.eco.workday.application.sickday.adapters.outbound.mail
 
 import community.flock.eco.workday.application.common.util.DateUtils.toHumanReadable
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
 import community.flock.eco.workday.application.email.service.EmailService
-import community.flock.eco.workday.application.sickday.model.SickDay
+import community.flock.eco.workday.application.person.domain.model.Person
+import community.flock.eco.workday.application.sickday.domain.model.SickDay
+import community.flock.eco.workday.application.sickday.domain.ports.SickDayMailPort
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
+import java.time.LocalDate
 
 @Service
 class SickDayMailService(
     private val emailService: EmailService,
     private val mailjetTemplateProperties: MailjetTemplateProperties,
-) {
+) : SickDayMailPort {
     private val log: Logger = LoggerFactory.getLogger(SickDayMailService::class.java)
 
-    fun sendUpdate(sickDay: SickDay) {
-        val recipient = sickDay.person
+    override fun sendUpdate(sickDay: SickDay) {
+        val recipient = sickDay.recipient()
 
         val subject =
             "Sick day update: " +
-                "${sickDay.from.toHumanReadable()} to ${sickDay.to.toHumanReadable()} " +
+                "${sickDay.from.humanReadable()} to ${sickDay.to.humanReadable()} " +
                 "- ${sickDay.description ?: "no description"}"
         val emailMessage =
             """
-            |<p>Your sick day from ${sickDay.from.toHumanReadable()} to ${sickDay.to.toHumanReadable()} has been updated.<p>
+            |<p>Your sick day from ${sickDay.from.humanReadable()} to ${sickDay.to.humanReadable()} has been updated.<p>
             |${sickDay.html()}
             """.trimMargin()
 
@@ -40,8 +43,8 @@ class SickDayMailService(
         )
     }
 
-    fun sendNotification(sickDay: SickDay) {
-        val employee = sickDay.person
+    override fun sendNotification(sickDay: SickDay) {
+        val employee = sickDay.recipient()
 
         val subject = "Sick day update for ${employee.firstname}"
         val emailMessage =
@@ -68,11 +71,16 @@ class SickDayMailService(
         |    <p>Sick day state:</p>
         |    <ul>
         |        <li>Description: $description</li>
-        |        <li>From: ${from.toHumanReadable()}</li>
-        |        <li>Up to and including: ${to.toHumanReadable()}</li>
+        |        <li>From: ${from.humanReadable()}</li>
+        |        <li>Up to and including: ${to.humanReadable()}</li>
         |        <li>Total absence hours: $hours</li>
         |        <li>Status: $status</li>
         |    </ul>
         |</div>
         """.trimMargin()
+
+    // A mail is about a sick day that was just saved, which has a person and a period
+    private fun SickDay.recipient(): Person = person ?: error("Sick day $code has no person")
+
+    private fun LocalDate?.humanReadable(): String = this?.toHumanReadable() ?: error("Sick day has no period")
 }

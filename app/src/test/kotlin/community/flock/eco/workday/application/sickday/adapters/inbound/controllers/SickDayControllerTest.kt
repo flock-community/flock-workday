@@ -1,11 +1,11 @@
-package community.flock.eco.workday.application.sickday.controller
+package community.flock.eco.workday.application.sickday.adapters.inbound.controllers
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import community.flock.eco.workday.WorkdayIntegrationTest
-import community.flock.eco.workday.application.common.domain.Status
+import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.sickday.authority.SickdayAuthority
-import community.flock.eco.workday.application.sickday.form.SickDayForm
-import community.flock.eco.workday.application.sickday.service.SickDayService
+import community.flock.eco.workday.application.sickday.domain.model.SickDayForm
+import community.flock.eco.workday.application.sickday.domain.services.SickDayService
 import community.flock.eco.workday.helpers.CreateHelper
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -81,7 +81,7 @@ class SickDayControllerTest : WorkdayIntegrationTest() {
         val days = listOf(6.0, 6.0, 6.0)
         val hours = 18.0
         val description = "Lucy in the sky with diamonds"
-        val status = Status.REQUESTED
+        val status = ApprovalStatus.REQUESTED
         val person = createHelper.createPersonEntity("john", "doe", user.code)
 
         val createForm =
@@ -122,7 +122,7 @@ class SickDayControllerTest : WorkdayIntegrationTest() {
         val days = listOf(6.0, 6.0, 6.0)
         val hours = 18.0
         val description = "Lucy in the sky with diamonds"
-        val status = Status.REQUESTED
+        val status = ApprovalStatus.REQUESTED
         val person = createHelper.createPersonEntity("john", "doe", user.code)
 
         val createForm =
@@ -140,7 +140,7 @@ class SickDayControllerTest : WorkdayIntegrationTest() {
             .perform(
                 post(baseUrl)
                     .with(user(CreateHelper.UserSecurity(user)))
-                    .content(mapper.writeValueAsString(createForm))
+                    .content(mapper.writeValueAsString(createForm.json()))
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -164,7 +164,7 @@ class SickDayControllerTest : WorkdayIntegrationTest() {
         val hours = 18.0
         val description = "Lucy in the sky with diamonds"
         val updatedDescription = "All the leaves are brown"
-        val status = Status.REQUESTED
+        val status = ApprovalStatus.REQUESTED
         val person = createHelper.createPersonEntity("john", "doe", user.code)
 
         val createForm =
@@ -186,7 +186,7 @@ class SickDayControllerTest : WorkdayIntegrationTest() {
             .perform(
                 put("$baseUrl/${created.code}")
                     .with(user(CreateHelper.UserSecurity(user)))
-                    .content(mapper.writeValueAsString(updatedCreateForm))
+                    .content(mapper.writeValueAsString(updatedCreateForm.json()))
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -209,8 +209,8 @@ class SickDayControllerTest : WorkdayIntegrationTest() {
         val days = listOf(6.0, 6.0, 6.0)
         val hours = 18.0
         val description = "Lucy in the sky with diamonds"
-        val status = Status.REQUESTED
-        val updatedStatus = Status.APPROVED
+        val status = ApprovalStatus.REQUESTED
+        val updatedStatus = ApprovalStatus.APPROVED
         val person = createHelper.createPersonEntity("john", "doe", user.code)
 
         val createForm =
@@ -232,7 +232,7 @@ class SickDayControllerTest : WorkdayIntegrationTest() {
             .perform(
                 put("$baseUrl/${created.code}")
                     .with(user(CreateHelper.UserSecurity(user)))
-                    .content(mapper.writeValueAsString(updatedCreateForm))
+                    .content(mapper.writeValueAsString(updatedCreateForm.json()))
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -249,8 +249,8 @@ class SickDayControllerTest : WorkdayIntegrationTest() {
         val days = listOf(6.0, 6.0, 6.0)
         val hours = 18.0
         val description = "Lucy in the sky with diamonds"
-        val status = Status.REQUESTED
-        val updatedStatus = Status.APPROVED
+        val status = ApprovalStatus.REQUESTED
+        val updatedStatus = ApprovalStatus.APPROVED
         val person = createHelper.createPersonEntity("john", "doe", admin.code)
 
         val createForm =
@@ -272,7 +272,7 @@ class SickDayControllerTest : WorkdayIntegrationTest() {
             .perform(
                 put("$baseUrl/${created.code}")
                     .with(user(CreateHelper.UserSecurity(admin)))
-                    .content(mapper.writeValueAsString(updatedCreateForm))
+                    .content(mapper.writeValueAsString(updatedCreateForm.json()))
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -291,7 +291,7 @@ class SickDayControllerTest : WorkdayIntegrationTest() {
         val days = listOf(6.0, 6.0, 6.0)
         val hours = 18.0
         val description = "Lucy in the sky with diamonds"
-        val status = Status.REQUESTED
+        val status = ApprovalStatus.REQUESTED
         val person = createHelper.createPersonEntity("john", "doe", admin.code)
 
         val createForm =
@@ -318,6 +318,18 @@ class SickDayControllerTest : WorkdayIntegrationTest() {
 
         assertNull(sickDayService.findByCode(created.code))
     }
+
+    // The request body of the form, as the API takes it
+    private fun SickDayForm.json() =
+        mapOf(
+            "from" to from.toString(),
+            "to" to to.toString(),
+            "hours" to hours,
+            "days" to days,
+            "status" to status.toString(),
+            "description" to description,
+            "personId" to personId.toString(),
+        )
 
     private fun ResultActions.asyncDispatch(): ResultActions = mvc.perform(MockMvcRequestBuilders.asyncDispatch(this.andReturn()))
 }

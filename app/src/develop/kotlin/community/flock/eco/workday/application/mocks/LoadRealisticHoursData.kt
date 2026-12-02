@@ -5,8 +5,8 @@ import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayFor
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
 import community.flock.eco.workday.application.leaveday.domain.services.LeaveDayService
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
-import community.flock.eco.workday.application.sickday.form.SickDayForm
-import community.flock.eco.workday.application.sickday.service.SickDayService
+import community.flock.eco.workday.application.sickday.domain.model.SickDayForm
+import community.flock.eco.workday.application.sickday.domain.services.SickDayService
 import community.flock.eco.workday.application.workday.form.WorkDayForm
 import community.flock.eco.workday.application.workday.form.WorkDaySheetForm
 import community.flock.eco.workday.application.workday.service.WorkDayService

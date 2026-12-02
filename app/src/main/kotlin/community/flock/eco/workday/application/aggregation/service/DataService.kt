@@ -8,8 +8,8 @@ import community.flock.eco.workday.application.event.model.EventDay
 import community.flock.eco.workday.application.event.service.EventDayService
 import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.service.LeaveDayEntityFinder
-import community.flock.eco.workday.application.sickday.model.SickDay
-import community.flock.eco.workday.application.sickday.service.SickDayService
+import community.flock.eco.workday.application.sickday.adapters.outbound.database.model.SickDay
+import community.flock.eco.workday.application.sickday.service.SickDayEntityFinder
 import community.flock.eco.workday.application.workday.model.WorkDay
 import community.flock.eco.workday.application.workday.service.WorkDayService
 import org.springframework.stereotype.Service
@@ -30,7 +30,7 @@ class DataService(
     private val assignmentEntityFinder: AssignmentEntityFinder,
     private val contractEntityFinder: ContractEntityFinder,
     private val leaveDayEntityFinder: LeaveDayEntityFinder,
-    private val sickDayService: SickDayService,
+    private val sickDayEntityFinder: SickDayEntityFinder,
     private val workDayService: WorkDayService,
     private val eventDayService: EventDayService,
 ) {
@@ -38,7 +38,7 @@ class DataService(
         from: LocalDate,
         to: LocalDate,
     ) = Data(
-        sickDay = sickDayService.findAllActive(from, to),
+        sickDay = sickDayEntityFinder.findAllActive(from, to),
         leaveDay = leaveDayEntityFinder.findAllActive(from, to),
         workDay = workDayService.findAllActive(from, to),
         eventDay = eventDayService.findAllActive(from, to),
@@ -51,7 +51,7 @@ class DataService(
         to: LocalDate,
         personId: UUID,
     ) = Data(
-        sickDay = sickDayService.findAllActiveByPerson(from, to, personId),
+        sickDay = sickDayEntityFinder.findAllActiveByPerson(from, to, personId),
         leaveDay = leaveDayEntityFinder.findAllActiveByPerson(from, to, personId),
         workDay = workDayService.findAllActiveByPerson(from, to, personId),
         eventDay = eventDayService.findAllActiveByPerson(from, to, personId),

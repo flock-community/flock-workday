@@ -240,6 +240,7 @@
                         <slice>application.logo</slice>
                         <slice>application.person</slice>
                         <slice>application.project</slice>
+                        <slice>application.sickday</slice>
                     </slices>
                 </configuration>
                 <executions>

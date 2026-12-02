@@ -1,10 +1,11 @@
-package community.flock.eco.workday.application.sickday.service
+package community.flock.eco.workday.application.sickday.adapters.outbound.mail
 
-import community.flock.eco.workday.application.common.domain.Status
+import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
 import community.flock.eco.workday.application.email.service.EmailService
+import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.aPerson
-import community.flock.eco.workday.application.sickday.model.SickDay
+import community.flock.eco.workday.application.sickday.domain.model.SickDay
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -21,17 +22,18 @@ class SickDayMailServiceTest {
 
     @Test
     fun `Send email`() {
+        val person = aPerson().toDomain()
         val sickDay =
             SickDay(
-                id = 42L,
+                internalId = 42L,
                 description = "Ziek, zwak en misselijk",
-                person = aPerson(),
-                status = Status.REQUESTED,
+                person = person,
+                status = ApprovalStatus.REQUESTED,
                 code = UUID.randomUUID().toString(),
                 from = LocalDate.of(2025, 2, 13),
                 to = LocalDate.of(2025, 2, 13),
                 hours = 12.0,
-                days = mutableListOf(),
+                days = listOf(),
             )
 
         val expectedEmailMessage =
@@ -52,7 +54,7 @@ class SickDayMailServiceTest {
         val templateVariables = JSONObject()
         every {
             emailService.createTemplateVariables(
-                sickDay.person.firstname,
+                person.firstname,
                 expectedEmailMessage,
             )
         }.returns(templateVariables)
@@ -64,8 +66,8 @@ class SickDayMailServiceTest {
 
         verify {
             emailService.sendEmailMessage(
-                sickDay.person.receiveEmail,
-                sickDay.person.email,
+                person.receiveEmail,
+                person.email,
                 "Sick day update: 13-02-2025 to 13-02-2025 - Ziek, zwak en misselijk",
                 templateVariables,
                 templateId,

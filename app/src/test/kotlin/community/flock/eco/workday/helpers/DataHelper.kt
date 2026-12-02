@@ -3,7 +3,7 @@ package community.flock.eco.workday.helpers
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
 import community.flock.eco.workday.application.contract.adapters.outbound.database.model.Contract
 import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDay
-import community.flock.eco.workday.application.sickday.model.SickDay
+import community.flock.eco.workday.application.sickday.adapters.outbound.database.model.SickDay
 import community.flock.eco.workday.application.workday.model.WorkDay
 import org.springframework.context.annotation.Import
 import org.springframework.stereotype.Component

@@ -41,7 +41,7 @@ import community.flock.eco.workday.application.event.service.sickHours
 import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDayType
 import community.flock.eco.workday.application.leaveday.service.LeaveDayEntityFinder
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
-import community.flock.eco.workday.application.sickday.service.SickDayService
+import community.flock.eco.workday.application.sickday.service.SickDayEntityFinder
 import community.flock.eco.workday.application.workday.model.WorkDay
 import community.flock.eco.workday.application.workday.service.WorkDayService
 import org.springframework.stereotype.Service
@@ -59,7 +59,7 @@ class AggregationService(
     private val applicationConstants: ApplicationConstants,
     private val workDayService: WorkDayService,
     private val leaveDayEntityFinder: LeaveDayEntityFinder,
-    private val sickDayService: SickDayService,
+    private val sickDayEntityFinder: SickDayEntityFinder,
     private val hackDayAbsenceService: HackDayAbsenceService,
 ) {
     fun getHolidayDetailsMe(
@@ -736,7 +736,7 @@ class AggregationService(
                 .map { it.hoursPerDayInPeriod(from, to) }
                 .fold(emptyMap<LocalDate, BigDecimal>()) { acc, item -> acc.merge(item) }
         val sickdays =
-            sickDayService
+            sickDayEntityFinder
                 .findAllActiveByPerson(from, to, person.uuid)
                 .map { it.hoursPerDayInPeriod(from, to) }
                 .fold(emptyMap<LocalDate, BigDecimal>()) { acc, item -> acc.merge(item) }

@@ -13,8 +13,8 @@ import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayTyp
 import community.flock.eco.workday.application.leaveday.domain.services.LeaveDayService
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.sickday.authority.SickdayAuthority
-import community.flock.eco.workday.application.sickday.form.SickDayForm
-import community.flock.eco.workday.application.sickday.service.SickDayService
+import community.flock.eco.workday.application.sickday.domain.model.SickDayForm
+import community.flock.eco.workday.application.sickday.domain.services.SickDayService
 import community.flock.eco.workday.application.todo.authority.TodoAuthority
 import community.flock.eco.workday.application.workday.authority.WorkDayAuthority
 import community.flock.eco.workday.application.workday.form.WorkDayForm

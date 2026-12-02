@@ -33,8 +33,9 @@ import community.flock.eco.workday.application.person.adapters.outbound.database
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import community.flock.eco.workday.application.person.domain.model.PersonForm
 import community.flock.eco.workday.application.person.domain.services.PersonService
-import community.flock.eco.workday.application.sickday.form.SickDayForm
-import community.flock.eco.workday.application.sickday.service.SickDayService
+import community.flock.eco.workday.application.sickday.adapters.outbound.database.SickdayRepository
+import community.flock.eco.workday.application.sickday.domain.model.SickDayForm
+import community.flock.eco.workday.application.sickday.domain.services.SickDayService
 import community.flock.eco.workday.application.user.form.UserForm
 import community.flock.eco.workday.application.user.mapper.toDomain
 import community.flock.eco.workday.application.user.model.User
@@ -61,6 +62,7 @@ class CreateHelper(
     private val personRepository: PersonRepository,
     private val userService: UserService,
     private val sickDayService: SickDayService,
+    private val sickdayRepository: SickdayRepository,
     private val leaveDayService: LeaveDayService,
     private val leaveDayRepository: LeaveDayRepository,
     private val workDayService: WorkDayService,
@@ -239,7 +241,8 @@ class CreateHelper(
         hours = 40.0,
         days = mutableListOf(8.0, 8.0, 8.0, 8.0, 8.0),
     ).run {
-        sickDayService.create(this)
+        // Slices without an isolated domain still build on the sick day's JPA entity.
+        sickdayRepository.findByCode(sickDayService.create(this).code).orElseThrow()
     }
 
     fun createWorkDay(

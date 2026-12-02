@@ -1,10 +1,10 @@
-package community.flock.eco.workday.application.sickday.repository
+package community.flock.eco.workday.application.sickday.adapters.outbound.database
 
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.person.adapters.outbound.database.PersonRepository
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
-import community.flock.eco.workday.application.sickday.model.SickDay
+import community.flock.eco.workday.application.sickday.adapters.outbound.database.model.SickDay
 import jakarta.transaction.Transactional
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

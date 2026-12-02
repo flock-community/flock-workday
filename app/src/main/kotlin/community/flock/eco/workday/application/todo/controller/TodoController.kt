@@ -17,9 +17,9 @@ import community.flock.eco.workday.application.leaveday.adapters.outbound.databa
 import community.flock.eco.workday.application.leaveday.authority.LeaveDayAuthority
 import community.flock.eco.workday.application.leaveday.service.LeaveDayEntityFinder
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
+import community.flock.eco.workday.application.sickday.adapters.outbound.database.model.SickDay
 import community.flock.eco.workday.application.sickday.authority.SickdayAuthority
-import community.flock.eco.workday.application.sickday.model.SickDay
-import community.flock.eco.workday.application.sickday.service.SickDayService
+import community.flock.eco.workday.application.sickday.service.SickDayEntityFinder
 import community.flock.eco.workday.application.todo.authority.TodoAuthority
 import community.flock.eco.workday.application.workday.authority.WorkDayAuthority
 import community.flock.eco.workday.application.workday.model.WorkDay
@@ -33,7 +33,7 @@ import community.flock.eco.workday.api.model.UUID as UUIDApi
 @RestController
 class TodoController(
     private val leaveDayEntityFinder: LeaveDayEntityFinder,
-    private val sickDayService: SickDayService,
+    private val sickDayEntityFinder: SickDayEntityFinder,
     private val workDayService: WorkDayService,
     private val expenseService: ExpenseService,
 ) : GetTodoAll.Handler {
@@ -69,7 +69,7 @@ class TodoController(
             .map { it.mapTodo() }
 
     private fun findSickDayTodo() =
-        sickDayService
+        sickDayEntityFinder
             .findAllByStatus(Status.REQUESTED)
             .map { it.mapTodo() }
 

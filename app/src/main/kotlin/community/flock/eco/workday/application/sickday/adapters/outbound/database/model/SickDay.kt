@@ -1,4 +1,4 @@
-package community.flock.eco.workday.application.sickday.model
+package community.flock.eco.workday.application.sickday.adapters.outbound.database.model
 
 import com.fasterxml.jackson.annotation.JsonIdentityInfo
 import com.fasterxml.jackson.annotation.JsonIdentityReference
