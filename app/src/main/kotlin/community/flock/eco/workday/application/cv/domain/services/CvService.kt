@@ -21,9 +21,9 @@ import community.flock.eco.workday.application.cv.domain.model.CvSyncAction
 import community.flock.eco.workday.application.cv.domain.ports.CvPersistencePort
 import community.flock.eco.workday.application.cv.domain.ports.CvRevisionPersistencePort
 import community.flock.eco.workday.application.cv.domain.ports.CvTransactionPort
-import community.flock.eco.workday.application.logo.domain.services.LogoService
+import community.flock.eco.workday.application.cv.domain.ports.LogoPort
+import community.flock.eco.workday.application.cv.domain.ports.PersonPort
 import community.flock.eco.workday.application.person.domain.model.Person
-import community.flock.eco.workday.application.person.domain.services.PersonService
 import java.time.Instant
 import java.time.YearMonth
 import java.util.UUID
@@ -36,8 +36,8 @@ import java.util.UUID
 class CvService(
     private val cvRepository: CvPersistencePort,
     private val cvRevisionRepository: CvRevisionPersistencePort,
-    private val personService: PersonService,
-    private val logoService: LogoService,
+    private val personPort: PersonPort,
+    private val logoPort: LogoPort,
     private val transaction: CvTransactionPort,
 ) {
     fun findAll(pageable: Pageable): Page<Cv> = cvRepository.findAll(pageable)
@@ -432,7 +432,7 @@ class CvService(
             logoId =
                 logoId?.also {
                     if (check &&
-                        !logoService.exists(it)
+                        !logoPort.exists(it)
                     ) {
                         throw CvInvalidInputException("$field.logoId is not a known logo")
                     }
@@ -466,7 +466,7 @@ class CvService(
             ?.also { if (it.length > maxLength) throw CvInvalidInputException("$field may be at most $maxLength characters") }
 
     private fun findPerson(personId: UUID): Person =
-        personService
+        personPort
             .findByUuid(personId)
             ?: throw CvPersonNotFoundException(personId)
 
@@ -492,7 +492,7 @@ class CvService(
                         technologies = it.technologies,
                         description = it.description,
                         // A logo deleted since is left out
-                        logoId = it.logoId?.let(UUID::fromString)?.takeIf(logoService::exists),
+                        logoId = it.logoId?.let(UUID::fromString)?.takeIf(logoPort::exists),
                     )
                 },
             skills = skills.map { CvSkillForm(id = it.id?.toUuidOrNull(), category = it.category, name = it.name, level = it.level) },

@@ -6,18 +6,18 @@ import community.flock.eco.workday.application.assignment.domain.model.Assignmen
 import community.flock.eco.workday.application.assignment.domain.model.AssignmentPaging
 import community.flock.eco.workday.application.assignment.domain.model.AssignmentPersonNotFoundException
 import community.flock.eco.workday.application.assignment.domain.ports.AssignmentPersistencePort
-import community.flock.eco.workday.application.client.domain.services.ClientService
+import community.flock.eco.workday.application.assignment.domain.ports.ClientPort
+import community.flock.eco.workday.application.assignment.domain.ports.PersonPort
+import community.flock.eco.workday.application.assignment.domain.ports.ProjectPort
 import community.flock.eco.workday.application.common.domain.model.Page
-import community.flock.eco.workday.application.person.domain.services.PersonService
-import community.flock.eco.workday.application.project.domain.services.ProjectService
 import java.time.LocalDate
 import java.util.UUID
 
 class AssignmentService(
     private val assignmentRepository: AssignmentPersistencePort,
-    private val clientService: ClientService,
-    private val personService: PersonService,
-    private val projectService: ProjectService,
+    private val clientPort: ClientPort,
+    private val personPort: PersonPort,
+    private val projectPort: ProjectPort,
 ) {
     fun findByCode(code: String): Assignment? = assignmentRepository.findByCode(code)
 
@@ -65,12 +65,12 @@ class AssignmentService(
             to = to,
             hourlyRate = hourlyRate,
             hoursPerWeek = hoursPerWeek,
-            client = clientService.findByCode(clientCode) ?: throw AssignmentClientNotFoundException(),
+            client = clientPort.findByCode(clientCode) ?: throw AssignmentClientNotFoundException(),
             person =
                 existing?.person
-                    ?: personService.findByUuid(personId)
+                    ?: personPort.findByUuid(personId)
                     ?: throw AssignmentPersonNotFoundException(),
-            project = projectCode?.let { projectService.findByCode(it) },
+            project = projectCode?.let { projectPort.findByCode(it) },
         )
 
     /** The assignments that have at least one day between [from] and [to]. */

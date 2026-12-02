@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.workday.domain.services
 
-import community.flock.eco.workday.application.assignment.domain.services.AssignmentService
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.model.Page
 import community.flock.eco.workday.application.common.domain.model.Pageable
@@ -8,6 +7,7 @@ import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import community.flock.eco.workday.application.workday.domain.model.WorkDayAssignmentNotFoundException
 import community.flock.eco.workday.application.workday.domain.model.WorkDayForm
 import community.flock.eco.workday.application.workday.domain.model.WorkDaySheet
+import community.flock.eco.workday.application.workday.domain.ports.AssignmentPort
 import community.flock.eco.workday.application.workday.domain.ports.WorkDayMailPort
 import community.flock.eco.workday.application.workday.domain.ports.WorkDayPersistencePort
 import java.time.LocalDate
@@ -19,7 +19,7 @@ import java.util.UUID
  */
 class WorkDayService(
     private val workDayRepository: WorkDayPersistencePort,
-    private val assignmentService: AssignmentService,
+    private val assignmentPort: AssignmentPort,
     private val workDayMailService: WorkDayMailPort,
 ) {
     fun findByCode(code: String): WorkDay? = workDayRepository.findByCode(code)
@@ -74,7 +74,7 @@ class WorkDayService(
             hours = hours,
             days = days,
             assignment =
-                assignmentService.findByCode(assignmentCode)
+                assignmentPort.findByCode(assignmentCode)
                     ?: throw WorkDayAssignmentNotFoundException(assignmentCode),
             status = status,
             sheets = sheets.map { WorkDaySheet(name = it.name, file = it.file) },

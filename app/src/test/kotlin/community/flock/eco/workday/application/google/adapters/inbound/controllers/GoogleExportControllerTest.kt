@@ -6,10 +6,10 @@ import community.flock.eco.workday.application.assignment.adapters.outbound.data
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.anAssignment
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.expense.authority.ExpenseAuthority
+import community.flock.eco.workday.application.google.adapters.outbound.user.GoogleUserAdapter
 import community.flock.eco.workday.application.google.config.GoogleConfiguration
 import community.flock.eco.workday.application.google.domain.services.WorkDayExportService
 import community.flock.eco.workday.application.user.domain.model.User
-import community.flock.eco.workday.application.user.domain.services.UserService
 import community.flock.eco.workday.application.workday.authority.WorkDayAuthority
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import community.flock.eco.workday.application.workday.domain.services.WorkDayService
@@ -134,7 +134,7 @@ class GoogleExportControllerTest {
                 Supplier {
                     mockk<CredentialsProvider>().also { every { it.credentials } returns mockk<Credentials>() }
                 },
-            ).withBean(UserService::class.java, Supplier { mockk<UserService>() })
+            ).withBean(GoogleUserAdapter::class.java, Supplier { mockk<GoogleUserAdapter>() })
             .withBean(WorkDayService::class.java, Supplier { mockk<WorkDayService>() })
             .withPropertyValues("google.drive.sheets.workday.templateId=template")
 

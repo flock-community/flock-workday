@@ -1,34 +1,34 @@
 package community.flock.eco.workday.application.aggregation.domain.services
 
 import community.flock.eco.workday.application.aggregation.domain.model.AggregationData
-import community.flock.eco.workday.application.assignment.domain.services.AssignmentService
-import community.flock.eco.workday.application.contract.domain.services.ContractService
-import community.flock.eco.workday.application.event.domain.services.EventService
-import community.flock.eco.workday.application.leaveday.domain.services.LeaveDayService
-import community.flock.eco.workday.application.sickday.domain.services.SickDayService
-import community.flock.eco.workday.application.workday.domain.services.WorkDayService
+import community.flock.eco.workday.application.aggregation.domain.ports.AssignmentPort
+import community.flock.eco.workday.application.aggregation.domain.ports.ContractPort
+import community.flock.eco.workday.application.aggregation.domain.ports.EventPort
+import community.flock.eco.workday.application.aggregation.domain.ports.LeaveDayPort
+import community.flock.eco.workday.application.aggregation.domain.ports.SickDayPort
+import community.flock.eco.workday.application.aggregation.domain.ports.WorkDayPort
 import java.time.LocalDate
 import java.util.UUID
 
 /** Loads what the reports are made of: six queries for a period, however much there is in it. */
 class AggregationDataService(
-    private val assignmentService: AssignmentService,
-    private val contractService: ContractService,
-    private val leaveDayService: LeaveDayService,
-    private val sickDayService: SickDayService,
-    private val workDayService: WorkDayService,
-    private val eventService: EventService,
+    private val assignmentPort: AssignmentPort,
+    private val contractPort: ContractPort,
+    private val leaveDayPort: LeaveDayPort,
+    private val sickDayPort: SickDayPort,
+    private val workDayPort: WorkDayPort,
+    private val eventPort: EventPort,
 ) {
     fun findAllData(
         from: LocalDate,
         to: LocalDate,
     ) = AggregationData(
-        sickDay = sickDayService.findAllActive(from, to),
-        leaveDay = leaveDayService.findAllActive(from, to),
-        workDay = workDayService.findAllActive(from, to),
-        eventDay = eventService.findAllActiveAttendances(from, to),
-        assignment = assignmentService.findAllActive(from, to),
-        contract = contractService.findAllActive(from, to),
+        sickDay = sickDayPort.findAllActive(from, to),
+        leaveDay = leaveDayPort.findAllActive(from, to),
+        workDay = workDayPort.findAllActive(from, to),
+        eventDay = eventPort.findAllActiveAttendances(from, to),
+        assignment = assignmentPort.findAllActive(from, to),
+        contract = contractPort.findAllActive(from, to),
     )
 
     fun findAllData(
@@ -36,11 +36,11 @@ class AggregationDataService(
         to: LocalDate,
         personId: UUID,
     ) = AggregationData(
-        sickDay = sickDayService.findAllActiveByPerson(from, to, personId),
-        leaveDay = leaveDayService.findAllActiveByPerson(from, to, personId),
-        workDay = workDayService.findAllActiveByPerson(from, to, personId),
-        eventDay = eventService.findAllActiveAttendancesByPerson(from, to, personId),
-        assignment = assignmentService.findAllActiveByPerson(from, to, personId),
-        contract = contractService.findAllActiveByPerson(from, to, personId),
+        sickDay = sickDayPort.findAllActiveByPerson(from, to, personId),
+        leaveDay = leaveDayPort.findAllActiveByPerson(from, to, personId),
+        workDay = workDayPort.findAllActiveByPerson(from, to, personId),
+        eventDay = eventPort.findAllActiveAttendancesByPerson(from, to, personId),
+        assignment = assignmentPort.findAllActiveByPerson(from, to, personId),
+        contract = contractPort.findAllActiveByPerson(from, to, personId),
     )
 }

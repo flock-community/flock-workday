@@ -13,8 +13,8 @@ import community.flock.eco.workday.application.event.domain.model.EventForm
 import community.flock.eco.workday.application.event.domain.model.EventType
 import community.flock.eco.workday.application.event.domain.model.splitEvenly
 import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
+import community.flock.eco.workday.application.event.domain.ports.PersonPort
 import community.flock.eco.workday.application.person.domain.model.Person
-import community.flock.eco.workday.application.person.domain.services.PersonService
 import java.math.RoundingMode
 import java.time.LocalDate
 import java.util.UUID
@@ -25,7 +25,7 @@ import java.util.UUID
  */
 class EventService(
     private val eventRepository: EventPersistencePort,
-    private val personService: PersonService,
+    private val personPort: PersonPort,
     private val applicationEventPublisher: ApplicationEventPublisherPort,
 ) {
     fun findAll(pageable: Pageable): Page<Event> = eventRepository.findAll(pageable)
@@ -100,7 +100,7 @@ class EventService(
     fun deleteByCode(code: String) = eventRepository.deleteByCode(code)
 
     private fun EventForm.periodicReviewDescription() =
-        personService
+        personPort
             .findByPersonCodeIdIn(personIds)
             .joinToString(", ", prefix = "Periodic review ") { "${it.firstname} ${it.lastname}" }
 
@@ -122,7 +122,7 @@ class EventService(
             if (participants.isNotEmpty()) {
                 event.eventDaysFromParticipants(participants)
             } else {
-                event.eventDaysFromTemplate(personService.findByPersonCodeIdIn(personIds), existing)
+                event.eventDaysFromTemplate(personPort.findByPersonCodeIdIn(personIds), existing)
             }
         val saved = eventRepository.save(event.copy(eventDays = eventDays))
         if (saved.type != EventType.FLOCK_HACK_DAY) return saved
@@ -135,7 +135,7 @@ class EventService(
     // A person may appear once per budget category; HACK rows are hours-only, so money is dropped.
     private fun Event.eventDaysFromParticipants(participants: List<EventDayInput>): List<EventDay> {
         val personsById =
-            personService
+            personPort
                 .findByPersonCodeIdIn(participants.map { it.personId }.distinct())
                 .associateBy { it.uuid }
         return participants.mapNotNull { participant ->

@@ -13,8 +13,8 @@ import community.flock.eco.workday.application.contract.domain.model.ManagementC
 import community.flock.eco.workday.application.contract.domain.model.ServiceContract
 import community.flock.eco.workday.application.contract.domain.model.ServiceContractForm
 import community.flock.eco.workday.application.contract.domain.ports.ContractPersistencePort
+import community.flock.eco.workday.application.contract.domain.ports.PersonPort
 import community.flock.eco.workday.application.person.domain.model.Person
-import community.flock.eco.workday.application.person.domain.services.PersonService
 import java.time.LocalDate
 import java.util.UUID
 
@@ -26,7 +26,7 @@ import java.util.UUID
  */
 class ContractService(
     private val contractRepository: ContractPersistencePort,
-    private val personService: PersonService,
+    private val personPort: PersonPort,
 ) {
     fun findAll(pageable: Pageable): Page<Contract> = contractRepository.findAll(pageable)
 
@@ -138,7 +138,7 @@ class ContractService(
             description = description,
         )
 
-    private fun findPerson(personId: UUID): Person = personService.findByUuid(personId) ?: throw ContractPersonNotFoundException()
+    private fun findPerson(personId: UUID): Person = personPort.findByUuid(personId) ?: throw ContractPersonNotFoundException()
 
     private fun newCode(): String = UUID.randomUUID().toString()
 

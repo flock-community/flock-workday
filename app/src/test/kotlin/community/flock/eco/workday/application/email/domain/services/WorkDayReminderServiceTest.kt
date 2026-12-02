@@ -3,10 +3,10 @@ package community.flock.eco.workday.application.email.domain.services
 import community.flock.eco.workday.application.email.domain.model.EmailMessage
 import community.flock.eco.workday.application.email.domain.model.PersonWorkDayHours
 import community.flock.eco.workday.application.email.domain.ports.EmailSendPort
+import community.flock.eco.workday.application.email.domain.ports.PersonPort
 import community.flock.eco.workday.application.email.domain.ports.WorkDayHoursPort
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.aPerson
-import community.flock.eco.workday.application.person.domain.services.PersonService
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
@@ -26,7 +26,7 @@ class WorkDayReminderServiceTest {
                 sent.add(message)
             }
         }
-    private val personService: PersonService = mockk()
+    private val personPort: PersonPort = mockk()
 
     private fun person(
         email: String,
@@ -35,7 +35,7 @@ class WorkDayReminderServiceTest {
     ) = aPerson()
         .toDomain()
         .copy(uuid = UUID.randomUUID(), email = email, reminders = reminders, receiveEmail = receiveEmail)
-        .also { every { personService.findByUuid(it.uuid) } returns it }
+        .also { every { personPort.findByUuid(it.uuid) } returns it }
 
     @Test
     fun `reminds who has no hours in the previous month and wants reminders`() {
@@ -44,7 +44,7 @@ class WorkDayReminderServiceTest {
         val zeroWithScale = person("scale@test.com")
         val noReminders = person("noreminders@test.com", reminders = false)
         val noEmail = person("noemail@test.com", receiveEmail = false)
-        val unknown = UUID.randomUUID().also { every { personService.findByUuid(it) } returns null }
+        val unknown = UUID.randomUUID().also { every { personPort.findByUuid(it) } returns null }
 
         val previousMonth = YearMonth.now().minusMonths(1)
         val periods = mutableListOf<Pair<LocalDate, LocalDate>>()
@@ -68,7 +68,7 @@ class WorkDayReminderServiceTest {
         val service =
             WorkDayReminderService(
                 workDayHoursPort = workDayHoursPort,
-                personService = personService,
+                personPort = personPort,
                 emailService = EmailService(emailSendPort, "notifications@test.com"),
                 reminderTemplateId = 2,
             )

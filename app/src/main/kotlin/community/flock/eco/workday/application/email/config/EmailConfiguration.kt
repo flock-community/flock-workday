@@ -8,9 +8,9 @@ import community.flock.eco.workday.application.config.properties.NotificationPro
 import community.flock.eco.workday.application.email.adapters.outbound.aggregation.WorkDayHoursAggregationAdapter
 import community.flock.eco.workday.application.email.adapters.outbound.mailjet.DummyMailjetClient
 import community.flock.eco.workday.application.email.adapters.outbound.mailjet.MailjetService
+import community.flock.eco.workday.application.email.adapters.outbound.person.EmailPersonAdapter
 import community.flock.eco.workday.application.email.domain.services.EmailService
 import community.flock.eco.workday.application.email.domain.services.WorkDayReminderService
-import community.flock.eco.workday.application.person.domain.services.PersonService
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
@@ -44,12 +44,12 @@ class EmailConfiguration {
     @Bean
     fun workDayReminderService(
         workDayHoursAggregationAdapter: WorkDayHoursAggregationAdapter,
-        personService: PersonService,
+        emailPersonAdapter: EmailPersonAdapter,
         emailService: EmailService,
         mailjetTemplateProperties: MailjetTemplateProperties,
     ) = WorkDayReminderService(
         workDayHoursPort = workDayHoursAggregationAdapter,
-        personService = personService,
+        personPort = emailPersonAdapter,
         emailService = emailService,
         reminderTemplateId = mailjetTemplateProperties.reminderTemplateId,
     )

@@ -2,7 +2,6 @@ package community.flock.eco.workday.application.event.domain.services
 
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.contract.domain.model.InternalContract
-import community.flock.eco.workday.application.contract.domain.services.ContractService
 import community.flock.eco.workday.application.event.domain.model.AbsenceChanged
 import community.flock.eco.workday.application.event.domain.model.Event
 import community.flock.eco.workday.application.event.domain.model.EventDay
@@ -10,12 +9,13 @@ import community.flock.eco.workday.application.event.domain.model.EventType
 import community.flock.eco.workday.application.event.domain.model.HackDayAbsence
 import community.flock.eco.workday.application.event.domain.model.HackDayAbsenceReason
 import community.flock.eco.workday.application.event.domain.model.hoursPerDay
+import community.flock.eco.workday.application.event.domain.ports.ContractPort
 import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
+import community.flock.eco.workday.application.event.domain.ports.LeaveDayPort
+import community.flock.eco.workday.application.event.domain.ports.SickDayPort
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
-import community.flock.eco.workday.application.leaveday.domain.services.LeaveDayService
 import community.flock.eco.workday.application.sickday.domain.model.SickDay
-import community.flock.eco.workday.application.sickday.domain.services.SickDayService
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
@@ -26,18 +26,18 @@ import java.util.UUID
  */
 class HackDayAbsenceService(
     private val eventRepository: EventPersistencePort,
-    private val contractService: ContractService,
-    private val leaveDayService: LeaveDayService,
-    private val sickDayService: SickDayService,
+    private val contractPort: ContractPort,
+    private val leaveDayPort: LeaveDayPort,
+    private val sickDayPort: SickDayPort,
 ) {
     fun findAllByYear(year: Int): List<HackDayAbsence> {
         val from = LocalDate.of(year, 1, 1)
         val to = LocalDate.of(year, 12, 31)
         return hackDayAbsences(
             hackDays = eventRepository.findAllByFromBetween(from, to),
-            contracts = contractService.findAllActive(from, to).filterIsInstance<InternalContract>(),
-            leaveDays = leaveDayService.findAllActive(from, to),
-            sickDays = sickDayService.findAllActive(from, to),
+            contracts = contractPort.findAllActive(from, to).filterIsInstance<InternalContract>(),
+            leaveDays = leaveDayPort.findAllActive(from, to),
+            sickDays = sickDayPort.findAllActive(from, to),
         )
     }
 
@@ -49,9 +49,9 @@ class HackDayAbsenceService(
         val to = LocalDate.of(year, 12, 31)
         return hackDayAbsences(
             hackDays = eventRepository.findAllByFromBetween(from, to),
-            contracts = contractService.findAllActiveByPerson(from, to, personId).filterIsInstance<InternalContract>(),
-            leaveDays = leaveDayService.findAllActiveByPerson(from, to, personId),
-            sickDays = sickDayService.findAllActiveByPerson(from, to, personId),
+            contracts = contractPort.findAllActiveByPerson(from, to, personId).filterIsInstance<InternalContract>(),
+            leaveDays = leaveDayPort.findAllActiveByPerson(from, to, personId),
+            sickDays = sickDayPort.findAllActiveByPerson(from, to, personId),
         )
     }
 
@@ -62,8 +62,8 @@ class HackDayAbsenceService(
     ): Map<String, HackDayAbsenceReason> {
         val from = LocalDate.of(year, 1, 1)
         val to = LocalDate.of(year, 12, 31)
-        val leaveDays = leaveDayService.findAllActiveByPerson(from, to, personId)
-        val sickDays = sickDayService.findAllActiveByPerson(from, to, personId)
+        val leaveDays = leaveDayPort.findAllActiveByPerson(from, to, personId)
+        val sickDays = sickDayPort.findAllActiveByPerson(from, to, personId)
         return eventRepository
             .findAllByFromBetween(from, to)
             .mapNotNull { event -> event.missedThrough(leaveDays, sickDays)?.let { event.code to it } }
@@ -75,8 +75,8 @@ class HackDayAbsenceService(
         personId: UUID,
     ): HackDayAbsenceReason? =
         event.missedThrough(
-            leaveDays = leaveDayService.findAllActiveByPerson(event.from, event.to, personId),
-            sickDays = sickDayService.findAllActiveByPerson(event.from, event.to, personId),
+            leaveDays = leaveDayPort.findAllActiveByPerson(event.from, event.to, personId),
+            sickDays = sickDayPort.findAllActiveByPerson(event.from, event.to, personId),
         )
 
     /**
@@ -86,12 +86,12 @@ class HackDayAbsenceService(
      */
     fun cutHackSignUps(change: AbsenceChanged) {
         val holidayHours =
-            leaveDayService
+            leaveDayPort
                 .findAllActiveByPerson(change.from, change.to, change.personId)
                 .filter { it.countsAsHoliday() }
                 .map { it.hoursPerDay() }
         val sickHours =
-            sickDayService
+            sickDayPort
                 .findAllActiveByPerson(change.from, change.to, change.personId)
                 .filter { it.counts() }
                 .map { it.hoursPerDay() }

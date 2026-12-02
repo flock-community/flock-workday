@@ -3,7 +3,7 @@ package community.flock.eco.workday.application.person.domain.services
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
-import community.flock.eco.workday.application.user.domain.services.UserService
+import community.flock.eco.workday.application.person.domain.ports.UserPort
 import io.mockk.every
 import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK
@@ -20,7 +20,7 @@ class PersonServiceTest {
     lateinit var repository: PersonPersistencePort
 
     @MockK
-    lateinit var userService: UserService
+    lateinit var userPort: UserPort
 
     @InjectMockKs
     lateinit var personService: PersonService

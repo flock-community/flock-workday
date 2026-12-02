@@ -3,8 +3,8 @@ package community.flock.eco.workday.application.google.config
 import com.google.api.gax.core.CredentialsProvider
 import community.flock.eco.workday.application.google.adapters.outbound.google.GoogleDriveAdapter
 import community.flock.eco.workday.application.google.adapters.outbound.google.GoogleSheetsAdapter
+import community.flock.eco.workday.application.google.adapters.outbound.user.GoogleUserAdapter
 import community.flock.eco.workday.application.google.domain.services.WorkDayExportService
-import community.flock.eco.workday.application.user.domain.services.UserService
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.annotation.Bean
@@ -29,13 +29,13 @@ class GoogleConfiguration {
     fun workDayExportService(
         googleDriveAdapter: GoogleDriveAdapter,
         googleSheetsAdapter: GoogleSheetsAdapter,
-        userService: UserService,
+        googleUserAdapter: GoogleUserAdapter,
         @Value("\${google.drive.sheets.workday.templateId}") templateId: String,
     ): WorkDayExportService =
         WorkDayExportService(
             drive = googleDriveAdapter,
             sheets = googleSheetsAdapter,
-            userService = userService,
+            userPort = googleUserAdapter,
             templateId = templateId,
         )
 }

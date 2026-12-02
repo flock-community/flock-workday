@@ -116,90 +116,15 @@ byterails {
         allow("org.springframework.stereotype")
     }
 
-    // ---- How a slice talks to another slice: through its domain services ----
-    // A slice never reads or writes the data of another slice itself, through that slice's persistence
-    // port or adapter: it calls that slice's domain service, which owns the data and its rules. The
-    // domain is isolated, so every domain service of another slice a domain service calls is listed
-    // here, per package that calls it, with after it the files that call it. A configuration passes
-    // that service bean to the service it creates.
-
-    pkg("application.aggregation.domain.services") {
-        allow("application.assignment.domain.services.AssignmentService") // AggregationDataService
-        allow("application.client.domain.services.ClientService") // AggregationService
-        allow("application.contract.domain.services.ContractService") // AggregationDataService
-        allow("application.event.domain.services.EventService") // AggregationDataService
-        allow("application.event.domain.services.HackDayAbsenceService") // AggregationService
-        allow("application.leaveday.domain.services.LeaveDayService") // AggregationDataService, AggregationService
-        allow("application.sickday.domain.services.SickDayService") // AggregationDataService, AggregationService
-        allow("application.workday.domain.services.WorkDayService") // AggregationDataService, AggregationService
-    }
-    pkg("application.assignment.domain.services") {
-        allow("application.client.domain.services.ClientService") // AssignmentService
-        allow("application.person.domain.services.PersonService") // AssignmentService
-        allow("application.project.domain.services.ProjectService") // AssignmentService
-    }
-    pkg("application.budget.domain.services") {
-        allow("application.contract.domain.services.ContractService") // BudgetSummaryService
-        allow("application.event.domain.services.EventService") // BudgetSummaryService
-        allow("application.event.domain.services.HackDayAbsenceService") // BudgetSummaryService
-    }
-    pkg("application.calendar.domain.services") {
-        allow("application.leaveday.domain.services.LeaveDayService") // CalendarService
-    }
-    pkg("application.contract.domain.services") {
-        allow("application.person.domain.services.PersonService") // ContractService
-    }
-    pkg("application.cv.domain.services") {
-        allow("application.logo.domain.services.LogoService") // CvDocumentService, CvService
-        allow("application.person.domain.services.PersonService") // CvDocumentService, CvService
-    }
-    pkg("application.email.domain.services") {
-        allow("application.person.domain.services.PersonService") // WorkDayReminderService
-    }
-    pkg("application.event.domain.services") {
-        allow("application.contract.domain.services.ContractService") // HackDayAbsenceService
-        allow("application.leaveday.domain.services.LeaveDayService") // HackDayAbsenceService
-        allow("application.person.domain.services.PersonService") // EventRatingService, EventService, PeriodicReviewService
-        allow("application.sickday.domain.services.SickDayService") // HackDayAbsenceService
-    }
-    pkg("application.google.domain.services") {
-        allow("application.user.domain.services.UserService") // WorkDayExportService
-    }
-    pkg("application.laptop.domain.services") {
-        allow("application.person.domain.services.PersonService") // LaptopService
-    }
-    pkg("application.leaveday.domain.services") {
-        allow("application.person.domain.services.PersonService") // LeaveDayService
-    }
-    pkg("application.person.domain.services") {
-        allow("application.contract.domain.services.ContractService") // PersonReportService
-        allow("application.event.domain.services.EventService") // PersonReportService
-        allow("application.leaveday.domain.services.LeaveDayService") // PersonReportService
-        allow("application.sickday.domain.services.SickDayService") // PersonReportService
-        allow("application.user.domain.services.UserService") // PersonService
-        allow("application.workday.domain.services.WorkDayService") // PersonReportService
-    }
-    pkg("application.sickday.domain.services") {
-        allow("application.person.domain.services.PersonService") // SickDayService
-    }
-    pkg("application.todo.domain.services") {
-        allow("application.expense.domain.services.ExpenseService") // TodoService
-        allow("application.leaveday.domain.services.LeaveDayService") // TodoService
-        allow("application.sickday.domain.services.SickDayService") // TodoService
-        allow("application.workday.domain.services.WorkDayService") // TodoService
-    }
-    pkg("application.workday.domain.services") {
-        allow("application.assignment.domain.services.AssignmentService") // WorkDayService
-    }
-
     // ---- What a slice still uses of another slice, to be removed ----
     // A slice should only use what another slice exports. These are the references that still break
     // that: per package that makes them, the exact class of the other slice it uses, and after it the
-    // files that use it. None of them reads or writes the data of another slice: that goes through its
-    // domain service (see above). What is left are the domain models of another slice a domain embeds
-    // or takes from its service, the JPA relations between entities (and their entity mappers), and the
-    // API mappers assignment and workday reuse. They go once an entity refers to the entity of another
-    // slice by its id instead of with a JPA relation.
+    // files that use it. None of them is a call into another slice: a domain asks another slice through
+    // a port of its own, which an outbound adapter implements with that slice's domain service. What is
+    // left are the domain models of another slice that a domain embeds or that its ports return, the JPA
+    // relations between entities (and their entity mappers), and the API mappers assignment and workday
+    // reuse. They go once a slice maps what it gets into a model of its own, and an entity refers to the
+    // entity of another slice by its id instead of with a JPA relation.
 
     // -- aggregation --
     pkg("application.aggregation.domain.model") {
@@ -217,6 +142,16 @@ byterails {
         allow("application.person.domain.model.Person") // AggregationData
         allow("application.sickday.domain.model.SickDay") // AggregationData, HoursBooking
         allow("application.workday.domain.model.WorkDay") // AggregationData, HoursBooking
+    }
+    pkg("application.aggregation.domain.ports") {
+        allow("application.assignment.domain.model.Assignment") // AssignmentPort
+        allow("application.client.domain.model.Client") // ClientPort
+        allow("application.contract.domain.model.Contract") // ContractPort
+        allow("application.event.domain.model.EventAttendance") // EventPort
+        allow("application.event.domain.model.HackDayAbsence") // EventPort
+        allow("application.leaveday.domain.model.LeaveDay") // LeaveDayPort
+        allow("application.sickday.domain.model.SickDay") // SickDayPort
+        allow("application.workday.domain.model.WorkDay") // WorkDayPort
     }
     pkg("application.aggregation.domain.services") {
         allow("application.assignment.domain.model.Assignment") // AggregationService
@@ -269,6 +204,11 @@ byterails {
         allow("application.person.domain.model.Person") // Assignment
         allow("application.project.domain.model.Project") // Assignment
     }
+    pkg("application.assignment.domain.ports") {
+        allow("application.client.domain.model.Client") // ClientPort
+        allow("application.person.domain.model.Person") // PersonPort
+        allow("application.project.domain.model.Project") // ProjectPort
+    }
     pkg("application.assignment.domain.services") {
         allow("application.client.domain.model.Client") // AssignmentService
         allow("application.person.domain.model.Person") // AssignmentService
@@ -279,6 +219,11 @@ byterails {
     pkg("application.budget.domain.model") {
         allow("application.event.domain.model.BudgetCategory") // PersonBudgetSummary
         allow("application.event.domain.model.HackDayAbsenceReason") // PersonBudgetSummary
+    }
+    pkg("application.budget.domain.ports") {
+        allow("application.contract.domain.model.Contract") // ContractPort
+        allow("application.event.domain.model.Event") // EventPort
+        allow("application.event.domain.model.HackDayAbsence") // EventPort
     }
     pkg("application.budget.domain.services") {
         allow("application.contract.domain.model.ContractPeriod") // BudgetSummaryService
@@ -298,6 +243,10 @@ byterails {
         allow("application.leaveday.domain.model.LeaveDay") // Calendar
         allow("application.person.domain.model.Person") // Calendar
     }
+    pkg("application.calendar.domain.ports") {
+        allow("application.leaveday.domain.model.LeaveDay") // LeaveDayPort
+        allow("application.leaveday.domain.model.LeaveDayType") // LeaveDayPort
+    }
     pkg("application.calendar.domain.services") {
         allow("application.leaveday.domain.model.LeaveDayType") // CalendarService
     }
@@ -315,6 +264,9 @@ byterails {
     }
     pkg("application.contract.domain.model") {
         allow("application.person.domain.model.Person") // Contract
+    }
+    pkg("application.contract.domain.ports") {
+        allow("application.person.domain.model.Person") // PersonPort
     }
     pkg("application.contract.domain.services") {
         allow("application.person.domain.model.Person") // ContractService
@@ -334,6 +286,11 @@ byterails {
     pkg("application.cv.domain.model") {
         allow("application.person.domain.model.Person") // Cv, CvDocumentContent, CvValidationException
     }
+    pkg("application.cv.domain.ports") {
+        allow("application.logo.domain.model.Logo") // LogoPort
+        allow("application.person.domain.model.Person") // PersonPort
+        allow("application.person.domain.model.PersonPhoto") // PersonPort
+    }
     pkg("application.cv.domain.services") {
         allow("application.logo.domain.model.Logo") // CvDocumentService
         allow("application.person.domain.model.Person") // CvDocumentService, CvService
@@ -341,6 +298,9 @@ byterails {
     }
 
     // -- email --
+    pkg("application.email.domain.ports") {
+        allow("application.person.domain.model.Person") // PersonPort
+    }
     pkg("application.email.domain.services") {
         allow("application.person.domain.model.Person") // WorkDayReminderService
     }
@@ -359,6 +319,13 @@ byterails {
     pkg("application.event.domain.model") {
         allow("application.person.domain.model.Person") // Event, EventDay, EventRating
         allow("application.person.domain.model.PersonName") // PeriodicReviewDue
+    }
+    pkg("application.event.domain.ports") {
+        allow("application.contract.domain.model.Contract") // ContractPort
+        allow("application.leaveday.domain.model.LeaveDay") // LeaveDayPort
+        allow("application.person.domain.model.Person") // PersonPort
+        allow("application.person.domain.model.PersonName") // PersonPort
+        allow("application.sickday.domain.model.SickDay") // SickDayPort
     }
     pkg("application.event.domain.services") {
         allow("application.contract.domain.model.InternalContract") // HackDayAbsenceService
@@ -391,6 +358,9 @@ byterails {
     pkg("application.google.domain.model") {
         allow("application.workday.domain.model.WorkDay") // WorkWeek
     }
+    pkg("application.google.domain.ports") {
+        allow("application.user.domain.model.User") // UserPort
+    }
     pkg("application.google.domain.services") {
         allow("application.assignment.domain.model.Assignment") // WorkDayExportService
         allow("application.client.domain.model.Client") // WorkDayExportService
@@ -413,6 +383,9 @@ byterails {
     pkg("application.laptop.domain.model") {
         allow("application.person.domain.model.Person") // Laptop
     }
+    pkg("application.laptop.domain.ports") {
+        allow("application.person.domain.model.Person") // PersonPort
+    }
     pkg("application.laptop.domain.services") {
         allow("application.person.domain.model.Person") // LaptopService
     }
@@ -430,6 +403,9 @@ byterails {
     }
     pkg("application.leaveday.domain.model") {
         allow("application.person.domain.model.Person") // LeaveDay
+    }
+    pkg("application.leaveday.domain.ports") {
+        allow("application.person.domain.model.Person") // PersonPort
     }
     pkg("application.leaveday.domain.services") {
         allow("application.person.domain.model.Person") // LeaveDayService
@@ -449,6 +425,14 @@ byterails {
     pkg("application.person.domain.model") {
         allow("application.contract.domain.model.ContractType") // PersonReport
         allow("application.user.domain.model.User") // Person
+    }
+    pkg("application.person.domain.ports") {
+        allow("application.contract.domain.model.Contract") // ContractPort
+        allow("application.event.domain.model.EventAttendance") // EventPort
+        allow("application.leaveday.domain.model.LeaveDay") // LeaveDayPort
+        allow("application.sickday.domain.model.SickDay") // SickDayPort
+        allow("application.user.domain.model.User") // UserPort
+        allow("application.workday.domain.model.WorkDay") // WorkDayPort
     }
     pkg("application.person.domain.services") {
         allow("application.assignment.domain.model.Assignment") // PersonReportService
@@ -482,11 +466,20 @@ byterails {
     pkg("application.sickday.domain.model") {
         allow("application.person.domain.model.Person") // SickDay
     }
+    pkg("application.sickday.domain.ports") {
+        allow("application.person.domain.model.Person") // PersonPort
+    }
     pkg("application.sickday.domain.services") {
         allow("application.person.domain.model.Person") // SickDayService
     }
 
     // -- todo --
+    pkg("application.todo.domain.ports") {
+        allow("application.expense.domain.model.Expense") // ExpensePort
+        allow("application.leaveday.domain.model.LeaveDay") // LeaveDayPort
+        allow("application.sickday.domain.model.SickDay") // SickDayPort
+        allow("application.workday.domain.model.WorkDay") // WorkDayPort
+    }
     pkg("application.todo.domain.services") {
         allow("application.assignment.domain.model.Assignment") // TodoService
         allow("application.expense.domain.model.CostExpense") // TodoService
@@ -515,6 +508,9 @@ byterails {
     }
     pkg("application.workday.domain.model") {
         allow("application.assignment.domain.model.Assignment") // WorkDay
+    }
+    pkg("application.workday.domain.ports") {
+        allow("application.assignment.domain.model.Assignment") // AssignmentPort
     }
     pkg("application.workday.domain.services") {
         allow("application.assignment.domain.model.Assignment") // WorkDayService
@@ -546,8 +542,7 @@ byterails {
         // -- config: <Feature>Configuration creates the domain service as a bean --
         pkg("config") {
             exclusive("org.springframework.context.annotation.Configuration")
-            // The domain of the slice and the adapters that implement its ports; the domain services of
-            // other slices that its services call come in as beans, through what those slices export
+            // The domain of the slice and the adapters that implement its ports
             allow("domain")
             allow("adapters.outbound")
             // The aggregation slice reads the average sick, holiday, public and training days of the application
@@ -664,9 +659,11 @@ byterails {
 
         // -- The domain: isolated, on top of the JDK and Kotlin only what is named here --
         // A domain uses only its own slice and the shared kernel, the domain model of common (paging,
-        // approval, events, the working-day calendar). What it needs of another slice it asks that slice's
-        // domain service, never its persistence port; those calls are listed per package above. The domain
-        // models of another slice a domain still uses are listed above too, to be removed.
+        // approval, events, the working-day calendar). What it needs of another slice it asks through a
+        // port of its own, such as the PersonPort of contract, which an outbound adapter in a package named
+        // after the other slice implements with that slice's domain service (contract/adapters/outbound/
+        // person/ContractPersonAdapter). The domain models of another slice a domain still uses are listed
+        // per package above, to be removed.
         pkg("domain.model") {
             allow("community.flock.eco.workday.application.common.domain.model")
         }

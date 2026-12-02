@@ -13,14 +13,14 @@ import community.flock.eco.workday.application.person.domain.model.PersonPhotoUp
 import community.flock.eco.workday.application.person.domain.model.PhotoChange
 import community.flock.eco.workday.application.person.domain.model.isBetweenIgnoreYear
 import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
-import community.flock.eco.workday.application.user.domain.services.UserService
+import community.flock.eco.workday.application.person.domain.ports.UserPort
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
 class PersonService(
     private val personRepository: PersonPersistencePort,
-    private val userService: UserService,
+    private val userPort: UserPort,
 ) {
     fun findAll(pageable: Pageable): Page<Person> = personRepository.findAll(pageable)
 
@@ -81,7 +81,7 @@ class PersonService(
             shirtSize = form.shirtSize,
             googleDriveId = form.googleDriveId,
             address = form.address,
-            user = form.userCode?.let(userService::findByCode),
+            user = form.userCode?.let(userPort::findByCode),
         ).save(form.photo)
 
     fun update(
@@ -116,7 +116,7 @@ class PersonService(
             shirtSize = form.shirtSize,
             googleDriveId = form.googleDriveId,
             address = form.address,
-            user = form.userCode?.let(userService::findByCode),
+            user = form.userCode?.let(userPort::findByCode),
         )
 
     private fun Person.save(photo: PhotoChange): Person = personRepository.save(this, photo.checked())

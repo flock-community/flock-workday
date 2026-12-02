@@ -5,10 +5,10 @@ import community.flock.eco.workday.application.laptop.domain.model.LaptopForm
 import community.flock.eco.workday.application.laptop.domain.model.LaptopPersonNotFoundException
 import community.flock.eco.workday.application.laptop.domain.model.LaptopSerialNumberInUseException
 import community.flock.eco.workday.application.laptop.domain.ports.LaptopPersistencePort
+import community.flock.eco.workday.application.laptop.domain.ports.PersonPort
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.aPerson
 import community.flock.eco.workday.application.person.domain.model.Person
-import community.flock.eco.workday.application.person.domain.services.PersonService
 import io.mockk.every
 import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK
@@ -30,7 +30,7 @@ class LaptopServiceTest {
     lateinit var laptopRepository: LaptopPersistencePort
 
     @MockK
-    lateinit var personService: PersonService
+    lateinit var personPort: PersonPort
 
     @InjectMockKs
     lateinit var laptopService: LaptopService
@@ -74,7 +74,7 @@ class LaptopServiceTest {
     fun `create trims the name and serial number and links the person`() {
         val person = aPerson().toDomain()
         every { laptopRepository.findBySerialNumberIgnoreCase("C02XK1") } returns null
-        every { personService.findByUuid(person.uuid) } returns person
+        every { personPort.findByUuid(person.uuid) } returns person
         stubSave()
 
         val laptop =
@@ -103,7 +103,7 @@ class LaptopServiceTest {
         val laptop = laptopService.create(form())
 
         assertNull(laptop.person)
-        verify(exactly = 0) { personService.findByUuid(any()) }
+        verify(exactly = 0) { personPort.findByUuid(any()) }
     }
 
     @Test
@@ -119,7 +119,7 @@ class LaptopServiceTest {
     fun `create rejects an unknown person`() {
         val personId = UUID.randomUUID()
         every { laptopRepository.findBySerialNumberIgnoreCase("C02XK1") } returns null
-        every { personService.findByUuid(personId) } returns null
+        every { personPort.findByUuid(personId) } returns null
 
         assertThrows<LaptopPersonNotFoundException> { laptopService.create(form(personId = personId)) }
         verify(exactly = 0) { laptopRepository.save(any()) }

@@ -1,0 +1,14 @@
+package community.flock.eco.workday.application.person.adapters.outbound.user
+
+import community.flock.eco.workday.application.person.domain.ports.UserPort
+import community.flock.eco.workday.application.user.domain.model.User
+import community.flock.eco.workday.application.user.domain.services.UserService
+import org.springframework.stereotype.Component
+
+// The person slice takes the users from the domain service of the user slice
+@Component
+class PersonUserAdapter(
+    private val userService: UserService,
+) : UserPort {
+    override fun findByCode(code: String): User? = userService.findByCode(code)
+}

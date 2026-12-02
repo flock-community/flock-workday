@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.workday.config
 
-import community.flock.eco.workday.application.assignment.domain.services.AssignmentService
+import community.flock.eco.workday.application.workday.adapters.outbound.assignment.WorkDayAssignmentAdapter
 import community.flock.eco.workday.application.workday.adapters.outbound.database.WorkDayPersistenceAdapter
 import community.flock.eco.workday.application.workday.adapters.outbound.mail.WorkDayMailService
 import community.flock.eco.workday.application.workday.domain.services.WorkDayService
@@ -12,11 +12,11 @@ class WorkDayConfiguration {
     @Bean
     fun workDayService(
         workDayPersistenceAdapter: WorkDayPersistenceAdapter,
-        assignmentService: AssignmentService,
+        workDayAssignmentAdapter: WorkDayAssignmentAdapter,
         workDayMailService: WorkDayMailService,
     ) = WorkDayService(
         workDayRepository = workDayPersistenceAdapter,
-        assignmentService = assignmentService,
+        assignmentPort = workDayAssignmentAdapter,
         workDayMailService = workDayMailService,
     )
 }

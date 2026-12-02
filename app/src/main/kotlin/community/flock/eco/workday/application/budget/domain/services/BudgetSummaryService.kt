@@ -3,26 +3,24 @@ package community.flock.eco.workday.application.budget.domain.services
 import community.flock.eco.workday.application.budget.domain.model.PersonBudgetEvent
 import community.flock.eco.workday.application.budget.domain.model.PersonBudgetItem
 import community.flock.eco.workday.application.budget.domain.model.PersonBudgetSummary
+import community.flock.eco.workday.application.budget.domain.ports.ContractPort
+import community.flock.eco.workday.application.budget.domain.ports.EventPort
 import community.flock.eco.workday.application.contract.domain.model.ContractPeriod
 import community.flock.eco.workday.application.contract.domain.model.InternalContract
 import community.flock.eco.workday.application.contract.domain.model.hackHoursIn
 import community.flock.eco.workday.application.contract.domain.model.trainingHoursIn
 import community.flock.eco.workday.application.contract.domain.model.trainingMoneyIn
-import community.flock.eco.workday.application.contract.domain.services.ContractService
 import community.flock.eco.workday.application.event.domain.model.BudgetCategory
 import community.flock.eco.workday.application.event.domain.model.HackDayAbsenceReason
 import community.flock.eco.workday.application.event.domain.model.holidayHours
 import community.flock.eco.workday.application.event.domain.model.sickHours
-import community.flock.eco.workday.application.event.domain.services.EventService
-import community.flock.eco.workday.application.event.domain.services.HackDayAbsenceService
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
 
 class BudgetSummaryService(
-    private val contractService: ContractService,
-    private val eventService: EventService,
-    private val hackDayAbsenceService: HackDayAbsenceService,
+    private val contractPort: ContractPort,
+    private val eventPort: EventPort,
 ) {
     fun getSummary(
         personId: UUID,
@@ -32,10 +30,10 @@ class BudgetSummaryService(
         val to = LocalDate.of(year, 12, 31)
         val period = ContractPeriod(from, to)
         val internalContracts =
-            contractService.findAllActiveByPerson(from, to, personId).filterIsInstance<InternalContract>()
+            contractPort.findAllActiveByPerson(from, to, personId).filterIsInstance<InternalContract>()
         // The attendances of the person, each with its event
         val eventDays =
-            eventService
+            eventPort
                 .findAllAttendedByPerson(from, to, personId)
                 .flatMap { event ->
                     event.eventDays
@@ -49,7 +47,7 @@ class BudgetSummaryService(
 
         val hackDays = eventDays.filter { (event, day) -> (day.budgetCategory ?: event.budgetCategory) == BudgetCategory.HACK }
         val trainingDays = eventDays.filter { (event, day) -> (day.budgetCategory ?: event.budgetCategory) == BudgetCategory.TRAINING }
-        val hackDayAbsences = hackDayAbsenceService.findAllByYearAndPerson(year, personId)
+        val hackDayAbsences = eventPort.findAllByYearAndPerson(year, personId)
         val hackHoursUsed =
             hackDays.sumOf { (_, day) -> day.hours }.toBigDecimal() + hackDayAbsences.holidayHours() + hackDayAbsences.sickHours()
         val trainingHoursUsed = trainingDays.sumOf { (_, day) -> day.hours }.toBigDecimal()

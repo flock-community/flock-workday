@@ -5,7 +5,7 @@ import community.flock.eco.workday.application.google.domain.model.WorkDaySheetT
 import community.flock.eco.workday.application.google.domain.model.toWorkWeeks
 import community.flock.eco.workday.application.google.domain.ports.GoogleDrivePort
 import community.flock.eco.workday.application.google.domain.ports.GoogleSheetsPort
-import community.flock.eco.workday.application.user.domain.services.UserService
+import community.flock.eco.workday.application.google.domain.ports.UserPort
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import java.time.DayOfWeek
 import java.time.LocalDateTime
@@ -14,7 +14,7 @@ import java.time.format.DateTimeFormatter
 class WorkDayExportService(
     private val drive: GoogleDrivePort,
     private val sheets: GoogleSheetsPort,
-    private val userService: UserService,
+    private val userPort: UserPort,
     private val templateId: String,
 ) {
     /** Exports [workday] to a copy of the sheet template for the user [userCode], and returns the link to it. */
@@ -47,7 +47,7 @@ class WorkDayExportService(
     // Someone without any account got a NoSuchElementException here before, and still does: after
     // the file is copied.
     private fun getUserEmail(userCode: String): String =
-        userService
+        userPort
             .findByCode(userCode)
             ?.takeIf { it.accounts.isNotEmpty() }
             ?.email

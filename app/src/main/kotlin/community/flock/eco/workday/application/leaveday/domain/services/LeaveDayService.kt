@@ -12,7 +12,7 @@ import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayTyp
 import community.flock.eco.workday.application.leaveday.domain.model.UpdateLeaveDayEvent
 import community.flock.eco.workday.application.leaveday.domain.ports.LeaveDayMailPort
 import community.flock.eco.workday.application.leaveday.domain.ports.LeaveDayPersistencePort
-import community.flock.eco.workday.application.person.domain.services.PersonService
+import community.flock.eco.workday.application.leaveday.domain.ports.PersonPort
 import java.time.LocalDate
 import java.util.UUID
 
@@ -22,7 +22,7 @@ import java.util.UUID
  */
 class LeaveDayService(
     private val leaveDayRepository: LeaveDayPersistencePort,
-    private val personService: PersonService,
+    private val personPort: PersonPort,
     private val leaveDayMailService: LeaveDayMailPort,
     private val applicationEventPublisher: ApplicationEventPublisherPort,
 ) {
@@ -81,7 +81,7 @@ class LeaveDayService(
             description = description,
             type = type,
             status = status,
-            person = personService.findByUuid(personId) ?: throw LeaveDayPersonNotFoundException(personId),
+            person = personPort.findByUuid(personId) ?: throw LeaveDayPersonNotFoundException(personId),
         )
 
     /** The leave days that have at least one day between [from] and [to]. */
