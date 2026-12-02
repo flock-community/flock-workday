@@ -1,5 +1,3 @@
-import community.flock.byterails.dsl.PackageBuilder
-
 // Architecture rules, checked on the compiled classes by the byterails Maven plugin (app/pom.xml).
 // Names are relative to the base package community.flock.eco.workday. Byterails is a whitelist:
 // a package that is not declared here may not exist.
@@ -12,19 +10,6 @@ byterails {
     // are listed in <slices> in app/pom.xml.
     hexagonalSpring()
 
-    val webAnnotations = "org.springframework.web.bind.annotation"
-    val configuration = "org.springframework.context.annotation.Configuration"
-
-    // The features, named in full: in a slice a name that starts with "application" would be read as
-    // the application layer of that slice
-    val features = "community.flock.eco.workday.application"
-
-    // Allows one layer of the named slices, such as their domain.model
-    fun PackageBuilder.allowLayer(
-        layer: String,
-        vararg slices: String,
-    ) = slices.forEach { allow("$features.$it.$layer") }
-
     // ---- What is not a slice ----
     // Each package gets only what it uses. The layout gives the web annotations to the controllers and
     // @Configuration to config; a package that claims the same exclusive owns it together with them.
@@ -32,8 +17,8 @@ byterails {
     // Generated from the wirespec contracts: the handler interfaces carry the mapping annotations, and
     // the native hints register the generated types for reflection
     pkg("api") {
-        exclusive(webAnnotations)
-        exclusive(configuration)
+        exclusive("org.springframework.web.bind.annotation")
+        exclusive("org.springframework.context.annotation.Configuration")
         allow("community.flock.wirespec.kotlin")
         allow("org.springframework.aot.hint")
         allow("org.springframework.context.annotation.ImportRuntimeHints")
@@ -43,9 +28,12 @@ byterails {
     // application and of the slices that need it up front
     pkg("application") {
         flat()
-        exclusive(configuration)
-        allow("$features.config")
-        allowLayer("config", "email", "expense", "google", "user")
+        exclusive("org.springframework.context.annotation.Configuration")
+        allow("community.flock.eco.workday.application.config")
+        allow("community.flock.eco.workday.application.email.config")
+        allow("community.flock.eco.workday.application.expense.config")
+        allow("community.flock.eco.workday.application.google.config")
+        allow("community.flock.eco.workday.application.user.config")
         allow("community.flock.wirespec.integration.spring.kotlin.configuration")
         allow("org.springframework.beans.factory.annotation.Value")
         allow("org.springframework.boot.SpringApplication")
@@ -61,7 +49,7 @@ byterails {
 
     // Spring, security and wirespec configuration of the whole application
     pkg("application.config") {
-        exclusive(configuration)
+        exclusive("org.springframework.context.annotation.Configuration")
         allow("org.slf4j")
         allow("org.springframework.beans.factory.annotation")
         allow("org.springframework.boot.autoconfigure.condition")
@@ -69,14 +57,14 @@ byterails {
         allow("org.springframework.core")
         allow("org.springframework.stereotype")
         // Domain events published through the port of common, with the Spring event publisher
-        allowLayer("domain.model", "common")
-        allowLayer("domain.ports", "common")
+        allow("community.flock.eco.workday.application.common.domain.model")
+        allow("community.flock.eco.workday.application.common.domain.ports")
         allow("org.springframework.context.ApplicationEventPublisher")
         // The security filter chain: form login and the API key filter of the user slice, or Hydra
         // tokens of which the Kratos identity is resolved to a user
-        allowLayer("adapters.inbound.security", "user")
-        allowLayer("domain.model", "user")
-        allowLayer("domain.services", "user")
+        allow("community.flock.eco.workday.application.user.adapters.inbound.security")
+        allow("community.flock.eco.workday.application.user.domain.model")
+        allow("community.flock.eco.workday.application.user.domain.services")
         allow("jakarta.servlet")
         allow("org.springframework.dao")
         allow("org.springframework.http")
@@ -92,9 +80,9 @@ byterails {
     }
     // Stand-ins for the mail and the document storage, for tests and development
     pkg("application.config.cloud") {
-        exclusive(configuration)
-        allowLayer("domain.model", "document")
-        allowLayer("domain.ports", "document")
+        exclusive("org.springframework.context.annotation.Configuration")
+        allow("community.flock.eco.workday.application.document.domain.model")
+        allow("community.flock.eco.workday.application.document.domain.ports")
         allow("jakarta.mail.internet")
         allow("org.slf4j")
         allow("org.springframework.boot.autoconfigure.condition")
@@ -106,7 +94,7 @@ byterails {
     }
     // The properties of the application
     pkg("application.config.properties") {
-        exclusive(configuration)
+        exclusive("org.springframework.context.annotation.Configuration")
         allow("org.springframework.boot.context.properties")
         allow("org.springframework.context.annotation")
     }
@@ -125,13 +113,39 @@ byterails {
         allow("org.slf4j")
         allow("org.springframework.boot.autoconfigure.condition")
         allow("org.springframework.stereotype")
-        allowLayer(
-            "adapters.outbound.database",
-            "assignment", "client", "contract", "cv", "laptop", "logo", "person", "project", "user", "workday",
-        )
-        allowLayer("authority", "assignment", "common", "cv", "event", "expense", "leaveday", "sickday", "workday")
-        allowLayer("domain.model", "common", "cv", "event", "expense", "leaveday", "person", "sickday", "user", "workday")
-        allowLayer("domain.services", "event", "expense", "leaveday", "sickday", "user", "workday")
+        allow("community.flock.eco.workday.application.assignment.adapters.outbound.database")
+        allow("community.flock.eco.workday.application.client.adapters.outbound.database")
+        allow("community.flock.eco.workday.application.contract.adapters.outbound.database")
+        allow("community.flock.eco.workday.application.cv.adapters.outbound.database")
+        allow("community.flock.eco.workday.application.laptop.adapters.outbound.database")
+        allow("community.flock.eco.workday.application.logo.adapters.outbound.database")
+        allow("community.flock.eco.workday.application.person.adapters.outbound.database")
+        allow("community.flock.eco.workday.application.project.adapters.outbound.database")
+        allow("community.flock.eco.workday.application.user.adapters.outbound.database")
+        allow("community.flock.eco.workday.application.workday.adapters.outbound.database")
+        allow("community.flock.eco.workday.application.assignment.authority")
+        allow("community.flock.eco.workday.application.common.authority")
+        allow("community.flock.eco.workday.application.cv.authority")
+        allow("community.flock.eco.workday.application.event.authority")
+        allow("community.flock.eco.workday.application.expense.authority")
+        allow("community.flock.eco.workday.application.leaveday.authority")
+        allow("community.flock.eco.workday.application.sickday.authority")
+        allow("community.flock.eco.workday.application.workday.authority")
+        allow("community.flock.eco.workday.application.common.domain.model")
+        allow("community.flock.eco.workday.application.cv.domain.model")
+        allow("community.flock.eco.workday.application.event.domain.model")
+        allow("community.flock.eco.workday.application.expense.domain.model")
+        allow("community.flock.eco.workday.application.leaveday.domain.model")
+        allow("community.flock.eco.workday.application.person.domain.model")
+        allow("community.flock.eco.workday.application.sickday.domain.model")
+        allow("community.flock.eco.workday.application.user.domain.model")
+        allow("community.flock.eco.workday.application.workday.domain.model")
+        allow("community.flock.eco.workday.application.event.domain.services")
+        allow("community.flock.eco.workday.application.expense.domain.services")
+        allow("community.flock.eco.workday.application.leaveday.domain.services")
+        allow("community.flock.eco.workday.application.sickday.domain.services")
+        allow("community.flock.eco.workday.application.user.domain.services")
+        allow("community.flock.eco.workday.application.workday.domain.services")
     }
 
     // ---- What the slices get on top of the layout ----
@@ -139,15 +153,17 @@ byterails {
         // -- Every layer outside the domain --
         // The generated API types, the other slices (through their domain services, ports and models,
         // and the adapter helpers of common), wirespec, logging and the Spring stereotypes
+        // In slice { } a name that starts with "application" would be read as the application layer of
+        // the slice, so the other features are named in full
         allow("api")
-        allow(features)
+        allow("community.flock.eco.workday.application")
         allow("community.flock.wirespec.kotlin")
         allow("org.slf4j")
         allow("org.springframework.stereotype")
 
         // -- config: <Feature>Configuration creates the domain service as a bean --
         pkg("config") {
-            exclusive(configuration)
+            exclusive("org.springframework.context.annotation.Configuration")
             allow("org.springframework.context.annotation")
             // The properties of a slice, and the password encoder the user slice shares with the form login
             allow("org.springframework.boot.context.properties")
@@ -258,41 +274,67 @@ byterails {
         // The shared kernel: the domain model of common (paging, approval, events, the working-day
         // calendar), and the people, users, clients, projects, assignments, contracts, events, expenses,
         // leave days, logos, sick days and work days other domains refer to
-        listOf("domain.model", "domain.ports", "domain.services").forEach {
-            pkg(it) {
-                allow("$features.assignment.domain.model")
-                allow("$features.client.domain.model")
-                allow("$features.common.domain.model")
-                allow("$features.contract.domain.model")
-                allow("$features.event.domain.model")
-                allow("$features.expense.domain.model")
-                allow("$features.leaveday.domain.model")
-                allow("$features.logo.domain.model")
-                allow("$features.person.domain.model")
-                allow("$features.project.domain.model")
-                allow("$features.sickday.domain.model")
-                allow("$features.user.domain.model")
-                allow("$features.workday.domain.model")
-            }
+        pkg("domain.model") {
+            allow("community.flock.eco.workday.application.assignment.domain.model")
+            allow("community.flock.eco.workday.application.client.domain.model")
+            allow("community.flock.eco.workday.application.common.domain.model")
+            allow("community.flock.eco.workday.application.contract.domain.model")
+            allow("community.flock.eco.workday.application.event.domain.model")
+            allow("community.flock.eco.workday.application.expense.domain.model")
+            allow("community.flock.eco.workday.application.leaveday.domain.model")
+            allow("community.flock.eco.workday.application.logo.domain.model")
+            allow("community.flock.eco.workday.application.person.domain.model")
+            allow("community.flock.eco.workday.application.project.domain.model")
+            allow("community.flock.eco.workday.application.sickday.domain.model")
+            allow("community.flock.eco.workday.application.user.domain.model")
+            allow("community.flock.eco.workday.application.workday.domain.model")
+        }
+        pkg("domain.ports") {
+            allow("community.flock.eco.workday.application.assignment.domain.model")
+            allow("community.flock.eco.workday.application.client.domain.model")
+            allow("community.flock.eco.workday.application.common.domain.model")
+            allow("community.flock.eco.workday.application.contract.domain.model")
+            allow("community.flock.eco.workday.application.event.domain.model")
+            allow("community.flock.eco.workday.application.expense.domain.model")
+            allow("community.flock.eco.workday.application.leaveday.domain.model")
+            allow("community.flock.eco.workday.application.logo.domain.model")
+            allow("community.flock.eco.workday.application.person.domain.model")
+            allow("community.flock.eco.workday.application.project.domain.model")
+            allow("community.flock.eco.workday.application.sickday.domain.model")
+            allow("community.flock.eco.workday.application.user.domain.model")
+            allow("community.flock.eco.workday.application.workday.domain.model")
         }
         // A domain service looks these up through the port of the slice that owns them, and publishes
         // its events through the port of common
         pkg("domain.services") {
-            allow("$features.assignment.domain.ports")
-            allow("$features.client.domain.ports")
-            allow("$features.common.domain.ports")
-            allow("$features.contract.domain.ports")
-            allow("$features.event.domain.ports")
-            allow("$features.expense.domain.ports")
-            allow("$features.leaveday.domain.ports")
-            allow("$features.logo.domain.ports")
-            allow("$features.person.domain.ports")
-            allow("$features.project.domain.ports")
-            allow("$features.sickday.domain.ports")
-            allow("$features.user.domain.ports")
-            allow("$features.workday.domain.ports")
+            allow("community.flock.eco.workday.application.assignment.domain.model")
+            allow("community.flock.eco.workday.application.client.domain.model")
+            allow("community.flock.eco.workday.application.common.domain.model")
+            allow("community.flock.eco.workday.application.contract.domain.model")
+            allow("community.flock.eco.workday.application.event.domain.model")
+            allow("community.flock.eco.workday.application.expense.domain.model")
+            allow("community.flock.eco.workday.application.leaveday.domain.model")
+            allow("community.flock.eco.workday.application.logo.domain.model")
+            allow("community.flock.eco.workday.application.person.domain.model")
+            allow("community.flock.eco.workday.application.project.domain.model")
+            allow("community.flock.eco.workday.application.sickday.domain.model")
+            allow("community.flock.eco.workday.application.user.domain.model")
+            allow("community.flock.eco.workday.application.workday.domain.model")
+            allow("community.flock.eco.workday.application.assignment.domain.ports")
+            allow("community.flock.eco.workday.application.client.domain.ports")
+            allow("community.flock.eco.workday.application.common.domain.ports")
+            allow("community.flock.eco.workday.application.contract.domain.ports")
+            allow("community.flock.eco.workday.application.event.domain.ports")
+            allow("community.flock.eco.workday.application.expense.domain.ports")
+            allow("community.flock.eco.workday.application.leaveday.domain.ports")
+            allow("community.flock.eco.workday.application.logo.domain.ports")
+            allow("community.flock.eco.workday.application.person.domain.ports")
+            allow("community.flock.eco.workday.application.project.domain.ports")
+            allow("community.flock.eco.workday.application.sickday.domain.ports")
+            allow("community.flock.eco.workday.application.user.domain.ports")
+            allow("community.flock.eco.workday.application.workday.domain.ports")
             // The budget summary and the hack day reports take the hack days someone missed from the service that works them out
-            allow("$features.event.domain.services")
+            allow("community.flock.eco.workday.application.event.domain.services")
         }
     }
 }
