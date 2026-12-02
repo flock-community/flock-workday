@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.sickday.service
 
-import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.sickday.adapters.outbound.database.SickdayRepository
 import community.flock.eco.workday.application.sickday.adapters.outbound.database.model.SickDay
 import org.springframework.stereotype.Component
@@ -15,8 +14,6 @@ import java.util.UUID
 class SickDayEntityFinder(
     private val sickDayRepository: SickdayRepository,
 ) {
-    fun findAllByStatus(status: Status): Iterable<SickDay> = sickDayRepository.findAllByStatus(status)
-
     fun findAllActive(
         from: LocalDate,
         to: LocalDate,

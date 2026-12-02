@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.workday.domain.ports
 
+import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.Page
 import community.flock.eco.workday.application.common.domain.Pageable
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
@@ -19,6 +20,8 @@ interface WorkDayPersistencePort {
         userCode: String,
         pageable: Pageable,
     ): Page<WorkDay>
+
+    fun findAllByStatus(status: ApprovalStatus): List<WorkDay>
 
     /** The hours worked on the assignment with internal id [assignmentId], over all its work days. */
     fun getTotalHoursByAssignmentId(assignmentId: Long): Int

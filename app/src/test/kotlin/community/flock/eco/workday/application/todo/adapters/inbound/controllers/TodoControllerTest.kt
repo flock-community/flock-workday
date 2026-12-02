@@ -1,4 +1,4 @@
-package community.flock.eco.workday.application.todo.controller
+package community.flock.eco.workday.application.todo.adapters.inbound.controllers
 
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.common.authority.Authority

@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.sickday.domain.ports
 
+import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.Page
 import community.flock.eco.workday.application.common.domain.Pageable
 import community.flock.eco.workday.application.sickday.domain.model.SickDay
@@ -21,6 +22,8 @@ interface SickDayPersistencePort {
         userCode: String,
         pageable: Pageable,
     ): Page<SickDay>
+
+    fun findAllByStatus(status: ApprovalStatus): List<SickDay>
 
     /** The sick days that have at least one day between [from] and [to]; they may also have days outside of it. */
     fun findAllActive(

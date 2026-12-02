@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.workday.adapters.outbound.database
 
+import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.Page
 import community.flock.eco.workday.application.common.domain.Pageable
 import community.flock.eco.workday.application.common.mapper.toDomainPage
@@ -42,6 +43,11 @@ class WorkDayPersistenceAdapter(
         workDayRepository
             .findAllByAssignmentPersonUserCode(userCode, pageable.toEntity())
             .toDomainPage { toDomain() }
+
+    override fun findAllByStatus(status: ApprovalStatus): List<WorkDay> =
+        workDayRepository
+            .findAllByStatus(status.toEntity())
+            .map { it.toDomain() }
 
     override fun getTotalHoursByAssignmentId(assignmentId: Long): Int =
         workDayRepository.getTotalHoursByAssignment(entityManager.getReference(AssignmentEntity::class.java, assignmentId))

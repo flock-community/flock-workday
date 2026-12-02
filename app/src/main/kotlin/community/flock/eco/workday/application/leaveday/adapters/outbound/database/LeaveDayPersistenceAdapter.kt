@@ -46,6 +46,11 @@ class LeaveDayPersistenceAdapter(
             .findAllByPersonUserCode(userCode, pageable.toEntity())
             .toDomainPage { toDomain() }
 
+    override fun findAllByStatus(status: ApprovalStatus): List<LeaveDay> =
+        leaveDayRepository
+            .findAllByStatus(status.toEntity())
+            .map { it.toDomain() }
+
     override fun findAllByStatusInAndType(
         statuses: Collection<ApprovalStatus>,
         type: LeaveDayType,

@@ -1,10 +1,8 @@
 package community.flock.eco.workday.application.expense.domain.services
 
 import community.flock.eco.workday.application.common.domain.ApplicationEventPublisher
-import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.Page
 import community.flock.eco.workday.application.common.domain.Pageable
-import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.expense.domain.model.DeleteExpenseEvent
 import community.flock.eco.workday.application.expense.domain.model.Expense
 import community.flock.eco.workday.application.expense.domain.ports.ExpensePersistencePort
@@ -35,11 +33,6 @@ class ExpenseService(
     ): Page<Expense<*>> =
         expenseRepository
             .findAllByPersonUserCode(personCode, pageable)
-
-    fun <T : ApprovalStatus> findAllByStatus(status: Status): List<Expense<T>> =
-        expenseRepository
-            .findAllByStatus(status)
-            .filterIsInstance<Expense<T>>()
 
     fun deleteById(id: UUID): Expense<*>? =
         expenseRepository

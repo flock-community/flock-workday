@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.sickday.adapters.outbound.database
 
+import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.Page
 import community.flock.eco.workday.application.common.domain.Pageable
 import community.flock.eco.workday.application.common.mapper.toDomainPage
@@ -48,6 +49,11 @@ class SickDayPersistenceAdapter(
         sickDayRepository
             .findAllByPersonUserCode(userCode, pageable.toEntity())
             .toDomainPage { toDomain() }
+
+    override fun findAllByStatus(status: ApprovalStatus): List<SickDay> =
+        sickDayRepository
+            .findAllByStatus(status.toEntity())
+            .map { it.toDomain() }
 
     // The query fetches the days along, which repeats a sick day for each of them
     override fun findAllActive(

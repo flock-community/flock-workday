@@ -22,6 +22,8 @@ interface LeaveDayPersistencePort {
         pageable: Pageable,
     ): Page<LeaveDay>
 
+    fun findAllByStatus(status: ApprovalStatus): List<LeaveDay>
+
     /** The leave days of [type] with one of [statuses]. */
     fun findAllByStatusInAndType(
         statuses: Collection<ApprovalStatus>,
