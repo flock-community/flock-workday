@@ -1,8 +1,10 @@
 package community.flock.eco.workday.application.leaveday.domain.ports
 
+import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.Page
 import community.flock.eco.workday.application.common.domain.Pageable
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
+import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
 import java.time.LocalDate
 import java.util.UUID
 
@@ -19,6 +21,12 @@ interface LeaveDayPersistencePort {
         userCode: String,
         pageable: Pageable,
     ): Page<LeaveDay>
+
+    /** The leave days of [type] with one of [statuses]. */
+    fun findAllByStatusInAndType(
+        statuses: Collection<ApprovalStatus>,
+        type: LeaveDayType,
+    ): List<LeaveDay>
 
     /** The leave days that have at least one day between [from] and [to]; they may also have days outside of it. */
     fun findAllActive(

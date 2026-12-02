@@ -36,7 +36,7 @@ byterails {
 
     // Features that are not in the layout yet: anything goes, except in their domain package.
     listOf(
-        "aggregation", "budget", "calendar", "common", "cv", "email", "google", "todo",
+        "aggregation", "budget", "common", "cv", "email", "google", "todo",
     ).forEach { pkg("application.$it", unrestricted) }
     pkg("application.common.domain") {
         isolated()
@@ -105,6 +105,9 @@ byterails {
         // Password hashing, and the authorities found on the classpath
         pkg("adapters.outbound.security") { allow("org.springframework.security.crypto") }
         pkg("adapters.outbound.authority") { allow("org.reflections") }
+
+        // The calendar feed is rendered as iCalendar with biweekly
+        pkg("adapters.inbound.mappers") { allow("biweekly") }
 
         // A listener takes the domain events other slices publish to a domain service
         pkg("adapters.inbound.listeners") { allow("org.springframework.context.event") }

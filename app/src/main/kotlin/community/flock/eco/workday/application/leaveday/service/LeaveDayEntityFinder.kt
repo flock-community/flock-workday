@@ -3,7 +3,6 @@ package community.flock.eco.workday.application.leaveday.service
 import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.leaveday.adapters.outbound.database.LeaveDayRepository
 import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDay
-import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDayType
 import org.springframework.stereotype.Component
 import java.time.LocalDate
 import java.util.UUID
@@ -17,11 +16,6 @@ class LeaveDayEntityFinder(
     private val leaveDayRepository: LeaveDayRepository,
 ) {
     fun findAllByStatus(status: Status): Iterable<LeaveDay> = leaveDayRepository.findAllByStatus(status)
-
-    fun findAllByStatusInAndType(
-        statuses: Collection<Status>,
-        type: LeaveDayType,
-    ): Iterable<LeaveDay> = leaveDayRepository.findAllByStatusInAndType(statuses, type)
 
     fun findAllActive(
         from: LocalDate,

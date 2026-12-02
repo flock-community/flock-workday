@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.leaveday.adapters.outbound.database
 
+import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.Page
 import community.flock.eco.workday.application.common.domain.Pageable
 import community.flock.eco.workday.application.common.mapper.toDomainPage
@@ -8,6 +9,7 @@ import community.flock.eco.workday.application.common.util.toNullable
 import community.flock.eco.workday.application.leaveday.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.leaveday.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
+import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
 import community.flock.eco.workday.application.leaveday.domain.ports.LeaveDayPersistencePort
 import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
@@ -43,6 +45,14 @@ class LeaveDayPersistenceAdapter(
         leaveDayRepository
             .findAllByPersonUserCode(userCode, pageable.toEntity())
             .toDomainPage { toDomain() }
+
+    override fun findAllByStatusInAndType(
+        statuses: Collection<ApprovalStatus>,
+        type: LeaveDayType,
+    ): List<LeaveDay> =
+        leaveDayRepository
+            .findAllByStatusInAndType(statuses.map { it.toEntity() }, type.toEntity())
+            .map { it.toDomain() }
 
     // The query fetches the days along, which repeats a leave day for each of them
     override fun findAllActive(

@@ -1,6 +1,7 @@
-package community.flock.eco.workday.application.calendar.controller
+package community.flock.eco.workday.application.calendar.adapters.inbound.controllers
 
-import community.flock.eco.workday.application.calendar.service.CalendarService
+import community.flock.eco.workday.application.calendar.adapters.inbound.mappers.produce
+import community.flock.eco.workday.application.calendar.domain.services.CalendarService
 import community.flock.eco.workday.application.config.properties.CalendarProperties
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -20,7 +21,7 @@ class CalendarController(
         @RequestParam token: String,
     ): ResponseEntity<String> =
         if (token == calendarProperties.token) {
-            ResponseEntity.ok(calendarService.getCalendar().serialize())
+            ResponseEntity.ok(calendarService.getCalendar().produce())
         } else {
             ResponseEntity.status(HttpStatus.UNAUTHORIZED).build()
         }
