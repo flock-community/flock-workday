@@ -12,8 +12,6 @@ import community.flock.eco.workday.application.person.model.Person as PersonEnti
 fun LaptopEntity.toDomain(): Laptop =
     mapper {
         internalId = it.id
-        // K-Mapper does not see properties the entity inherits, so those are mapped by hand.
-        code = it.code
         person = it.person?.toDomain()
     }
 

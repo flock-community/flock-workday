@@ -49,11 +49,10 @@ A slice keeps its business logic free of Spring and JPA in its `domain` package,
 - Slices that are not isolated yet (see the list in `readme.md`) still work on JPA entities; they get a person's entity from `PersonEntityFinder`
 
 ### Mapping: K-Mapper
-Entity, domain and API types are mapped with [K-Mapper](https://github.com/flock-community/kmapper) (`mapper { }`), in `<Feature>Mapper.kt`: `toDomain()` / `toEntity()` between entity and domain, `produce()` / `consume()` between domain and API. The compiler plugin is tied to the Kotlin version: K-Mapper 0.0.18 needs Kotlin 2.4.21, so upgrade the two together.
+Entity, domain and API types are mapped with [K-Mapper](https://github.com/flock-community/kmapper) (`mapper { }`), in `<Feature>Mapper.kt`: `toDomain()` / `toEntity()` between entity and domain, `produce()` / `consume()` between domain and API. The compiler plugin is tied to the Kotlin version: K-Mapper 0.0.19 needs Kotlin 2.4.21, so upgrade the two together. On Maven Central that release is published as version `v0.0.19`, with the `v`.
 
-Two things 0.0.18 does not do; the compiler reports both as "Missing mapping":
+One thing 0.0.19 does not do; the compiler reports it as "Missing mapping":
 
-- **Properties the source inherits from a superclass** (an entity's `code` from `AbstractCodeEntity`, `created` from `UserAccount`) are not seen. Map them by hand: `code = it.code`
 - **Generic target classes** (`CostExpense<T>`) cannot be mapped into. Write those constructors out
 
 Map a nested object by hand when the generic mapping is not what you want, for example `user = it.user?.toDomain()` to go through `UserMapper`.
