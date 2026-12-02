@@ -16,10 +16,10 @@ import community.flock.eco.workday.application.person.domain.model.PersonForm
 import community.flock.eco.workday.application.person.domain.services.PersonService
 import community.flock.eco.workday.application.sickday.domain.model.SickDayForm
 import community.flock.eco.workday.application.sickday.domain.services.SickDayService
-import community.flock.eco.workday.application.user.form.UserAccountPasswordForm
-import community.flock.eco.workday.application.user.service.UserAccountService
-import community.flock.eco.workday.application.user.service.UserSecurityService
-import community.flock.eco.workday.application.user.service.UserService
+import community.flock.eco.workday.application.user.adapters.inbound.security.UserSecurityPassword
+import community.flock.eco.workday.application.user.domain.model.UserAccountPasswordForm
+import community.flock.eco.workday.application.user.domain.services.UserAccountService
+import community.flock.eco.workday.application.user.domain.services.UserService
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
@@ -82,7 +82,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
             authorities = authorities,
             password = "admin",
         ).run { userAccountService.createUserAccountPassword(this) }
-            .run { UserSecurityService.UserSecurityPassword(this) }
+            .run { UserSecurityPassword(this) }
 
     fun createPerson(userCode: String) =
         PersonForm(
@@ -161,7 +161,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
     fun `Person is able to subscribe to an Event`() {
         val event = createEvent(LocalDate.of(2023, 2, 2), LocalDate.of(2023, 2, 3))
         val user = createUser(userAuthorities)
-        val person = createPerson(user.account.user.code)
+        val person = createPerson(user.user.code)
 
         mvc
             .perform(
@@ -184,7 +184,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
         val event =
             createEvent(LocalDate.of(2023, 2, 2), LocalDate.of(2023, 2, 3), type = EventType.FLOCK_HACK_DAY)
         val user = createUser(userAuthorities)
-        createPerson(user.account.user.code)
+        createPerson(user.user.code)
 
         mvc
             .perform(
@@ -217,7 +217,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
     fun `Person who was sick on a hack day cannot change their attendance`() {
         val day = LocalDate.of(2023, 2, 2)
         val user = createUser(userAuthorities)
-        val person = createPerson(user.account.user.code)
+        val person = createPerson(user.user.code)
         // The helper builds two-day events; being sick on one of the days locks it.
         val hackDay = createEvent(day, day.plusDays(1), type = EventType.FLOCK_HACK_DAY)
         val otherHackDay = createEvent(day.plusDays(7), day.plusDays(8), type = EventType.FLOCK_HACK_DAY)
@@ -273,7 +273,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
     fun `Person who was on holiday on a hack day cannot change their attendance`() {
         val day = LocalDate.of(2023, 2, 2)
         val user = createUser(userAuthorities)
-        val person = createPerson(user.account.user.code)
+        val person = createPerson(user.user.code)
         val hackDay = createEvent(day, day.plusDays(1), type = EventType.FLOCK_HACK_DAY)
         leaveDayService.create(
             LeaveDayForm(description = "", from = day, to = day, days = mutableListOf(8.0), hours = 8.0, personId = person.uuid),
@@ -304,7 +304,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
     @Test
     fun `Person is able to unsubscribe from an Event`() {
         val user = createUser(userAuthorities)
-        val person01 = createPerson(user.account.user.code)
+        val person01 = createPerson(user.user.code)
         val person02 = createPerson("")
         val event =
             createEvent(
@@ -348,7 +348,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
     fun `User needs the right EventAuthority`() {
         val event = createEvent(LocalDate.of(2023, 2, 2), LocalDate.of(2023, 2, 3))
         val user = createUser(setOf("EventAuthority.READ", "EventAuthority.WRITE", "EventAuthority.ADMIN"))
-        createPerson(user.account.user.code)
+        createPerson(user.user.code)
 
         mvc
             .perform(
@@ -361,7 +361,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
 
     @Test
     fun `editing an event re-syncs each participant's EventDay`() {
-        val person = createPerson(createUser(userAuthorities).account.user.code)
+        val person = createPerson(createUser(userAuthorities).user.code)
         val day = LocalDate.of(2023, 3, 1)
         val created =
             EventForm(
@@ -391,7 +391,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
 
     @Test
     fun `editing an event keeps a participant's hour override`() {
-        val person = createPerson(createUser(userAuthorities).account.user.code)
+        val person = createPerson(createUser(userAuthorities).user.code)
         val day = LocalDate.of(2023, 3, 1)
         val created =
             EventForm(
@@ -424,8 +424,8 @@ class EventControllerTest : WorkdayIntegrationTest() {
 
     @Test
     fun `editing an event removes a participant dropped from the form`() {
-        val keep = createPerson(createUser(userAuthorities).account.user.code)
-        val drop = createPerson(createUser(userAuthorities).account.user.code)
+        val keep = createPerson(createUser(userAuthorities).user.code)
+        val drop = createPerson(createUser(userAuthorities).user.code)
         val day = LocalDate.of(2023, 3, 1)
         val created =
             EventForm(
@@ -459,8 +459,8 @@ class EventControllerTest : WorkdayIntegrationTest() {
     @Test
     fun `event cost stays split to the total across subscribe and unsubscribe`() {
         val day = LocalDate.of(2023, 3, 1)
-        val p1 = createPerson(createUser(userAuthorities).account.user.code)
-        val p2 = createPerson(createUser(userAuthorities).account.user.code)
+        val p1 = createPerson(createUser(userAuthorities).user.code)
+        val p2 = createPerson(createUser(userAuthorities).user.code)
         val created =
             EventForm(
                 description = "Conf",
@@ -474,7 +474,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
             ).run { eventService.create(this) }
         assertEquals(BigDecimal("1000.00"), costSumOf(created.code))
 
-        val p3 = createPerson(createUser(userAuthorities).account.user.code)
+        val p3 = createPerson(createUser(userAuthorities).user.code)
         eventService.subscribeToEvent(created.code, p3)
         assertEquals(3, eventDayRepository.findAllByEventCode(created.code).size)
         assertEquals(BigDecimal("1000.00"), costSumOf(created.code))
@@ -486,8 +486,8 @@ class EventControllerTest : WorkdayIntegrationTest() {
     @Test
     fun `explicit participants persist per-person hours and cost faithfully`() {
         val day = LocalDate.of(2023, 3, 1)
-        val p1 = createPerson(createUser(userAuthorities).account.user.code)
-        val p2 = createPerson(createUser(userAuthorities).account.user.code)
+        val p1 = createPerson(createUser(userAuthorities).user.code)
+        val p2 = createPerson(createUser(userAuthorities).user.code)
         val created =
             EventForm(
                 description = "Conf",
@@ -517,9 +517,9 @@ class EventControllerTest : WorkdayIntegrationTest() {
     @Test
     fun `PUT with explicit participants rebuilds per-person EventDays without duplicate day codes`() {
         val day = LocalDate.of(2023, 3, 1)
-        val p1 = createPerson(createUser(userAuthorities).account.user.code)
-        val p2 = createPerson(createUser(userAuthorities).account.user.code)
-        val p3 = createPerson(createUser(userAuthorities).account.user.code)
+        val p1 = createPerson(createUser(userAuthorities).user.code)
+        val p2 = createPerson(createUser(userAuthorities).user.code)
+        val p3 = createPerson(createUser(userAuthorities).user.code)
         val created =
             EventForm(
                 description = "Conf",
@@ -580,8 +580,8 @@ class EventControllerTest : WorkdayIntegrationTest() {
     fun `explicit participants persist their own per-day hours over a multi-day event`() {
         val from = LocalDate.of(2023, 3, 1)
         val to = LocalDate.of(2023, 3, 2)
-        val p1 = createPerson(createUser(userAuthorities).account.user.code)
-        val p2 = createPerson(createUser(userAuthorities).account.user.code)
+        val p1 = createPerson(createUser(userAuthorities).user.code)
+        val p2 = createPerson(createUser(userAuthorities).user.code)
         val created =
             EventForm(
                 description = "Conf",
@@ -608,7 +608,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
     @Test
     fun `hack event participants carry no cost`() {
         val day = LocalDate.of(2023, 3, 1)
-        val person = createPerson(createUser(userAuthorities).account.user.code)
+        val person = createPerson(createUser(userAuthorities).user.code)
         val created =
             EventForm(
                 description = "Hack",
@@ -628,7 +628,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
     @Test
     fun `event response exposes per-person eventDays`() {
         val day = LocalDate.of(2023, 3, 1)
-        val person = createPerson(createUser(userAuthorities).account.user.code)
+        val person = createPerson(createUser(userAuthorities).user.code)
         val created =
             EventForm(
                 description = "Conf",
@@ -658,7 +658,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
     @Test
     fun `a person split across budget categories persists one event day per category, money on training only`() {
         val day = LocalDate.of(2023, 3, 1)
-        val person = createPerson(createUser(userAuthorities).account.user.code)
+        val person = createPerson(createUser(userAuthorities).user.code)
         val created =
             EventForm(
                 description = "Conf",

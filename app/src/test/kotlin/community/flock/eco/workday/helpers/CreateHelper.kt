@@ -36,10 +36,11 @@ import community.flock.eco.workday.application.person.domain.services.PersonServ
 import community.flock.eco.workday.application.sickday.adapters.outbound.database.SickdayRepository
 import community.flock.eco.workday.application.sickday.domain.model.SickDayForm
 import community.flock.eco.workday.application.sickday.domain.services.SickDayService
-import community.flock.eco.workday.application.user.form.UserForm
-import community.flock.eco.workday.application.user.mapper.toDomain
-import community.flock.eco.workday.application.user.model.User
-import community.flock.eco.workday.application.user.service.UserService
+import community.flock.eco.workday.application.user.adapters.outbound.database.UserRepository
+import community.flock.eco.workday.application.user.adapters.outbound.database.mappers.toDomain
+import community.flock.eco.workday.application.user.adapters.outbound.database.model.User
+import community.flock.eco.workday.application.user.domain.model.UserForm
+import community.flock.eco.workday.application.user.domain.services.UserService
 import community.flock.eco.workday.application.workday.adapters.outbound.database.WorkDayRepository
 import community.flock.eco.workday.application.workday.domain.model.WorkDayForm
 import community.flock.eco.workday.application.workday.domain.services.WorkDayService
@@ -62,6 +63,7 @@ class CreateHelper(
     private val personService: PersonService,
     private val personRepository: PersonRepository,
     private val userService: UserService,
+    private val userRepository: UserRepository,
     private val sickDayService: SickDayService,
     private val sickdayRepository: SickdayRepository,
     private val leaveDayService: LeaveDayService,
@@ -90,7 +92,7 @@ class CreateHelper(
         authorities = authorities.map { it.toName() }.toSet(),
     ).run {
         userService.create(this)
-    }
+    }.let { userRepository.findByCode(it.code).orElseThrow() }
 
     fun createClient() = createClient(UUID.randomUUID().toString())
 
@@ -321,7 +323,7 @@ class CreateHelper(
     }
 
     class UserSecurity(
-        val user: community.flock.eco.workday.application.user.domain.User,
+        val user: community.flock.eco.workday.application.user.domain.model.User,
     ) : UserDetails {
         override fun getAuthorities() = user.authorities.map { SimpleGrantedAuthority(it) }
 

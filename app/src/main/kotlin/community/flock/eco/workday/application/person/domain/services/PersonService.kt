@@ -12,7 +12,7 @@ import community.flock.eco.workday.application.person.domain.model.PersonPhotoUp
 import community.flock.eco.workday.application.person.domain.model.PhotoChange
 import community.flock.eco.workday.application.person.domain.model.isBetweenIgnoreYear
 import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
-import community.flock.eco.workday.application.user.domain.UserPersistencePort
+import community.flock.eco.workday.application.user.domain.ports.UserPersistencePort
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID

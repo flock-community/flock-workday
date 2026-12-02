@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.person.domain.model
 
-import community.flock.eco.workday.application.user.domain.User
+import community.flock.eco.workday.application.user.domain.model.User
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID

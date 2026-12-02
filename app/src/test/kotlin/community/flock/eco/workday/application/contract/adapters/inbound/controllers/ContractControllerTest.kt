@@ -7,7 +7,7 @@ import community.flock.eco.workday.application.contract.domain.model.ExternalCon
 import community.flock.eco.workday.application.contract.domain.model.InternalContractForm
 import community.flock.eco.workday.application.contract.domain.model.ManagementContractForm
 import community.flock.eco.workday.application.contract.domain.model.ServiceContractForm
-import community.flock.eco.workday.application.user.mapper.toDomain
+import community.flock.eco.workday.application.user.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.helpers.CreateHelper
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired

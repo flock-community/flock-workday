@@ -44,20 +44,21 @@ app/                    # The single Maven module
 - The user-only test context is `community.flock.eco.workday.config.UserTestConfig`
 
 ### Hexagonal Layout per Slice
-`assignment`, `contract`, `document`, `event`, `expense`, `leaveday`, `sickday`, `workday`, `person`, `client`, `project`, `laptop` and `logo` follow the `hexagonalSpring` layout of [byterails](https://github.com/flock-community/byterails), which checks it on the compiled classes during the build. A slice that moves to an isolated domain moves to this layout:
+`assignment`, `contract`, `document`, `event`, `expense`, `leaveday`, `sickday`, `workday`, `person`, `client`, `project`, `laptop`, `logo` and `user` follow the `hexagonalSpring` layout of [byterails](https://github.com/flock-community/byterails), which checks it on the compiled classes during the build. A slice that moves to an isolated domain moves to this layout:
 
 - `<feature>/domain/model/`: the domain model (plain Kotlin), the form the service takes, domain exceptions and events
 - `<feature>/domain/ports/`: `<Feature>PersistencePort` and other ports; every class name ends with `Port`
 - `<feature>/domain/services/`: `<Feature>Service`, a plain class; every class name ends with `Service`
 - `<feature>/adapters/inbound/controllers/`: the controller. `<feature>/adapters/inbound/mappers/<Feature>ApiMapper.kt` maps between domain and API. A listener to domain events is an inbound adapter too, such as `event/adapters/inbound/listeners/`
 - `<feature>/adapters/outbound/database/`: the Spring Data repository and `<Feature>PersistenceAdapter` (implements the port, owns the transaction), with the JPA entity in `database/model/` and `<Feature>EntityMapper.kt` in `database/mappers/`. Other outbound adapters get their own package, such as `expense/adapters/outbound/mail/` and `document/adapters/outbound/storage/`
+- Spring Security stays out of the domain: in `user` the principals, the API key filter and the login methods are in `adapters/inbound/security/`, and password hashing is a port with an adapter in `adapters/outbound/security/`
 - `<feature>/config/<Feature>Configuration` creates the domain service as a bean; `<feature>/authority/` holds the authority enum
-- The three `domain` packages may only use the JDK, Kotlin, their own slice's domain and the shared kernel `byterails.kts` names: the domain of `common` and `user` and the domain model of `person`, `client`, `project`, `assignment`, `contract`, `leaveday` and `sickday`
+- The three `domain` packages may only use the JDK, Kotlin, their own slice's domain and the shared kernel `byterails.kts` names: the domain of `common` and the domain model of `user`, `person`, `client`, `project`, `assignment`, `contract`, `leaveday` and `sickday`
 - Dependencies point inwards: a controller may not use `adapters/outbound` or a port, an outbound adapter may not use a domain service or `adapters/inbound`
 - byterails is a whitelist: a slice in the layout is listed in `<slices>` in `app/pom.xml`, every other feature and every extra kind of package in `byterails.kts`, or the build fails with `UNDECLARED`. A package the layout declares gets extra rules by declaring it again in `slice { }`
 - In `slice { }` a name that starts with `application` means the application layer of the slice, so other features are named in full there
 - A domain object carries the entity's numeric id as `internalId`; an adapter that needs another slice's entity takes a reference with `entityManager.getReference`
-- Slices that are not in the layout yet (see the list in `readme.md`) still work on JPA entities; they get a person's entity from `PersonEntityFinder`, an assignment's from `AssignmentEntityFinder`, contracts from `ContractEntityFinder`, leave days from `LeaveDayEntityFinder`, sick days from `SickDayEntityFinder`, work days from `WorkDayEntityFinder` and the days people attend events from `EventEntityFinder`
+- Slices that are not in the layout yet (see the list in `readme.md`) still work on JPA entities; they get a person's entity from `PersonEntityFinder`, an assignment's from `AssignmentEntityFinder`, contracts from `ContractEntityFinder`, leave days from `LeaveDayEntityFinder`, sick days from `SickDayEntityFinder`, work days from `WorkDayEntityFinder` and the days people attend events from `EventEntityFinder`. Users have no entity finder: those slices and `application/config/` call the domain services of `user`
 
 ### Mapping: K-Mapper
 Entity, domain and API types are mapped with [K-Mapper](https://github.com/flock-community/kmapper) (`mapper { }`): `toDomain()` / `toEntity()` between entity and domain in `<Feature>EntityMapper.kt`, `produce()` / `consume()` between domain and API in `<Feature>ApiMapper.kt` (one `<Feature>Mapper.kt` in a slice that is not in the hexagonal layout). The compiler plugin is tied to the Kotlin version: K-Mapper 0.0.19 needs Kotlin 2.4.21, so upgrade the two together. On Maven Central that release is published as version `v0.0.19`, with the `v`.
@@ -66,7 +67,7 @@ One thing 0.0.19 does not do; the compiler reports it as "Missing mapping":
 
 - **Generic target classes** (`CostExpense<T>`) cannot be mapped into. Write those constructors out
 
-Map a nested object by hand when the generic mapping is not what you want, for example `user = it.user?.toDomain()` to go through `UserMapper`.
+Map a nested object by hand when the generic mapping is not what you want, for example `user = it.user?.toDomain()` to go through `UserEntityMapper`.
 
 ### API Pattern: Wirespec
 - Contract definitions: `app/src/main/wirespec/*.ws`

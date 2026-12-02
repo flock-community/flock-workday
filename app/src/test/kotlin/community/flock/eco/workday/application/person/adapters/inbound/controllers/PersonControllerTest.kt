@@ -8,9 +8,9 @@ import community.flock.eco.workday.application.person.authority.PersonAuthority
 import community.flock.eco.workday.application.person.domain.model.Address
 import community.flock.eco.workday.application.person.domain.model.PersonForm
 import community.flock.eco.workday.application.person.domain.services.PersonService
-import community.flock.eco.workday.application.user.form.UserAccountPasswordForm
-import community.flock.eco.workday.application.user.service.UserAccountService
-import community.flock.eco.workday.application.user.service.UserSecurityService
+import community.flock.eco.workday.application.user.adapters.inbound.security.UserSecurityPassword
+import community.flock.eco.workday.application.user.domain.model.UserAccountPasswordForm
+import community.flock.eco.workday.application.user.domain.services.UserAccountService
 import org.hamcrest.Matchers
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -91,7 +91,7 @@ class PersonControllerTest : WorkdayIntegrationTest() {
                 ),
             password = "admin",
         ).run { userAccountService.createUserAccountPassword(this) }
-            .run { UserSecurityService.UserSecurityPassword(this) }
+            .run { UserSecurityPassword(this) }
             .run { user(this) }
 
     @Test
@@ -560,7 +560,7 @@ class PersonControllerTest : WorkdayIntegrationTest() {
                     googleDriveId = "drive",
                 ),
             )
-        return user(UserSecurityService.UserSecurityPassword(account)) to person.uuid
+        return user(UserSecurityPassword(account)) to person.uuid
     }
 
     /** The form a person sends to change their own details, trying to change admin fields too. */

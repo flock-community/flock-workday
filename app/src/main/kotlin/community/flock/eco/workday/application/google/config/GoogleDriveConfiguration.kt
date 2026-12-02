@@ -4,7 +4,7 @@ import com.google.api.gax.core.CredentialsProvider
 import community.flock.eco.workday.application.google.service.WorkDaySheet
 import community.flock.eco.workday.application.google.service.WorkdayGoogleDrive
 import community.flock.eco.workday.application.google.service.WorkdayGoogleSheets
-import community.flock.eco.workday.application.user.service.UserAccountService
+import community.flock.eco.workday.application.user.domain.services.UserService
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.annotation.Bean
@@ -26,8 +26,8 @@ class GoogleDriveConfiguration {
     @Bean
     fun workdayGoogleDrive(
         credentialsProvider: CredentialsProvider,
-        userAccountService: UserAccountService,
-    ): WorkdayGoogleDrive = WorkdayGoogleDrive(credentialsProvider, userAccountService)
+        userService: UserService,
+    ): WorkdayGoogleDrive = WorkdayGoogleDrive(credentialsProvider, userService)
 
     @Bean
     fun workdayGoogleSheets(credentialsProvider: CredentialsProvider): WorkdayGoogleSheets = WorkdayGoogleSheets(credentialsProvider)

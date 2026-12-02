@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.assignment.authority.AssignmentAuthority
 import community.flock.eco.workday.application.assignment.domain.model.AssignmentForm
-import community.flock.eco.workday.application.user.mapper.toDomain
+import community.flock.eco.workday.application.user.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.helpers.CreateHelper
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired

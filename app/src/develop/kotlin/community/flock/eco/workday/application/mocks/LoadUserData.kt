@@ -7,10 +7,11 @@ import community.flock.eco.workday.application.event.authority.EventAuthority
 import community.flock.eco.workday.application.expense.authority.ExpenseAuthority
 import community.flock.eco.workday.application.leaveday.authority.LeaveDayAuthority
 import community.flock.eco.workday.application.sickday.authority.SickdayAuthority
-import community.flock.eco.workday.application.user.form.UserAccountPasswordForm
-import community.flock.eco.workday.application.user.model.User
-import community.flock.eco.workday.application.user.service.UserAccountService
-import community.flock.eco.workday.application.user.service.UserAuthorityService
+import community.flock.eco.workday.application.user.adapters.outbound.database.UserRepository
+import community.flock.eco.workday.application.user.adapters.outbound.database.model.User
+import community.flock.eco.workday.application.user.domain.model.UserAccountPasswordForm
+import community.flock.eco.workday.application.user.domain.services.UserAccountService
+import community.flock.eco.workday.application.user.domain.services.UserAuthorityService
 import community.flock.eco.workday.application.workday.authority.WorkDayAuthority
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
@@ -21,13 +22,14 @@ import community.flock.eco.workday.application.mocks.User as MockUser
 @ConditionalOnProperty(prefix = "flock.eco.workday", name = ["develop"])
 class LoadUserData(
     private val userAccountService: UserAccountService,
+    private val userRepository: UserRepository,
     loadData: LoadData,
     userAuthorityService: UserAuthorityService,
 ) {
     private val log = LoggerFactory.getLogger(this::class.java)
     val data: MutableSet<User> = mutableSetOf()
 
-    val workerRoles =
+    val workerRoles: Set<Authority> =
         setOf(
             LeaveDayAuthority.READ,
             LeaveDayAuthority.WRITE,
@@ -45,7 +47,7 @@ class LoadUserData(
         )
 
     private val allAuthorities = userAuthorityService.allAuthorities()
-    private val workerAuthorities = userAuthorityService.allAuthorities().filter { workerRoles.contains(it) }
+    private val workerAuthorities = workerRoles.map { it.toName() }.let { names -> allAuthorities.filter { names.contains(it) } }
 
     init {
         loadData.load(false) { users.forEach { findOrCreate(it) } }
@@ -55,19 +57,17 @@ class LoadUserData(
         val email = "${user.firstName.lowercase()}@sesam.straat"
         return userAccountService
             .findUserAccountPasswordByUserEmail(email)
-            ?.let {
-                data.add(it.user)
-                it.user
-            }
+            ?.let { it.user.entity() }
+            ?.also { data.add(it) }
             ?: UserAccountPasswordForm(
                 name = user.firstName,
                 email = email,
                 password = user.firstName.lowercase(),
-                authorities = user.authorities.map { it.toName() }.toSet(),
+                authorities = user.authorities.toSet(),
             ).save()
     }
 
-    val MockUser.authorities: List<Authority>
+    val MockUser.authorities: List<String>
         get() {
             return when (role) {
                 Role.ADMIN -> allAuthorities
@@ -79,5 +79,10 @@ class LoadUserData(
         userAccountService
             .createUserAccountPassword(this)
             .user
+            .entity()
             .also { data.add(it) }
+
+    // The people of the mock data are saved as entities, with the entity of their user
+    private fun community.flock.eco.workday.application.user.domain.model.User.entity(): User =
+        userRepository.findByCode(code).orElseThrow()
 }

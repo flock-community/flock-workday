@@ -19,7 +19,7 @@ import java.time.LocalDate
 import java.util.UUID
 import community.flock.eco.workday.application.person.adapters.outbound.database.PersonName as PersonNameProjection
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.PersonPhoto as PersonPhotoEntity
-import community.flock.eco.workday.application.user.model.User as UserEntity
+import community.flock.eco.workday.application.user.adapters.outbound.database.model.User as UserEntity
 import org.springframework.data.domain.Pageable as SpringPageable
 
 @Component

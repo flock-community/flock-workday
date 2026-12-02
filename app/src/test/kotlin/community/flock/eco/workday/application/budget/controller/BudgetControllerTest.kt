@@ -2,7 +2,7 @@ package community.flock.eco.workday.application.budget.controller
 
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.aggregation.authority.AggregationAuthority
-import community.flock.eco.workday.application.user.mapper.toDomain
+import community.flock.eco.workday.application.user.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.helpers.CreateHelper
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired

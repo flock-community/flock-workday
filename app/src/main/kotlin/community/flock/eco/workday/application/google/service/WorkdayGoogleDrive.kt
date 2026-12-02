@@ -7,12 +7,12 @@ import com.google.api.services.drive.Drive
 import com.google.api.services.drive.model.File
 import com.google.api.services.drive.model.Permission
 import com.google.auth.http.HttpCredentialsAdapter
-import community.flock.eco.workday.application.user.service.UserAccountService
+import community.flock.eco.workday.application.user.domain.services.UserService
 import org.springframework.security.core.context.SecurityContextHolder
 
 class WorkdayGoogleDrive(
     credentialsProvider: CredentialsProvider,
-    private val userAccountService: UserAccountService,
+    private val userService: UserService,
 ) {
     companion object {
         private const val FIELDS = "id, name, owners(permissionId, displayName, emailAddress), webViewLink"
@@ -90,10 +90,11 @@ class WorkdayGoogleDrive(
                 .execute()
         }
 
+    // Someone without any account got a NoSuchElementException here before, and still does.
     private fun getUserEmail(): String =
-        userAccountService
-            .findUserAccountByUserCode(
-                SecurityContextHolder.getContext().authentication.name,
-            ).first()
-            .user.email
+        userService
+            .findByCode(SecurityContextHolder.getContext().authentication.name)
+            ?.takeIf { it.accounts.isNotEmpty() }
+            ?.email
+            ?: throw NoSuchElementException("Collection is empty.")
 }

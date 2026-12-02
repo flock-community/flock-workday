@@ -36,15 +36,12 @@ byterails {
 
     // Features that are not in the layout yet: anything goes, except in their domain package.
     listOf(
-        "aggregation", "budget", "calendar", "common", "cv", "email", "google", "todo", "user",
+        "aggregation", "budget", "calendar", "common", "cv", "email", "google", "todo",
     ).forEach { pkg("application.$it", unrestricted) }
-    listOf("application.common.domain", "application.user.domain").forEach {
-        pkg(it) {
-            isolated()
-            allow("application.common.domain")
-            allow("application.person.domain.model")
-            allow("application.user.domain")
-        }
+    pkg("application.common.domain") {
+        isolated()
+        allow("application.common.domain")
+        allow("application.person.domain.model")
     }
 
     slice {
@@ -64,6 +61,9 @@ byterails {
         pkg("config") {
             exclusive(configuration)
             allow("org.springframework.context.annotation")
+            // The properties of a slice, and the password encoder the user slice shares with the form login
+            allow("org.springframework.boot.context.properties")
+            allow("org.springframework.security.crypto")
         }
 
         // On top of the HTTP types the layout gives a controller: paging, the signed-in user and error responses
@@ -72,6 +72,9 @@ byterails {
             allow("org.springframework.data.domain")
             allow("org.springframework.security.core")
             allow("org.springframework.web.server")
+            // The user slice tells which login the application is set to, and whether someone is logged in
+            allow("org.springframework.beans.factory.annotation")
+            allow("org.springframework.security.authentication")
         }
 
         // The persistence adapter owns the transaction
@@ -93,6 +96,16 @@ byterails {
             allow("org.springframework.boot.autoconfigure.condition")
         }
 
+        // Logging in: the principals, the API key filter and the login methods the security configuration picks from
+        pkg("adapters.inbound.security") {
+            allow("jakarta.servlet")
+            allow("org.springframework.security")
+            allow("org.springframework.web.filter")
+        }
+        // Password hashing, and the authorities found on the classpath
+        pkg("adapters.outbound.security") { allow("org.springframework.security.crypto") }
+        pkg("adapters.outbound.authority") { allow("org.reflections") }
+
         // A listener takes the domain events other slices publish to a domain service
         pkg("adapters.inbound.listeners") { allow("org.springframework.context.event") }
 
@@ -108,7 +121,7 @@ byterails {
                 allow("$features.person.domain.model")
                 allow("$features.project.domain.model")
                 allow("$features.sickday.domain.model")
-                allow("$features.user.domain")
+                allow("$features.user.domain.model")
             }
         }
         // A domain service looks these up through the port of the slice that owns them
@@ -120,6 +133,7 @@ byterails {
             allow("$features.person.domain.ports")
             allow("$features.project.domain.ports")
             allow("$features.sickday.domain.ports")
+            allow("$features.user.domain.ports")
         }
     }
 }

@@ -9,7 +9,7 @@ import community.flock.eco.workday.application.cv.repository.CvRepository
 import community.flock.eco.workday.application.cv.service.CvService
 import community.flock.eco.workday.application.logo.domain.services.LogoService
 import community.flock.eco.workday.application.person.authority.PersonAuthority
-import community.flock.eco.workday.application.user.mapper.toDomain
+import community.flock.eco.workday.application.user.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.helpers.CreateHelper
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.text.PDFTextStripper
@@ -33,7 +33,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPat
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.time.YearMonth
 import java.util.UUID
-import community.flock.eco.workday.application.user.model.User as UserEntity
+import community.flock.eco.workday.application.user.adapters.outbound.database.model.User as UserEntity
 
 class CvControllerTest(
     @Autowired private val mvc: MockMvc,

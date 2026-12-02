@@ -14,7 +14,7 @@ import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.model.TravelExpense
 import community.flock.eco.workday.application.expense.domain.services.CostExpenseService
 import community.flock.eco.workday.application.expense.domain.services.TravelExpenseService
-import community.flock.eco.workday.application.user.domain.User
+import community.flock.eco.workday.application.user.domain.model.User
 import community.flock.eco.workday.helpers.CreateHelper
 import community.flock.wirespec.integration.jackson.v2.kotlin.WirespecModuleKotlin
 import org.junit.jupiter.api.Nested

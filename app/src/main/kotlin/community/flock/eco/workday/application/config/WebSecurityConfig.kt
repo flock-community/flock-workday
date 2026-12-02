@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.config
 
-import community.flock.eco.workday.application.user.filter.UserKeyTokenFilter
-import community.flock.eco.workday.application.user.service.UserSecurityService
+import community.flock.eco.workday.application.user.adapters.inbound.security.UserKeyTokenFilter
+import community.flock.eco.workday.application.user.adapters.inbound.security.UserLoginConfigurer
 import jakarta.servlet.DispatcherType
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
@@ -31,7 +31,7 @@ import org.springframework.security.web.util.matcher.NegatedRequestMatcher
 @EnableMethodSecurity(securedEnabled = true)
 class WebSecurityConfig {
     @Autowired
-    lateinit var userSecurityService: UserSecurityService
+    lateinit var userLoginConfigurer: UserLoginConfigurer
 
     @Autowired
     lateinit var userKeyTokenFilter: UserKeyTokenFilter
@@ -113,7 +113,7 @@ class WebSecurityConfig {
 
         when (loginType.uppercase()) {
             "GOOGLE" ->
-                userSecurityService.googleLogin(http, {
+                userLoginConfigurer.googleLogin(http, {
                     defaultSuccessUrl("/")
                 }) {
                     logout { logout ->
@@ -123,14 +123,14 @@ class WebSecurityConfig {
                 }
 
             "DATABASE" ->
-                userSecurityService.databaseLogin(http) {
+                userLoginConfigurer.databaseLogin(http) {
                     loginPage("/")
                     loginProcessingUrl("/login")
                     defaultSuccessUrl("/")
                 }
 
             else ->
-                userSecurityService.testLogin(http) {
+                userLoginConfigurer.testLogin(http) {
                     loginPage("/")
                     loginProcessingUrl("/login")
                     defaultSuccessUrl("/")

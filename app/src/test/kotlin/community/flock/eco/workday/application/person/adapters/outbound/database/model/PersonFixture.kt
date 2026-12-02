@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.person.adapters.outbound.database.model
 
-import community.flock.eco.workday.application.user.model.User
+import community.flock.eco.workday.application.user.adapters.outbound.database.model.User
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime

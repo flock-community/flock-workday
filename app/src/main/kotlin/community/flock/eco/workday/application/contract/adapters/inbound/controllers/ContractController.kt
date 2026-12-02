@@ -19,8 +19,8 @@ import community.flock.eco.workday.application.contract.adapters.inbound.mappers
 import community.flock.eco.workday.application.contract.adapters.inbound.mappers.produceContract
 import community.flock.eco.workday.application.contract.authority.ContractAuthority
 import community.flock.eco.workday.application.contract.domain.services.ContractService
-import community.flock.eco.workday.application.user.model.User
-import community.flock.eco.workday.application.user.service.UserService
+import community.flock.eco.workday.application.user.domain.model.User
+import community.flock.eco.workday.application.user.domain.services.UserService
 import org.springframework.data.domain.PageRequest
 import org.springframework.http.HttpStatus
 import org.springframework.security.access.prepost.PreAuthorize

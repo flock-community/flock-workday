@@ -22,8 +22,8 @@ import community.flock.eco.workday.application.person.domain.model.PersonPhotoIn
 import community.flock.eco.workday.application.person.domain.model.PhotoChange
 import community.flock.eco.workday.application.person.domain.model.decodeImage
 import community.flock.eco.workday.application.person.domain.services.PersonService
-import community.flock.eco.workday.application.user.model.User
-import community.flock.eco.workday.application.user.service.UserService
+import community.flock.eco.workday.application.user.domain.model.User
+import community.flock.eco.workday.application.user.domain.services.UserService
 import community.flock.kmapper.mapper
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort

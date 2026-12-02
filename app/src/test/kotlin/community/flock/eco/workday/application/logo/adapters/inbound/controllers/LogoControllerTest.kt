@@ -5,7 +5,7 @@ import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.cv.authority.CvAuthority
 import community.flock.eco.workday.application.cv.form.CvExperienceForm
 import community.flock.eco.workday.application.cv.service.CvService
-import community.flock.eco.workday.application.user.mapper.toDomain
+import community.flock.eco.workday.application.user.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.helpers.CreateHelper
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -27,7 +27,7 @@ import java.time.YearMonth
 import java.util.Base64
 import java.util.UUID
 import kotlin.test.assertNull
-import community.flock.eco.workday.application.user.model.User as UserEntity
+import community.flock.eco.workday.application.user.adapters.outbound.database.model.User as UserEntity
 
 class LogoControllerTest(
     @Autowired private val mvc: MockMvc,

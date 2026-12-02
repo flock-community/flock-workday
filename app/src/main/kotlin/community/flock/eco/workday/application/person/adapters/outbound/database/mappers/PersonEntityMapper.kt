@@ -3,12 +3,12 @@ package community.flock.eco.workday.application.person.adapters.outbound.databas
 import community.flock.eco.workday.application.person.domain.model.Address
 import community.flock.eco.workday.application.person.domain.model.Person
 import community.flock.eco.workday.application.person.domain.model.PersonPhoto
-import community.flock.eco.workday.application.user.mapper.toDomain
+import community.flock.eco.workday.application.user.adapters.outbound.database.mappers.toDomain
 import community.flock.kmapper.mapper
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Address as AddressEntity
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person as PersonEntity
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.PersonPhoto as PersonPhotoEntity
-import community.flock.eco.workday.application.user.model.User as UserEntity
+import community.flock.eco.workday.application.user.adapters.outbound.database.model.User as UserEntity
 
 fun PersonEntity.toDomain(): Person =
     mapper {

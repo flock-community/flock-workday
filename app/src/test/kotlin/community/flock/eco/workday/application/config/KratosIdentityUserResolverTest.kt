@@ -1,11 +1,12 @@
 package community.flock.eco.workday.application.config
 
-import community.flock.eco.workday.application.user.exception.UserAccountExistsException
-import community.flock.eco.workday.application.user.form.UserAccountOauthForm
-import community.flock.eco.workday.application.user.model.User
-import community.flock.eco.workday.application.user.model.UserAccountOauth
-import community.flock.eco.workday.application.user.model.UserAccountOauthProvider
-import community.flock.eco.workday.application.user.service.UserAccountService
+import community.flock.eco.workday.application.user.domain.model.User
+import community.flock.eco.workday.application.user.domain.model.UserAccountExistsException
+import community.flock.eco.workday.application.user.domain.model.UserAccountOauth
+import community.flock.eco.workday.application.user.domain.model.UserAccountOauthForm
+import community.flock.eco.workday.application.user.domain.model.UserAccountOauthProvider
+import community.flock.eco.workday.application.user.domain.model.UserWithAccount
+import community.flock.eco.workday.application.user.domain.services.UserAccountService
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -27,6 +28,7 @@ import org.springframework.test.web.client.response.MockRestResponseCreators.wit
 import org.springframework.test.web.client.response.MockRestResponseCreators.withStatus
 import org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess
 import org.springframework.web.client.RestClient
+import java.time.LocalDateTime
 
 class KratosIdentityUserResolverTest {
     private val issuer = "https://auth.test.local"
@@ -164,7 +166,17 @@ class KratosIdentityUserResolverTest {
     private fun oauth(
         user: User,
         reference: String,
-    ): UserAccountOauth = UserAccountOauth(user = user, reference = reference, provider = UserAccountOauthProvider.KRATOS)
+    ): UserWithAccount<UserAccountOauth> =
+        UserWithAccount(
+            user,
+            UserAccountOauth(
+                internalId = 0,
+                userCode = user.code,
+                created = LocalDateTime.now(),
+                reference = reference,
+                provider = UserAccountOauthProvider.KRATOS,
+            ),
+        )
 
     private fun userWithEmail(
         email: String,
@@ -175,9 +187,13 @@ class KratosIdentityUserResolverTest {
                 .toString(),
     ): User =
         User(
+            internalId = 0,
             code = code,
             email = email,
             name = name,
-            authorities = mutableSetOf(),
+            enabled = true,
+            authorities = setOf(),
+            accounts = setOf(),
+            created = LocalDateTime.now(),
         )
 }
