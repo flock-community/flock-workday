@@ -1,35 +1,14 @@
-package community.flock.eco.workday.application.email.config
+package community.flock.eco.workday.application.email.adapters.outbound.mailjet
 
 import com.mailjet.client.ClientOptions
 import com.mailjet.client.MailjetClient
 import com.mailjet.client.MailjetRequest
 import com.mailjet.client.MailjetResponse
-import community.flock.eco.workday.application.config.properties.MailjetClientProperties
 import org.slf4j.LoggerFactory
-import org.springframework.context.annotation.Bean
-import org.springframework.context.annotation.Configuration
-import org.springframework.context.annotation.Profile
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 
-@Configuration
-class MailjetClientConfig {
-    @Bean
-    @Profile("!test & !develop")
-    fun mailjetClient(mailjetClientProperties: MailjetClientProperties) =
-        MailjetClient(
-            ClientOptions
-                .builder()
-                .apiKey(mailjetClientProperties.apiKey)
-                .apiSecretKey(mailjetClientProperties.apiSecretKey)
-                .build(),
-        )
-
-    @Bean
-    @Profile("test", "develop")
-    fun dummyMailjetClient(): MailjetClient = DummyMailjetClient()
-}
-
+// Answers every request with an empty 200, for the test and develop profiles
 class DummyMailjetClient :
     MailjetClient(
         ClientOptions.builder().build(),

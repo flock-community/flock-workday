@@ -2,7 +2,7 @@ package community.flock.eco.workday.application.expense.adapters.outbound.mail
 
 import community.flock.eco.workday.application.common.util.DateUtils.toHumanReadable
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
-import community.flock.eco.workday.application.email.service.EmailService
+import community.flock.eco.workday.application.email.domain.services.EmailService
 import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.ports.CostExpenseMailPort
 import org.slf4j.Logger

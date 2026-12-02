@@ -1,10 +1,11 @@
-package community.flock.eco.workday.application.email.service
+package community.flock.eco.workday.application.email.adapters.outbound.mailjet
 
 import com.mailjet.client.MailjetClient
 import com.mailjet.client.MailjetRequest
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
 import community.flock.eco.workday.application.config.properties.NotificationProperties
-import community.flock.eco.workday.application.email.config.DummyMailjetClient
+import community.flock.eco.workday.application.email.domain.model.EmailMessage
+import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import io.mockk.every
 import io.mockk.slot
@@ -32,7 +33,7 @@ internal class MailjetServiceTest {
             position = "",
             number = "",
             user = null,
-        )
+        ).toDomain()
 
     @BeforeAll
     fun beforeAll() {
@@ -51,11 +52,12 @@ internal class MailjetServiceTest {
         val requestSlot = slot<MailjetRequest>()
         every { client.post(capture(requestSlot)) } returns null
 
-        service.sendEmailMessage(
-            EmailMessageProperties(
+        service.send(
+            EmailMessage(
                 recipientEmail = "some.mail@adress.com",
-                subjectLine = "Nice subjectline",
-                variables = JSONObject().put("key01", "value01"),
+                recipientName = "recipient",
+                subject = "Nice subjectline",
+                templateVariables = mapOf("key01" to "value01"),
                 templateId = mailjetTemplateProperties.updateTemplateId,
             ),
         )
@@ -66,6 +68,21 @@ internal class MailjetServiceTest {
         assertEquals(subjectLine, "Nice subjectline")
         val templateId = requestSlot.captured.getSingleTemplateId()
         assertEquals(templateId, mailjetTemplateProperties.updateTemplateId)
+        // The variables of the domain mail reach Mailjet as a JSON object
+        assertEquals(
+            "value01",
+            requestSlot.captured
+                .getSingleMessage()
+                .getJSONObject("Variables")
+                .getString("key01"),
+        )
+        assertEquals(
+            "recipient",
+            requestSlot.captured
+                .getSingleMessage()
+                .getSingleRecipient()
+                .getString("Name"),
+        )
     }
 
     @Test

@@ -44,13 +44,14 @@ app/                    # The single Maven module
 - The user-only test context is `community.flock.eco.workday.config.UserTestConfig`
 
 ### Hexagonal Layout per Slice
-`assignment`, `budget`, `calendar`, `contract`, `document`, `event`, `expense`, `leaveday`, `sickday`, `workday`, `person`, `client`, `project`, `laptop`, `logo`, `todo` and `user` follow the `hexagonalSpring` layout of [byterails](https://github.com/flock-community/byterails), which checks it on the compiled classes during the build. A slice that moves to an isolated domain moves to this layout:
+`assignment`, `budget`, `calendar`, `contract`, `document`, `email`, `event`, `expense`, `leaveday`, `sickday`, `workday`, `person`, `client`, `project`, `laptop`, `logo`, `todo` and `user` follow the `hexagonalSpring` layout of [byterails](https://github.com/flock-community/byterails), which checks it on the compiled classes during the build. A slice that moves to an isolated domain moves to this layout:
 
 - `<feature>/domain/model/`: the domain model (plain Kotlin), the form the service takes, domain exceptions and events
 - `<feature>/domain/ports/`: `<Feature>PersistencePort` and other ports; every class name ends with `Port`
 - `<feature>/domain/services/`: `<Feature>Service`, a plain class; every class name ends with `Service`
 - `<feature>/adapters/inbound/controllers/`: the controller. `<feature>/adapters/inbound/mappers/<Feature>ApiMapper.kt` maps between domain and API (in `calendar` it renders the feed as iCalendar). A listener to domain events is an inbound adapter too, such as `event/adapters/inbound/listeners/`
-- `<feature>/adapters/outbound/database/`: the Spring Data repository and `<Feature>PersistenceAdapter` (implements the port, owns the transaction), with the JPA entity in `database/model/` and `<Feature>EntityMapper.kt` in `database/mappers/`. Other outbound adapters get their own package, such as `expense/adapters/outbound/mail/` and `document/adapters/outbound/storage/`
+- `<feature>/adapters/outbound/database/`: the Spring Data repository and `<Feature>PersistenceAdapter` (implements the port, owns the transaction), with the JPA entity in `database/model/` and `<Feature>EntityMapper.kt` in `database/mappers/`. Other outbound adapters get their own package, such as `expense/adapters/outbound/mail/`, `document/adapters/outbound/storage/` and `email/adapters/outbound/mailjet/`
+- Mail: a slice writes its mails in `adapters/outbound/mail/` and sends them with the domain `EmailService` of `email`, which describes a mail as an `EmailMessage` with template variables in a map; only the Mailjet adapter of `email` knows Mailjet and JSON
 - Spring Security stays out of the domain: in `user` the principals, the API key filter and the login methods are in `adapters/inbound/security/`, and password hashing is a port with an adapter in `adapters/outbound/security/`
 - `<feature>/config/<Feature>Configuration` creates the domain service as a bean; `<feature>/authority/` holds the authority enum
 - The three `domain` packages may only use the JDK, Kotlin, their own slice's domain and the shared kernel `byterails.kts` names: the domain of `common` and the domain model of `user`, `person`, `client`, `project`, `assignment`, `contract`, `event`, `expense`, `leaveday`, `sickday` and `workday`

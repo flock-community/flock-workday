@@ -36,7 +36,7 @@ byterails {
 
     // Features that are not in the layout yet: anything goes, except in their domain package.
     listOf(
-        "aggregation", "common", "cv", "email", "google",
+        "aggregation", "common", "cv", "google",
     ).forEach { pkg("application.$it", unrestricted) }
     pkg("application.common.domain") {
         isolated()
@@ -64,6 +64,8 @@ byterails {
             // The properties of a slice, and the password encoder the user slice shares with the form login
             allow("org.springframework.boot.context.properties")
             allow("org.springframework.security.crypto")
+            // The email slice creates the Mailjet client, or its stand-in for tests and development
+            allow("com.mailjet.client")
         }
 
         // On top of the HTTP types the layout gives a controller: paging, the signed-in user and error responses
@@ -75,6 +77,8 @@ byterails {
             // The user slice tells which login the application is set to, and whether someone is logged in
             allow("org.springframework.beans.factory.annotation")
             allow("org.springframework.security.authentication")
+            // The reminder mail names the month in the locale of the request
+            allow("org.springframework.context.i18n")
         }
 
         // The persistence adapter owns the transaction
@@ -84,11 +88,20 @@ byterails {
             // How an entity fetches a collection, such as the attendances of an event in batches
             allow("org.hibernate.annotations")
         }
+        // The mail a slice writes; it sends it with the domain EmailService of the email slice
         pkg("adapters.outbound.mail") {
-            allow("org.json")
             // The work day mail names the month in the locale of the request
             allow("org.springframework.context.i18n")
         }
+        // The email slice sends a mail as a Mailjet request with JSON template variables
+        pkg("adapters.outbound.mailjet") {
+            allow("com.mailjet.client")
+            allow("org.json")
+            allow("org.springframework.context.i18n")
+            allow("org.springframework.http")
+        }
+        // An adapter to the totals of aggregation, which is not in the layout yet
+        pkg("adapters.outbound.aggregation") {}
         // Document storage: a Google Cloud bucket or the local disk, chosen by a property
         pkg("adapters.outbound.storage") {
             allow("com.google.cloud")

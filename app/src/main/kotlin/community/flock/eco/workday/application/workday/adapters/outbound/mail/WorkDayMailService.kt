@@ -3,7 +3,7 @@ package community.flock.eco.workday.application.workday.adapters.outbound.mail
 import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.common.util.DateUtils.toHumanReadable
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
-import community.flock.eco.workday.application.email.service.EmailService
+import community.flock.eco.workday.application.email.domain.services.EmailService
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import community.flock.eco.workday.application.workday.domain.ports.WorkDayMailPort
 import org.slf4j.Logger

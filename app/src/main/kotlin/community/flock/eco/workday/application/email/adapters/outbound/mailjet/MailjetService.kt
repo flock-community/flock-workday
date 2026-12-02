@@ -1,11 +1,13 @@
-package community.flock.eco.workday.application.email.service
+package community.flock.eco.workday.application.email.adapters.outbound.mailjet
 
 import com.mailjet.client.MailjetClient
 import com.mailjet.client.MailjetRequest
 import com.mailjet.client.resource.Emailv31
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
 import community.flock.eco.workday.application.config.properties.NotificationProperties
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
+import community.flock.eco.workday.application.email.domain.model.EmailMessage
+import community.flock.eco.workday.application.email.domain.ports.EmailSendPort
+import community.flock.eco.workday.application.person.domain.model.Person
 import org.json.JSONArray
 import org.json.JSONObject
 import org.slf4j.Logger
@@ -20,9 +22,11 @@ class MailjetService(
     private val notificationProperties: NotificationProperties,
     private val mailjetTemplateProperties: MailjetTemplateProperties,
     private val client: MailjetClient,
-) {
+) : EmailSendPort {
     private val log: Logger = LoggerFactory.getLogger(MailjetService::class.java)
 
+    // sendUpdate and sendReminder are not used by the application: the reminder is sent by
+    // WorkDayReminderService through send. Kept with their tests.
     fun sendUpdate(
         person: Person,
         yearMonth: YearMonth,
@@ -76,15 +80,15 @@ class MailjetService(
         }
     }
 
-    fun sendEmailMessage(requestProperties: EmailMessageProperties) {
-        log.info("Send email message to ${requestProperties.recipientEmailAddress}")
+    override fun send(message: EmailMessage) {
+        log.info("Send email message to ${message.recipientEmail}")
         val request =
             createMailjetRequest(
-                recipientName = requestProperties.recipientFirstName,
-                recipientEmailAddress = requestProperties.recipientEmailAddress,
-                templateId = requestProperties.templateId,
-                subject = requestProperties.subject,
-                variables = requestProperties.templateVariables,
+                recipientName = message.recipientName,
+                recipientEmailAddress = message.recipientEmail,
+                templateId = message.templateId,
+                subject = message.subject,
+                variables = JSONObject().apply { message.templateVariables.forEach { (key, value) -> put(key, value) } },
             )
         try {
             client.post(request)

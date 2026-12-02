@@ -4,13 +4,12 @@ import community.flock.eco.workday.application.assignment.adapters.outbound.data
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.anAssignment
 import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
-import community.flock.eco.workday.application.email.service.EmailService
+import community.flock.eco.workday.application.email.domain.services.EmailService
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import community.flock.eco.workday.application.workday.domain.model.WorkDaySheet
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import org.json.JSONObject
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.util.UUID
@@ -57,7 +56,7 @@ class WorkDayMailServiceTest {
                 </ul>
             </div>
             """.trimIndent()
-        val templateVariables = JSONObject()
+        val templateVariables = mapOf("email_message" to "the template variables")
         every {
             emailService.createTemplateVariables(
                 workDay.assignment.person.firstname,
@@ -100,7 +99,7 @@ class WorkDayMailServiceTest {
                 </ul>
             </div>
             """.trimIndent()
-        val templateVariables = JSONObject()
+        val templateVariables = mapOf("email_message" to "the template variables")
         every {
             emailService.createTemplateVariables(
                 workDay.assignment.person.firstname,

@@ -2,14 +2,13 @@ package community.flock.eco.workday.application.expense.adapters.outbound.mail
 
 import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
-import community.flock.eco.workday.application.email.service.EmailService
+import community.flock.eco.workday.application.email.domain.services.EmailService
 import community.flock.eco.workday.application.expense.adapters.outbound.database.model.CostExpense
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.aPerson
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import org.json.JSONObject
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.util.UUID
@@ -46,7 +45,7 @@ class CostExpenseMailServiceTest {
                 </ul>
             </div>
             """.trimIndent()
-        val templateVariables = JSONObject()
+        val templateVariables = mapOf("email_message" to "the template variables")
         every {
             emailService.createTemplateVariables(
                 costExpense.person.firstname,

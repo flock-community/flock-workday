@@ -1,4 +1,4 @@
-package community.flock.eco.workday.application.email.model
+package community.flock.eco.workday.application.config.cloud
 
 import jakarta.mail.internet.InternetAddress
 

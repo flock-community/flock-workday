@@ -2,7 +2,7 @@ package community.flock.eco.workday.application.sickday.adapters.outbound.mail
 
 import community.flock.eco.workday.application.common.util.DateUtils.toHumanReadable
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
-import community.flock.eco.workday.application.email.service.EmailService
+import community.flock.eco.workday.application.email.domain.services.EmailService
 import community.flock.eco.workday.application.person.domain.model.Person
 import community.flock.eco.workday.application.sickday.domain.model.SickDay
 import community.flock.eco.workday.application.sickday.domain.ports.SickDayMailPort
