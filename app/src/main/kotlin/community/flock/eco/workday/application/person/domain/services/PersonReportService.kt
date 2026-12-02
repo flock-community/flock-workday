@@ -9,27 +9,27 @@ import community.flock.eco.workday.application.contract.domain.model.InternalCon
 import community.flock.eco.workday.application.contract.domain.model.ManagementContract
 import community.flock.eco.workday.application.contract.domain.model.ServiceContract
 import community.flock.eco.workday.application.contract.domain.model.runsOn
-import community.flock.eco.workday.application.contract.domain.ports.ContractPersistencePort
-import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
+import community.flock.eco.workday.application.contract.domain.services.ContractService
+import community.flock.eco.workday.application.event.domain.services.EventService
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
-import community.flock.eco.workday.application.leaveday.domain.ports.LeaveDayPersistencePort
+import community.flock.eco.workday.application.leaveday.domain.services.LeaveDayService
 import community.flock.eco.workday.application.person.domain.model.Person
 import community.flock.eco.workday.application.person.domain.model.PersonReport
 import community.flock.eco.workday.application.person.domain.model.PersonReportFigures
 import community.flock.eco.workday.application.person.domain.model.PersonReportMonth
-import community.flock.eco.workday.application.sickday.domain.ports.SickDayPersistencePort
-import community.flock.eco.workday.application.workday.domain.ports.WorkDayPersistencePort
+import community.flock.eco.workday.application.sickday.domain.services.SickDayService
+import community.flock.eco.workday.application.workday.domain.services.WorkDayService
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
 import java.time.YearMonth
 
 class PersonReportService(
-    private val contractRepository: ContractPersistencePort,
-    private val workDayRepository: WorkDayPersistencePort,
-    private val sickDayRepository: SickDayPersistencePort,
-    private val leaveDayRepository: LeaveDayPersistencePort,
-    private val eventRepository: EventPersistencePort,
+    private val contractService: ContractService,
+    private val workDayService: WorkDayService,
+    private val sickDayService: SickDayService,
+    private val leaveDayService: LeaveDayService,
+    private val eventService: EventService,
 ) {
     /**
      * Report per person over the months [from] up to and including [to]. Without [from] the
@@ -48,16 +48,16 @@ class PersonReportService(
         // Five queries, for everyone or for the one person, however many months there are
         val uuid = person?.uuid
         val allSickDays =
-            uuid?.let { sickDayRepository.findAllActiveByPerson(start, end, it) } ?: sickDayRepository.findAllActive(start, end)
+            uuid?.let { sickDayService.findAllActiveByPerson(start, end, it) } ?: sickDayService.findAllActive(start, end)
         val allLeaveDays =
-            uuid?.let { leaveDayRepository.findAllActiveByPerson(start, end, it) } ?: leaveDayRepository.findAllActive(start, end)
+            uuid?.let { leaveDayService.findAllActiveByPerson(start, end, it) } ?: leaveDayService.findAllActive(start, end)
         val allWorkDays =
-            uuid?.let { workDayRepository.findAllActiveByPerson(start, end, it) } ?: workDayRepository.findAllActive(start, end)
+            uuid?.let { workDayService.findAllActiveByPerson(start, end, it) } ?: workDayService.findAllActive(start, end)
         val allEventDays =
-            uuid?.let { eventRepository.findAllActiveAttendancesByPerson(start, end, it) }
-                ?: eventRepository.findAllActiveAttendances(start, end)
+            uuid?.let { eventService.findAllActiveAttendancesByPerson(start, end, it) }
+                ?: eventService.findAllActiveAttendances(start, end)
         val allContracts =
-            uuid?.let { contractRepository.findAllActiveByPerson(start, end, it) } ?: contractRepository.findAllActive(start, end)
+            uuid?.let { contractService.findAllActiveByPerson(start, end, it) } ?: contractService.findAllActive(start, end)
         val contractsPerPerson = allContracts.groupBy { it.person?.uuid }
 
         val contracts =

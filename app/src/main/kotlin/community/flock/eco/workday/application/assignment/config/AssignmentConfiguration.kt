@@ -2,9 +2,9 @@ package community.flock.eco.workday.application.assignment.config
 
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.AssignmentPersistenceAdapter
 import community.flock.eco.workday.application.assignment.domain.services.AssignmentService
-import community.flock.eco.workday.application.client.adapters.outbound.database.ClientPersistenceAdapter
-import community.flock.eco.workday.application.person.adapters.outbound.database.PersonPersistenceAdapter
-import community.flock.eco.workday.application.project.adapters.outbound.database.ProjectPersistenceAdapter
+import community.flock.eco.workday.application.client.domain.services.ClientService
+import community.flock.eco.workday.application.person.domain.services.PersonService
+import community.flock.eco.workday.application.project.domain.services.ProjectService
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
@@ -13,13 +13,13 @@ class AssignmentConfiguration {
     @Bean
     fun assignmentService(
         assignmentPersistenceAdapter: AssignmentPersistenceAdapter,
-        clientPersistenceAdapter: ClientPersistenceAdapter,
-        personPersistenceAdapter: PersonPersistenceAdapter,
-        projectPersistenceAdapter: ProjectPersistenceAdapter,
+        clientService: ClientService,
+        personService: PersonService,
+        projectService: ProjectService,
     ) = AssignmentService(
         assignmentRepository = assignmentPersistenceAdapter,
-        clientRepository = clientPersistenceAdapter,
-        personRepository = personPersistenceAdapter,
-        projectRepository = projectPersistenceAdapter,
+        clientService = clientService,
+        personService = personService,
+        projectService = projectService,
     )
 }

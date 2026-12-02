@@ -4,7 +4,7 @@ import community.flock.eco.workday.application.common.domain.model.ApprovalStatu
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus.DONE
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType.HOLIDAY
-import community.flock.eco.workday.application.leaveday.domain.ports.LeaveDayPersistencePort
+import community.flock.eco.workday.application.leaveday.domain.services.LeaveDayService
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.aPerson
 import io.mockk.every
@@ -15,8 +15,8 @@ import java.time.LocalDate
 import java.util.UUID
 
 class CalendarServiceTest {
-    private val leaveDayRepository = mockk<LeaveDayPersistencePort>()
-    private val calendarService = CalendarService(leaveDayRepository)
+    private val leaveDayService = mockk<LeaveDayService>()
+    private val calendarService = CalendarService(leaveDayService)
 
     @Test
     fun `Fetch holidays from repository and build calendar`() {
@@ -48,7 +48,7 @@ class CalendarServiceTest {
                 ),
             )
 
-        every { leaveDayRepository.findAllByStatusInAndType(listOf(APPROVED, DONE), HOLIDAY) }
+        every { leaveDayService.findAllByStatusInAndType(listOf(APPROVED, DONE), HOLIDAY) }
             .returns(holidays)
 
         val result = calendarService.getCalendar()

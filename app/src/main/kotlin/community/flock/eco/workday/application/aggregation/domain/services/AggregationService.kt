@@ -32,7 +32,7 @@ import community.flock.eco.workday.application.aggregation.domain.model.totalCos
 import community.flock.eco.workday.application.aggregation.domain.model.totalHoursInPeriod
 import community.flock.eco.workday.application.aggregation.domain.model.totalRevenueInPeriod
 import community.flock.eco.workday.application.assignment.domain.model.Assignment
-import community.flock.eco.workday.application.client.domain.ports.ClientPersistencePort
+import community.flock.eco.workday.application.client.domain.services.ClientService
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.model.countWorkDaysInMonth
 import community.flock.eco.workday.application.common.domain.model.countWorkDaysInPeriod
@@ -55,11 +55,11 @@ import community.flock.eco.workday.application.event.domain.model.sickHours
 import community.flock.eco.workday.application.event.domain.services.HackDayAbsenceService
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
-import community.flock.eco.workday.application.leaveday.domain.ports.LeaveDayPersistencePort
+import community.flock.eco.workday.application.leaveday.domain.services.LeaveDayService
 import community.flock.eco.workday.application.person.domain.model.Person
-import community.flock.eco.workday.application.sickday.domain.ports.SickDayPersistencePort
+import community.flock.eco.workday.application.sickday.domain.services.SickDayService
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
-import community.flock.eco.workday.application.workday.domain.ports.WorkDayPersistencePort
+import community.flock.eco.workday.application.workday.domain.services.WorkDayService
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.RoundingMode
@@ -75,12 +75,12 @@ import java.util.UUID
  * to the last digit. Where that takes something that looks odd, the code says so.
  */
 class AggregationService(
-    private val clientRepository: ClientPersistencePort,
+    private val clientService: ClientService,
     private val dataService: AggregationDataService,
     private val averageOffDays: AverageOffDays,
-    private val workDayRepository: WorkDayPersistencePort,
-    private val leaveDayRepository: LeaveDayPersistencePort,
-    private val sickDayRepository: SickDayPersistencePort,
+    private val workDayService: WorkDayService,
+    private val leaveDayService: LeaveDayService,
+    private val sickDayService: SickDayService,
     private val hackDayAbsenceService: HackDayAbsenceService,
 ) {
     fun getHolidayDetailsMe(
@@ -269,7 +269,7 @@ class AggregationService(
             all.workDay
                 .filter { it.status != ApprovalStatus.REJECTED }
                 .groupBy { it.assignment.client.code }
-        return clientRepository
+        return clientService
             .findAll()
             .map { client ->
                 val hoursPerWorkDay =
@@ -590,7 +590,7 @@ class AggregationService(
         from: LocalDate,
         to: LocalDate,
     ): List<AggregationClientPersonOverview> =
-        workDayRepository
+        workDayService
             .findAllActive(from, to)
             .groupBy { it.assignment.client.code }
             .values
@@ -641,7 +641,7 @@ class AggregationService(
         from: LocalDate,
         to: LocalDate,
     ): List<AggregationClientPersonAssignmentOverview> =
-        workDayRepository
+        workDayService
             .findAllActive(from, to)
             .groupBy { it.assignment.client.code }
             .values
@@ -748,7 +748,7 @@ class AggregationService(
         from: LocalDate,
         to: LocalDate,
     ): List<NonProductiveHours> {
-        val leaveDayData = leaveDayRepository.findAllActiveByPerson(from, to, person.uuid)
+        val leaveDayData = leaveDayService.findAllActiveByPerson(from, to, person.uuid)
 
         fun leaveHours(type: LeaveDayType) =
             leaveDayData
@@ -757,7 +757,7 @@ class AggregationService(
                 .fold(emptyMap<LocalDate, BigDecimal>()) { acc, item -> acc.merge(item) }
         val holidays = leaveHours(LeaveDayType.HOLIDAY)
         val sickdays =
-            sickDayRepository
+            sickDayService
                 .findAllActiveByPerson(from, to, person.uuid)
                 .map { it.booking().hoursPerDayInPeriod(from, to) }
                 .fold(emptyMap<LocalDate, BigDecimal>()) { acc, item -> acc.merge(item) }

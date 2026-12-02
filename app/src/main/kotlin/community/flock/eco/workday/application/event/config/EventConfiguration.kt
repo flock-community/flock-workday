@@ -1,16 +1,16 @@
 package community.flock.eco.workday.application.event.config
 
 import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
-import community.flock.eco.workday.application.contract.adapters.outbound.database.ContractPersistenceAdapter
+import community.flock.eco.workday.application.contract.domain.services.ContractService
 import community.flock.eco.workday.application.event.adapters.outbound.database.EventPersistenceAdapter
 import community.flock.eco.workday.application.event.adapters.outbound.database.EventRatingPersistenceAdapter
 import community.flock.eco.workday.application.event.domain.services.EventRatingService
 import community.flock.eco.workday.application.event.domain.services.EventService
 import community.flock.eco.workday.application.event.domain.services.HackDayAbsenceService
 import community.flock.eco.workday.application.event.domain.services.PeriodicReviewService
-import community.flock.eco.workday.application.leaveday.adapters.outbound.database.LeaveDayPersistenceAdapter
-import community.flock.eco.workday.application.person.adapters.outbound.database.PersonPersistenceAdapter
-import community.flock.eco.workday.application.sickday.adapters.outbound.database.SickDayPersistenceAdapter
+import community.flock.eco.workday.application.leaveday.domain.services.LeaveDayService
+import community.flock.eco.workday.application.person.domain.services.PersonService
+import community.flock.eco.workday.application.sickday.domain.services.SickDayService
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
@@ -19,11 +19,11 @@ class EventConfiguration {
     @Bean
     fun eventService(
         eventPersistenceAdapter: EventPersistenceAdapter,
-        personPersistenceAdapter: PersonPersistenceAdapter,
+        personService: PersonService,
         applicationEventPublisher: ApplicationEventPublisherPort,
     ) = EventService(
         eventRepository = eventPersistenceAdapter,
-        personRepository = personPersistenceAdapter,
+        personService = personService,
         applicationEventPublisher = applicationEventPublisher,
     )
 
@@ -31,32 +31,32 @@ class EventConfiguration {
     fun eventRatingService(
         eventRatingPersistenceAdapter: EventRatingPersistenceAdapter,
         eventPersistenceAdapter: EventPersistenceAdapter,
-        personPersistenceAdapter: PersonPersistenceAdapter,
+        personService: PersonService,
     ) = EventRatingService(
         eventRatingRepository = eventRatingPersistenceAdapter,
         eventRepository = eventPersistenceAdapter,
-        personRepository = personPersistenceAdapter,
+        personService = personService,
     )
 
     @Bean
     fun hackDayAbsenceService(
         eventPersistenceAdapter: EventPersistenceAdapter,
-        contractPersistenceAdapter: ContractPersistenceAdapter,
-        leaveDayPersistenceAdapter: LeaveDayPersistenceAdapter,
-        sickDayPersistenceAdapter: SickDayPersistenceAdapter,
+        contractService: ContractService,
+        leaveDayService: LeaveDayService,
+        sickDayService: SickDayService,
     ) = HackDayAbsenceService(
         eventRepository = eventPersistenceAdapter,
-        contractRepository = contractPersistenceAdapter,
-        leaveDayRepository = leaveDayPersistenceAdapter,
-        sickDayRepository = sickDayPersistenceAdapter,
+        contractService = contractService,
+        leaveDayService = leaveDayService,
+        sickDayService = sickDayService,
     )
 
     @Bean
     fun periodicReviewService(
-        personPersistenceAdapter: PersonPersistenceAdapter,
+        personService: PersonService,
         eventPersistenceAdapter: EventPersistenceAdapter,
     ) = PeriodicReviewService(
-        personRepository = personPersistenceAdapter,
+        personService = personService,
         eventRepository = eventPersistenceAdapter,
     )
 }

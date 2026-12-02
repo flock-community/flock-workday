@@ -8,10 +8,12 @@ import community.flock.eco.workday.application.leaveday.domain.model.CreateLeave
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayForm
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayPersonNotFoundException
+import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
 import community.flock.eco.workday.application.leaveday.domain.model.UpdateLeaveDayEvent
 import community.flock.eco.workday.application.leaveday.domain.ports.LeaveDayMailPort
 import community.flock.eco.workday.application.leaveday.domain.ports.LeaveDayPersistencePort
-import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
+import community.flock.eco.workday.application.person.domain.services.PersonService
+import java.time.LocalDate
 import java.util.UUID
 
 /**
@@ -20,7 +22,7 @@ import java.util.UUID
  */
 class LeaveDayService(
     private val leaveDayRepository: LeaveDayPersistencePort,
-    private val personRepository: PersonPersistencePort,
+    private val personService: PersonService,
     private val leaveDayMailService: LeaveDayMailPort,
     private val applicationEventPublisher: ApplicationEventPublisherPort,
 ) {
@@ -79,6 +81,27 @@ class LeaveDayService(
             description = description,
             type = type,
             status = status,
-            person = personRepository.findByUuid(personId) ?: throw LeaveDayPersonNotFoundException(personId),
+            person = personService.findByUuid(personId) ?: throw LeaveDayPersonNotFoundException(personId),
         )
+
+    /** The leave days that have at least one day between [from] and [to]. */
+    fun findAllActive(
+        from: LocalDate,
+        to: LocalDate,
+    ): List<LeaveDay> = leaveDayRepository.findAllActive(from, to)
+
+    /** The leave days of the person with [personUuid] that have at least one day between [from] and [to]. */
+    fun findAllActiveByPerson(
+        from: LocalDate,
+        to: LocalDate,
+        personUuid: UUID,
+    ): List<LeaveDay> = leaveDayRepository.findAllActiveByPerson(from, to, personUuid)
+
+    fun findAllByStatus(status: ApprovalStatus): List<LeaveDay> = leaveDayRepository.findAllByStatus(status)
+
+    /** The leave days of [type] with one of [statuses]. */
+    fun findAllByStatusInAndType(
+        statuses: Collection<ApprovalStatus>,
+        type: LeaveDayType,
+    ): List<LeaveDay> = leaveDayRepository.findAllByStatusInAndType(statuses, type)
 }

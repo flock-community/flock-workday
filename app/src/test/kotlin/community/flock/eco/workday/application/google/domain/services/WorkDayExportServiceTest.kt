@@ -8,7 +8,7 @@ import community.flock.eco.workday.application.google.domain.ports.GoogleDrivePo
 import community.flock.eco.workday.application.google.domain.ports.GoogleSheetsPort
 import community.flock.eco.workday.application.user.domain.model.User
 import community.flock.eco.workday.application.user.domain.model.UserAccount
-import community.flock.eco.workday.application.user.domain.ports.UserPersistencePort
+import community.flock.eco.workday.application.user.domain.services.UserService
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import io.mockk.every
 import io.mockk.mockk
@@ -68,9 +68,9 @@ class WorkDayExportServiceTest {
                 tables[tag] = values
             }
         }
-    private val userRepository: UserPersistencePort = mockk()
+    private val userService: UserService = mockk()
 
-    private val service = WorkDayExportService(drive, sheets, userRepository, "template")
+    private val service = WorkDayExportService(drive, sheets, userService, "template")
 
     // Wednesday 1 March 2023 up to and including Sunday 5 March
     private val workDay =
@@ -98,7 +98,7 @@ class WorkDayExportServiceTest {
         authorities = setOf(),
         accounts = accounts,
         created = null,
-    ).also { every { userRepository.findByCode("user-code") } returns it }
+    ).also { every { userService.findByCode("user-code") } returns it }
 
     @Test
     fun `fills a copy of the template and makes someone of the same domain its owner`() {

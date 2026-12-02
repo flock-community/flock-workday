@@ -5,23 +5,23 @@ import community.flock.eco.workday.application.common.domain.model.Status
 import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.model.Expense
 import community.flock.eco.workday.application.expense.domain.model.TravelExpense
-import community.flock.eco.workday.application.expense.domain.ports.ExpensePersistencePort
+import community.flock.eco.workday.application.expense.domain.services.ExpenseService
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
-import community.flock.eco.workday.application.leaveday.domain.ports.LeaveDayPersistencePort
+import community.flock.eco.workday.application.leaveday.domain.services.LeaveDayService
 import community.flock.eco.workday.application.sickday.domain.model.SickDay
-import community.flock.eco.workday.application.sickday.domain.ports.SickDayPersistencePort
+import community.flock.eco.workday.application.sickday.domain.services.SickDayService
 import community.flock.eco.workday.application.todo.domain.model.Todo
 import community.flock.eco.workday.application.todo.domain.model.TodoSource
 import community.flock.eco.workday.application.todo.domain.model.TodoType
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
-import community.flock.eco.workday.application.workday.domain.ports.WorkDayPersistencePort
+import community.flock.eco.workday.application.workday.domain.services.WorkDayService
 
 class TodoService(
-    private val leaveDayRepository: LeaveDayPersistencePort,
-    private val sickDayRepository: SickDayPersistencePort,
-    private val workDayRepository: WorkDayPersistencePort,
-    private val expenseRepository: ExpensePersistencePort,
+    private val leaveDayService: LeaveDayService,
+    private val sickDayService: SickDayService,
+    private val workDayService: WorkDayService,
+    private val expenseService: ExpenseService,
 ) {
     /** The requested leave days, sick days, work days and expenses, of the kinds in [sources], by person and type. */
     fun findAll(sources: Set<TodoSource>): List<Todo> =
@@ -29,10 +29,10 @@ class TodoService(
             .filter { it in sources }
             .flatMap { source ->
                 when (source) {
-                    TodoSource.LEAVE_DAY -> leaveDayRepository.findAllByStatus(ApprovalStatus.REQUESTED).map { it.toTodo() }
-                    TodoSource.SICK_DAY -> sickDayRepository.findAllByStatus(ApprovalStatus.REQUESTED).map { it.toTodo() }
-                    TodoSource.WORK_DAY -> workDayRepository.findAllByStatus(ApprovalStatus.REQUESTED).map { it.toTodo() }
-                    TodoSource.EXPENSE -> expenseRepository.findAllByStatus(Status.REQUESTED).map { it.toTodo() }
+                    TodoSource.LEAVE_DAY -> leaveDayService.findAllByStatus(ApprovalStatus.REQUESTED).map { it.toTodo() }
+                    TodoSource.SICK_DAY -> sickDayService.findAllByStatus(ApprovalStatus.REQUESTED).map { it.toTodo() }
+                    TodoSource.WORK_DAY -> workDayService.findAllByStatus(ApprovalStatus.REQUESTED).map { it.toTodo() }
+                    TodoSource.EXPENSE -> expenseService.findAllByStatus(Status.REQUESTED).map { it.toTodo() }
                 }
             }.sortedWith(compareBy({ it.personName }, { it.type }))
 

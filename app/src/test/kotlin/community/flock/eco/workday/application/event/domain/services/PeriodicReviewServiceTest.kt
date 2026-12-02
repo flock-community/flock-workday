@@ -3,7 +3,7 @@ package community.flock.eco.workday.application.event.domain.services
 import community.flock.eco.workday.application.event.domain.model.EventType
 import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
 import community.flock.eco.workday.application.person.domain.model.PersonName
-import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
+import community.flock.eco.workday.application.person.domain.services.PersonService
 import io.mockk.every
 import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK
@@ -18,7 +18,7 @@ import kotlin.test.assertNull
 @ExtendWith(MockKExtension::class)
 class PeriodicReviewServiceTest {
     @MockK
-    lateinit var personRepository: PersonPersistencePort
+    lateinit var personService: PersonService
 
     @MockK
     lateinit var eventRepository: EventPersistencePort
@@ -36,7 +36,7 @@ class PeriodicReviewServiceTest {
         val notYet = person(4, "notyet")
         val planned = person(5, "planned")
 
-        every { personRepository.findAllActiveNames() } returns listOf(notYet, dueSoon, planned, overdue, never)
+        every { personService.findAllActiveNames() } returns listOf(notYet, dueSoon, planned, overdue, never)
         every { eventRepository.findLastDatePerPersonByEventType(EventType.PERIODIC_REVIEW) } returns
             mapOf(
                 lastDate(2, LocalDate.of(2026, 3, 1)),
@@ -60,7 +60,7 @@ class PeriodicReviewServiceTest {
         val longAgo = person(3, "longago")
         val alsoNever = person(4, "alsonever")
 
-        every { personRepository.findAllActiveInternalNames(before) } returns listOf(recent, never, longAgo, alsoNever)
+        every { personService.findAllActiveInternalNames(before) } returns listOf(recent, never, longAgo, alsoNever)
         every { eventRepository.findLastDatePerPersonByEventType(EventType.PERIODIC_REVIEW) } returns
             mapOf(
                 lastDate(2, LocalDate.of(2026, 9, 1)),

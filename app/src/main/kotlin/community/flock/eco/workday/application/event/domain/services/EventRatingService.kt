@@ -4,16 +4,16 @@ import community.flock.eco.workday.application.event.domain.model.EventRating
 import community.flock.eco.workday.application.event.domain.model.EventRatingForm
 import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
 import community.flock.eco.workday.application.event.domain.ports.EventRatingPersistencePort
-import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
+import community.flock.eco.workday.application.person.domain.services.PersonService
 import java.util.UUID
 
 class EventRatingService(
     private val eventRatingRepository: EventRatingPersistencePort,
     private val eventRepository: EventPersistencePort,
-    private val personRepository: PersonPersistencePort,
+    private val personService: PersonService,
 ) {
     fun create(form: EventRatingForm): EventRating {
-        val person = personRepository.findByUuid(form.personId) ?: error("Cannot find person")
+        val person = personService.findByUuid(form.personId) ?: error("Cannot find person")
         val event = eventRepository.findByCode(form.eventCode) ?: error("Cannot find event")
         return eventRatingRepository.save(event, EventRating(eventCode = event.code, person = person, rating = form.rating))
     }

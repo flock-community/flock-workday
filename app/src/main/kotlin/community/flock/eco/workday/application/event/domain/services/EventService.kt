@@ -6,6 +6,7 @@ import community.flock.eco.workday.application.common.domain.ports.ApplicationEv
 import community.flock.eco.workday.application.event.domain.model.AbsenceChanged
 import community.flock.eco.workday.application.event.domain.model.BudgetCategory
 import community.flock.eco.workday.application.event.domain.model.Event
+import community.flock.eco.workday.application.event.domain.model.EventAttendance
 import community.flock.eco.workday.application.event.domain.model.EventDay
 import community.flock.eco.workday.application.event.domain.model.EventDayInput
 import community.flock.eco.workday.application.event.domain.model.EventForm
@@ -13,7 +14,7 @@ import community.flock.eco.workday.application.event.domain.model.EventType
 import community.flock.eco.workday.application.event.domain.model.splitEvenly
 import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
 import community.flock.eco.workday.application.person.domain.model.Person
-import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
+import community.flock.eco.workday.application.person.domain.services.PersonService
 import java.math.RoundingMode
 import java.time.LocalDate
 import java.util.UUID
@@ -24,7 +25,7 @@ import java.util.UUID
  */
 class EventService(
     private val eventRepository: EventPersistencePort,
-    private val personRepository: PersonPersistencePort,
+    private val personService: PersonService,
     private val applicationEventPublisher: ApplicationEventPublisherPort,
 ) {
     fun findAll(pageable: Pageable): Page<Event> = eventRepository.findAll(pageable)
@@ -99,8 +100,8 @@ class EventService(
     fun deleteByCode(code: String) = eventRepository.deleteByCode(code)
 
     private fun EventForm.periodicReviewDescription() =
-        personRepository
-            .findByUuidIn(personIds)
+        personService
+            .findByPersonCodeIdIn(personIds)
             .joinToString(", ", prefix = "Periodic review ") { "${it.firstname} ${it.lastname}" }
 
     private fun EventForm.consume(existing: Event? = null): Event {
@@ -121,7 +122,7 @@ class EventService(
             if (participants.isNotEmpty()) {
                 event.eventDaysFromParticipants(participants)
             } else {
-                event.eventDaysFromTemplate(personRepository.findByUuidIn(personIds), existing)
+                event.eventDaysFromTemplate(personService.findByPersonCodeIdIn(personIds), existing)
             }
         val saved = eventRepository.save(event.copy(eventDays = eventDays))
         if (saved.type != EventType.FLOCK_HACK_DAY) return saved
@@ -134,8 +135,8 @@ class EventService(
     // A person may appear once per budget category; HACK rows are hours-only, so money is dropped.
     private fun Event.eventDaysFromParticipants(participants: List<EventDayInput>): List<EventDay> {
         val personsById =
-            personRepository
-                .findByUuidIn(participants.map { it.personId }.distinct())
+            personService
+                .findByPersonCodeIdIn(participants.map { it.personId }.distinct())
                 .associateBy { it.uuid }
         return participants.mapNotNull { participant ->
             val person = personsById[participant.personId] ?: return@mapNotNull null
@@ -169,4 +170,24 @@ class EventService(
             eventDayFor(person, costShares[index], hours = overriddenHours[person.uuid] ?: hours)
         }
     }
+
+    /** The events the person with [personUuid] attends that have at least one day between [from] and [to]. */
+    fun findAllAttendedByPerson(
+        from: LocalDate,
+        to: LocalDate,
+        personUuid: UUID,
+    ): List<Event> = eventRepository.findAllAttendedByPerson(from, to, personUuid)
+
+    /** The attendances, each with its event, of the events that have at least one day between [from] and [to]. */
+    fun findAllActiveAttendances(
+        from: LocalDate,
+        to: LocalDate,
+    ): List<EventAttendance> = eventRepository.findAllActiveAttendances(from, to)
+
+    /** Those of the attendances between [from] and [to] of the person with [personUuid]. */
+    fun findAllActiveAttendancesByPerson(
+        from: LocalDate,
+        to: LocalDate,
+        personUuid: UUID,
+    ): List<EventAttendance> = eventRepository.findAllActiveAttendancesByPerson(from, to, personUuid)
 }

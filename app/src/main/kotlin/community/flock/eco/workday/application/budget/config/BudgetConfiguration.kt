@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.budget.config
 
 import community.flock.eco.workday.application.budget.domain.services.BudgetSummaryService
-import community.flock.eco.workday.application.contract.adapters.outbound.database.ContractPersistenceAdapter
-import community.flock.eco.workday.application.event.adapters.outbound.database.EventPersistenceAdapter
+import community.flock.eco.workday.application.contract.domain.services.ContractService
+import community.flock.eco.workday.application.event.domain.services.EventService
 import community.flock.eco.workday.application.event.domain.services.HackDayAbsenceService
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -11,12 +11,12 @@ import org.springframework.context.annotation.Configuration
 class BudgetConfiguration {
     @Bean
     fun budgetSummaryService(
-        contractPersistenceAdapter: ContractPersistenceAdapter,
-        eventPersistenceAdapter: EventPersistenceAdapter,
+        contractService: ContractService,
+        eventService: EventService,
         hackDayAbsenceService: HackDayAbsenceService,
     ) = BudgetSummaryService(
-        contractRepository = contractPersistenceAdapter,
-        eventRepository = eventPersistenceAdapter,
+        contractService = contractService,
+        eventService = eventService,
         hackDayAbsenceService = hackDayAbsenceService,
     )
 }

@@ -4,7 +4,7 @@ import community.flock.eco.workday.application.common.domain.model.ApprovalStatu
 import community.flock.eco.workday.application.common.domain.model.Page
 import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
-import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
+import community.flock.eco.workday.application.person.domain.services.PersonService
 import community.flock.eco.workday.application.sickday.domain.model.CreateSickDayEvent
 import community.flock.eco.workday.application.sickday.domain.model.SickDay
 import community.flock.eco.workday.application.sickday.domain.model.SickDayForm
@@ -12,6 +12,7 @@ import community.flock.eco.workday.application.sickday.domain.model.SickDayPerso
 import community.flock.eco.workday.application.sickday.domain.model.UpdateSickDayEvent
 import community.flock.eco.workday.application.sickday.domain.ports.SickDayMailPort
 import community.flock.eco.workday.application.sickday.domain.ports.SickDayPersistencePort
+import java.time.LocalDate
 import java.util.UUID
 
 /**
@@ -20,7 +21,7 @@ import java.util.UUID
  */
 class SickDayService(
     private val sickDayRepository: SickDayPersistencePort,
-    private val personRepository: PersonPersistencePort,
+    private val personService: PersonService,
     private val sickDayMailService: SickDayMailPort,
     private val applicationEventPublisher: ApplicationEventPublisherPort,
 ) {
@@ -79,6 +80,21 @@ class SickDayService(
             days = days,
             description = description,
             status = status,
-            person = personRepository.findByUuid(personId) ?: throw SickDayPersonNotFoundException(personId),
+            person = personService.findByUuid(personId) ?: throw SickDayPersonNotFoundException(personId),
         )
+
+    /** The sick days that have at least one day between [from] and [to]. */
+    fun findAllActive(
+        from: LocalDate,
+        to: LocalDate,
+    ): List<SickDay> = sickDayRepository.findAllActive(from, to)
+
+    /** The sick days of the person with [personUuid] that have at least one day between [from] and [to]. */
+    fun findAllActiveByPerson(
+        from: LocalDate,
+        to: LocalDate,
+        personUuid: UUID,
+    ): List<SickDay> = sickDayRepository.findAllActiveByPerson(from, to, personUuid)
+
+    fun findAllByStatus(status: ApprovalStatus): List<SickDay> = sickDayRepository.findAllByStatus(status)
 }

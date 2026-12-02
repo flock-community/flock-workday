@@ -2,7 +2,7 @@ package community.flock.eco.workday.application.email.domain.services
 
 import community.flock.eco.workday.application.email.domain.ports.WorkDayHoursPort
 import community.flock.eco.workday.application.person.domain.model.Person
-import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
+import community.flock.eco.workday.application.person.domain.services.PersonService
 import java.math.BigDecimal
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -10,7 +10,7 @@ import java.util.Locale
 
 class WorkDayReminderService(
     private val workDayHoursPort: WorkDayHoursPort,
-    private val personRepository: PersonPersistencePort,
+    private val personService: PersonService,
     private val emailService: EmailService,
     private val reminderTemplateId: Int,
 ) {
@@ -24,7 +24,7 @@ class WorkDayReminderService(
             // equals, not compareTo: a total of zero with another scale, such as 0.0, does not count as
             // no hours. Kept as it was.
             .filter { it.workDayHours == BigDecimal.ZERO }
-            .mapNotNull { personRepository.findByUuid(it.personUuid) }
+            .mapNotNull { personService.findByUuid(it.personUuid) }
             .filter { it.reminders }
             .forEach { sendReminder(it, locale) }
     }

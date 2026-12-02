@@ -2,6 +2,7 @@ package community.flock.eco.workday.application.expense.domain.services
 
 import community.flock.eco.workday.application.common.domain.model.Page
 import community.flock.eco.workday.application.common.domain.model.Pageable
+import community.flock.eco.workday.application.common.domain.model.Status
 import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
 import community.flock.eco.workday.application.expense.domain.model.DeleteExpenseEvent
 import community.flock.eco.workday.application.expense.domain.model.Expense
@@ -42,4 +43,6 @@ class ExpenseService(
                 //  especially since 'this' is removed from the hibernate cache
                 applicationEventPublisher.publishEvent(DeleteExpenseEvent(it))
             }
+
+    fun findAllByStatus(status: Status): List<Expense<*>> = expenseRepository.findAllByStatus(status)
 }

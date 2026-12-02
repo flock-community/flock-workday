@@ -8,20 +8,20 @@ import community.flock.eco.workday.application.contract.domain.model.InternalCon
 import community.flock.eco.workday.application.contract.domain.model.hackHoursIn
 import community.flock.eco.workday.application.contract.domain.model.trainingHoursIn
 import community.flock.eco.workday.application.contract.domain.model.trainingMoneyIn
-import community.flock.eco.workday.application.contract.domain.ports.ContractPersistencePort
+import community.flock.eco.workday.application.contract.domain.services.ContractService
 import community.flock.eco.workday.application.event.domain.model.BudgetCategory
 import community.flock.eco.workday.application.event.domain.model.HackDayAbsenceReason
 import community.flock.eco.workday.application.event.domain.model.holidayHours
 import community.flock.eco.workday.application.event.domain.model.sickHours
-import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
+import community.flock.eco.workday.application.event.domain.services.EventService
 import community.flock.eco.workday.application.event.domain.services.HackDayAbsenceService
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
 
 class BudgetSummaryService(
-    private val contractRepository: ContractPersistencePort,
-    private val eventRepository: EventPersistencePort,
+    private val contractService: ContractService,
+    private val eventService: EventService,
     private val hackDayAbsenceService: HackDayAbsenceService,
 ) {
     fun getSummary(
@@ -32,10 +32,10 @@ class BudgetSummaryService(
         val to = LocalDate.of(year, 12, 31)
         val period = ContractPeriod(from, to)
         val internalContracts =
-            contractRepository.findAllActiveByPerson(from, to, personId).filterIsInstance<InternalContract>()
+            contractService.findAllActiveByPerson(from, to, personId).filterIsInstance<InternalContract>()
         // The attendances of the person, each with its event
         val eventDays =
-            eventRepository
+            eventService
                 .findAllAttendedByPerson(from, to, personId)
                 .flatMap { event ->
                     event.eventDays
