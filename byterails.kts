@@ -36,7 +36,7 @@ byterails {
 
     // Features that are not in the layout yet: anything goes, except in their domain package.
     listOf(
-        "aggregation", "budget", "calendar", "common", "cv", "email", "event", "google", "todo", "user",
+        "aggregation", "budget", "calendar", "common", "cv", "email", "google", "todo", "user",
     ).forEach { pkg("application.$it", unrestricted) }
     listOf("application.common.domain", "application.user.domain").forEach {
         pkg(it) {
@@ -76,7 +76,11 @@ byterails {
 
         // The persistence adapter owns the transaction
         pkg("adapters.outbound.database") { allow("org.springframework.transaction.annotation") }
-        pkg("adapters.outbound.database.model") { allow("com.fasterxml.jackson.annotation") }
+        pkg("adapters.outbound.database.model") {
+            allow("com.fasterxml.jackson.annotation")
+            // How an entity fetches a collection, such as the attendances of an event in batches
+            allow("org.hibernate.annotations")
+        }
         pkg("adapters.outbound.mail") {
             allow("org.json")
             // The work day mail names the month in the locale of the request
@@ -89,15 +93,21 @@ byterails {
             allow("org.springframework.boot.autoconfigure.condition")
         }
 
-        // The shared kernel: paging and approval types, and the people, users, clients, projects and
-        // assignments other domains refer to
+        // A listener takes the domain events other slices publish to a domain service
+        pkg("adapters.inbound.listeners") { allow("org.springframework.context.event") }
+
+        // The shared kernel: paging and approval types, and the people, users, clients, projects,
+        // assignments, contracts, leave days and sick days other domains refer to
         listOf("domain.model", "domain.ports", "domain.services").forEach {
             pkg(it) {
                 allow("$features.assignment.domain.model")
                 allow("$features.client.domain.model")
                 allow("$features.common.domain")
+                allow("$features.contract.domain.model")
+                allow("$features.leaveday.domain.model")
                 allow("$features.person.domain.model")
                 allow("$features.project.domain.model")
+                allow("$features.sickday.domain.model")
                 allow("$features.user.domain")
             }
         }
@@ -105,8 +115,11 @@ byterails {
         pkg("domain.services") {
             allow("$features.assignment.domain.ports")
             allow("$features.client.domain.ports")
+            allow("$features.contract.domain.ports")
+            allow("$features.leaveday.domain.ports")
             allow("$features.person.domain.ports")
             allow("$features.project.domain.ports")
+            allow("$features.sickday.domain.ports")
         }
     }
 }

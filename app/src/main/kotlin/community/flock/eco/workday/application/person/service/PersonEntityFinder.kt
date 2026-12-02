@@ -21,7 +21,5 @@ class PersonEntityFinder(
 
     fun findByUserCode(userCode: String): Person? = personRepository.findByUserCode(userCode).toNullable()
 
-    fun findByPersonCodeIdIn(personCodes: List<UUID>): Iterable<Person> = personRepository.findByUuidIn(personCodes)
-
     fun findPhoto(person: Person): PersonPhotoDomain? = personPersistenceAdapter.findPhoto(person.id)
 }

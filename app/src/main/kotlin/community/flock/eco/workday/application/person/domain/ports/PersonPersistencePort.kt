@@ -3,8 +3,10 @@ package community.flock.eco.workday.application.person.domain.ports
 import community.flock.eco.workday.application.common.domain.Page
 import community.flock.eco.workday.application.common.domain.Pageable
 import community.flock.eco.workday.application.person.domain.model.Person
+import community.flock.eco.workday.application.person.domain.model.PersonName
 import community.flock.eco.workday.application.person.domain.model.PersonPhoto
 import community.flock.eco.workday.application.person.domain.model.PersonPhotoUpdate
+import java.time.LocalDate
 import java.util.UUID
 
 interface PersonPersistencePort {
@@ -27,6 +29,12 @@ interface PersonPersistencePort {
     fun findByUserCode(userCode: String): Person?
 
     fun findByUuidIn(uuids: List<UUID>): List<Person>
+
+    /** The names of the active persons. */
+    fun findAllActiveNames(): List<PersonName>
+
+    /** The names of the active persons with an internal contract that runs on [date]. */
+    fun findAllActiveInternalNames(date: LocalDate): List<PersonName>
 
     /** Saves [person] (a new one has internal id 0) and applies [photo] to it, as one unit of work. */
     fun save(

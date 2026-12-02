@@ -35,9 +35,9 @@ import community.flock.eco.workday.application.contract.adapters.outbound.databa
 import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractManagement
 import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractService
 import community.flock.eco.workday.application.contract.adapters.outbound.database.model.sumHoursWithinAPeriod
-import community.flock.eco.workday.application.event.service.HackDayAbsenceService
-import community.flock.eco.workday.application.event.service.holidayHours
-import community.flock.eco.workday.application.event.service.sickHours
+import community.flock.eco.workday.application.event.domain.model.holidayHours
+import community.flock.eco.workday.application.event.domain.model.sickHours
+import community.flock.eco.workday.application.event.domain.services.HackDayAbsenceService
 import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDayType
 import community.flock.eco.workday.application.leaveday.service.LeaveDayEntityFinder
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person

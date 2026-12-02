@@ -38,6 +38,18 @@ interface ContractPersistencePort {
         pageable: Pageable,
     ): Page<Contract>
 
+    /** The contracts that run on at least one day between [from] and [to]. */
+    fun findAllActive(
+        from: LocalDate,
+        to: LocalDate,
+    ): List<Contract>
+
+    fun findAllActiveByPerson(
+        from: LocalDate,
+        to: LocalDate,
+        personUuid: UUID,
+    ): List<Contract>
+
     /** Saves [contract]; a new one has internal id 0. */
     fun save(contract: InternalContract): InternalContract
 

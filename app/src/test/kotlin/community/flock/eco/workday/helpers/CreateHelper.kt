@@ -19,9 +19,9 @@ import community.flock.eco.workday.application.cv.form.CvForm
 import community.flock.eco.workday.application.cv.model.Cv
 import community.flock.eco.workday.application.cv.model.CvLanguage
 import community.flock.eco.workday.application.cv.service.CvService
-import community.flock.eco.workday.application.event.form.EventForm
-import community.flock.eco.workday.application.event.model.EventType
-import community.flock.eco.workday.application.event.service.EventService
+import community.flock.eco.workday.application.event.domain.model.EventForm
+import community.flock.eco.workday.application.event.domain.model.EventType
+import community.flock.eco.workday.application.event.domain.services.EventService
 import community.flock.eco.workday.application.laptop.domain.model.Laptop
 import community.flock.eco.workday.application.laptop.domain.model.LaptopForm
 import community.flock.eco.workday.application.laptop.domain.services.LaptopService

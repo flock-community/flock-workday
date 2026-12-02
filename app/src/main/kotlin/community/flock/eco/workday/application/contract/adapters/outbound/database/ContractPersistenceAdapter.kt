@@ -70,6 +70,23 @@ class ContractPersistenceAdapter(
             .findAllByToAfterOrToNull(to, pageable.toEntity())
             .toDomainPage { toDomain() }
 
+    override fun findAllActive(
+        from: LocalDate,
+        to: LocalDate,
+    ): List<Contract> =
+        contractRepository
+            .findAllActive(from, to)
+            .map { it.toDomain() }
+
+    override fun findAllActiveByPerson(
+        from: LocalDate,
+        to: LocalDate,
+        personUuid: UUID,
+    ): List<Contract> =
+        contractRepository
+            .findAllActiveByPerson(from, to, personUuid)
+            .map { it.toDomain() }
+
     override fun save(contract: InternalContract): InternalContract =
         contractRepository
             .save(contract.toEntity(contract.person.reference()))

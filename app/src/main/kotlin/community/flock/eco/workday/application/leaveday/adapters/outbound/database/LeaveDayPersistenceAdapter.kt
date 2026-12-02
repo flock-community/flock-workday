@@ -12,6 +12,7 @@ import community.flock.eco.workday.application.leaveday.domain.ports.LeaveDayPer
 import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDate
 import java.util.UUID
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person as PersonEntity
 
@@ -42,6 +43,26 @@ class LeaveDayPersistenceAdapter(
         leaveDayRepository
             .findAllByPersonUserCode(userCode, pageable.toEntity())
             .toDomainPage { toDomain() }
+
+    // The query fetches the days along, which repeats a leave day for each of them
+    override fun findAllActive(
+        from: LocalDate,
+        to: LocalDate,
+    ): List<LeaveDay> =
+        leaveDayRepository
+            .findAllActive(from, to)
+            .toSet()
+            .map { it.toDomain() }
+
+    override fun findAllActiveByPerson(
+        from: LocalDate,
+        to: LocalDate,
+        personUuid: UUID,
+    ): List<LeaveDay> =
+        leaveDayRepository
+            .findAllActiveByPerson(from, to, personUuid)
+            .toSet()
+            .map { it.toDomain() }
 
     override fun save(leaveDay: LeaveDay): LeaveDay {
         val person = entityManager.getReference(PersonEntity::class.java, leaveDay.person.internalId)

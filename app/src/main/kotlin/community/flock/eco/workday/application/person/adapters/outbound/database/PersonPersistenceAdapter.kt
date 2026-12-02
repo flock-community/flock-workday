@@ -8,13 +8,16 @@ import community.flock.eco.workday.application.common.util.toNullable
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.person.domain.model.Person
+import community.flock.eco.workday.application.person.domain.model.PersonName
 import community.flock.eco.workday.application.person.domain.model.PersonPhoto
 import community.flock.eco.workday.application.person.domain.model.PersonPhotoUpdate
 import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
 import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDate
 import java.util.UUID
+import community.flock.eco.workday.application.person.adapters.outbound.database.PersonName as PersonNameProjection
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.PersonPhoto as PersonPhotoEntity
 import community.flock.eco.workday.application.user.model.User as UserEntity
 import org.springframework.data.domain.Pageable as SpringPageable
@@ -67,6 +70,11 @@ class PersonPersistenceAdapter(
 
     override fun findByUuidIn(uuids: List<UUID>): List<Person> = personRepository.findByUuidIn(uuids).map { it.toDomain() }
 
+    override fun findAllActiveNames(): List<PersonName> = personRepository.findAllActiveNames().map { it.toDomain() }
+
+    override fun findAllActiveInternalNames(date: LocalDate): List<PersonName> =
+        personRepository.findAllActiveInternalNames(date).map { it.toDomain() }
+
     override fun save(
         person: Person,
         photo: PersonPhotoUpdate,
@@ -88,6 +96,8 @@ class PersonPersistenceAdapter(
             .findById(personId)
             .toNullable()
             ?.toDomain()
+
+    private fun PersonNameProjection.toDomain() = PersonName(internalId = id, uuid = uuid, firstname = firstname, lastname = lastname)
 
     override fun findPhotos(personIds: Set<Long>): List<PersonPhoto> = photoRepository.findAllByPersonIdIn(personIds).map { it.toDomain() }
 }

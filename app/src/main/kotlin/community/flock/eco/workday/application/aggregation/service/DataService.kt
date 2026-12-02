@@ -4,8 +4,8 @@ import community.flock.eco.workday.application.assignment.adapters.outbound.data
 import community.flock.eco.workday.application.assignment.service.AssignmentEntityFinder
 import community.flock.eco.workday.application.contract.adapters.outbound.database.model.Contract
 import community.flock.eco.workday.application.contract.service.ContractEntityFinder
-import community.flock.eco.workday.application.event.model.EventDay
-import community.flock.eco.workday.application.event.service.EventDayService
+import community.flock.eco.workday.application.event.adapters.outbound.database.model.EventDay
+import community.flock.eco.workday.application.event.service.EventEntityFinder
 import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.service.LeaveDayEntityFinder
 import community.flock.eco.workday.application.sickday.adapters.outbound.database.model.SickDay
@@ -32,7 +32,7 @@ class DataService(
     private val leaveDayEntityFinder: LeaveDayEntityFinder,
     private val sickDayEntityFinder: SickDayEntityFinder,
     private val workDayEntityFinder: WorkDayEntityFinder,
-    private val eventDayService: EventDayService,
+    private val eventEntityFinder: EventEntityFinder,
 ) {
     fun findAllData(
         from: LocalDate,
@@ -41,7 +41,7 @@ class DataService(
         sickDay = sickDayEntityFinder.findAllActive(from, to),
         leaveDay = leaveDayEntityFinder.findAllActive(from, to),
         workDay = workDayEntityFinder.findAllActive(from, to),
-        eventDay = eventDayService.findAllActive(from, to),
+        eventDay = eventEntityFinder.findAllActiveDays(from, to),
         assignment = assignmentEntityFinder.findAllActive(from, to),
         contract = contractEntityFinder.findAllActive(from, to),
     )
@@ -54,7 +54,7 @@ class DataService(
         sickDay = sickDayEntityFinder.findAllActiveByPerson(from, to, personId),
         leaveDay = leaveDayEntityFinder.findAllActiveByPerson(from, to, personId),
         workDay = workDayEntityFinder.findAllActiveByPerson(from, to, personId),
-        eventDay = eventDayService.findAllActiveByPerson(from, to, personId),
+        eventDay = eventEntityFinder.findAllActiveDaysByPerson(from, to, personId),
         assignment = assignmentEntityFinder.findAllActiveByPerson(from, to, personId),
         contract = contractEntityFinder.findAllActiveByPerson(from, to, personId),
     )

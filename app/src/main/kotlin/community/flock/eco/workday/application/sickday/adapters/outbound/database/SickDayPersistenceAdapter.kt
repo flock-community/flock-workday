@@ -12,6 +12,7 @@ import community.flock.eco.workday.application.sickday.domain.ports.SickDayPersi
 import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDate
 import java.util.UUID
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person as PersonEntity
 
@@ -47,6 +48,26 @@ class SickDayPersistenceAdapter(
         sickDayRepository
             .findAllByPersonUserCode(userCode, pageable.toEntity())
             .toDomainPage { toDomain() }
+
+    // The query fetches the days along, which repeats a sick day for each of them
+    override fun findAllActive(
+        from: LocalDate,
+        to: LocalDate,
+    ): List<SickDay> =
+        sickDayRepository
+            .findAllActive(from, to)
+            .toSet()
+            .map { it.toDomain() }
+
+    override fun findAllActiveByPerson(
+        from: LocalDate,
+        to: LocalDate,
+        personUuid: UUID,
+    ): List<SickDay> =
+        sickDayRepository
+            .findAllActiveByPerson(from, to, personUuid)
+            .toSet()
+            .map { it.toDomain() }
 
     override fun save(sickDay: SickDay): SickDay {
         val person = sickDay.person ?: error("Sick day ${sickDay.code} has no person")

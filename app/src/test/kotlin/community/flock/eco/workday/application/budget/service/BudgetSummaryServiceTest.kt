@@ -2,11 +2,11 @@ package community.flock.eco.workday.application.budget.service
 
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.budget.model.BudgetCategory
-import community.flock.eco.workday.application.event.form.EventDayInput
-import community.flock.eco.workday.application.event.form.EventForm
-import community.flock.eco.workday.application.event.model.EventType
-import community.flock.eco.workday.application.event.repository.EventDayRepository
-import community.flock.eco.workday.application.event.service.EventService
+import community.flock.eco.workday.application.event.adapters.outbound.database.EventDayRepository
+import community.flock.eco.workday.application.event.domain.model.EventDayInput
+import community.flock.eco.workday.application.event.domain.model.EventForm
+import community.flock.eco.workday.application.event.domain.model.EventType
+import community.flock.eco.workday.application.event.domain.services.EventService
 import community.flock.eco.workday.helpers.CreateHelper
 import jakarta.transaction.Transactional
 import org.junit.jupiter.api.Test
@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.math.BigDecimal
 import java.time.LocalDate
 import kotlin.test.assertEquals
+import community.flock.eco.workday.application.event.domain.model.BudgetCategory as EventBudgetCategory
 
 @Transactional
 class BudgetSummaryServiceTest(
@@ -161,7 +162,7 @@ class BudgetSummaryServiceTest(
             participants =
                 listOf(
                     EventDayInput(person.uuid, hours = 6.0, cost = BigDecimal("1000.00"), budgetCategory = null),
-                    EventDayInput(person.uuid, hours = 2.0, cost = null, budgetCategory = BudgetCategory.HACK),
+                    EventDayInput(person.uuid, hours = 2.0, cost = null, budgetCategory = EventBudgetCategory.HACK),
                 ),
             type = EventType.CONFERENCE,
         ).run { eventService.create(this) }
@@ -196,7 +197,7 @@ class BudgetSummaryServiceTest(
             participants =
                 listOf(
                     EventDayInput(person.uuid, hours = 6.0, cost = BigDecimal("1000.00"), budgetCategory = null),
-                    EventDayInput(person.uuid, hours = 2.0, cost = null, budgetCategory = BudgetCategory.HACK),
+                    EventDayInput(person.uuid, hours = 2.0, cost = null, budgetCategory = EventBudgetCategory.HACK),
                 ),
             type = EventType.CONFERENCE,
         ).run { eventService.create(this) }

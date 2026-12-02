@@ -5,10 +5,11 @@ import community.flock.eco.workday.application.budget.model.BudgetCategory
 import community.flock.eco.workday.application.common.util.NumericUtils.sum
 import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractInternal
 import community.flock.eco.workday.application.contract.service.ContractEntityFinder
-import community.flock.eco.workday.application.event.service.EventDayService
-import community.flock.eco.workday.application.event.service.HackDayAbsenceService
-import community.flock.eco.workday.application.event.service.holidayHours
-import community.flock.eco.workday.application.event.service.sickHours
+import community.flock.eco.workday.application.event.domain.model.HackDayAbsenceReason
+import community.flock.eco.workday.application.event.domain.model.holidayHours
+import community.flock.eco.workday.application.event.domain.model.sickHours
+import community.flock.eco.workday.application.event.domain.services.HackDayAbsenceService
+import community.flock.eco.workday.application.event.service.EventEntityFinder
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -17,7 +18,7 @@ import java.util.UUID
 @Service
 class BudgetSummaryService(
     private val contractEntityFinder: ContractEntityFinder,
-    private val eventDayService: EventDayService,
+    private val eventEntityFinder: EventEntityFinder,
     private val hackDayAbsenceService: HackDayAbsenceService,
 ) {
     fun getSummary(
@@ -29,7 +30,7 @@ class BudgetSummaryService(
         val period = FromToPeriod(from, to)
         val internalContracts =
             contractEntityFinder.findAllActiveByPerson(from, to, personId).filterIsInstance<ContractInternal>()
-        val eventDays = eventDayService.findAllActiveByPerson(from, to, personId)
+        val eventDays = eventEntityFinder.findAllActiveDaysByPerson(from, to, personId)
 
         val hackHoursBudget = internalContracts.map { it.totalHackDayHoursInPeriod(period) }.sum()
         val trainingHoursBudget = internalContracts.map { it.totalTrainingDayHoursInPeriod(period) }.sum()
@@ -101,11 +102,6 @@ data class PersonBudgetEvent(
     // Set when the person missed this hack day but it still counts against their budget.
     val absence: HackDayAbsenceReason? = null,
 )
-
-enum class HackDayAbsenceReason {
-    HOLIDAY,
-    SICK,
-}
 
 data class PersonBudgetItem(
     val budget: BigDecimal,

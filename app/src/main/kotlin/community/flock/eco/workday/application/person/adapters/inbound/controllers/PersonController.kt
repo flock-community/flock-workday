@@ -11,8 +11,8 @@ import community.flock.eco.workday.api.endpoint.PostPerson
 import community.flock.eco.workday.api.endpoint.PutPerson
 import community.flock.eco.workday.application.common.domain.Page
 import community.flock.eco.workday.application.common.mapper.toDomain
-import community.flock.eco.workday.application.event.service.PeriodicReviewDue
-import community.flock.eco.workday.application.event.service.PeriodicReviewService
+import community.flock.eco.workday.application.event.domain.model.PeriodicReviewDue
+import community.flock.eco.workday.application.event.domain.services.PeriodicReviewService
 import community.flock.eco.workday.application.person.adapters.inbound.mappers.produce
 import community.flock.eco.workday.application.person.authority.PersonAuthority
 import community.flock.eco.workday.application.person.domain.model.Address

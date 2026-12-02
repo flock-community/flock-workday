@@ -7,11 +7,11 @@ import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.common.model.Period
 import community.flock.eco.workday.application.common.util.DateUtils.countWorkDaysInMonth
 import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractType
-import community.flock.eco.workday.application.event.model.Event
-import community.flock.eco.workday.application.event.model.EventDay
-import community.flock.eco.workday.application.event.model.EventType
-import community.flock.eco.workday.application.event.repository.EventDayRepository
-import community.flock.eco.workday.application.event.repository.EventRepository
+import community.flock.eco.workday.application.event.adapters.outbound.database.EventDayRepository
+import community.flock.eco.workday.application.event.adapters.outbound.database.EventRepository
+import community.flock.eco.workday.application.event.adapters.outbound.database.model.Event
+import community.flock.eco.workday.application.event.adapters.outbound.database.model.EventDay
+import community.flock.eco.workday.application.event.adapters.outbound.database.model.EventType
 import community.flock.eco.workday.application.workday.adapters.outbound.database.model.WorkDay
 import community.flock.eco.workday.application.workday.domain.model.WorkDayForm
 import community.flock.eco.workday.application.workday.domain.services.WorkDayService
