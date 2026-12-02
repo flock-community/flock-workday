@@ -1,11 +1,11 @@
-package community.flock.eco.workday.application.leaveday.controller
+package community.flock.eco.workday.application.leaveday.adapters.inbound.controllers
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import community.flock.eco.workday.WorkdayIntegrationTest
-import community.flock.eco.workday.application.common.domain.Status
+import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.leaveday.authority.LeaveDayAuthority
-import community.flock.eco.workday.application.leaveday.form.LeaveDayForm
-import community.flock.eco.workday.application.leaveday.service.LeaveDayService
+import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayForm
+import community.flock.eco.workday.application.leaveday.domain.services.LeaveDayService
 import community.flock.eco.workday.helpers.CreateHelper
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -44,7 +44,7 @@ class LeaveDayControllerTest(
         val days = listOf(6.0, 6.0, 6.0)
         val hours = 18.0
         val description = "Lucy in the sky with diamonds"
-        val status = Status.REQUESTED
+        val status = ApprovalStatus.REQUESTED
         val person = createHelper.createPersonEntity("john", "doe", user.code)
 
         val createForm =
@@ -85,7 +85,7 @@ class LeaveDayControllerTest(
         val days = listOf(6.0, 6.0, 6.0)
         val hours = 18.0
         val description = "Lucy in the sky with diamonds"
-        val status = Status.REQUESTED
+        val status = ApprovalStatus.REQUESTED
         val person = createHelper.createPersonEntity("john", "doe", user.code)
 
         val createForm =
@@ -103,7 +103,7 @@ class LeaveDayControllerTest(
             .perform(
                 post(baseUrl)
                     .with(user(CreateHelper.UserSecurity(user)))
-                    .content(mapper.writeValueAsString(createForm))
+                    .content(mapper.writeValueAsString(createForm.json()))
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -127,7 +127,7 @@ class LeaveDayControllerTest(
         val hours = 18.0
         val description = "Lucy in the sky with diamonds"
         val updatedDescription = "All the leaves are brown"
-        val status = Status.REQUESTED
+        val status = ApprovalStatus.REQUESTED
         val person = createHelper.createPersonEntity("john", "doe", user.code)
 
         val createForm =
@@ -149,7 +149,7 @@ class LeaveDayControllerTest(
             .perform(
                 put("$baseUrl/${created.code}")
                     .with(user(CreateHelper.UserSecurity(user)))
-                    .content(mapper.writeValueAsString(updatedCreateForm))
+                    .content(mapper.writeValueAsString(updatedCreateForm.json()))
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -172,8 +172,8 @@ class LeaveDayControllerTest(
         val days = listOf(6.0, 6.0, 6.0)
         val hours = 18.0
         val description = "Lucy in the sky with diamonds"
-        val status = Status.REQUESTED
-        val updatedStatus = Status.APPROVED
+        val status = ApprovalStatus.REQUESTED
+        val updatedStatus = ApprovalStatus.APPROVED
         val person = createHelper.createPersonEntity("john", "doe", user.code)
 
         val createForm =
@@ -195,7 +195,7 @@ class LeaveDayControllerTest(
             .perform(
                 put("$baseUrl/${created.code}")
                     .with(user(CreateHelper.UserSecurity(user)))
-                    .content(mapper.writeValueAsString(updatedCreateForm))
+                    .content(mapper.writeValueAsString(updatedCreateForm.json()))
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -212,8 +212,8 @@ class LeaveDayControllerTest(
         val days = listOf(6.0, 6.0, 6.0)
         val hours = 18.0
         val description = "Lucy in the sky with diamonds"
-        val status = Status.REQUESTED
-        val updatedStatus = Status.APPROVED
+        val status = ApprovalStatus.REQUESTED
+        val updatedStatus = ApprovalStatus.APPROVED
         val person = createHelper.createPersonEntity("john", "doe", admin.code)
 
         val createForm =
@@ -235,7 +235,7 @@ class LeaveDayControllerTest(
             .perform(
                 put("$baseUrl/${created.code}")
                     .with(user(CreateHelper.UserSecurity(admin)))
-                    .content(mapper.writeValueAsString(updatedCreateForm))
+                    .content(mapper.writeValueAsString(updatedCreateForm.json()))
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -254,7 +254,7 @@ class LeaveDayControllerTest(
         val days = listOf(6.0, 6.0, 6.0)
         val hours = 18.0
         val description = "Lucy in the sky with diamonds"
-        val status = Status.REQUESTED
+        val status = ApprovalStatus.REQUESTED
         val person = createHelper.createPersonEntity("john", "doe", admin.code)
 
         val createForm =
@@ -281,6 +281,19 @@ class LeaveDayControllerTest(
 
         assertNull(leaveDayService.findByCode(created.code))
     }
+
+    // The request body of the form, as the API takes it
+    private fun LeaveDayForm.json() =
+        mapOf(
+            "description" to description,
+            "from" to from.toString(),
+            "to" to to.toString(),
+            "hours" to hours,
+            "days" to days,
+            "status" to status.toString(),
+            "type" to type.name,
+            "personId" to personId.toString(),
+        )
 
     private fun ResultActions.asyncDispatch(): ResultActions = mvc.perform(MockMvcRequestBuilders.asyncDispatch(this.andReturn()))
 }

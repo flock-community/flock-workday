@@ -1,4 +1,4 @@
-package community.flock.eco.workday.application.leaveday.model
+package community.flock.eco.workday.application.leaveday.adapters.outbound.database.model
 
 import com.fasterxml.jackson.annotation.JsonIdentityInfo
 import com.fasterxml.jackson.annotation.JsonIdentityReference
@@ -17,14 +17,6 @@ import jakarta.persistence.Enumerated
 import jakarta.persistence.ManyToOne
 import java.time.LocalDate
 import java.util.UUID
-
-enum class LeaveDayType {
-    HOLIDAY,
-    PLUSDAY,
-    PAID_PARENTAL_LEAVE,
-    UNPAID_PARENTAL_LEAVE,
-    PAID_LEAVE,
-}
 
 @Entity
 @EntityListeners(EventEntityListeners::class)

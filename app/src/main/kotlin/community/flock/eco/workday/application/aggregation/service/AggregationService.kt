@@ -38,8 +38,8 @@ import community.flock.eco.workday.application.contract.adapters.outbound.databa
 import community.flock.eco.workday.application.event.service.HackDayAbsenceService
 import community.flock.eco.workday.application.event.service.holidayHours
 import community.flock.eco.workday.application.event.service.sickHours
-import community.flock.eco.workday.application.leaveday.model.LeaveDayType
-import community.flock.eco.workday.application.leaveday.service.LeaveDayService
+import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDayType
+import community.flock.eco.workday.application.leaveday.service.LeaveDayEntityFinder
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import community.flock.eco.workday.application.sickday.service.SickDayService
 import community.flock.eco.workday.application.workday.model.WorkDay
@@ -58,7 +58,7 @@ class AggregationService(
     private val dataService: DataService,
     private val applicationConstants: ApplicationConstants,
     private val workDayService: WorkDayService,
-    private val leaveDayService: LeaveDayService,
+    private val leaveDayEntityFinder: LeaveDayEntityFinder,
     private val sickDayService: SickDayService,
     private val hackDayAbsenceService: HackDayAbsenceService,
 ) {
@@ -729,7 +729,7 @@ class AggregationService(
         from: LocalDate,
         to: LocalDate,
     ): List<NonProductiveHours> {
-        val leaveDayData = leaveDayService.findAllActiveByPerson(from, to, person.uuid)
+        val leaveDayData = leaveDayEntityFinder.findAllActiveByPerson(from, to, person.uuid)
         val holidays =
             leaveDayData
                 .filter { it.type == LeaveDayType.HOLIDAY }

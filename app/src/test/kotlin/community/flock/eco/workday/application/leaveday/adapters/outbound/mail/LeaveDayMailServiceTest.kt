@@ -1,10 +1,11 @@
-package community.flock.eco.workday.application.leaveday.service
+package community.flock.eco.workday.application.leaveday.adapters.outbound.mail
 
-import community.flock.eco.workday.application.common.domain.Status
+import community.flock.eco.workday.application.common.domain.ApprovalStatus
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
 import community.flock.eco.workday.application.email.service.EmailService
-import community.flock.eco.workday.application.leaveday.model.LeaveDay
-import community.flock.eco.workday.application.leaveday.model.LeaveDayType
+import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
+import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
+import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.aPerson
 import io.mockk.every
 import io.mockk.mockk
@@ -24,15 +25,15 @@ class LeaveDayMailServiceTest {
     fun `Send email`() {
         val leaveDay =
             LeaveDay(
-                id = 42L,
+                internalId = 42L,
                 description = "Papadagen voor de win",
-                person = aPerson(),
-                status = Status.REQUESTED,
+                person = aPerson().toDomain(),
+                status = ApprovalStatus.REQUESTED,
                 code = UUID.randomUUID().toString(),
                 from = LocalDate.of(2028, 9, 12),
                 to = LocalDate.of(2028, 10, 2),
                 hours = 66.6,
-                days = mutableListOf(),
+                days = listOf(),
                 type = LeaveDayType.UNPAID_PARENTAL_LEAVE,
             )
 

@@ -1,23 +1,22 @@
-package community.flock.eco.workday.application.leaveday.controller
+package community.flock.eco.workday.application.leaveday.adapters.inbound.controllers
 
 import community.flock.eco.workday.api.endpoint.DeleteLeaveDay
 import community.flock.eco.workday.api.endpoint.GetLeaveDayAll
 import community.flock.eco.workday.api.endpoint.GetLeaveDayByCode
 import community.flock.eco.workday.api.endpoint.PostLeaveDay
 import community.flock.eco.workday.api.endpoint.PutLeaveDay
-import community.flock.eco.workday.application.common.domain.Status
+import community.flock.eco.workday.application.common.domain.Direction
+import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.domain.Sort
 import community.flock.eco.workday.application.common.util.applyAllowedToUpdate
 import community.flock.eco.workday.application.common.util.isAssociatedWith
+import community.flock.eco.workday.application.leaveday.adapters.inbound.mappers.consume
+import community.flock.eco.workday.application.leaveday.adapters.inbound.mappers.produce
 import community.flock.eco.workday.application.leaveday.authority.LeaveDayAuthority
-import community.flock.eco.workday.application.leaveday.form.LeaveDayForm
-import community.flock.eco.workday.application.leaveday.model.LeaveDay
-import community.flock.eco.workday.application.leaveday.model.LeaveDayType
-import community.flock.eco.workday.application.leaveday.service.LeaveDayService
-import community.flock.eco.workday.application.leaveday.service.isAdmin
-import community.flock.eco.workday.application.person.service.PersonEntityFinder
-import org.springframework.data.domain.PageRequest
-import org.springframework.data.domain.Pageable
-import org.springframework.data.domain.Sort
+import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
+import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayForm
+import community.flock.eco.workday.application.leaveday.domain.services.LeaveDayService
+import community.flock.eco.workday.application.person.domain.services.PersonService
 import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatus.FORBIDDEN
 import org.springframework.security.access.prepost.PreAuthorize
@@ -25,19 +24,12 @@ import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ResponseStatusException
-import java.time.LocalDate
 import java.util.UUID
-import community.flock.eco.workday.api.model.LeaveDay as LeaveDayApi
-import community.flock.eco.workday.api.model.LeaveDayForm as LeaveDayFormApi
-import community.flock.eco.workday.api.model.LeaveDayFormStatus as LeaveDayFormStatusApi
-import community.flock.eco.workday.api.model.LeaveDayFormType as LeaveDayFormTypeApi
-import community.flock.eco.workday.api.model.LeaveDayStatus as LeaveDayStatusApi
-import community.flock.eco.workday.api.model.LeaveDayType as LeaveDayTypeApi
 
 @RestController
 class LeaveDayController(
     private val service: LeaveDayService,
-    private val personService: PersonEntityFinder,
+    private val personService: PersonService,
 ) : GetLeaveDayAll.Handler,
     GetLeaveDayByCode.Handler,
     PostLeaveDay.Handler,
@@ -60,7 +52,7 @@ class LeaveDayController(
                 else -> service.findAllByPersonUserCode(auth.name, pageable)
             }
         return GetLeaveDayAll.Response200(
-            body = page.content.map { it.externalize() },
+            body = page.content.map { it.produce() },
             xTotal = page.totalElements.toInt(),
         )
     }
@@ -72,22 +64,22 @@ class LeaveDayController(
                 .findByCode(request.path.code)
                 ?.applyAuthentication(authentication())
                 ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "LeaveDay not found")
-        return GetLeaveDayByCode.Response200(leaveDay.externalize())
+        return GetLeaveDayByCode.Response200(leaveDay.produce())
     }
 
     @PreAuthorize("hasAuthority('LeaveDayAuthority.WRITE')")
     override suspend fun postLeaveDay(request: PostLeaveDay.Request): PostLeaveDay.Response<*> {
         val auth = authentication()
-        val form = request.body.internalize().setPersonCode(auth)
+        val form = request.body.consume().setPersonCode(auth)
         val created = service.create(form)
-        return PostLeaveDay.Response200(created.externalize())
+        return PostLeaveDay.Response200(created.produce())
     }
 
     @PreAuthorize("hasAuthority('LeaveDayAuthority.WRITE')")
     override suspend fun putLeaveDay(request: PutLeaveDay.Request): PutLeaveDay.Response<*> {
         val auth = authentication()
         val code = request.path.code
-        val form = request.body.internalize()
+        val form = request.body.consume()
         val existing =
             service
                 .findByCode(code)
@@ -100,7 +92,7 @@ class LeaveDayController(
                 form = form,
                 isUpdatedByOwner = auth.isOwnerOf(existing),
             )
-        return PutLeaveDay.Response200(updated.externalize())
+        return PutLeaveDay.Response200(updated.produce())
     }
 
     @PreAuthorize("hasAuthority('LeaveDayAuthority.WRITE')")
@@ -113,18 +105,6 @@ class LeaveDayController(
         return DeleteLeaveDay.Response204
     }
 
-    private fun LeaveDayFormApi.internalize(): LeaveDayForm =
-        LeaveDayForm(
-            description = description ?: "",
-            from = from?.let(LocalDate::parse) ?: error("from is required"),
-            to = to?.let(LocalDate::parse) ?: error("to is required"),
-            hours = hours ?: 0.0,
-            days = days?.toMutableList(),
-            status = status?.toDomain() ?: Status.REQUESTED,
-            type = type?.toDomain() ?: LeaveDayType.HOLIDAY,
-            personId = personId?.let(UUID::fromString) ?: UUID(0L, 0L),
-        )
-
     private fun LeaveDayForm.setPersonCode(authentication: Authentication): LeaveDayForm {
         if (authentication.isAdmin()) {
             return this
@@ -135,61 +115,13 @@ class LeaveDayController(
             ?: throw ResponseStatusException(FORBIDDEN, "User is not linked to person")
     }
 
-    private fun LeaveDay.externalize(): LeaveDayApi =
-        LeaveDayApi(
-            personId = person.uuid.toString(),
-            id = id,
-            code = code,
-            from = from.toString(),
-            to = to.toString(),
-            hours = hours,
-            days = days,
-            description = description,
-            type = type.toApi(),
-            status = status.toApi(),
-        )
-
-    private fun LeaveDayType.toApi(): LeaveDayTypeApi =
-        when (this) {
-            LeaveDayType.HOLIDAY -> LeaveDayTypeApi.HOLIDAY
-            LeaveDayType.PLUSDAY -> LeaveDayTypeApi.PLUSDAY
-            LeaveDayType.PAID_PARENTAL_LEAVE -> LeaveDayTypeApi.PAID_PARENTAL_LEAVE
-            LeaveDayType.UNPAID_PARENTAL_LEAVE -> LeaveDayTypeApi.UNPAID_PARENTAL_LEAVE
-            LeaveDayType.PAID_LEAVE -> LeaveDayTypeApi.PAID_LEAVE
-        }
-
-    private fun LeaveDayFormTypeApi.toDomain(): LeaveDayType =
-        when (this) {
-            LeaveDayFormTypeApi.HOLIDAY -> LeaveDayType.HOLIDAY
-            LeaveDayFormTypeApi.PLUSDAY -> LeaveDayType.PLUSDAY
-            LeaveDayFormTypeApi.PAID_PARENTAL_LEAVE -> LeaveDayType.PAID_PARENTAL_LEAVE
-            LeaveDayFormTypeApi.UNPAID_PARENTAL_LEAVE -> LeaveDayType.UNPAID_PARENTAL_LEAVE
-            LeaveDayFormTypeApi.PAID_LEAVE -> LeaveDayType.PAID_LEAVE
-        }
-
-    private fun Status.toApi(): LeaveDayStatusApi =
-        when (this) {
-            Status.REQUESTED -> LeaveDayStatusApi.REQUESTED
-            Status.APPROVED -> LeaveDayStatusApi.APPROVED
-            Status.REJECTED -> LeaveDayStatusApi.REJECTED
-            Status.DONE -> LeaveDayStatusApi.DONE
-        }
-
-    private fun LeaveDayFormStatusApi.toDomain(): Status =
-        when (this) {
-            LeaveDayFormStatusApi.REQUESTED -> Status.REQUESTED
-            LeaveDayFormStatusApi.APPROVED -> Status.APPROVED
-            LeaveDayFormStatusApi.REJECTED -> Status.REJECTED
-            LeaveDayFormStatusApi.DONE -> Status.DONE
-        }
-
     private fun GetLeaveDayAll.Queries.toPageable(): Pageable {
         // The React LeaveDayList always requests `from,desc` ordering and
         // relies on it to surface newly-submitted entries on page 1. Hardcode
         // the same sort here so the wire behavior matches the pre-migration
         // controller, which auto-resolved Spring's Pageable from the URL.
-        val sort = Sort.by("from").descending().and(Sort.by("id"))
-        return PageRequest.of(page ?: 0, size ?: 20, sort)
+        val sort = listOf(Sort("from", Direction.DESC), Sort("id", Direction.ASC))
+        return Pageable(page ?: 0, size ?: 20, sort)
     }
 
     private fun LeaveDay.applyAuthentication(authentication: Authentication) =

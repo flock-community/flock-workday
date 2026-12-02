@@ -1,10 +1,10 @@
-package community.flock.eco.workday.application.leaveday.repository
+package community.flock.eco.workday.application.leaveday.adapters.outbound.database
 
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.common.domain.Status
 import community.flock.eco.workday.application.common.util.toNullable
-import community.flock.eco.workday.application.leaveday.model.LeaveDay
-import community.flock.eco.workday.application.leaveday.model.LeaveDayType
+import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDay
+import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDayType
 import community.flock.eco.workday.application.person.adapters.outbound.database.PersonRepository
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import community.flock.eco.workday.utils.dayFromLocalDate

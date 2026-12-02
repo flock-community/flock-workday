@@ -1,0 +1,54 @@
+package community.flock.eco.workday.application.leaveday.adapters.outbound.database
+
+import community.flock.eco.workday.application.common.domain.Page
+import community.flock.eco.workday.application.common.domain.Pageable
+import community.flock.eco.workday.application.common.mapper.toDomainPage
+import community.flock.eco.workday.application.common.mapper.toEntity
+import community.flock.eco.workday.application.common.util.toNullable
+import community.flock.eco.workday.application.leaveday.adapters.outbound.database.mappers.toDomain
+import community.flock.eco.workday.application.leaveday.adapters.outbound.database.mappers.toEntity
+import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
+import community.flock.eco.workday.application.leaveday.domain.ports.LeaveDayPersistencePort
+import jakarta.persistence.EntityManager
+import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person as PersonEntity
+
+@Component
+@Transactional
+class LeaveDayPersistenceAdapter(
+    private val leaveDayRepository: LeaveDayRepository,
+    private val entityManager: EntityManager,
+) : LeaveDayPersistencePort {
+    override fun findByCode(code: String): LeaveDay? =
+        leaveDayRepository
+            .findByCode(code)
+            .toNullable()
+            ?.toDomain()
+
+    override fun findAllByPersonUuid(
+        personUuid: UUID,
+        pageable: Pageable,
+    ): Page<LeaveDay> =
+        leaveDayRepository
+            .findAllByPersonUuid(personUuid, pageable.toEntity())
+            .toDomainPage { toDomain() }
+
+    override fun findAllByPersonUserCode(
+        userCode: String,
+        pageable: Pageable,
+    ): Page<LeaveDay> =
+        leaveDayRepository
+            .findAllByPersonUserCode(userCode, pageable.toEntity())
+            .toDomainPage { toDomain() }
+
+    override fun save(leaveDay: LeaveDay): LeaveDay {
+        val person = entityManager.getReference(PersonEntity::class.java, leaveDay.person.internalId)
+        return leaveDayRepository
+            .save(leaveDay.toEntity(person))
+            .toDomain()
+    }
+
+    override fun deleteByCode(code: String) = leaveDayRepository.deleteByCode(code)
+}

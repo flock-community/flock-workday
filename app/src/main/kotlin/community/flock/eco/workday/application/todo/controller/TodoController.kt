@@ -12,10 +12,10 @@ import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.model.Expense
 import community.flock.eco.workday.application.expense.domain.model.TravelExpense
 import community.flock.eco.workday.application.expense.domain.services.ExpenseService
+import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDay
+import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDayType
 import community.flock.eco.workday.application.leaveday.authority.LeaveDayAuthority
-import community.flock.eco.workday.application.leaveday.model.LeaveDay
-import community.flock.eco.workday.application.leaveday.model.LeaveDayType
-import community.flock.eco.workday.application.leaveday.service.LeaveDayService
+import community.flock.eco.workday.application.leaveday.service.LeaveDayEntityFinder
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import community.flock.eco.workday.application.sickday.authority.SickdayAuthority
 import community.flock.eco.workday.application.sickday.model.SickDay
@@ -32,7 +32,7 @@ import community.flock.eco.workday.api.model.UUID as UUIDApi
 
 @RestController
 class TodoController(
-    private val leaveDayService: LeaveDayService,
+    private val leaveDayEntityFinder: LeaveDayEntityFinder,
     private val sickDayService: SickDayService,
     private val workDayService: WorkDayService,
     private val expenseService: ExpenseService,
@@ -64,7 +64,7 @@ class TodoController(
     }
 
     private fun findLeaveDayTodo() =
-        leaveDayService
+        leaveDayEntityFinder
             .findAllByStatus(Status.REQUESTED)
             .map { it.mapTodo() }
 

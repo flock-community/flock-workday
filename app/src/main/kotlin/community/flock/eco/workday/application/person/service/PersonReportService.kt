@@ -10,7 +10,7 @@ import community.flock.eco.workday.application.contract.adapters.outbound.databa
 import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractExternal
 import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractInternal
 import community.flock.eco.workday.application.contract.adapters.outbound.database.model.ContractManagement
-import community.flock.eco.workday.application.leaveday.model.LeaveDayType
+import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDayType
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import org.springframework.stereotype.Service
 import java.math.BigDecimal

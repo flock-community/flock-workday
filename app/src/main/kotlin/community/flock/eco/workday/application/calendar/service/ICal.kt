@@ -6,7 +6,7 @@ import biweekly.component.VTimezone
 import biweekly.io.TimezoneAssignment
 import biweekly.io.TimezoneInfo
 import biweekly.util.Duration
-import community.flock.eco.workday.application.leaveday.model.LeaveDay
+import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDay
 import java.time.LocalDate
 import java.time.Period
 import java.time.ZoneId

@@ -6,9 +6,10 @@ import community.flock.eco.workday.application.contract.adapters.outbound.databa
 import community.flock.eco.workday.application.contract.service.ContractEntityFinder
 import community.flock.eco.workday.application.event.model.Event
 import community.flock.eco.workday.application.event.model.EventType
-import community.flock.eco.workday.application.leaveday.model.LeaveDay
-import community.flock.eco.workday.application.leaveday.model.LeaveDayType
-import community.flock.eco.workday.application.leaveday.service.LeaveDayService
+import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDay
+import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDayType
+import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayEvent
+import community.flock.eco.workday.application.leaveday.service.LeaveDayEntityFinder
 import community.flock.eco.workday.application.sickday.model.SickDay
 import community.flock.eco.workday.application.sickday.service.SickDayService
 import org.springframework.context.event.EventListener
@@ -36,8 +37,6 @@ data class AbsenceChanged(
     val to: LocalDate,
 ) {
     constructor(sickDay: SickDay) : this(sickDay.person.uuid, sickDay.from, sickDay.to)
-
-    constructor(leaveDay: LeaveDay) : this(leaveDay.person.uuid, leaveDay.from, leaveDay.to)
 }
 
 fun Iterable<HackDayAbsence>.holidayHours(): BigDecimal = fold(BigDecimal.ZERO) { acc, it -> acc + it.holidayHours }
@@ -48,7 +47,7 @@ fun Iterable<HackDayAbsence>.sickHours(): BigDecimal = fold(BigDecimal.ZERO) { a
 class HackDayAbsenceService(
     private val eventService: EventService,
     private val contractEntityFinder: ContractEntityFinder,
-    private val leaveDayService: LeaveDayService,
+    private val leaveDayEntityFinder: LeaveDayEntityFinder,
     private val sickDayService: SickDayService,
 ) {
     fun findAllByYear(year: Int): List<HackDayAbsence> {
@@ -57,7 +56,7 @@ class HackDayAbsenceService(
         return hackDayAbsences(
             hackDays = eventService.findAllEventsOf(year),
             contracts = contractEntityFinder.findAllActive(from, to).filterIsInstance<ContractInternal>(),
-            leaveDays = leaveDayService.findAllActive(from, to),
+            leaveDays = leaveDayEntityFinder.findAllActive(from, to),
             sickDays = sickDayService.findAllActive(from, to),
         )
     }
@@ -71,7 +70,7 @@ class HackDayAbsenceService(
         return hackDayAbsences(
             hackDays = eventService.findAllEventsOf(year),
             contracts = contractEntityFinder.findAllActiveByPerson(from, to, personId).filterIsInstance<ContractInternal>(),
-            leaveDays = leaveDayService.findAllActiveByPerson(from, to, personId),
+            leaveDays = leaveDayEntityFinder.findAllActiveByPerson(from, to, personId),
             sickDays = sickDayService.findAllActiveByPerson(from, to, personId),
         )
     }
@@ -83,7 +82,7 @@ class HackDayAbsenceService(
     ): Map<String, HackDayAbsenceReason> {
         val from = LocalDate.of(year, 1, 1)
         val to = LocalDate.of(year, 12, 31)
-        val leaveDays = leaveDayService.findAllActiveByPerson(from, to, personId)
+        val leaveDays = leaveDayEntityFinder.findAllActiveByPerson(from, to, personId)
         val sickDays = sickDayService.findAllActiveByPerson(from, to, personId)
         return eventService
             .findAllEventsOf(year)
@@ -91,11 +90,17 @@ class HackDayAbsenceService(
             .toMap()
     }
 
+    @EventListener
+    fun cutHackSignUps(event: LeaveDayEvent) =
+        with(event.leaveDay) {
+            cutHackSignUps(AbsenceChanged(person.uuid, from, to))
+        }
+
     // The sign-up must not count hours the person was away as attended.
     @EventListener
     fun cutHackSignUps(change: AbsenceChanged) {
         val holidayHours =
-            leaveDayService
+            leaveDayEntityFinder
                 .findAllActiveByPerson(change.from, change.to, change.personId)
                 .filter { it.type == LeaveDayType.HOLIDAY && it.status != Status.REJECTED }
                 .map { it.hoursPerDay() }
@@ -115,7 +120,7 @@ class HackDayAbsenceService(
         personId: UUID,
     ): HackDayAbsenceReason? =
         event.missedThrough(
-            leaveDays = leaveDayService.findAllActiveByPerson(event.from, event.to, personId),
+            leaveDays = leaveDayEntityFinder.findAllActiveByPerson(event.from, event.to, personId),
             sickDays = sickDayService.findAllActiveByPerson(event.from, event.to, personId),
         )
 }

@@ -8,9 +8,9 @@ import community.flock.eco.workday.application.expense.authority.ExpenseAuthorit
 import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.services.CostExpenseService
 import community.flock.eco.workday.application.leaveday.authority.LeaveDayAuthority
-import community.flock.eco.workday.application.leaveday.form.LeaveDayForm
-import community.flock.eco.workday.application.leaveday.model.LeaveDayType
-import community.flock.eco.workday.application.leaveday.service.LeaveDayService
+import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayForm
+import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
+import community.flock.eco.workday.application.leaveday.domain.services.LeaveDayService
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.sickday.authority.SickdayAuthority
 import community.flock.eco.workday.application.sickday.form.SickDayForm

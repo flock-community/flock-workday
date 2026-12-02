@@ -1,9 +1,10 @@
-package community.flock.eco.workday.application.leaveday.service
+package community.flock.eco.workday.application.leaveday.adapters.outbound.mail
 
 import community.flock.eco.workday.application.common.util.DateUtils.toHumanReadable
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
 import community.flock.eco.workday.application.email.service.EmailService
-import community.flock.eco.workday.application.leaveday.model.LeaveDay
+import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
+import community.flock.eco.workday.application.leaveday.domain.ports.LeaveDayMailPort
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -12,10 +13,10 @@ import org.springframework.stereotype.Service
 class LeaveDayMailService(
     private val emailService: EmailService,
     private val mailjetTemplateProperties: MailjetTemplateProperties,
-) {
+) : LeaveDayMailPort {
     private val log: Logger = LoggerFactory.getLogger(LeaveDayMailService::class.java)
 
-    fun sendUpdate(leaveDay: LeaveDay) {
+    override fun sendUpdate(leaveDay: LeaveDay) {
         val recipient = leaveDay.person
 
         val subject = "Leave day update: ${leaveDay.from.toHumanReadable()} to ${leaveDay.to.toHumanReadable()} - ${leaveDay.description}"
@@ -37,7 +38,7 @@ class LeaveDayMailService(
         )
     }
 
-    fun sendNotification(leaveDay: LeaveDay) {
+    override fun sendNotification(leaveDay: LeaveDay) {
         val employee = leaveDay.person
 
         val subject = "Leave day update for ${employee.firstname}"
