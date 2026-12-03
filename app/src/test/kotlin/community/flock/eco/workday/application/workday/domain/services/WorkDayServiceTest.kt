@@ -1,12 +1,12 @@
 package community.flock.eco.workday.application.workday.domain.services
 
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.mappers.toDomain
-import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.anAssignment
+import community.flock.eco.workday.application.assignment.domain.model.anAssignment
 import community.flock.eco.workday.application.workday.adapters.outbound.assignment.toWorkDayAssignment
 import community.flock.eco.workday.application.workday.adapters.outbound.database.mappers.toDomain
-import community.flock.eco.workday.application.workday.adapters.outbound.database.model.aWorkDay
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import community.flock.eco.workday.application.workday.domain.model.WorkDayAssignment
+import community.flock.eco.workday.application.workday.domain.model.aWorkDay
 import community.flock.eco.workday.application.workday.domain.model.aWorkDayForm
 import community.flock.eco.workday.application.workday.domain.ports.AssignmentPort
 import community.flock.eco.workday.application.workday.domain.ports.WorkDayMailPort
@@ -33,8 +33,8 @@ class WorkDayServiceTest {
 
     @Nested
     inner class Notifications {
-        private val assignment: WorkDayAssignment = anAssignment().toDomain().toWorkDayAssignment()
-        private val workDay: WorkDay = aWorkDay().toDomain()
+        private val assignment: WorkDayAssignment = anAssignment().toWorkDayAssignment()
+        private val workDay: WorkDay = aWorkDay()
         private val form = aWorkDayForm()
         private val workDayCode = workDay.code
 

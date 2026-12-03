@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.google.domain.services
 
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.mappers.toDomain
-import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.anAssignment
+import community.flock.eco.workday.application.assignment.domain.model.anAssignment
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.google.adapters.inbound.mappers.toExport
 import community.flock.eco.workday.application.google.domain.model.DriveFile
@@ -82,7 +82,7 @@ class WorkDayExportServiceTest {
             to = LocalDate.of(2023, 3, 5),
             hours = 24.0,
             days = listOf(8.0, 8.0, 8.0, 0.0, 0.0),
-            assignment = anAssignment().toDomain().toWorkDayAssignment(),
+            assignment = anAssignment().toWorkDayAssignment(),
             status = ApprovalStatus.REQUESTED,
             sheets = listOf(),
         ).toExport()

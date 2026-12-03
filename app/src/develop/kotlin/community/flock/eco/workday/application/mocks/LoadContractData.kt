@@ -69,7 +69,7 @@ class LoadContractData(
     ) = when (type) {
         ContractType.INTERNAL -> {
             ContractInternal(
-                person = loadPersonData.findPersonByUserEmail(email),
+                personId = loadPersonData.findPersonByUserEmail(email).id,
                 hoursPerWeek = 32,
                 monthlySalary = 6000.0,
                 holidayHours = 192,
@@ -83,7 +83,7 @@ class LoadContractData(
 
         ContractType.EXTERNAL -> {
             ContractExternal(
-                person = loadPersonData.findPersonByUserEmail(email),
+                personId = loadPersonData.findPersonByUserEmail(email).id,
                 hoursPerWeek = 40,
                 hourlyRate = 80.0,
                 from = from,
@@ -93,7 +93,7 @@ class LoadContractData(
 
         ContractType.MANAGEMENT -> {
             ContractManagement(
-                person = loadPersonData.findPersonByUserEmail(email),
+                personId = loadPersonData.findPersonByUserEmail(email).id,
                 monthlyFee = 5000.0,
                 from = from,
                 to = to,

@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.person.adapters.outbound.database.model
 
-import community.flock.eco.workday.application.logo.adapters.outbound.database.model.Logo
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
@@ -21,7 +20,7 @@ class PersonPhoto(
     override fun toString(): String = "PersonPhoto(personId=$personId, contentType=$contentType)"
 
     companion object {
-        /** The photo is small: half a megabyte is plenty, same ceiling as a [Logo]. */
+        /** The photo is small: half a megabyte is plenty, same ceiling as a logo. */
         const val MAX_SIZE = community.flock.eco.workday.application.person.domain.model.PersonPhoto.MAX_SIZE
     }
 }

@@ -13,6 +13,9 @@ class ProjectService(
 
     fun findByCode(code: String): Project? = projectRepository.findByCode(code)
 
+    /** The projects with one of the internal [ids], in one go; an id without a project is left out. */
+    fun findAllByInternalIds(ids: Collection<Long>): List<Project> = projectRepository.findAllByInternalIds(ids.toSet())
+
     fun create(form: ProjectForm): Project = projectRepository.create(form)
 
     fun update(

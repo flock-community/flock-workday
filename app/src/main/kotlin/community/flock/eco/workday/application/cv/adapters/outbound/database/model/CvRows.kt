@@ -18,12 +18,10 @@ interface CvRevisionContentRow {
     val content: String
 }
 
-/** An assignment on a base CV with the CV and person it belongs to; see `CvRepository.findBaseExperiencesByClient`. */
+/** An assignment on a base CV with the CV it belongs to and the id of its person; see `CvRepository.findBaseExperiencesByClient`. */
 data class CvClientExperienceRow(
     val cvCode: String,
     val language: CvLanguage,
-    val personUuid: UUID,
-    val firstname: String,
-    val lastname: String,
+    val personId: Long,
     val experience: CvExperience,
 )

@@ -2,16 +2,14 @@ package community.flock.eco.workday.application.expense.adapters.outbound.databa
 
 import community.flock.eco.workday.application.common.adapters.outbound.database.EventEntityListeners
 import community.flock.eco.workday.application.common.domain.model.Status
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
-import jakarta.persistence.FetchType
 import jakarta.persistence.Id
 import jakarta.persistence.Inheritance
 import jakarta.persistence.InheritanceType
-import jakarta.persistence.ManyToOne
 import java.time.LocalDate
 import java.util.UUID
 
@@ -25,8 +23,9 @@ abstract class Expense(
     open val id: UUID = UUID.randomUUID(),
     open val date: LocalDate = LocalDate.now(),
     open val description: String? = null,
-    @ManyToOne(fetch = FetchType.EAGER)
-    open val person: Person,
+    // The person lives in the person slice: the expense holds its internal id only.
+    @Column(name = "person_id")
+    open val personId: Long,
     @Enumerated(EnumType.STRING)
     val status: Status = Status.REQUESTED,
     @Enumerated(EnumType.STRING)

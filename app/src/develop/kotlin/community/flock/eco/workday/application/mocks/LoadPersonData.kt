@@ -19,6 +19,9 @@ class LoadPersonData(
 ) {
     val data: MutableSet<Person> = mutableSetOf()
 
+    // The code of the user of each person, by user id: a person holds the id of its user only
+    private val userCodes: MutableMap<Long, String> = mutableMapOf()
+
     /**
      * add save() func to model Person
      * call the PersonRepository´s save function passing the Person
@@ -32,12 +35,12 @@ class LoadPersonData(
 
     fun findPersonByUserEmail(email: String): Person =
         data
-            .find { it.user?.email == email }
+            .find { it.email == email }
             ?: error("Cannot find Client")
 
     fun findPersonByUserCode(code: String): Person =
         data
-            .find { it.user?.code == code }
+            .find { person -> person.userId?.let(userCodes::get) == code }
             ?: error("Cannot find Person")
 
     /**
@@ -68,7 +71,7 @@ class LoadPersonData(
         number = null,
         birthdate = birthdate,
         joinDate = joinDate,
-        user = user,
+        userId = user.id.also { userCodes[it] = user.code },
         active = active,
         lastActiveAt = if (!active) Instant.now().minus(Period.ofDays(180)) else null,
         shoeSize = shoeSize,

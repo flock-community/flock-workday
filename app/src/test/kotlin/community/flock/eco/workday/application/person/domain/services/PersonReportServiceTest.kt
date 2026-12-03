@@ -43,7 +43,7 @@ class PersonReportServiceTest(
     fun `report has the figures per month of an internal person`() {
         val person = createInternalPerson()
 
-        val report = personReportService.personReport(person = person.toDomain()).single()
+        val report = personReportService.personReport(person = person.toDomain(user = null)).single()
 
         assertEquals(person.reported(), report.person)
         assertEquals(listOf("2024-01", "2024-02", "2024-03"), report.months.map { it.yearMonth.toString() })
@@ -72,7 +72,7 @@ class PersonReportServiceTest(
     fun `report totals are the sum of the months`() {
         val person = createInternalPerson()
 
-        val total = personReportService.personReport(person = person.toDomain()).single().total
+        val total = personReportService.personReport(person = person.toDomain(user = null)).single().total
 
         assertNumber("520", total.contractHours)
         assertNumber("40", total.workHours)
@@ -92,7 +92,7 @@ class PersonReportServiceTest(
 
         val report =
             personReportService
-                .personReport(from = YearMonth.of(2024, 2), to = YearMonth.of(2024, 2), person = person.toDomain())
+                .personReport(from = YearMonth.of(2024, 2), to = YearMonth.of(2024, 2), person = person.toDomain(user = null))
                 .single()
 
         assertEquals(listOf(YearMonth.of(2024, 2)), report.months.map { it.yearMonth })
@@ -107,7 +107,7 @@ class PersonReportServiceTest(
 
         val month =
             personReportService
-                .personReport(person = person.toDomain())
+                .personReport(person = person.toDomain(user = null))
                 .single()
                 .months
                 .single()
@@ -126,7 +126,7 @@ class PersonReportServiceTest(
 
         val month =
             personReportService
-                .personReport(person = person.toDomain())
+                .personReport(person = person.toDomain(user = null))
                 .single()
                 .months
                 .single()
@@ -148,5 +148,5 @@ class PersonReportServiceTest(
     }
 
     // How the report knows the person
-    private fun PersonEntity.reported() = toDomain().let { ReportPerson(it.uuid, it.firstname, it.lastname, it.active) }
+    private fun PersonEntity.reported() = toDomain(user = null).let { ReportPerson(it.uuid, it.firstname, it.lastname, it.active) }
 }

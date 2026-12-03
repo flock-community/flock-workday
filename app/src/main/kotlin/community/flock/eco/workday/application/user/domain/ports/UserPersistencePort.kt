@@ -17,6 +17,8 @@ interface UserPersistencePort {
 
     fun findAllByCodeIn(codes: Set<String>): List<User>
 
+    fun findAllByInternalIds(ids: Set<Long>): List<User>
+
     fun findByCode(code: String): User?
 
     /** Ignores case. */

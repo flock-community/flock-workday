@@ -6,13 +6,12 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import java.time.LocalDate
-import java.util.UUID
 
 @Repository
 interface EventDayRepository : JpaRepository<EventDay, Long> {
     @Query(
         "SELECT DISTINCT ed FROM EventDay ed " +
-            "JOIN FETCH ed.event JOIN FETCH ed.person LEFT JOIN FETCH ed.days " +
+            "JOIN FETCH ed.event LEFT JOIN FETCH ed.days " +
             "WHERE ed.from <= :to AND (ed.to is null OR ed.to >= :from)",
     )
     fun findAllActive(
@@ -22,19 +21,19 @@ interface EventDayRepository : JpaRepository<EventDay, Long> {
 
     @Query(
         "SELECT DISTINCT ed FROM EventDay ed " +
-            "JOIN FETCH ed.event JOIN FETCH ed.person LEFT JOIN FETCH ed.days " +
-            "WHERE ed.from <= :to AND (ed.to is null OR ed.to >= :from) AND ed.person.uuid = :personCode",
+            "JOIN FETCH ed.event LEFT JOIN FETCH ed.days " +
+            "WHERE ed.from <= :to AND (ed.to is null OR ed.to >= :from) AND ed.personId = :personId",
     )
     fun findAllActiveByPerson(
         from: LocalDate,
         to: LocalDate,
-        personCode: UUID,
+        personId: Long,
     ): List<EventDay>
 
     // One row per person, so memory stays flat however many events exist.
     @Query(
-        "SELECT ed.person.id AS personId, MAX(ed.from) AS lastDate FROM EventDay ed " +
-            "WHERE ed.event.type = :type GROUP BY ed.person.id",
+        "SELECT ed.personId AS personId, MAX(ed.from) AS lastDate FROM EventDay ed " +
+            "WHERE ed.event.type = :type GROUP BY ed.personId",
     )
     fun findLastDatePerPersonByEventType(type: EventType): List<PersonLastDate>
 
@@ -42,9 +41,9 @@ interface EventDayRepository : JpaRepository<EventDay, Long> {
 
     fun deleteByEventCode(eventCode: String)
 
-    fun deleteByEventCodeAndPersonUuid(
+    fun deleteByEventCodeAndPersonId(
         eventCode: String,
-        personUuid: UUID,
+        personId: Long,
     )
 }
 

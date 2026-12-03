@@ -2,11 +2,9 @@ package community.flock.eco.workday.application.laptop.adapters.outbound.databas
 
 import community.flock.eco.workday.application.common.adapters.outbound.database.EventEntityListeners
 import community.flock.eco.workday.application.common.adapters.outbound.database.model.AbstractCodeEntity
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
-import jakarta.persistence.ManyToOne
 import java.time.LocalDate
 import java.util.UUID
 
@@ -27,8 +25,9 @@ class Laptop(
     val serialNumber: String,
     val contractSigned: Boolean = false,
     val purchaseDate: LocalDate? = null,
-    @ManyToOne
-    val person: Person? = null,
+    // The person lives in the person slice: the laptop holds its internal id only.
+    @Column(name = "person_id")
+    val personId: Long? = null,
 ) : AbstractCodeEntity(id, code) {
     override fun toString(): String = "Laptop(id=$id, code=$code, name='$name', serialNumber='$serialNumber')"
 }

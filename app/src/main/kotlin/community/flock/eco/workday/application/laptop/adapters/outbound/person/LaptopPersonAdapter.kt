@@ -12,4 +12,9 @@ class LaptopPersonAdapter(
     private val personService: PersonService,
 ) : PersonPort {
     override fun findByUuid(uuid: UUID): LaptopPerson? = personService.findByUuid(uuid)?.toLaptopPerson()
+
+    override fun findByUserCode(userCode: String): LaptopPerson? = personService.findByUserCode(userCode)?.toLaptopPerson()
+
+    override fun findAllByInternalIds(ids: Set<Long>): List<LaptopPerson> =
+        personService.findAllByInternalIds(ids).map { it.toLaptopPerson() }
 }

@@ -24,7 +24,7 @@ class ContractRepositoryTest : WorkdayIntegrationTest() {
         val person = createHelper.createPersonEntity("Hello", "Bye")
         val new =
             ContractInternal(
-                person = person,
+                personId = person.id,
                 from = LocalDate.of(2020, 1, 1),
                 hoursPerWeek = 40,
                 monthlySalary = 500.0,
@@ -36,7 +36,7 @@ class ContractRepositoryTest : WorkdayIntegrationTest() {
             ContractInternal(
                 id = saved.id,
                 code = saved.code,
-                person = saved.person!!,
+                personId = saved.personId!!,
                 from = saved.from,
 //            to = saved.to,
 //            monthlySalary = saved.monthlySalary,
@@ -64,7 +64,7 @@ class ContractRepositoryTest : WorkdayIntegrationTest() {
         val person = createHelper.createPersonEntity("Hello", "Bye")
         val new =
             ContractExternal(
-                person = person,
+                personId = person.id,
                 from = LocalDate.of(2020, 1, 1),
                 hoursPerWeek = 40,
                 hourlyRate = 500.0,
@@ -74,7 +74,7 @@ class ContractRepositoryTest : WorkdayIntegrationTest() {
             ContractExternal(
                 id = saved.id,
                 code = saved.code,
-                person = saved.person!!,
+                personId = saved.personId!!,
                 from = saved.from,
 //                to = saved.to,
 //                hourlyRate = saved.hourlyRate,

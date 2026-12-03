@@ -145,12 +145,12 @@ class AggregationServiceTest(
             )
 
         val hours =
-            workDay
-                .toDomain()
+            workDayService
+                .findByCode(workDay.code)!!
                 .toAggregationWorkDay()
                 .booking()
                 .totalHoursInPeriod(from, to)
-        val revenue = workDay.toDomain().toAggregationWorkDay().totalRevenueInPeriod(from, to)
+        val revenue = workDayService.findByCode(workDay.code)!!.toAggregationWorkDay().totalRevenueInPeriod(from, to)
 
         assertEquals(152.0.toBigDecimal(), hours)
         assertEquals(12160.0.toBigDecimal().setScale(2), revenue)
@@ -206,12 +206,12 @@ class AggregationServiceTest(
             )
 
         val hours =
-            workDay
-                .toDomain()
+            workDayService
+                .findByCode(workDay.code)!!
                 .toAggregationWorkDay()
                 .booking()
                 .totalHoursInPeriod(from, LocalDate.of(2020, 1, 15))
-        val revenue = workDay.toDomain().toAggregationWorkDay().totalRevenueInPeriod(from, LocalDate.of(2020, 1, 15))
+        val revenue = workDayService.findByCode(workDay.code)!!.toAggregationWorkDay().totalRevenueInPeriod(from, LocalDate.of(2020, 1, 15))
 
         assertEquals(64.0.toBigDecimal(), hours)
         assertEquals(5120.0.toBigDecimal().setScale(2), revenue)
@@ -755,7 +755,7 @@ class AggregationServiceTest(
 
         val result =
             aggregationService.personClientRevenueOverview(
-                workdays.map { it.toDomain().toAggregationWorkDay() },
+                workdays.map { workDayService.findByCode(it.code)!!.toAggregationWorkDay() },
                 startDate,
                 endDate,
             )
@@ -864,8 +864,12 @@ class AggregationServiceTest(
                     type = EventType.FLOCK_HACK_DAY,
                 ),
             )
-        eventDayRepository.save(EventDay(from = day, to = day, hours = 4.0, days = mutableListOf(4.0), person = partTimer, event = event))
-        eventDayRepository.save(EventDay(from = day, to = day, hours = 8.0, days = mutableListOf(8.0), person = fullDay, event = event))
+        eventDayRepository.save(
+            EventDay(from = day, to = day, hours = 4.0, days = mutableListOf(4.0), personId = partTimer.id, event = event),
+        )
+        eventDayRepository.save(
+            EventDay(from = day, to = day, hours = 8.0, days = mutableListOf(8.0), personId = fullDay.id, event = event),
+        )
 
         assertEquals(4, aggregationService.totalPerPerson(day, day, aggregationService.findPerson(partTimer.uuid)!!).event)
         assertEquals(8, aggregationService.totalPerPerson(day, day, aggregationService.findPerson(fullDay.uuid)!!).event)
@@ -895,7 +899,7 @@ class AggregationServiceTest(
                 hours = 2.0,
                 days = mutableListOf(2.0),
                 budgetCategory = BudgetCategory.HACK,
-                person = person,
+                personId = person.id,
                 event = event,
             ),
         )
@@ -906,7 +910,7 @@ class AggregationServiceTest(
                 hours = 6.0,
                 days = mutableListOf(6.0),
                 cost = BigDecimal("1000.00"),
-                person = person,
+                personId = person.id,
                 event = event,
             ),
         )

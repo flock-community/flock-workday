@@ -6,7 +6,7 @@ import community.flock.eco.workday.application.email.domain.services.EmailServic
 import community.flock.eco.workday.application.expense.adapters.outbound.database.model.TravelExpense
 import community.flock.eco.workday.application.expense.adapters.outbound.person.toExpensePerson
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.aPerson
+import community.flock.eco.workday.application.person.domain.model.aPerson
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -27,7 +27,7 @@ class TravelExpenseMailServiceTest {
                 id = UUID.randomUUID(),
                 date = LocalDate.of(2025, 2, 13),
                 description = "Taxirit naar hoofdkantoor Coolblue",
-                person = aPerson().toDomain().toExpensePerson(),
+                person = aPerson().toExpensePerson(),
                 distance = 12.34,
                 allowance = 0.33,
                 status = ApprovalStatus.REQUESTED,

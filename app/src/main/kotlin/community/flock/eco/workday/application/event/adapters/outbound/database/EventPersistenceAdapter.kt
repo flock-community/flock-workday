@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.event.adapters.outbound.database
 
-import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPage
+import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPageOf
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.common.adapters.outbound.database.toNullable
 import community.flock.eco.workday.application.common.domain.model.Page
@@ -9,8 +9,10 @@ import community.flock.eco.workday.application.event.adapters.outbound.database.
 import community.flock.eco.workday.application.event.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.event.domain.model.Event
 import community.flock.eco.workday.application.event.domain.model.EventAttendance
+import community.flock.eco.workday.application.event.domain.model.EventPerson
 import community.flock.eco.workday.application.event.domain.model.EventType
 import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
+import community.flock.eco.workday.application.event.domain.ports.PersonPort
 import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
@@ -18,20 +20,22 @@ import java.time.LocalDate
 import java.util.UUID
 import community.flock.eco.workday.application.event.adapters.outbound.database.model.Event as EventEntity
 import community.flock.eco.workday.application.event.adapters.outbound.database.model.EventDay as EventDayEntity
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person as PersonEntity
 
+// An attendance refers to its person by id only: the persons come from the person slice, through
+// the person port of the event slice, loaded in one go for a list of events or attendances.
 @Component
 @Transactional
 class EventPersistenceAdapter(
     private val eventRepository: EventRepository,
     private val eventDayRepository: EventDayRepository,
     private val eventRatingRepository: EventRatingRepository,
+    private val personPort: PersonPort,
     private val entityManager: EntityManager,
 ) : EventPersistencePort {
     override fun findAll(pageable: Pageable): Page<Event> =
         eventRepository
             .findAll(pageable.toEntity())
-            .toDomainPage { toDomain() }
+            .toDomainPageOf { it.toDomain() }
 
     override fun findByCode(code: String): Event? =
         eventRepository
@@ -45,7 +49,8 @@ class EventPersistenceAdapter(
     ): List<Event> =
         eventRepository
             .findAllByFromBetween(from, to)
-            .map { it.toDomain() }
+            .toList()
+            .toDomain()
 
     override fun findAllByFromBetween(
         from: LocalDate,
@@ -54,18 +59,20 @@ class EventPersistenceAdapter(
     ): Page<Event> =
         eventRepository
             .findAllByFromBetween(from, to, pageable.toEntity())
-            .toDomainPage { toDomain() }
+            .toDomainPageOf { it.toDomain() }
 
     override fun findAllAttendedByPerson(
         from: LocalDate,
         to: LocalDate,
         personUuid: UUID,
-    ): List<Event> =
-        eventDayRepository
-            .findAllActiveByPerson(from, to, personUuid)
+    ): List<Event> {
+        val person = personPort.findByUuid(personUuid) ?: return emptyList()
+        return eventDayRepository
+            .findAllActiveByPerson(from, to, person.internalId)
             .map { it.event }
             .distinctBy { it.id }
-            .map { it.toDomain() }
+            .toDomain()
+    }
 
     override fun findAllActiveAttendances(
         from: LocalDate,
@@ -79,10 +86,12 @@ class EventPersistenceAdapter(
         from: LocalDate,
         to: LocalDate,
         personUuid: UUID,
-    ): List<EventAttendance> =
-        eventDayRepository
-            .findAllActiveByPerson(from, to, personUuid)
+    ): List<EventAttendance> {
+        val person = personPort.findByUuid(personUuid) ?: return emptyList()
+        return eventDayRepository
+            .findAllActiveByPerson(from, to, person.internalId)
             .toAttendances()
+    }
 
     override fun findLastDatePerPersonByEventType(type: EventType): Map<Long, LocalDate> =
         eventDayRepository
@@ -119,8 +128,7 @@ class EventPersistenceAdapter(
         event.eventDays.forEach { eventDay ->
             val current = existingById[eventDay.internalId]
             if (current == null) {
-                val person = entityManager.getReference(PersonEntity::class.java, eventDay.person.internalId)
-                eventDayRepository.save(eventDay.toEntity(person, entity))
+                eventDayRepository.save(eventDay.toEntity(entity))
             } else {
                 current.hours = eventDay.hours
                 current.cost = eventDay.cost
@@ -135,8 +143,23 @@ class EventPersistenceAdapter(
 
     // In the order of the query. An event is mapped once, however many of its attendances are in the list.
     private fun List<EventDayEntity>.toAttendances(): List<EventAttendance> {
+        val personOf = personLookup(flatMap { it.event.eventDays } + this)
         val events = mutableMapOf<Long, Event>()
-        return map { EventAttendance(events.getOrPut(it.event.id) { it.event.toDomain() }, it.toDomain()) }
+        return map { EventAttendance(events.getOrPut(it.event.id) { it.event.toDomain(personOf) }, it.toDomain(personOf(it.personId))) }
+    }
+
+    private fun EventEntity.toDomain(): Event = listOf(this).toDomain().single()
+
+    /** The domain events of [this] entities, with the persons of their attendances loaded in one go. */
+    private fun List<EventEntity>.toDomain(): List<Event> {
+        val personOf = personLookup(flatMap { it.eventDays })
+        return map { it.toDomain(personOf) }
+    }
+
+    /** The person of a person id of one of [eventDays], with all of them loaded in one go. */
+    private fun personLookup(eventDays: List<EventDayEntity>): (Long) -> EventPerson {
+        val persons = personPort.findAllByInternalIds(eventDays.map { it.personId }.toSet()).associateBy { it.internalId }
+        return { id -> persons[id] ?: error("Person $id of an attendance not found") }
     }
 
     // The attendances of the event as the database has them now

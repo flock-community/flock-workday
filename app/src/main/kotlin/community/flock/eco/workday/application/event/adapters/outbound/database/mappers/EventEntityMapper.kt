@@ -1,40 +1,41 @@
 package community.flock.eco.workday.application.event.adapters.outbound.database.mappers
 
-import community.flock.eco.workday.application.event.adapters.outbound.person.toEventPerson
 import community.flock.eco.workday.application.event.domain.model.BudgetCategory
 import community.flock.eco.workday.application.event.domain.model.Event
 import community.flock.eco.workday.application.event.domain.model.EventDay
+import community.flock.eco.workday.application.event.domain.model.EventPerson
 import community.flock.eco.workday.application.event.domain.model.EventRating
 import community.flock.eco.workday.application.event.domain.model.EventType
-import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.kmapper.mapper
 import community.flock.eco.workday.application.event.adapters.outbound.database.model.BudgetCategory as BudgetCategoryEntity
 import community.flock.eco.workday.application.event.adapters.outbound.database.model.Event as EventEntity
 import community.flock.eco.workday.application.event.adapters.outbound.database.model.EventDay as EventDayEntity
 import community.flock.eco.workday.application.event.adapters.outbound.database.model.EventRating as EventRatingEntity
 import community.flock.eco.workday.application.event.adapters.outbound.database.model.EventType as EventTypeEntity
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person as PersonEntity
 
-fun EventEntity.toDomain(): Event =
+/** The domain event of [this] entity; [personOf] gives the person of a person id of an attendance. */
+fun EventEntity.toDomain(personOf: (Long) -> EventPerson): Event =
     mapper {
         internalId = it.id
         days = it.days?.toList()
         type = it.type.toDomain()
-        eventDays = it.eventDays.map { eventDay -> eventDay.toDomain() }
+        eventDays = it.eventDays.map { eventDay -> eventDay.toDomain(personOf(eventDay.personId)) }
     }
 
-fun EventDayEntity.toDomain(): EventDay =
+/** The domain attendance of [this] entity; [person] is the person its person id refers to. */
+fun EventDayEntity.toDomain(person: EventPerson): EventDay =
     mapper {
         internalId = it.id
         days = it.days?.toList()
         budgetCategory = it.budgetCategory?.toDomain()
-        person = it.person.toDomain().toEventPerson()
+        this.person = person
     }
 
-fun EventRatingEntity.toDomain(): EventRating =
+/** The domain rating of [this] entity; [person] is the person its person id refers to. */
+fun EventRatingEntity.toDomain(person: EventPerson): EventRating =
     EventRating(
         eventCode = event.code,
-        person = person.toDomain().toEventPerson(),
+        person = person,
         rating = rating,
     )
 
@@ -52,11 +53,8 @@ fun Event.toEntity(): EventEntity =
         type = type.toEntity(),
     )
 
-/** The entity to save for [this] attendance of [person] at [event]. */
-fun EventDay.toEntity(
-    person: PersonEntity,
-    event: EventEntity,
-): EventDayEntity =
+/** The entity to save for [this] attendance at [event]. */
+fun EventDay.toEntity(event: EventEntity): EventDayEntity =
     EventDayEntity(
         id = internalId,
         code = code,
@@ -66,7 +64,7 @@ fun EventDay.toEntity(
         days = days?.toMutableList(),
         cost = cost,
         budgetCategory = budgetCategory?.toEntity(),
-        person = person,
+        personId = person.internalId,
         event = event,
     )
 

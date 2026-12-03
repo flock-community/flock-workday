@@ -2,32 +2,30 @@ package community.flock.eco.workday.application.leaveday.adapters.outbound.datab
 
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
-import community.flock.eco.workday.application.leaveday.adapters.outbound.person.toLeaveDayPerson
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
+import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayPerson
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
-import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.kmapper.mapper
 import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDay as LeaveDayEntity
 import community.flock.eco.workday.application.leaveday.adapters.outbound.database.model.LeaveDayType as LeaveDayTypeEntity
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person as PersonEntity
 
-fun LeaveDayEntity.toDomain(): LeaveDay =
+/** The domain leave day of [this] entity; [person] is the person its person id refers to. */
+fun LeaveDayEntity.toDomain(person: LeaveDayPerson): LeaveDay =
     mapper {
         internalId = it.id
         days = it.days?.toList()
         type = it.type.toDomain()
         status = it.status.toDomain()
-        person = it.person.toDomain().toLeaveDayPerson()
+        this.person = person
     }
 
-/** The entity to save for [this] leave day; [person] is the entity of the person it is of. */
-fun LeaveDay.toEntity(person: PersonEntity): LeaveDayEntity =
+fun LeaveDay.toEntity(): LeaveDayEntity =
     mapper {
         id = it.internalId
         days = it.days?.toMutableList()
         type = it.type.toEntity()
         status = it.status.toEntity()
-        this.person = person
+        personId = it.person.internalId
     }
 
 fun LeaveDayTypeEntity.toDomain(): LeaveDayType =

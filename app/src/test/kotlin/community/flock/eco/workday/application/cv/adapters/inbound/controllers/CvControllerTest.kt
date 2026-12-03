@@ -510,7 +510,7 @@ class CvControllerTest(
             .asyncDispatch()
             .andExpect(status().isOk)
 
-        val old = cvRepository.findByPersonUuidAndNameIgnoreCase(person.uuid, "Algemeen")!!
+        val old = cvRepository.findByPersonIdAndNameIgnoreCase(person.id, "Algemeen")!!
         assertThat(old.experiences.single().itemId).isEqualTo(newBase.experiences.single().itemId)
         mvc
             .perform(get("$baseUrl/${old.code}/sync").asUser(admin).accept(APPLICATION_JSON))

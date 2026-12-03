@@ -26,7 +26,7 @@ class HoliDayRepositoryTest(
                 email = "admin@reynholm-industries.co.uk",
                 position = "",
                 number = null,
-                user = null,
+                userId = null,
             ),
             Person(
                 firstname = "IT",
@@ -34,7 +34,7 @@ class HoliDayRepositoryTest(
                 email = "admin@reynholm-industries.co.uk",
                 position = "",
                 number = null,
-                user = null,
+                userId = null,
             ),
         ).apply { personRepository.saveAll(this) }
             .run { this.toList() }
@@ -52,7 +52,7 @@ class HoliDayRepositoryTest(
                         from = dayFromLocalDate(),
                         to = dayFromLocalDate(1),
                         days = mutableListOf(8.0),
-                        person = person,
+                        personId = person.id,
                         type = LeaveDayType.PLUSDAY,
                     ),
                 ),
