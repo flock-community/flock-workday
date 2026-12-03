@@ -4,7 +4,7 @@ import community.flock.eco.workday.application.common.domain.model.ApprovalStatu
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
 import community.flock.eco.workday.application.email.domain.services.EmailService
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.aPerson
+import community.flock.eco.workday.application.person.domain.model.aPerson
 import community.flock.eco.workday.application.sickday.adapters.outbound.person.toSickDayPerson
 import community.flock.eco.workday.application.sickday.domain.model.SickDay
 import io.mockk.every
@@ -22,7 +22,7 @@ class SickDayMailServiceTest {
 
     @Test
     fun `Send email`() {
-        val person = aPerson().toDomain().toSickDayPerson()
+        val person = aPerson().toSickDayPerson()
         val sickDay =
             SickDay(
                 internalId = 42L,

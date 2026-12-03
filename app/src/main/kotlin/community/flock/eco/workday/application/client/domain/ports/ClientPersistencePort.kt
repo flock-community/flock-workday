@@ -12,6 +12,8 @@ interface ClientPersistencePort {
 
     fun findByCode(code: String): Client?
 
+    fun findAllByInternalIds(ids: Set<Long>): List<Client>
+
     fun create(form: ClientForm): Client
 
     fun updateIfExists(

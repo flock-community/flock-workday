@@ -1,15 +1,9 @@
 package community.flock.eco.workday.application.person.adapters.outbound.database.model
 
-import com.fasterxml.jackson.annotation.JsonIdentityInfo
-import com.fasterxml.jackson.annotation.JsonIdentityReference
-import com.fasterxml.jackson.annotation.ObjectIdGenerators
 import community.flock.eco.workday.application.common.adapters.outbound.database.model.AbstractIdEntity
-import community.flock.eco.workday.application.user.adapters.outbound.database.model.User
 import jakarta.persistence.Column
 import jakarta.persistence.Embedded
 import jakarta.persistence.Entity
-import jakarta.persistence.FetchType
-import jakarta.persistence.OneToOne
 import java.time.Instant
 import java.time.LocalDate
 import java.util.Objects
@@ -36,10 +30,9 @@ class Person(
     val googleDriveId: String? = null,
     @Embedded
     val address: Address? = null,
-    @OneToOne(fetch = FetchType.EAGER)
-    @JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator::class, property = "code")
-    @JsonIdentityReference(alwaysAsId = true)
-    val user: User?,
+    /** The internal id of the person's user in the user slice, when the person has one. */
+    @Column(name = "user_id")
+    val userId: Long?,
 ) : AbstractIdEntity(id) {
     fun getFullName(): String = "$firstname $lastname"
 

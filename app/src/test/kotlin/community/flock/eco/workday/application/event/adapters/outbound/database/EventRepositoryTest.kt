@@ -46,7 +46,7 @@ class EventRepositoryTest : WorkdayIntegrationTest() {
                     to = event.to,
                     hours = 40.0,
                     days = mutableListOf(8.0, 8.0, 8.0, 8.0, 8.0),
-                    person = person,
+                    personId = person.id,
                     event = event,
                 ),
             )

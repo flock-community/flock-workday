@@ -9,19 +9,13 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import java.time.LocalDate
 import java.util.Optional
-import java.util.UUID
 
 @Repository
 interface ContractRepository : JpaRepository<Contract, Long> {
     fun findByCode(code: String): Optional<Contract>
 
-    fun findAllByPersonUuid(
-        personUuid: UUID,
-        page: Pageable,
-    ): Page<Contract>
-
-    fun findAllByPersonUserCode(
-        userCode: String,
+    fun findAllByPersonId(
+        personId: Long,
         page: Pageable,
     ): Page<Contract>
 
@@ -45,10 +39,10 @@ interface ContractRepository : JpaRepository<Contract, Long> {
         to: LocalDate,
     ): List<Contract>
 
-    @Query("SELECT c FROM Contract c WHERE c.from <= :to AND (c.to is null OR c.to >= :from) AND c.person.uuid = :personCode")
+    @Query("SELECT c FROM Contract c WHERE c.from <= :to AND (c.to is null OR c.to >= :from) AND c.personId = :personId")
     fun findAllActiveByPerson(
         from: LocalDate,
         to: LocalDate,
-        personCode: UUID,
+        personId: Long,
     ): List<Contract>
 }

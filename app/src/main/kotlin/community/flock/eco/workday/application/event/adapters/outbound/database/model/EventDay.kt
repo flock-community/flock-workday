@@ -2,7 +2,7 @@ package community.flock.eco.workday.application.event.adapters.outbound.database
 
 import community.flock.eco.workday.application.common.adapters.outbound.database.EventEntityListeners
 import community.flock.eco.workday.application.common.adapters.outbound.database.model.Day
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
 import jakarta.persistence.EnumType
@@ -27,8 +27,9 @@ class EventDay(
     // null falls back to the category derived from event.type; set per row to split a person across budgets.
     @Enumerated(EnumType.STRING)
     var budgetCategory: BudgetCategory? = null,
-    @ManyToOne
-    val person: Person,
+    // The person lives in the person slice: the attendance holds its internal id only.
+    @Column(name = "person_id")
+    val personId: Long,
     @ManyToOne
     val event: Event,
 ) : Day(id, code, from, to, hours, days)

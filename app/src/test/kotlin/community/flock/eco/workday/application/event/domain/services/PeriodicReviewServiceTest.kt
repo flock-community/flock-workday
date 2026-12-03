@@ -2,6 +2,8 @@ package community.flock.eco.workday.application.event.domain.services
 
 import community.flock.eco.workday.application.event.domain.model.EventPersonName
 import community.flock.eco.workday.application.event.domain.model.EventType
+import community.flock.eco.workday.application.event.domain.model.HackTimeContract
+import community.flock.eco.workday.application.event.domain.ports.ContractPort
 import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
 import community.flock.eco.workday.application.event.domain.ports.PersonPort
 import io.mockk.every
@@ -19,6 +21,9 @@ import kotlin.test.assertNull
 class PeriodicReviewServiceTest {
     @MockK
     lateinit var personPort: PersonPort
+
+    @MockK
+    lateinit var contractPort: ContractPort
 
     @MockK
     lateinit var eventRepository: EventPersistencePort
@@ -60,7 +65,11 @@ class PeriodicReviewServiceTest {
         val longAgo = person(3, "longago")
         val alsoNever = person(4, "alsonever")
 
-        every { personPort.findAllActiveInternalNames(before) } returns listOf(recent, never, longAgo, alsoNever)
+        val external = person(6, "external")
+
+        every { personPort.findAllActiveNames() } returns listOf(recent, never, external, longAgo, alsoNever)
+        every { contractPort.findAllActiveInternal(before, before) } returns
+            listOf(recent, never, longAgo, alsoNever, longAgo).map { HackTimeContract(it.uuid, before, null, 0) }
         every { eventRepository.findLastDatePerPersonByEventType(EventType.PERIODIC_REVIEW) } returns
             mapOf(
                 lastDate(2, LocalDate.of(2026, 9, 1)),

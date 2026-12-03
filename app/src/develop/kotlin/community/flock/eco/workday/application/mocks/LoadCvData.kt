@@ -23,7 +23,7 @@ class LoadCvData(
     init {
         loadData.load {
             Cv(
-                person = loadPersonData.findPersonByUserEmail("tommy@sesam.straat"),
+                personId = loadPersonData.findPersonByUserEmail("tommy@sesam.straat").id,
                 name = "Algemeen 2025",
                 language = CvLanguage.NL,
                 base = true,
@@ -110,7 +110,7 @@ class LoadCvData(
             ).save()
 
             Cv(
-                person = loadPersonData.findPersonByUserEmail("bert@sesam.straat"),
+                personId = loadPersonData.findPersonByUserEmail("bert@sesam.straat").id,
                 name = "General",
                 language = CvLanguage.EN,
                 base = true,

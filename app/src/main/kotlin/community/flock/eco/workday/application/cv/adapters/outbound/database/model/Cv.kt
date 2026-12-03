@@ -3,8 +3,6 @@ package community.flock.eco.workday.application.cv.adapters.outbound.database.mo
 import community.flock.eco.workday.application.common.adapters.outbound.database.EventEntityListeners
 import community.flock.eco.workday.application.common.adapters.outbound.database.model.AbstractCodeEntity
 import community.flock.eco.workday.application.cv.domain.model.CvLanguage
-import community.flock.eco.workday.application.logo.adapters.outbound.database.model.Logo
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import jakarta.persistence.AttributeConverter
 import jakarta.persistence.CollectionTable
 import jakarta.persistence.Column
@@ -48,10 +46,10 @@ import community.flock.eco.workday.application.cv.domain.model.Cv as CvDomain
 class Cv(
     id: Long = 0,
     code: String = UUID.randomUUID().toString(),
-    // A CV is personal data: it goes when its person goes
-    @ManyToOne(optional = false)
-    @OnDelete(action = OnDeleteAction.CASCADE)
-    val person: Person,
+    // The person lives in the person slice: the CV holds its internal id only. A CV is personal
+    // data: it goes when its person goes, which the foreign key in the database takes care of.
+    @Column(name = "person_id", nullable = false)
+    val personId: Long,
     @Column(length = CvDomain.CV_NAME_LENGTH)
     val name: String,
     @Enumerated(EnumType.STRING)
@@ -94,7 +92,7 @@ class Cv(
     @Column(length = 1_000_000)
     val baseSnapshot: String? = null,
 ) : AbstractCodeEntity(id, code) {
-    override fun toString(): String = "Cv(id=$id, code=$code, person=${person.uuid}, name='$name', language=$language)"
+    override fun toString(): String = "Cv(id=$id, code=$code, personId=$personId, name='$name', language=$language)"
 }
 
 /**
@@ -117,7 +115,7 @@ class CvExperience(
     val technologies: List<String> = emptyList(),
     @Column(length = CvDomain.CV_TEXT_LENGTH)
     val description: String? = null,
-    /** The [Logo] to show with the assignment; a deleted logo leaves none. */
+    /** The id of the logo (of the logo slice) to show with the assignment; a deleted logo leaves none. */
     val logoId: UUID? = null,
     @Column(nullable = false)
     val itemId: UUID = UUID.randomUUID(),

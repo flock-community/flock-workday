@@ -12,4 +12,11 @@ class ContractPersonAdapter(
     private val personService: PersonService,
 ) : PersonPort {
     override fun findByUuid(uuid: UUID): ContractPerson? = personService.findByUuid(uuid)?.toContractPerson()
+
+    override fun findByUserCode(userCode: String): ContractPerson? = personService.findByUserCode(userCode)?.toContractPerson()
+
+    override fun findAllByInternalIds(ids: Set<Long>): List<ContractPerson> =
+        personService.findAllByInternalIds(ids).map {
+            it.toContractPerson()
+        }
 }

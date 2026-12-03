@@ -56,7 +56,7 @@ class LoadLaptopData(
         serialNumber = serialNumber,
         contractSigned = contractSigned,
         purchaseDate = purchaseDate,
-        person = email?.let { loadPersonData.findPersonByUserEmail(it) },
+        personId = email?.let { loadPersonData.findPersonByUserEmail(it).id },
     ).save()
 
     private fun Laptop.save(): Laptop =

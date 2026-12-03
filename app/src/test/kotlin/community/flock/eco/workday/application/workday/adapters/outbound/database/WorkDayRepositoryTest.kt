@@ -23,7 +23,7 @@ class WorkDayRepositoryTest(
 
         val workDay =
             WorkDay(
-                assignment = assignment,
+                assignmentId = assignment.id,
                 from = from,
                 to = LocalDate.of(2020, 1, 31),
                 hours = 10.0,

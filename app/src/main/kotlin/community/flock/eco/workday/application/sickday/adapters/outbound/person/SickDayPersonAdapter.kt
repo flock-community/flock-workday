@@ -12,4 +12,11 @@ class SickDayPersonAdapter(
     private val personService: PersonService,
 ) : PersonPort {
     override fun findByUuid(uuid: UUID): SickDayPerson? = personService.findByUuid(uuid)?.toSickDayPerson()
+
+    override fun findByUserCode(userCode: String): SickDayPerson? = personService.findByUserCode(userCode)?.toSickDayPerson()
+
+    override fun findAllByInternalIds(ids: Set<Long>): List<SickDayPerson> =
+        personService.findAllByInternalIds(ids).map {
+            it.toSickDayPerson()
+        }
 }

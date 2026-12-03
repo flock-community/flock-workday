@@ -3,7 +3,7 @@ package community.flock.eco.workday.application.google.adapters.inbound.controll
 import com.google.api.gax.core.CredentialsProvider
 import com.google.auth.Credentials
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.mappers.toDomain
-import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.anAssignment
+import community.flock.eco.workday.application.assignment.domain.model.anAssignment
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.expense.authority.ExpenseAuthority
 import community.flock.eco.workday.application.google.adapters.inbound.mappers.toExport
@@ -48,7 +48,7 @@ class GoogleExportControllerTest {
         )
 
     private fun workDay(days: List<Double>? = listOf(8.0)): WorkDay {
-        val assignment = anAssignment().toDomain().toWorkDayAssignment()
+        val assignment = anAssignment().toWorkDayAssignment()
         return WorkDay(
             internalId = 1,
             code = "work-day",

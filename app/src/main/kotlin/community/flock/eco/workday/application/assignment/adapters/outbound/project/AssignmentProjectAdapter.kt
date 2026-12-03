@@ -11,4 +11,7 @@ class AssignmentProjectAdapter(
     private val projectService: ProjectService,
 ) : ProjectPort {
     override fun findByCode(code: String): AssignmentProject? = projectService.findByCode(code)?.toAssignmentProject()
+
+    override fun findAllByInternalIds(ids: Set<Long>): List<AssignmentProject> =
+        projectService.findAllByInternalIds(ids).map { it.toAssignmentProject() }
 }

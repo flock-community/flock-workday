@@ -57,7 +57,7 @@ class LoadRealisticHoursData(
 
             usersWithDefinedHours.persons.forEach { person ->
                 val assignment =
-                    loadAssignmentData.data.first { it.person?.uuid == person.uuid }
+                    loadAssignmentData.data.first { it.personId == person.id }
                 val eventDays =
                     loadEventData.data
                         .asSequence()

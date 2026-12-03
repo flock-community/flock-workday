@@ -1,19 +1,14 @@
 package community.flock.eco.workday.application.leaveday.adapters.outbound.database.model
 
-import com.fasterxml.jackson.annotation.JsonIdentityInfo
-import com.fasterxml.jackson.annotation.JsonIdentityReference
-import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.annotation.JsonTypeInfo
-import com.fasterxml.jackson.annotation.ObjectIdGenerators
 import community.flock.eco.workday.application.common.adapters.outbound.database.EventEntityListeners
 import community.flock.eco.workday.application.common.adapters.outbound.database.model.Day
 import community.flock.eco.workday.application.common.domain.model.Status
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
-import jakarta.persistence.ManyToOne
 import java.time.LocalDate
 import java.util.UUID
 
@@ -32,9 +27,7 @@ class LeaveDay(
     val type: LeaveDayType,
     @Enumerated(EnumType.STRING)
     val status: Status,
-    @ManyToOne
-    @JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator::class, property = "uuid")
-    @JsonIdentityReference(alwaysAsId = true)
-    @JsonProperty("personId")
-    val person: Person,
+    // The person lives in the person slice: the entity holds its internal id only.
+    @Column(name = "person_id")
+    val personId: Long,
 ) : Day(id, code, from, to, hours, days)
