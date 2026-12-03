@@ -11,4 +11,6 @@ class PersonUserAdapter(
     private val userService: UserService,
 ) : UserPort {
     override fun findByCode(code: String): PersonUser? = userService.findByCode(code)?.toPersonUser()
+
+    override fun findAllByInternalIds(ids: Set<Long>): List<PersonUser> = userService.findAllByInternalIds(ids).map { it.toPersonUser() }
 }

@@ -15,6 +15,9 @@ class ClientService(
 
     fun findByCode(code: String): Client? = clientRepository.findByCode(code)
 
+    /** The clients with one of the internal [ids], in one go; an id without a client is left out. */
+    fun findAllByInternalIds(ids: Collection<Long>): List<Client> = clientRepository.findAllByInternalIds(ids.toSet())
+
     fun create(form: ClientForm): Client = clientRepository.create(form)
 
     fun update(

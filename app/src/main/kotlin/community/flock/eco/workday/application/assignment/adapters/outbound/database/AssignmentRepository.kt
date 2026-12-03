@@ -8,19 +8,13 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import java.time.LocalDate
 import java.util.Optional
-import java.util.UUID
 
 @Repository
 interface AssignmentRepository : JpaRepository<Assignment, Long> {
     fun findByCode(code: String): Optional<Assignment>
 
-    fun findAllByPersonUuid(
-        personUuid: UUID,
-        page: Pageable,
-    ): Page<Assignment>
-
-    fun findAllByPersonUserCode(
-        userCode: String,
+    fun findAllByPersonId(
+        personId: Long,
         page: Pageable,
     ): Page<Assignment>
 
@@ -31,8 +25,8 @@ interface AssignmentRepository : JpaRepository<Assignment, Long> {
         page: Pageable,
     ): Page<Assignment>
 
-    fun findByProjectCode(
-        projectCode: String,
+    fun findAllByProjectId(
+        projectId: Long,
         page: Pageable,
     ): Page<Assignment>
 
@@ -42,10 +36,10 @@ interface AssignmentRepository : JpaRepository<Assignment, Long> {
         to: LocalDate,
     ): List<Assignment>
 
-    @Query("SELECT a FROM Assignment a WHERE a.from <= :to AND (a.to is null OR a.to >= :from) AND a.person.uuid = :personCode")
+    @Query("SELECT a FROM Assignment a WHERE a.from <= :to AND (a.to is null OR a.to >= :from) AND a.personId = :personId")
     fun findAllActiveByPerson(
         from: LocalDate,
         to: LocalDate,
-        personCode: UUID,
+        personId: Long,
     ): List<Assignment>
 }

@@ -10,6 +10,8 @@ interface ProjectPersistencePort {
 
     fun findByCode(code: String): Project?
 
+    fun findAllByInternalIds(ids: Set<Long>): List<Project>
+
     fun create(form: ProjectForm): Project
 
     /** Replaces the project with [code]; when there is none, a new project is created. */

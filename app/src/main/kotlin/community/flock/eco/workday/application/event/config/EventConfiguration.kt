@@ -54,9 +54,11 @@ class EventConfiguration {
     @Bean
     fun periodicReviewService(
         eventPersonAdapter: EventPersonAdapter,
+        eventContractAdapter: EventContractAdapter,
         eventPersistenceAdapter: EventPersistenceAdapter,
     ) = PeriodicReviewService(
         personPort = eventPersonAdapter,
+        contractPort = eventContractAdapter,
         eventRepository = eventPersistenceAdapter,
     )
 }

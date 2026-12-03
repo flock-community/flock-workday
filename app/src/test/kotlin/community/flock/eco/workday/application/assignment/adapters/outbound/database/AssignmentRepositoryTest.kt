@@ -29,6 +29,8 @@ class AssignmentRepositoryTest(
     private final val personCode1 = UUID.randomUUID()
     private final val personCode2 = UUID.randomUUID()
     private final val projectCode = UUID.randomUUID()
+    private var person1Id = 0L
+    private var projectId = 0L
 
     fun loadData() {
         val client =
@@ -47,7 +49,7 @@ class AssignmentRepositoryTest(
                     email = "denholm@reynholm-industries.co.uk",
                     position = "Chief Executive Officer",
                     number = null,
-                    user = null,
+                    userId = null,
                 ),
             )
         val person2 =
@@ -59,7 +61,7 @@ class AssignmentRepositoryTest(
                     email = "denholm@reynholm-industries.co.uk",
                     position = "Chief Executive Officer",
                     number = null,
-                    user = null,
+                    userId = null,
                 ),
             )
         val project =
@@ -69,6 +71,8 @@ class AssignmentRepositoryTest(
                     name = "Project 1",
                 ),
             )
+        person1Id = person1.id
+        projectId = project.id
         repository.save(
             Assignment(
                 code = assignmentCode1.toString(),
@@ -76,8 +80,8 @@ class AssignmentRepositoryTest(
                 to = LocalDate.of(2023, 11, 20),
                 hourlyRate = 88.8,
                 hoursPerWeek = 36,
-                client = client,
-                person = person1,
+                clientId = client.id,
+                personId = person1.id,
             ),
         )
         repository.save(
@@ -87,9 +91,9 @@ class AssignmentRepositoryTest(
                 to = LocalDate.of(2023, 12, 31),
                 hourlyRate = 88.8,
                 hoursPerWeek = 36,
-                client = client,
-                person = person2,
-                project = project,
+                clientId = client.id,
+                personId = person2.id,
+                projectId = project.id,
             ),
         )
         repository.save(
@@ -99,9 +103,9 @@ class AssignmentRepositoryTest(
                 to = null,
                 hourlyRate = 88.8,
                 hoursPerWeek = 36,
-                client = client,
-                person = person2,
-                project = project,
+                clientId = client.id,
+                personId = person2.id,
+                projectId = project.id,
             ),
         )
     }
@@ -121,18 +125,18 @@ class AssignmentRepositoryTest(
     }
 
     @Test
-    fun `should return assignments by project code`() {
+    fun `should return assignments by project id`() {
         loadData()
-        val res = repository.findByProjectCode(projectCode.toString(), Pageable.unpaged())
+        val res = repository.findAllByProjectId(projectId, Pageable.unpaged())
         assertThat(res.totalElements).isEqualTo(2)
         assertThat(res.toList()[0].code).isEqualTo(assignmentCode2.toString())
         assertThat(res.toList()[1].code).isEqualTo(assignmentCode3.toString())
     }
 
     @Test
-    fun `should return assignments by person uuid`() {
+    fun `should return assignments by person id`() {
         loadData()
-        val res = repository.findAllByPersonUuid(personCode1, Pageable.unpaged())
+        val res = repository.findAllByPersonId(person1Id, Pageable.unpaged())
         assertThat(res.totalElements).isEqualTo(1)
         assertThat(res.toList()[0].code).isEqualTo(assignmentCode1.toString())
     }
@@ -172,7 +176,7 @@ class AssignmentRepositoryTest(
         loadData()
         val from = LocalDate.of(2023, 11, 1)
         val to = LocalDate.of(2024, 2, 25)
-        val res = repository.findAllActiveByPerson(from, to, personCode1)
+        val res = repository.findAllActiveByPerson(from, to, person1Id)
         assertThat(res.size).isEqualTo(1)
         assertThat(res.toList()[0].code).isEqualTo(assignmentCode1.toString())
     }

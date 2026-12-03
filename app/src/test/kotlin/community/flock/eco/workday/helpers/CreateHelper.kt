@@ -32,7 +32,6 @@ import community.flock.eco.workday.application.leaveday.adapters.outbound.databa
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayForm
 import community.flock.eco.workday.application.leaveday.domain.services.LeaveDayService
 import community.flock.eco.workday.application.person.adapters.outbound.database.PersonRepository
-import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import community.flock.eco.workday.application.person.domain.model.PersonForm
 import community.flock.eco.workday.application.person.domain.services.PersonService
@@ -107,7 +106,7 @@ class CreateHelper(
             clientService.create(this)
         }
 
-    fun createPerson() = createPersonEntity().toDomain()
+    fun createPerson() = createPerson(UUID.randomUUID().toString(), UUID.randomUUID().toString())
 
     fun createLaptop(
         name: String = "MacBook Pro ${UUID.randomUUID()}",
@@ -162,13 +161,10 @@ class CreateHelper(
 
     fun createPersonEntity() = createPersonEntity(UUID.randomUUID().toString(), UUID.randomUUID().toString())
 
-    fun createPerson(
-        firstname: String,
-        lastname: String,
-        userCode: String = "",
-    ) = createPersonEntity(firstname, lastname, userCode).toDomain()
+    /** The uuid of the person with internal id [personId], for rows that keep the internal id only. */
+    fun personUuid(personId: Long?): UUID = personRepository.findById(personId!!).orElseThrow().uuid
 
-    fun createPersonEntity(
+    fun createPerson(
         firstname: String,
         lastname: String,
         userCode: String = "",
@@ -181,9 +177,15 @@ class CreateHelper(
         number = null,
         active = true,
     ).run {
-        // Tests build their data on the person's JPA entity.
-        personRepository.findByUuid(personService.create(this).uuid).orElseThrow()
+        personService.create(this)
     }
+
+    fun createPersonEntity(
+        firstname: String,
+        lastname: String,
+        userCode: String = "",
+    ) = // Tests build their data on the person's JPA entity.
+        personRepository.findByUuid(createPerson(firstname, lastname, userCode).uuid).orElseThrow()
 
     fun createAssignment(
         client: Client,

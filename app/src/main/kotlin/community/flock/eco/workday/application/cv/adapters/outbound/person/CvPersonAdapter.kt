@@ -14,4 +14,8 @@ class CvPersonAdapter(
     override fun findByUuid(uuid: UUID): CvPerson? = personService.findByUuid(uuid)?.toCvPerson()
 
     override fun findPhoto(person: CvPerson): ByteArray? = personService.findPhotoById(person.internalId)?.data
+
+    override fun findByUserCode(userCode: String): CvPerson? = personService.findByUserCode(userCode)?.toCvPerson()
+
+    override fun findAllByInternalIds(ids: Set<Long>): List<CvPerson> = personService.findAllByInternalIds(ids).map { it.toCvPerson() }
 }

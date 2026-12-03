@@ -7,7 +7,7 @@ import community.flock.eco.workday.application.leaveday.adapters.outbound.person
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.aPerson
+import community.flock.eco.workday.application.person.domain.model.aPerson
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -27,7 +27,7 @@ class LeaveDayMailServiceTest {
             LeaveDay(
                 internalId = 42L,
                 description = "Papadagen voor de win",
-                person = aPerson().toDomain().toLeaveDayPerson(),
+                person = aPerson().toLeaveDayPerson(),
                 status = ApprovalStatus.REQUESTED,
                 code = UUID.randomUUID().toString(),
                 from = LocalDate.of(2028, 9, 12),

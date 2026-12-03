@@ -23,6 +23,9 @@ class ProjectPersistenceAdapter(
 
     override fun findByCode(code: String): Project? = projectRepository.findByCode(code)?.toDomain()
 
+    override fun findAllByInternalIds(ids: Set<Long>): List<Project> =
+        if (ids.isEmpty()) emptyList() else projectRepository.findAllById(ids).map { it.toDomain() }
+
     @Transactional
     override fun create(form: ProjectForm): Project =
         projectRepository

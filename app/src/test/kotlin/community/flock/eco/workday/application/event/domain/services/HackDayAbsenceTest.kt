@@ -211,7 +211,7 @@ class HackDayAbsenceTest(
         sickDayService.create(sickForm(fullDay.uuid, 8.0))
         sickDayService.create(sickForm(halfDay.uuid, 4.0))
 
-        val signUps = eventDayRepository.findAllByEventCode(event.code).associateBy { it.person.uuid }
+        val signUps = eventDayRepository.findAllByEventCode(event.code).associateBy { createHelper.personUuid(it.personId) }
         assertEquals(null, signUps[fullDay.uuid])
         assertEquals(4.0, signUps.getValue(halfDay.uuid).hours)
 
@@ -293,7 +293,11 @@ class HackDayAbsenceTest(
         )
     }
 
-    private fun signUpHours(event: Event) = eventDayRepository.findAllByEventCode(event.code).associate { it.person.uuid to it.hours }
+    private fun signUpHours(event: Event) =
+        eventDayRepository.findAllByEventCode(event.code).associate {
+            createHelper.personUuid(it.personId) to
+                it.hours
+        }
 
     private fun sickForm(
         personId: UUID,

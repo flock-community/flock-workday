@@ -9,7 +9,7 @@ import community.flock.eco.workday.application.laptop.domain.model.LaptopSerialN
 import community.flock.eco.workday.application.laptop.domain.ports.LaptopPersistencePort
 import community.flock.eco.workday.application.laptop.domain.ports.PersonPort
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.aPerson
+import community.flock.eco.workday.application.person.domain.model.aPerson
 import io.mockk.every
 import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK
@@ -73,7 +73,7 @@ class LaptopServiceTest {
 
     @Test
     fun `create trims the name and serial number and links the person`() {
-        val person = aPerson().toDomain().toLaptopPerson()
+        val person = aPerson().toLaptopPerson()
         every { laptopRepository.findBySerialNumberIgnoreCase("C02XK1") } returns null
         every { personPort.findByUuid(person.uuid) } returns person
         stubSave()
@@ -134,7 +134,7 @@ class LaptopServiceTest {
                 code = "the-code",
                 name = "Old name",
                 serialNumber = "C02XK1",
-                person = aPerson().toDomain().toLaptopPerson(),
+                person = aPerson().toLaptopPerson(),
             )
         every { laptopRepository.findByCode("the-code") } returns existing
         every { laptopRepository.findBySerialNumberIgnoreCase("C02XK1") } returns existing

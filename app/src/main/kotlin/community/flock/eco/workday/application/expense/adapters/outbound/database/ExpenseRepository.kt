@@ -13,13 +13,8 @@ import java.util.UUID
 
 @Repository
 interface ExpenseRepository : JpaRepository<Expense, UUID> {
-    fun findAllByPersonUuid(
-        personUuid: UUID,
-        pageable: Pageable,
-    ): Page<Expense>
-
-    fun findAllByPersonUserCode(
-        personCode: String,
+    fun findAllByPersonId(
+        personId: Long,
         pageable: Pageable,
     ): Page<Expense>
 

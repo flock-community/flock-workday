@@ -35,11 +35,11 @@ class PersonService(
 
     fun findByPersonCodeIdIn(personCodes: List<UUID>): List<Person> = personRepository.findByUuidIn(personCodes)
 
+    /** The persons with one of the internal [ids], in one go; an id without a person is left out. */
+    fun findAllByInternalIds(ids: Collection<Long>): List<Person> = personRepository.findAllByInternalIds(ids.toSet())
+
     /** The names of the active persons. */
     fun findAllActiveNames(): List<PersonName> = personRepository.findAllActiveNames()
-
-    /** The names of the active persons with an internal contract that runs on [date]. */
-    fun findAllActiveInternalNames(date: LocalDate): List<PersonName> = personRepository.findAllActiveInternalNames(date)
 
     fun findAllByFullName(
         pageable: Pageable,

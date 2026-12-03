@@ -30,6 +30,9 @@ class ClientPersistenceAdapter(
             .toNullable()
             ?.toDomain()
 
+    override fun findAllByInternalIds(ids: Set<Long>): List<Client> =
+        if (ids.isEmpty()) emptyList() else clientRepository.findAllById(ids).map { it.toDomain() }
+
     @Transactional
     override fun create(form: ClientForm): Client =
         clientRepository

@@ -6,4 +6,7 @@ import community.flock.eco.workday.application.assignment.domain.model.Assignmen
 interface ClientPort {
     /** The client with [code], if there is one. */
     fun findByCode(code: String): AssignmentClient?
+
+    /** The clients with one of the internal [ids]. */
+    fun findAllByInternalIds(ids: Set<Long>): List<AssignmentClient>
 }

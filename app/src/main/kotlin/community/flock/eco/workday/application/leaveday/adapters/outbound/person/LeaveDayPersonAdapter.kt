@@ -12,4 +12,11 @@ class LeaveDayPersonAdapter(
     private val personService: PersonService,
 ) : PersonPort {
     override fun findByUuid(uuid: UUID): LeaveDayPerson? = personService.findByUuid(uuid)?.toLeaveDayPerson()
+
+    override fun findByUserCode(userCode: String): LeaveDayPerson? = personService.findByUserCode(userCode)?.toLeaveDayPerson()
+
+    override fun findAllByInternalIds(ids: Set<Long>): List<LeaveDayPerson> =
+        personService.findAllByInternalIds(ids).map {
+            it.toLeaveDayPerson()
+        }
 }

@@ -2,7 +2,7 @@ package community.flock.eco.workday.application.event.adapters.outbound.database
 
 import com.fasterxml.jackson.annotation.JsonIgnore
 import community.flock.eco.workday.application.common.adapters.outbound.database.EventEntityListeners
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
 import jakarta.persistence.Id
@@ -18,13 +18,14 @@ class EventRating(
     @ManyToOne
     @JsonIgnore
     val event: Event,
+    // The person lives in the person slice: the rating holds its internal id only.
     @Id
-    @ManyToOne
-    val person: Person,
+    @Column(name = "person_id")
+    val personId: Long,
     val rating: Int,
 )
 
 data class EventRatingId(
     var event: Long? = null,
-    var person: Long? = null,
+    var personId: Long? = null,
 ) : Serializable

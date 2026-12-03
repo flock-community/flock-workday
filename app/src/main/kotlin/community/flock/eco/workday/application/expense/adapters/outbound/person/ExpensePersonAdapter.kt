@@ -12,4 +12,11 @@ class ExpensePersonAdapter(
     private val personService: PersonService,
 ) : PersonPort {
     override fun findByUuid(uuid: UUID): ExpensePerson? = personService.findByUuid(uuid)?.toExpensePerson()
+
+    override fun findByUserCode(userCode: String): ExpensePerson? = personService.findByUserCode(userCode)?.toExpensePerson()
+
+    override fun findAllByInternalIds(ids: Set<Long>): List<ExpensePerson> =
+        personService.findAllByInternalIds(ids).map {
+            it.toExpensePerson()
+        }
 }

@@ -140,12 +140,12 @@ class LoadAssignmentData(
     ) = Assignment(
         from = from,
         to = to,
-        person = loadPersonData.findPersonByUserEmail(email),
-        client = loadClientData.findClientByCode(client),
+        personId = loadPersonData.findPersonByUserEmail(email).id,
+        clientId = loadClientData.findClientByCode(client).id,
         hourlyRate = hourlyRate,
         hoursPerWeek = hoursPerWeek ?: 36,
         role = role,
-        project = projectName?.let { loadProjectData.getProjectByName(it) },
+        projectId = projectName?.let { loadProjectData.getProjectByName(it).id },
     ).save()
 
     private fun Assignment.save(): Assignment =

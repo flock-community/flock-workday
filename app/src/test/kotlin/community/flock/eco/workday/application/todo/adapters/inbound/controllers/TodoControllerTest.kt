@@ -161,7 +161,7 @@ class TodoControllerTest : WorkdayIntegrationTest() {
                 description = "Test expense",
                 status = ApprovalStatus.REQUESTED,
                 date = from,
-                person = person.toDomain().toExpensePerson(),
+                person = person.toDomain(user = null).toExpensePerson(),
                 amount = 100.0,
                 files = emptyList(),
             )
@@ -311,7 +311,7 @@ class TodoControllerTest : WorkdayIntegrationTest() {
                 description = "Test expense",
                 status = ApprovalStatus.REQUESTED,
                 date = LocalDate.of(2020, 1, 1),
-                person = person.toDomain().toExpensePerson(),
+                person = person.toDomain(user = null).toExpensePerson(),
                 amount = 100.0,
                 files = emptyList(),
             )

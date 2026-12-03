@@ -1,7 +1,11 @@
 package community.flock.eco.workday.application.contract.adapters.outbound.database
 
-import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPage
+import community.flock.eco.workday.application.common.adapters.outbound.database.UnsortablePropertyException
+import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPageOf
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
+import community.flock.eco.workday.application.common.adapters.outbound.database.page
+import community.flock.eco.workday.application.common.adapters.outbound.database.refersToOtherSlice
+import community.flock.eco.workday.application.common.adapters.outbound.database.sortedBy
 import community.flock.eco.workday.application.common.adapters.outbound.database.toNullable
 import community.flock.eco.workday.application.common.domain.model.Page
 import community.flock.eco.workday.application.common.domain.model.Pageable
@@ -14,45 +18,64 @@ import community.flock.eco.workday.application.contract.domain.model.InternalCon
 import community.flock.eco.workday.application.contract.domain.model.ManagementContract
 import community.flock.eco.workday.application.contract.domain.model.ServiceContract
 import community.flock.eco.workday.application.contract.domain.ports.ContractPersistencePort
-import jakarta.persistence.EntityManager
+import community.flock.eco.workday.application.contract.domain.ports.PersonPort
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
 import java.util.UUID
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person as PersonEntity
+import community.flock.eco.workday.application.contract.adapters.outbound.database.model.Contract as ContractEntity
+import org.springframework.data.domain.Pageable as SpringPageable
 
+// A contract refers to its person by id only: the persons come from the person slice, through the
+// person port of the contract slice, loaded in one go for a list of contracts.
 @Component
 @Transactional
 class ContractPersistenceAdapter(
     private val contractRepository: ContractRepository,
-    private val entityManager: EntityManager,
+    private val personPort: PersonPort,
 ) : ContractPersistencePort {
     override fun findAll(pageable: Pageable): Page<Contract> =
-        contractRepository
-            .findAll(pageable.toEntity())
-            .toDomainPage { toDomain() }
+        if (pageable.sort.refersToOtherSlice()) {
+            contractRepository.findAll().toDomain().sortedAndPaged(pageable)
+        } else {
+            contractRepository
+                .findAll(pageable.toEntity())
+                .toDomainPageOf { it.toDomain() }
+        }
 
     override fun findByCode(code: String): Contract? =
         contractRepository
             .findByCode(code)
             .toNullable()
-            ?.toDomain()
+            ?.let { listOf(it).toDomain().single() }
 
     override fun findAllByPersonUuid(
         personUuid: UUID,
         pageable: Pageable,
-    ): Page<Contract> =
-        contractRepository
-            .findAllByPersonUuid(personUuid, pageable.toEntity())
-            .toDomainPage { toDomain() }
+    ): Page<Contract> = findAllByPerson(personPort.findByUuid(personUuid), pageable)
 
     override fun findAllByPersonUserCode(
         userCode: String,
         pageable: Pageable,
+    ): Page<Contract> = findAllByPerson(personPort.findByUserCode(userCode), pageable)
+
+    private fun findAllByPerson(
+        person: ContractPerson?,
+        pageable: Pageable,
     ): Page<Contract> =
-        contractRepository
-            .findAllByPersonUserCode(userCode, pageable.toEntity())
-            .toDomainPage { toDomain() }
+        when {
+            person == null -> Page(totalPages = 0, totalElements = 0, content = emptyList())
+            pageable.sort.refersToOtherSlice() ->
+                contractRepository
+                    .findAllByPersonId(person.internalId, SpringPageable.unpaged())
+                    .content
+                    .toDomain(person)
+                    .sortedAndPaged(pageable)
+            else ->
+                contractRepository
+                    .findAllByPersonId(person.internalId, pageable.toEntity())
+                    .toDomainPageOf { it.toDomain(person) }
+        }
 
     override fun findAllByToBetween(
         start: LocalDate?,
@@ -60,15 +83,24 @@ class ContractPersistenceAdapter(
     ): List<Contract> =
         contractRepository
             .findAllByToBetween(start, end)
-            .map { it.toDomain() }
+            .toList()
+            .toDomain()
 
     override fun findAllByToAfterOrToNull(
         to: LocalDate,
         pageable: Pageable,
     ): Page<Contract> =
-        contractRepository
-            .findAllByToAfterOrToNull(to, pageable.toEntity())
-            .toDomainPage { toDomain() }
+        if (pageable.sort.refersToOtherSlice()) {
+            contractRepository
+                .findAllByToAfterOrToNull(to, SpringPageable.unpaged())
+                .content
+                .toDomain()
+                .sortedAndPaged(pageable)
+        } else {
+            contractRepository
+                .findAllByToAfterOrToNull(to, pageable.toEntity())
+                .toDomainPageOf { it.toDomain() }
+        }
 
     override fun findAllActive(
         from: LocalDate,
@@ -76,31 +108,33 @@ class ContractPersistenceAdapter(
     ): List<Contract> =
         contractRepository
             .findAllActive(from, to)
-            .map { it.toDomain() }
+            .toDomain()
 
     override fun findAllActiveByPerson(
         from: LocalDate,
         to: LocalDate,
         personUuid: UUID,
-    ): List<Contract> =
-        contractRepository
-            .findAllActiveByPerson(from, to, personUuid)
-            .map { it.toDomain() }
+    ): List<Contract> {
+        val person = personPort.findByUuid(personUuid) ?: return emptyList()
+        return contractRepository
+            .findAllActiveByPerson(from, to, person.internalId)
+            .toDomain(person)
+    }
 
     override fun save(contract: InternalContract): InternalContract =
         contractRepository
-            .save(contract.toEntity(contract.person.reference()))
-            .toDomain()
+            .save(contract.toEntity())
+            .toDomain(contract.person)
 
     override fun save(contract: ExternalContract): ExternalContract =
         contractRepository
-            .save(contract.toEntity(contract.person.reference()))
-            .toDomain()
+            .save(contract.toEntity())
+            .toDomain(contract.person)
 
     override fun save(contract: ManagementContract): ManagementContract =
         contractRepository
-            .save(contract.toEntity(contract.person.reference()))
-            .toDomain()
+            .save(contract.toEntity())
+            .toDomain(contract.person)
 
     override fun save(contract: ServiceContract): ServiceContract =
         contractRepository
@@ -109,5 +143,30 @@ class ContractPersistenceAdapter(
 
     override fun deleteByCode(code: String) = contractRepository.deleteByCode(code)
 
-    private fun ContractPerson.reference(): PersonEntity = entityManager.getReference(PersonEntity::class.java, internalId)
+    /**
+     * The domain contracts of [this] entities, with their persons loaded in one go. When all of
+     * them are of one [person] that is known already, the persons are not loaded.
+     */
+    private fun Iterable<ContractEntity>.toDomain(person: ContractPerson? = null): List<Contract> {
+        val entities = toList()
+        val persons =
+            person?.let { mapOf(it.internalId to it) }
+                ?: personPort.findAllByInternalIds(entities.mapNotNull { it.personId }.toSet()).associateBy { it.internalId }
+        return entities.map { it.toDomain(it.personId?.let(persons::get)) }
+    }
+
+    /** [this] contracts sorted and paged in memory, for a sort on a property of the person. */
+    private fun List<Contract>.sortedAndPaged(pageable: Pageable): Page<Contract> =
+        sortedBy(pageable.sort.orEmpty()) { contract, property ->
+            when (property) {
+                "person.firstname" -> contract.person?.firstname
+                "person.lastname" -> contract.person?.lastname
+                "from" -> contract.from
+                "to" -> contract.to
+                "id" -> contract.internalId
+                "code" -> contract.code
+                "type" -> contract.type
+                else -> throw UnsortablePropertyException(property)
+            }
+        }.page(pageable.page, pageable.size)
 }

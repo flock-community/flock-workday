@@ -1,17 +1,16 @@
 package community.flock.eco.workday.application.person.adapters.outbound.database.mappers
 
-import community.flock.eco.workday.application.person.adapters.outbound.user.toPersonUser
 import community.flock.eco.workday.application.person.domain.model.Address
 import community.flock.eco.workday.application.person.domain.model.Person
 import community.flock.eco.workday.application.person.domain.model.PersonPhoto
-import community.flock.eco.workday.application.user.adapters.outbound.database.mappers.toDomain
+import community.flock.eco.workday.application.person.domain.model.PersonUser
 import community.flock.kmapper.mapper
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Address as AddressEntity
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person as PersonEntity
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.PersonPhoto as PersonPhotoEntity
-import community.flock.eco.workday.application.user.adapters.outbound.database.model.User as UserEntity
 
-fun PersonEntity.toDomain(): Person =
+/** The domain person of [this] entity; [user] is the person's user, loaded by the adapter from [PersonEntity.userId]. */
+fun PersonEntity.toDomain(user: PersonUser?): Person =
     mapper {
         internalId = it.id
         // These columns lack NOT NULL, so JPA can hydrate null into the entity's non-null properties.
@@ -20,17 +19,16 @@ fun PersonEntity.toDomain(): Person =
         email = orEmpty(it.email)
         position = orEmpty(it.position)
         address = it.address?.toDomain()
-        user = it.user?.toDomain()?.toPersonUser()
+        this.user = user
     }
 
 private fun orEmpty(value: String?): String = value ?: ""
 
-/** The entity to save for [this] person; [user] is the entity of the person's user, when there is one. */
-fun Person.toEntity(user: UserEntity?): PersonEntity =
+fun Person.toEntity(): PersonEntity =
     mapper {
         id = it.internalId
         address = it.address?.toEntity()
-        this.user = user
+        userId = it.user?.internalId
     }
 
 fun AddressEntity.toDomain(): Address = mapper()

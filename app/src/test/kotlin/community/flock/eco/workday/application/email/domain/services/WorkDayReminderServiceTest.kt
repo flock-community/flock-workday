@@ -7,7 +7,7 @@ import community.flock.eco.workday.application.email.domain.ports.EmailSendPort
 import community.flock.eco.workday.application.email.domain.ports.PersonPort
 import community.flock.eco.workday.application.email.domain.ports.WorkDayHoursPort
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.aPerson
+import community.flock.eco.workday.application.person.domain.model.aPerson
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
@@ -34,7 +34,6 @@ class WorkDayReminderServiceTest {
         reminders: Boolean = true,
         receiveEmail: Boolean = true,
     ) = aPerson()
-        .toDomain()
         .copy(uuid = UUID.randomUUID(), email = email, reminders = reminders, receiveEmail = receiveEmail)
         .also {
             every {

@@ -32,6 +32,9 @@ class UserPersistenceAdapter(
 
     override fun findAllByCodeIn(codes: Set<String>): List<User> = userRepository.findAllByCodeIn(codes).map { it.toDomain() }
 
+    override fun findAllByInternalIds(ids: Set<Long>): List<User> =
+        if (ids.isEmpty()) emptyList() else userRepository.findAllById(ids).map { it.toDomain() }
+
     override fun findByCode(code: String): User? =
         userRepository
             .findByCode(code)

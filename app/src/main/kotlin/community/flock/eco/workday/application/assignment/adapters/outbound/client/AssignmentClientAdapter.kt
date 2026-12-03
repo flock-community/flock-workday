@@ -11,4 +11,7 @@ class AssignmentClientAdapter(
     private val clientService: ClientService,
 ) : ClientPort {
     override fun findByCode(code: String): AssignmentClient? = clientService.findByCode(code)?.toAssignmentClient()
+
+    override fun findAllByInternalIds(ids: Set<Long>): List<AssignmentClient> =
+        clientService.findAllByInternalIds(ids).map { it.toAssignmentClient() }
 }

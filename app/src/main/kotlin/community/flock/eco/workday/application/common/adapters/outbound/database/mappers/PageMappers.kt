@@ -21,6 +21,17 @@ fun <ENTITY, DOMAIN> PageEntity<ENTITY>.toDomainPage(entityMapper: ENTITY.() -> 
         content = content.map { entityMapper(it) },
     )
 
+/**
+ * The page with its content mapped as a whole, so the mapper can load what the entities
+ * refer to in one go instead of entity by entity.
+ */
+fun <ENTITY, DOMAIN> PageEntity<ENTITY>.toDomainPageOf(contentMapper: (List<ENTITY>) -> List<DOMAIN>): Page<DOMAIN> =
+    Page(
+        totalPages = totalPages,
+        totalElements = totalElements,
+        content = contentMapper(content),
+    )
+
 fun Pageable.toEntity(): PageRequest {
     val sort1 = sort
     return if (sort1.isNullOrEmpty()) {

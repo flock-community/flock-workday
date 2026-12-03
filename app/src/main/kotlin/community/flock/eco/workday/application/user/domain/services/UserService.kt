@@ -17,6 +17,9 @@ class UserService(
 
     fun findAllByCodeIn(codes: Set<String>): List<User> = userRepository.findAllByCodeIn(codes)
 
+    /** The users with one of the internal [ids], in one go; an id without a user is left out. */
+    fun findAllByInternalIds(ids: Collection<Long>): List<User> = userRepository.findAllByInternalIds(ids.toSet())
+
     fun findByCode(code: String): User? = userRepository.findByCode(code)
 
     fun create(form: UserForm): User =
