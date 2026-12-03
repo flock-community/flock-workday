@@ -6,7 +6,7 @@ import com.google.api.services.gmail.Gmail
 import com.google.api.services.gmail.GmailScopes
 import com.google.api.services.gmail.model.MessagePart
 import com.google.auth.http.HttpCredentialsAdapter
-import com.google.auth.oauth2.GoogleCredentials
+import com.google.auth.oauth2.ServiceAccountCredentials
 import community.flock.eco.workday.application.config.properties.InboxProperties
 import community.flock.eco.workday.application.inbox.domain.model.IncomingEmail
 import community.flock.eco.workday.application.inbox.domain.ports.MailboxPort
@@ -14,10 +14,9 @@ import jakarta.mail.internet.InternetAddress
 import java.time.Instant
 
 class GmailMailboxAdapter(
-    private val gmail: Gmail,
     private val properties: InboxProperties,
 ) : MailboxPort<GmailMessageId> {
-    constructor(properties: InboxProperties) : this(gmailClient(), properties)
+    private val gmail by lazy { gmailClient() }
 
     override fun listMessageIds(): List<GmailMessageId> =
         gmail
@@ -73,13 +72,20 @@ class GmailMailboxAdapter(
             .replace(Regex("<[^>]+>"), " ")
             .replace(Regex("\\s+"), " ")
             .trim()
-}
 
-private fun gmailClient(): Gmail =
-    Gmail
-        .Builder(
-            GoogleNetHttpTransport.newTrustedTransport(),
-            GsonFactory.getDefaultInstance(),
-            HttpCredentialsAdapter(GoogleCredentials.getApplicationDefault().createScoped(GmailScopes.GMAIL_READONLY)),
-        ).setApplicationName("flock-workday")
-        .build()
+    private fun gmailClient(): Gmail {
+        check(properties.serviceAccountKey.isNotBlank()) { "flock.eco.workday.inbox.service-account-key is not set" }
+        val credentials =
+            ServiceAccountCredentials
+                .fromStream(properties.serviceAccountKey.byteInputStream())
+                .createScoped(GmailScopes.GMAIL_READONLY)
+                .createDelegated(properties.mailbox)
+        return Gmail
+            .Builder(
+                GoogleNetHttpTransport.newTrustedTransport(),
+                GsonFactory.getDefaultInstance(),
+                HttpCredentialsAdapter(credentials),
+            ).setApplicationName("flock-workday")
+            .build()
+    }
+}

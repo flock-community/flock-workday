@@ -9,4 +9,7 @@ data class InboxProperties(
     val query: String = "in:inbox newer_than:7d",
     val maxMessages: Long = 50,
     val syncToken: String = "",
-)
+    val serviceAccountKey: String = "",
+) {
+    override fun toString() = "InboxProperties(enabled=$enabled, mailbox=$mailbox, query=$query, maxMessages=$maxMessages)"
+}
