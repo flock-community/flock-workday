@@ -3,11 +3,11 @@ package community.flock.eco.workday.application.workday.domain.services
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.anAssignment
 import community.flock.eco.workday.application.assignment.domain.model.Assignment
-import community.flock.eco.workday.application.assignment.domain.ports.AssignmentPersistencePort
 import community.flock.eco.workday.application.workday.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.workday.adapters.outbound.database.model.aWorkDay
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import community.flock.eco.workday.application.workday.domain.model.aWorkDayForm
+import community.flock.eco.workday.application.workday.domain.ports.AssignmentPort
 import community.flock.eco.workday.application.workday.domain.ports.WorkDayMailPort
 import community.flock.eco.workday.application.workday.domain.ports.WorkDayPersistencePort
 import io.mockk.Called
@@ -20,13 +20,13 @@ import org.junit.jupiter.api.Test
 
 class WorkDayServiceTest {
     private val workDayRepository: WorkDayPersistencePort = mockk()
-    private val assignmentRepository: AssignmentPersistencePort = mockk()
+    private val assignmentPort: AssignmentPort = mockk()
     private val workDayMailService: WorkDayMailPort = mockk()
 
     private val service =
         WorkDayService(
             workDayRepository,
-            assignmentRepository,
+            assignmentPort,
             workDayMailService,
         )
 
@@ -40,7 +40,7 @@ class WorkDayServiceTest {
         @BeforeEach
         fun beforeEach() {
             every { workDayRepository.findByCode(workDayCode) } returns workDay
-            every { assignmentRepository.findByCode(form.assignmentCode) } returns assignment
+            every { assignmentPort.findByCode(form.assignmentCode) } returns assignment
             // The work day that is saved is the existing one with the values of the form
             every {
                 workDayRepository.save(match { it.internalId == workDay.internalId && it.code == workDay.code })

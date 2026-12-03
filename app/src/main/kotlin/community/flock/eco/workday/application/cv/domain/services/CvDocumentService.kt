@@ -5,13 +5,13 @@ import community.flock.eco.workday.application.cv.domain.model.CvDocumentContent
 import community.flock.eco.workday.application.cv.domain.ports.CvImagePort
 import community.flock.eco.workday.application.cv.domain.ports.CvPdfPort
 import community.flock.eco.workday.application.cv.domain.ports.CvWordPort
-import community.flock.eco.workday.application.logo.domain.ports.LogoPersistencePort
-import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
+import community.flock.eco.workday.application.cv.domain.ports.LogoPort
+import community.flock.eco.workday.application.cv.domain.ports.PersonPort
 
 /** A CV as a document to download: PDF or Word, in the Flock template. */
 class CvDocumentService(
-    private val logoRepository: LogoPersistencePort,
-    private val personRepository: PersonPersistencePort,
+    private val logoPort: LogoPort,
+    private val personPort: PersonPort,
     private val images: CvImagePort,
     private val pdf: CvPdfPort,
     private val word: CvWordPort,
@@ -26,13 +26,13 @@ class CvDocumentService(
     fun content(cv: Cv): CvDocumentContent =
         CvDocumentContent(
             cv = cv,
-            photo = personRepository.findPhoto(cv.person.internalId)?.let { images.photo(it.data, PHOTO_SIZE) },
+            photo = personPort.findPhoto(cv.person)?.let { images.photo(it.data, PHOTO_SIZE) },
             logos =
                 cv.experiences
                     .mapNotNull { it.logoId }
                     .distinct()
                     .mapNotNull { id ->
-                        logoRepository.findById(id)?.let { images.logo(it.data, LOGO_WIDTH, LOGO_HEIGHT) }?.let { id to it }
+                        logoPort.findById(id)?.let { images.logo(it.data, LOGO_WIDTH, LOGO_HEIGHT) }?.let { id to it }
                     }.toMap(),
             disc = disc,
         )

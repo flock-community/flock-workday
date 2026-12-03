@@ -13,8 +13,8 @@ import community.flock.eco.workday.application.contract.domain.model.ManagementC
 import community.flock.eco.workday.application.contract.domain.model.ServiceContract
 import community.flock.eco.workday.application.contract.domain.model.ServiceContractForm
 import community.flock.eco.workday.application.contract.domain.ports.ContractPersistencePort
+import community.flock.eco.workday.application.contract.domain.ports.PersonPort
 import community.flock.eco.workday.application.person.domain.model.Person
-import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
 import java.time.LocalDate
 import java.util.UUID
 
@@ -26,7 +26,7 @@ import java.util.UUID
  */
 class ContractService(
     private val contractRepository: ContractPersistencePort,
-    private val personRepository: PersonPersistencePort,
+    private val personPort: PersonPort,
 ) {
     fun findAll(pageable: Pageable): Page<Contract> = contractRepository.findAll(pageable)
 
@@ -138,7 +138,20 @@ class ContractService(
             description = description,
         )
 
-    private fun findPerson(personId: UUID): Person = personRepository.findByUuid(personId) ?: throw ContractPersonNotFoundException()
+    private fun findPerson(personId: UUID): Person = personPort.findByUuid(personId) ?: throw ContractPersonNotFoundException()
 
     private fun newCode(): String = UUID.randomUUID().toString()
+
+    /** The contracts that have at least one day between [from] and [to]. */
+    fun findAllActive(
+        from: LocalDate,
+        to: LocalDate,
+    ): List<Contract> = contractRepository.findAllActive(from, to)
+
+    /** The contracts of the person with [personUuid] that have at least one day between [from] and [to]. */
+    fun findAllActiveByPerson(
+        from: LocalDate,
+        to: LocalDate,
+        personUuid: UUID,
+    ): List<Contract> = contractRepository.findAllActiveByPerson(from, to, personUuid)
 }

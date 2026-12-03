@@ -6,20 +6,21 @@ import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.person.domain.model.Person
 import community.flock.eco.workday.application.person.domain.model.PersonEvent
 import community.flock.eco.workday.application.person.domain.model.PersonForm
+import community.flock.eco.workday.application.person.domain.model.PersonName
 import community.flock.eco.workday.application.person.domain.model.PersonPhoto
 import community.flock.eco.workday.application.person.domain.model.PersonPhotoInvalidException
 import community.flock.eco.workday.application.person.domain.model.PersonPhotoUpdate
 import community.flock.eco.workday.application.person.domain.model.PhotoChange
 import community.flock.eco.workday.application.person.domain.model.isBetweenIgnoreYear
 import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
-import community.flock.eco.workday.application.user.domain.ports.UserPersistencePort
+import community.flock.eco.workday.application.person.domain.ports.UserPort
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
 class PersonService(
     private val personRepository: PersonPersistencePort,
-    private val userRepository: UserPersistencePort,
+    private val userPort: UserPort,
 ) {
     fun findAll(pageable: Pageable): Page<Person> = personRepository.findAll(pageable)
 
@@ -33,6 +34,12 @@ class PersonService(
     fun findByUserCode(userCode: String): Person? = personRepository.findByUserCode(userCode)
 
     fun findByPersonCodeIdIn(personCodes: List<UUID>): List<Person> = personRepository.findByUuidIn(personCodes)
+
+    /** The names of the active persons. */
+    fun findAllActiveNames(): List<PersonName> = personRepository.findAllActiveNames()
+
+    /** The names of the active persons with an internal contract that runs on [date]. */
+    fun findAllActiveInternalNames(date: LocalDate): List<PersonName> = personRepository.findAllActiveInternalNames(date)
 
     fun findAllByFullName(
         pageable: Pageable,
@@ -74,7 +81,7 @@ class PersonService(
             shirtSize = form.shirtSize,
             googleDriveId = form.googleDriveId,
             address = form.address,
-            user = form.userCode?.let(userRepository::findByCode),
+            user = form.userCode?.let(userPort::findByCode),
         ).save(form.photo)
 
     fun update(
@@ -109,7 +116,7 @@ class PersonService(
             shirtSize = form.shirtSize,
             googleDriveId = form.googleDriveId,
             address = form.address,
-            user = form.userCode?.let(userRepository::findByCode),
+            user = form.userCode?.let(userPort::findByCode),
         )
 
     private fun Person.save(photo: PhotoChange): Person = personRepository.save(this, photo.checked())

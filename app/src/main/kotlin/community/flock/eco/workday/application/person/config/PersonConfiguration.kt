@@ -1,14 +1,14 @@
 package community.flock.eco.workday.application.person.config
 
-import community.flock.eco.workday.application.contract.adapters.outbound.database.ContractPersistenceAdapter
-import community.flock.eco.workday.application.event.adapters.outbound.database.EventPersistenceAdapter
-import community.flock.eco.workday.application.leaveday.adapters.outbound.database.LeaveDayPersistenceAdapter
+import community.flock.eco.workday.application.person.adapters.outbound.contract.PersonContractAdapter
 import community.flock.eco.workday.application.person.adapters.outbound.database.PersonPersistenceAdapter
+import community.flock.eco.workday.application.person.adapters.outbound.event.PersonEventAdapter
+import community.flock.eco.workday.application.person.adapters.outbound.leaveday.PersonLeaveDayAdapter
+import community.flock.eco.workday.application.person.adapters.outbound.sickday.PersonSickDayAdapter
+import community.flock.eco.workday.application.person.adapters.outbound.user.PersonUserAdapter
+import community.flock.eco.workday.application.person.adapters.outbound.workday.PersonWorkDayAdapter
 import community.flock.eco.workday.application.person.domain.services.PersonReportService
 import community.flock.eco.workday.application.person.domain.services.PersonService
-import community.flock.eco.workday.application.sickday.adapters.outbound.database.SickDayPersistenceAdapter
-import community.flock.eco.workday.application.user.adapters.outbound.database.UserPersistenceAdapter
-import community.flock.eco.workday.application.workday.adapters.outbound.database.WorkDayPersistenceAdapter
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
@@ -17,24 +17,24 @@ class PersonConfiguration {
     @Bean
     fun personService(
         personPersistenceAdapter: PersonPersistenceAdapter,
-        userPersistenceAdapter: UserPersistenceAdapter,
+        personUserAdapter: PersonUserAdapter,
     ) = PersonService(
         personRepository = personPersistenceAdapter,
-        userRepository = userPersistenceAdapter,
+        userPort = personUserAdapter,
     )
 
     @Bean
     fun personReportService(
-        contractPersistenceAdapter: ContractPersistenceAdapter,
-        workDayPersistenceAdapter: WorkDayPersistenceAdapter,
-        sickDayPersistenceAdapter: SickDayPersistenceAdapter,
-        leaveDayPersistenceAdapter: LeaveDayPersistenceAdapter,
-        eventPersistenceAdapter: EventPersistenceAdapter,
+        personContractAdapter: PersonContractAdapter,
+        personWorkDayAdapter: PersonWorkDayAdapter,
+        personSickDayAdapter: PersonSickDayAdapter,
+        personLeaveDayAdapter: PersonLeaveDayAdapter,
+        personEventAdapter: PersonEventAdapter,
     ) = PersonReportService(
-        contractRepository = contractPersistenceAdapter,
-        workDayRepository = workDayPersistenceAdapter,
-        sickDayRepository = sickDayPersistenceAdapter,
-        leaveDayRepository = leaveDayPersistenceAdapter,
-        eventRepository = eventPersistenceAdapter,
+        contractPort = personContractAdapter,
+        workDayPort = personWorkDayAdapter,
+        sickDayPort = personSickDayAdapter,
+        leaveDayPort = personLeaveDayAdapter,
+        eventPort = personEventAdapter,
     )
 }

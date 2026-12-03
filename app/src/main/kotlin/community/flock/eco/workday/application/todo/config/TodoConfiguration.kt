@@ -1,10 +1,10 @@
 package community.flock.eco.workday.application.todo.config
 
-import community.flock.eco.workday.application.expense.adapters.outbound.database.ExpensePersistenceAdapter
-import community.flock.eco.workday.application.leaveday.adapters.outbound.database.LeaveDayPersistenceAdapter
-import community.flock.eco.workday.application.sickday.adapters.outbound.database.SickDayPersistenceAdapter
+import community.flock.eco.workday.application.todo.adapters.outbound.expense.TodoExpenseAdapter
+import community.flock.eco.workday.application.todo.adapters.outbound.leaveday.TodoLeaveDayAdapter
+import community.flock.eco.workday.application.todo.adapters.outbound.sickday.TodoSickDayAdapter
+import community.flock.eco.workday.application.todo.adapters.outbound.workday.TodoWorkDayAdapter
 import community.flock.eco.workday.application.todo.domain.services.TodoService
-import community.flock.eco.workday.application.workday.adapters.outbound.database.WorkDayPersistenceAdapter
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
@@ -12,14 +12,14 @@ import org.springframework.context.annotation.Configuration
 class TodoConfiguration {
     @Bean
     fun todoService(
-        leaveDayPersistenceAdapter: LeaveDayPersistenceAdapter,
-        sickDayPersistenceAdapter: SickDayPersistenceAdapter,
-        workDayPersistenceAdapter: WorkDayPersistenceAdapter,
-        expensePersistenceAdapter: ExpensePersistenceAdapter,
+        todoLeaveDayAdapter: TodoLeaveDayAdapter,
+        todoSickDayAdapter: TodoSickDayAdapter,
+        todoWorkDayAdapter: TodoWorkDayAdapter,
+        todoExpenseAdapter: TodoExpenseAdapter,
     ) = TodoService(
-        leaveDayRepository = leaveDayPersistenceAdapter,
-        sickDayRepository = sickDayPersistenceAdapter,
-        workDayRepository = workDayPersistenceAdapter,
-        expenseRepository = expensePersistenceAdapter,
+        leaveDayPort = todoLeaveDayAdapter,
+        sickDayPort = todoSickDayAdapter,
+        workDayPort = todoWorkDayAdapter,
+        expensePort = todoExpenseAdapter,
     )
 }

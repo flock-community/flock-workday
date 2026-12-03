@@ -119,27 +119,14 @@ byterails {
     // ---- What a slice still uses of another slice, to be removed ----
     // A slice should only use what another slice exports. These are the references that still break
     // that: per package that makes them, the exact class of the other slice it uses, and after it the
-    // files that use it. They go once a slice asks another slice through a port of its own, which an
-    // outbound adapter implements with that slice's domain service, and an entity refers to the entity
-    // of another slice by its id instead of with a JPA relation.
+    // files that use it. None of them is a call into another slice: a domain asks another slice through
+    // a port of its own, which an outbound adapter implements with that slice's domain service. What is
+    // left are the domain models of another slice that a domain embeds or that its ports return, the JPA
+    // relations between entities (and their entity mappers), and the API mappers assignment and workday
+    // reuse. They go once a slice maps what it gets into a model of its own, and an entity refers to the
+    // entity of another slice by its id instead of with a JPA relation.
 
     // -- aggregation --
-    pkg("application.aggregation.config") {
-        allow("application.assignment.adapters.outbound.database.AssignmentPersistenceAdapter") // AggregationConfiguration
-        allow("application.assignment.domain.ports.AssignmentPersistencePort") // AggregationConfiguration
-        allow("application.client.adapters.outbound.database.ClientPersistenceAdapter") // AggregationConfiguration
-        allow("application.client.domain.ports.ClientPersistencePort") // AggregationConfiguration
-        allow("application.contract.adapters.outbound.database.ContractPersistenceAdapter") // AggregationConfiguration
-        allow("application.contract.domain.ports.ContractPersistencePort") // AggregationConfiguration
-        allow("application.event.adapters.outbound.database.EventPersistenceAdapter") // AggregationConfiguration
-        allow("application.event.domain.ports.EventPersistencePort") // AggregationConfiguration
-        allow("application.leaveday.adapters.outbound.database.LeaveDayPersistenceAdapter") // AggregationConfiguration
-        allow("application.leaveday.domain.ports.LeaveDayPersistencePort") // AggregationConfiguration
-        allow("application.sickday.adapters.outbound.database.SickDayPersistenceAdapter") // AggregationConfiguration
-        allow("application.sickday.domain.ports.SickDayPersistencePort") // AggregationConfiguration
-        allow("application.workday.adapters.outbound.database.WorkDayPersistenceAdapter") // AggregationConfiguration
-        allow("application.workday.domain.ports.WorkDayPersistencePort") // AggregationConfiguration
-    }
     pkg("application.aggregation.domain.model") {
         allow("application.assignment.domain.model.Assignment") // AggregationData, ContractCosts, HoursBooking
         allow("application.contract.domain.model.Contract") // AggregationData, ContractCosts
@@ -156,11 +143,19 @@ byterails {
         allow("application.sickday.domain.model.SickDay") // AggregationData, HoursBooking
         allow("application.workday.domain.model.WorkDay") // AggregationData, HoursBooking
     }
+    pkg("application.aggregation.domain.ports") {
+        allow("application.assignment.domain.model.Assignment") // AssignmentPort
+        allow("application.client.domain.model.Client") // ClientPort
+        allow("application.contract.domain.model.Contract") // ContractPort
+        allow("application.event.domain.model.EventAttendance") // EventPort
+        allow("application.event.domain.model.HackDayAbsence") // EventPort
+        allow("application.leaveday.domain.model.LeaveDay") // LeaveDayPort
+        allow("application.sickday.domain.model.SickDay") // SickDayPort
+        allow("application.workday.domain.model.WorkDay") // WorkDayPort
+    }
     pkg("application.aggregation.domain.services") {
         allow("application.assignment.domain.model.Assignment") // AggregationService
-        allow("application.assignment.domain.ports.AssignmentPersistencePort") // AggregationDataService
         allow("application.client.domain.model.Client") // AggregationService
-        allow("application.client.domain.ports.ClientPersistencePort") // AggregationService
         allow("application.contract.domain.model.Contract") // AggregationService
         allow("application.contract.domain.model.ContractPeriod") // AggregationService
         allow("application.contract.domain.model.ContractPeriodKt") // AggregationService
@@ -169,33 +164,19 @@ byterails {
         allow("application.contract.domain.model.InternalContract") // AggregationService
         allow("application.contract.domain.model.ManagementContract") // AggregationService
         allow("application.contract.domain.model.ServiceContract") // AggregationService
-        allow("application.contract.domain.ports.ContractPersistencePort") // AggregationDataService
         allow("application.event.domain.model.BudgetCategory") // AggregationService
         allow("application.event.domain.model.EventAttendance") // AggregationService
         allow("application.event.domain.model.EventDay") // AggregationService
         allow("application.event.domain.model.HackDayAbsence") // AggregationService
         allow("application.event.domain.model.HackDayAbsenceKt") // AggregationService
-        allow("application.event.domain.ports.EventPersistencePort") // AggregationDataService
-        allow("application.event.domain.services.HackDayAbsenceService") // AggregationService
         allow("application.leaveday.domain.model.LeaveDay") // AggregationService
         allow("application.leaveday.domain.model.LeaveDayType") // AggregationService
-        allow("application.leaveday.domain.ports.LeaveDayPersistencePort") // AggregationDataService, AggregationService
         allow("application.person.domain.model.Person") // AggregationService
         allow("application.sickday.domain.model.SickDay") // AggregationService
-        allow("application.sickday.domain.ports.SickDayPersistencePort") // AggregationDataService, AggregationService
         allow("application.workday.domain.model.WorkDay") // AggregationService
-        allow("application.workday.domain.ports.WorkDayPersistencePort") // AggregationDataService, AggregationService
     }
 
     // -- assignment --
-    pkg("application.assignment.config") {
-        allow("application.client.adapters.outbound.database.ClientPersistenceAdapter") // AssignmentConfiguration
-        allow("application.client.domain.ports.ClientPersistencePort") // AssignmentConfiguration
-        allow("application.person.adapters.outbound.database.PersonPersistenceAdapter") // AssignmentConfiguration
-        allow("application.person.domain.ports.PersonPersistencePort") // AssignmentConfiguration
-        allow("application.project.adapters.outbound.database.ProjectPersistenceAdapter") // AssignmentConfiguration
-        allow("application.project.domain.ports.ProjectPersistencePort") // AssignmentConfiguration
-    }
     pkg("application.assignment.adapters.inbound.mappers") {
         allow("application.client.adapters.inbound.mappers.ClientApiMapperKt") // AssignmentApiMapper
         allow("application.project.adapters.inbound.mappers.ProjectApiMapperKt") // AssignmentApiMapper
@@ -223,61 +204,54 @@ byterails {
         allow("application.person.domain.model.Person") // Assignment
         allow("application.project.domain.model.Project") // Assignment
     }
+    pkg("application.assignment.domain.ports") {
+        allow("application.client.domain.model.Client") // ClientPort
+        allow("application.person.domain.model.Person") // PersonPort
+        allow("application.project.domain.model.Project") // ProjectPort
+    }
     pkg("application.assignment.domain.services") {
         allow("application.client.domain.model.Client") // AssignmentService
-        allow("application.client.domain.ports.ClientPersistencePort") // AssignmentService
         allow("application.person.domain.model.Person") // AssignmentService
-        allow("application.person.domain.ports.PersonPersistencePort") // AssignmentService
         allow("application.project.domain.model.Project") // AssignmentService
-        allow("application.project.domain.ports.ProjectPersistencePort") // AssignmentService
     }
 
     // -- budget --
-    pkg("application.budget.config") {
-        allow("application.contract.adapters.outbound.database.ContractPersistenceAdapter") // BudgetConfiguration
-        allow("application.contract.domain.ports.ContractPersistencePort") // BudgetConfiguration
-        allow("application.event.adapters.outbound.database.EventPersistenceAdapter") // BudgetConfiguration
-        allow("application.event.domain.ports.EventPersistencePort") // BudgetConfiguration
-    }
     pkg("application.budget.domain.model") {
         allow("application.event.domain.model.BudgetCategory") // PersonBudgetSummary
         allow("application.event.domain.model.HackDayAbsenceReason") // PersonBudgetSummary
+    }
+    pkg("application.budget.domain.ports") {
+        allow("application.contract.domain.model.Contract") // ContractPort
+        allow("application.event.domain.model.Event") // EventPort
+        allow("application.event.domain.model.HackDayAbsence") // EventPort
     }
     pkg("application.budget.domain.services") {
         allow("application.contract.domain.model.ContractPeriod") // BudgetSummaryService
         allow("application.contract.domain.model.ContractPeriodKt") // BudgetSummaryService
         allow("application.contract.domain.model.InternalContract") // BudgetSummaryService
-        allow("application.contract.domain.ports.ContractPersistencePort") // BudgetSummaryService
         allow("application.event.domain.model.BudgetCategory") // BudgetSummaryService
         allow("application.event.domain.model.Event") // BudgetSummaryService
         allow("application.event.domain.model.EventDay") // BudgetSummaryService
         allow("application.event.domain.model.HackDayAbsence") // BudgetSummaryService
         allow("application.event.domain.model.HackDayAbsenceKt") // BudgetSummaryService
         allow("application.event.domain.model.HackDayAbsenceReason") // BudgetSummaryService
-        allow("application.event.domain.ports.EventPersistencePort") // BudgetSummaryService
-        allow("application.event.domain.services.HackDayAbsenceService") // BudgetSummaryService
         allow("application.person.domain.model.Person") // BudgetSummaryService
     }
 
     // -- calendar --
-    pkg("application.calendar.config") {
-        allow("application.leaveday.adapters.outbound.database.LeaveDayPersistenceAdapter") // CalendarConfiguration
-        allow("application.leaveday.domain.ports.LeaveDayPersistencePort") // CalendarConfiguration
-    }
     pkg("application.calendar.domain.model") {
         allow("application.leaveday.domain.model.LeaveDay") // Calendar
         allow("application.person.domain.model.Person") // Calendar
     }
+    pkg("application.calendar.domain.ports") {
+        allow("application.leaveday.domain.model.LeaveDay") // LeaveDayPort
+        allow("application.leaveday.domain.model.LeaveDayType") // LeaveDayPort
+    }
     pkg("application.calendar.domain.services") {
         allow("application.leaveday.domain.model.LeaveDayType") // CalendarService
-        allow("application.leaveday.domain.ports.LeaveDayPersistencePort") // CalendarService
     }
 
     // -- contract --
-    pkg("application.contract.config") {
-        allow("application.person.adapters.outbound.database.PersonPersistenceAdapter") // ContractConfiguration
-        allow("application.person.domain.ports.PersonPersistencePort") // ContractConfiguration
-    }
     pkg("application.contract.adapters.outbound.database") {
         allow("application.person.adapters.outbound.database.model.Person") // ContractPersistenceAdapter
     }
@@ -291,18 +265,14 @@ byterails {
     pkg("application.contract.domain.model") {
         allow("application.person.domain.model.Person") // Contract
     }
+    pkg("application.contract.domain.ports") {
+        allow("application.person.domain.model.Person") // PersonPort
+    }
     pkg("application.contract.domain.services") {
         allow("application.person.domain.model.Person") // ContractService
-        allow("application.person.domain.ports.PersonPersistencePort") // ContractService
     }
 
     // -- cv --
-    pkg("application.cv.config") {
-        allow("application.logo.adapters.outbound.database.LogoPersistenceAdapter") // CvConfiguration
-        allow("application.logo.domain.ports.LogoPersistencePort") // CvConfiguration
-        allow("application.person.adapters.outbound.database.PersonPersistenceAdapter") // CvConfiguration
-        allow("application.person.domain.ports.PersonPersistencePort") // CvConfiguration
-    }
     pkg("application.cv.adapters.outbound.database") {
         allow("application.person.adapters.outbound.database.model.Person") // CvPersistenceAdapter
     }
@@ -316,35 +286,26 @@ byterails {
     pkg("application.cv.domain.model") {
         allow("application.person.domain.model.Person") // Cv, CvDocumentContent, CvValidationException
     }
+    pkg("application.cv.domain.ports") {
+        allow("application.logo.domain.model.Logo") // LogoPort
+        allow("application.person.domain.model.Person") // PersonPort
+        allow("application.person.domain.model.PersonPhoto") // PersonPort
+    }
     pkg("application.cv.domain.services") {
         allow("application.logo.domain.model.Logo") // CvDocumentService
-        allow("application.logo.domain.ports.LogoPersistencePort") // CvDocumentService, CvService
         allow("application.person.domain.model.Person") // CvDocumentService, CvService
         allow("application.person.domain.model.PersonPhoto") // CvDocumentService
-        allow("application.person.domain.ports.PersonPersistencePort") // CvDocumentService, CvService
     }
 
     // -- email --
-    pkg("application.email.config") {
-        allow("application.person.adapters.outbound.database.PersonPersistenceAdapter") // EmailConfiguration
-        allow("application.person.domain.ports.PersonPersistencePort") // EmailConfiguration
+    pkg("application.email.domain.ports") {
+        allow("application.person.domain.model.Person") // PersonPort
     }
     pkg("application.email.domain.services") {
         allow("application.person.domain.model.Person") // WorkDayReminderService
-        allow("application.person.domain.ports.PersonPersistencePort") // WorkDayReminderService
     }
 
     // -- event --
-    pkg("application.event.config") {
-        allow("application.contract.adapters.outbound.database.ContractPersistenceAdapter") // EventConfiguration
-        allow("application.contract.domain.ports.ContractPersistencePort") // EventConfiguration
-        allow("application.leaveday.adapters.outbound.database.LeaveDayPersistenceAdapter") // EventConfiguration
-        allow("application.leaveday.domain.ports.LeaveDayPersistencePort") // EventConfiguration
-        allow("application.person.adapters.outbound.database.PersonPersistenceAdapter") // EventConfiguration
-        allow("application.person.domain.ports.PersonPersistencePort") // EventConfiguration
-        allow("application.sickday.adapters.outbound.database.SickDayPersistenceAdapter") // EventConfiguration
-        allow("application.sickday.domain.ports.SickDayPersistencePort") // EventConfiguration
-    }
     pkg("application.event.adapters.outbound.database") {
         allow("application.person.adapters.outbound.database.model.Person") // EventPersistenceAdapter, EventRatingPersistenceAdapter
     }
@@ -359,17 +320,20 @@ byterails {
         allow("application.person.domain.model.Person") // Event, EventDay, EventRating
         allow("application.person.domain.model.PersonName") // PeriodicReviewDue
     }
+    pkg("application.event.domain.ports") {
+        allow("application.contract.domain.model.Contract") // ContractPort
+        allow("application.leaveday.domain.model.LeaveDay") // LeaveDayPort
+        allow("application.person.domain.model.Person") // PersonPort
+        allow("application.person.domain.model.PersonName") // PersonPort
+        allow("application.sickday.domain.model.SickDay") // SickDayPort
+    }
     pkg("application.event.domain.services") {
         allow("application.contract.domain.model.InternalContract") // HackDayAbsenceService
-        allow("application.contract.domain.ports.ContractPersistencePort") // HackDayAbsenceService
         allow("application.leaveday.domain.model.LeaveDay") // HackDayAbsenceService
         allow("application.leaveday.domain.model.LeaveDayType") // HackDayAbsenceService
-        allow("application.leaveday.domain.ports.LeaveDayPersistencePort") // HackDayAbsenceService
         allow("application.person.domain.model.Person") // EventRatingService, EventService, HackDayAbsenceService
         allow("application.person.domain.model.PersonName") // PeriodicReviewService
-        allow("application.person.domain.ports.PersonPersistencePort") // EventRatingService, EventService, PeriodicReviewService
         allow("application.sickday.domain.model.SickDay") // HackDayAbsenceService
-        allow("application.sickday.domain.ports.SickDayPersistencePort") // HackDayAbsenceService
     }
 
     // -- expense --
@@ -391,27 +355,21 @@ byterails {
     }
 
     // -- google --
-    pkg("application.google.config") {
-        allow("application.user.adapters.outbound.database.UserPersistenceAdapter") // GoogleConfiguration
-        allow("application.user.domain.ports.UserPersistencePort") // GoogleConfiguration
-    }
     pkg("application.google.domain.model") {
         allow("application.workday.domain.model.WorkDay") // WorkWeek
+    }
+    pkg("application.google.domain.ports") {
+        allow("application.user.domain.model.User") // UserPort
     }
     pkg("application.google.domain.services") {
         allow("application.assignment.domain.model.Assignment") // WorkDayExportService
         allow("application.client.domain.model.Client") // WorkDayExportService
         allow("application.person.domain.model.Person") // WorkDayExportService
         allow("application.user.domain.model.User") // WorkDayExportService
-        allow("application.user.domain.ports.UserPersistencePort") // WorkDayExportService
         allow("application.workday.domain.model.WorkDay") // WorkDayExportService
     }
 
     // -- laptop --
-    pkg("application.laptop.config") {
-        allow("application.person.adapters.outbound.database.PersonPersistenceAdapter") // LaptopConfiguration
-        allow("application.person.domain.ports.PersonPersistencePort") // LaptopConfiguration
-    }
     pkg("application.laptop.adapters.outbound.database") {
         allow("application.person.adapters.outbound.database.model.Person") // LaptopPersistenceAdapter
     }
@@ -425,16 +383,14 @@ byterails {
     pkg("application.laptop.domain.model") {
         allow("application.person.domain.model.Person") // Laptop
     }
+    pkg("application.laptop.domain.ports") {
+        allow("application.person.domain.model.Person") // PersonPort
+    }
     pkg("application.laptop.domain.services") {
         allow("application.person.domain.model.Person") // LaptopService
-        allow("application.person.domain.ports.PersonPersistencePort") // LaptopService
     }
 
     // -- leaveday --
-    pkg("application.leaveday.config") {
-        allow("application.person.adapters.outbound.database.PersonPersistenceAdapter") // LeaveDayConfiguration
-        allow("application.person.domain.ports.PersonPersistencePort") // LeaveDayConfiguration
-    }
     pkg("application.leaveday.adapters.outbound.database") {
         allow("application.person.adapters.outbound.database.model.Person") // LeaveDayPersistenceAdapter
     }
@@ -448,26 +404,14 @@ byterails {
     pkg("application.leaveday.domain.model") {
         allow("application.person.domain.model.Person") // LeaveDay
     }
+    pkg("application.leaveday.domain.ports") {
+        allow("application.person.domain.model.Person") // PersonPort
+    }
     pkg("application.leaveday.domain.services") {
         allow("application.person.domain.model.Person") // LeaveDayService
-        allow("application.person.domain.ports.PersonPersistencePort") // LeaveDayService
     }
 
     // -- person --
-    pkg("application.person.config") {
-        allow("application.contract.adapters.outbound.database.ContractPersistenceAdapter") // PersonConfiguration
-        allow("application.contract.domain.ports.ContractPersistencePort") // PersonConfiguration
-        allow("application.event.adapters.outbound.database.EventPersistenceAdapter") // PersonConfiguration
-        allow("application.event.domain.ports.EventPersistencePort") // PersonConfiguration
-        allow("application.leaveday.adapters.outbound.database.LeaveDayPersistenceAdapter") // PersonConfiguration
-        allow("application.leaveday.domain.ports.LeaveDayPersistencePort") // PersonConfiguration
-        allow("application.sickday.adapters.outbound.database.SickDayPersistenceAdapter") // PersonConfiguration
-        allow("application.sickday.domain.ports.SickDayPersistencePort") // PersonConfiguration
-        allow("application.user.adapters.outbound.database.UserPersistenceAdapter") // PersonConfiguration
-        allow("application.user.domain.ports.UserPersistencePort") // PersonConfiguration
-        allow("application.workday.adapters.outbound.database.WorkDayPersistenceAdapter") // PersonConfiguration
-        allow("application.workday.domain.ports.WorkDayPersistencePort") // PersonConfiguration
-    }
     pkg("application.person.adapters.outbound.database") {
         allow("application.user.adapters.outbound.database.model.User") // PersonPersistenceAdapter
     }
@@ -482,6 +426,14 @@ byterails {
         allow("application.contract.domain.model.ContractType") // PersonReport
         allow("application.user.domain.model.User") // Person
     }
+    pkg("application.person.domain.ports") {
+        allow("application.contract.domain.model.Contract") // ContractPort
+        allow("application.event.domain.model.EventAttendance") // EventPort
+        allow("application.leaveday.domain.model.LeaveDay") // LeaveDayPort
+        allow("application.sickday.domain.model.SickDay") // SickDayPort
+        allow("application.user.domain.model.User") // UserPort
+        allow("application.workday.domain.model.WorkDay") // WorkDayPort
+    }
     pkg("application.person.domain.services") {
         allow("application.assignment.domain.model.Assignment") // PersonReportService
         allow("application.contract.domain.model.Contract") // PersonReportService
@@ -491,26 +443,16 @@ byterails {
         allow("application.contract.domain.model.InternalContract") // PersonReportService
         allow("application.contract.domain.model.ManagementContract") // PersonReportService
         allow("application.contract.domain.model.ServiceContract") // PersonReportService
-        allow("application.contract.domain.ports.ContractPersistencePort") // PersonReportService
         allow("application.event.domain.model.EventAttendance") // PersonReportService
         allow("application.event.domain.model.EventDay") // PersonReportService
-        allow("application.event.domain.ports.EventPersistencePort") // PersonReportService
         allow("application.leaveday.domain.model.LeaveDay") // PersonReportService
         allow("application.leaveday.domain.model.LeaveDayType") // PersonReportService
-        allow("application.leaveday.domain.ports.LeaveDayPersistencePort") // PersonReportService
         allow("application.sickday.domain.model.SickDay") // PersonReportService
-        allow("application.sickday.domain.ports.SickDayPersistencePort") // PersonReportService
         allow("application.user.domain.model.User") // PersonService
-        allow("application.user.domain.ports.UserPersistencePort") // PersonService
         allow("application.workday.domain.model.WorkDay") // PersonReportService
-        allow("application.workday.domain.ports.WorkDayPersistencePort") // PersonReportService
     }
 
     // -- sickday --
-    pkg("application.sickday.config") {
-        allow("application.person.adapters.outbound.database.PersonPersistenceAdapter") // SickDayConfiguration
-        allow("application.person.domain.ports.PersonPersistencePort") // SickDayConfiguration
-    }
     pkg("application.sickday.adapters.outbound.database") {
         allow("application.person.adapters.outbound.database.model.Person") // SickDayPersistenceAdapter
     }
@@ -524,43 +466,33 @@ byterails {
     pkg("application.sickday.domain.model") {
         allow("application.person.domain.model.Person") // SickDay
     }
+    pkg("application.sickday.domain.ports") {
+        allow("application.person.domain.model.Person") // PersonPort
+    }
     pkg("application.sickday.domain.services") {
         allow("application.person.domain.model.Person") // SickDayService
-        allow("application.person.domain.ports.PersonPersistencePort") // SickDayService
     }
 
     // -- todo --
-    pkg("application.todo.config") {
-        allow("application.expense.adapters.outbound.database.ExpensePersistenceAdapter") // TodoConfiguration
-        allow("application.expense.domain.ports.ExpensePersistencePort") // TodoConfiguration
-        allow("application.leaveday.adapters.outbound.database.LeaveDayPersistenceAdapter") // TodoConfiguration
-        allow("application.leaveday.domain.ports.LeaveDayPersistencePort") // TodoConfiguration
-        allow("application.sickday.adapters.outbound.database.SickDayPersistenceAdapter") // TodoConfiguration
-        allow("application.sickday.domain.ports.SickDayPersistencePort") // TodoConfiguration
-        allow("application.workday.adapters.outbound.database.WorkDayPersistenceAdapter") // TodoConfiguration
-        allow("application.workday.domain.ports.WorkDayPersistencePort") // TodoConfiguration
+    pkg("application.todo.domain.ports") {
+        allow("application.expense.domain.model.Expense") // ExpensePort
+        allow("application.leaveday.domain.model.LeaveDay") // LeaveDayPort
+        allow("application.sickday.domain.model.SickDay") // SickDayPort
+        allow("application.workday.domain.model.WorkDay") // WorkDayPort
     }
     pkg("application.todo.domain.services") {
         allow("application.assignment.domain.model.Assignment") // TodoService
         allow("application.expense.domain.model.CostExpense") // TodoService
         allow("application.expense.domain.model.Expense") // TodoService
         allow("application.expense.domain.model.TravelExpense") // TodoService
-        allow("application.expense.domain.ports.ExpensePersistencePort") // TodoService
         allow("application.leaveday.domain.model.LeaveDay") // TodoService
         allow("application.leaveday.domain.model.LeaveDayType") // TodoService
-        allow("application.leaveday.domain.ports.LeaveDayPersistencePort") // TodoService
         allow("application.person.domain.model.Person") // TodoService
         allow("application.sickday.domain.model.SickDay") // TodoService
-        allow("application.sickday.domain.ports.SickDayPersistencePort") // TodoService
         allow("application.workday.domain.model.WorkDay") // TodoService
-        allow("application.workday.domain.ports.WorkDayPersistencePort") // TodoService
     }
 
     // -- workday --
-    pkg("application.workday.config") {
-        allow("application.assignment.adapters.outbound.database.AssignmentPersistenceAdapter") // WorkDayConfiguration
-        allow("application.assignment.domain.ports.AssignmentPersistencePort") // WorkDayConfiguration
-    }
     pkg("application.workday.adapters.inbound.mappers") {
         allow("application.assignment.adapters.inbound.mappers.AssignmentApiMapperKt") // WorkDayApiMapper
     }
@@ -577,9 +509,11 @@ byterails {
     pkg("application.workday.domain.model") {
         allow("application.assignment.domain.model.Assignment") // WorkDay
     }
+    pkg("application.workday.domain.ports") {
+        allow("application.assignment.domain.model.Assignment") // AssignmentPort
+    }
     pkg("application.workday.domain.services") {
         allow("application.assignment.domain.model.Assignment") // WorkDayService
-        allow("application.assignment.domain.ports.AssignmentPersistencePort") // WorkDayService
     }
 
     // ---- What the slices get on top of the layout ----
@@ -726,8 +660,10 @@ byterails {
         // -- The domain: isolated, on top of the JDK and Kotlin only what is named here --
         // A domain uses only its own slice and the shared kernel, the domain model of common (paging,
         // approval, events, the working-day calendar). What it needs of another slice it asks through a
-        // port of its own, which an outbound adapter implements with that slice's domain service. What a
-        // domain still uses of another slice is listed per package above, to be removed.
+        // port of its own, such as the PersonPort of contract, which an outbound adapter in a package named
+        // after the other slice implements with that slice's domain service (contract/adapters/outbound/
+        // person/ContractPersonAdapter). The domain models of another slice a domain still uses are listed
+        // per package above, to be removed.
         pkg("domain.model") {
             allow("community.flock.eco.workday.application.common.domain.model")
         }

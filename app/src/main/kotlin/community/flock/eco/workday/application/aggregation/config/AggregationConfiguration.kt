@@ -1,17 +1,16 @@
 package community.flock.eco.workday.application.aggregation.config
 
 import community.flock.eco.workday.application.ApplicationConstants
+import community.flock.eco.workday.application.aggregation.adapters.outbound.assignment.AggregationAssignmentAdapter
+import community.flock.eco.workday.application.aggregation.adapters.outbound.client.AggregationClientAdapter
+import community.flock.eco.workday.application.aggregation.adapters.outbound.contract.AggregationContractAdapter
+import community.flock.eco.workday.application.aggregation.adapters.outbound.event.AggregationEventAdapter
+import community.flock.eco.workday.application.aggregation.adapters.outbound.leaveday.AggregationLeaveDayAdapter
+import community.flock.eco.workday.application.aggregation.adapters.outbound.sickday.AggregationSickDayAdapter
+import community.flock.eco.workday.application.aggregation.adapters.outbound.workday.AggregationWorkDayAdapter
 import community.flock.eco.workday.application.aggregation.domain.model.AverageOffDays
 import community.flock.eco.workday.application.aggregation.domain.services.AggregationDataService
 import community.flock.eco.workday.application.aggregation.domain.services.AggregationService
-import community.flock.eco.workday.application.assignment.adapters.outbound.database.AssignmentPersistenceAdapter
-import community.flock.eco.workday.application.client.adapters.outbound.database.ClientPersistenceAdapter
-import community.flock.eco.workday.application.contract.adapters.outbound.database.ContractPersistenceAdapter
-import community.flock.eco.workday.application.event.adapters.outbound.database.EventPersistenceAdapter
-import community.flock.eco.workday.application.event.domain.services.HackDayAbsenceService
-import community.flock.eco.workday.application.leaveday.adapters.outbound.database.LeaveDayPersistenceAdapter
-import community.flock.eco.workday.application.sickday.adapters.outbound.database.SickDayPersistenceAdapter
-import community.flock.eco.workday.application.workday.adapters.outbound.database.WorkDayPersistenceAdapter
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
@@ -19,32 +18,32 @@ import org.springframework.context.annotation.Configuration
 class AggregationConfiguration {
     @Bean
     fun aggregationDataService(
-        assignmentPersistenceAdapter: AssignmentPersistenceAdapter,
-        contractPersistenceAdapter: ContractPersistenceAdapter,
-        leaveDayPersistenceAdapter: LeaveDayPersistenceAdapter,
-        sickDayPersistenceAdapter: SickDayPersistenceAdapter,
-        workDayPersistenceAdapter: WorkDayPersistenceAdapter,
-        eventPersistenceAdapter: EventPersistenceAdapter,
+        aggregationAssignmentAdapter: AggregationAssignmentAdapter,
+        aggregationContractAdapter: AggregationContractAdapter,
+        aggregationLeaveDayAdapter: AggregationLeaveDayAdapter,
+        aggregationSickDayAdapter: AggregationSickDayAdapter,
+        aggregationWorkDayAdapter: AggregationWorkDayAdapter,
+        aggregationEventAdapter: AggregationEventAdapter,
     ) = AggregationDataService(
-        assignmentRepository = assignmentPersistenceAdapter,
-        contractRepository = contractPersistenceAdapter,
-        leaveDayRepository = leaveDayPersistenceAdapter,
-        sickDayRepository = sickDayPersistenceAdapter,
-        workDayRepository = workDayPersistenceAdapter,
-        eventRepository = eventPersistenceAdapter,
+        assignmentPort = aggregationAssignmentAdapter,
+        contractPort = aggregationContractAdapter,
+        leaveDayPort = aggregationLeaveDayAdapter,
+        sickDayPort = aggregationSickDayAdapter,
+        workDayPort = aggregationWorkDayAdapter,
+        eventPort = aggregationEventAdapter,
     )
 
     @Bean
     fun aggregationService(
-        clientPersistenceAdapter: ClientPersistenceAdapter,
+        aggregationClientAdapter: AggregationClientAdapter,
         aggregationDataService: AggregationDataService,
         applicationConstants: ApplicationConstants,
-        workDayPersistenceAdapter: WorkDayPersistenceAdapter,
-        leaveDayPersistenceAdapter: LeaveDayPersistenceAdapter,
-        sickDayPersistenceAdapter: SickDayPersistenceAdapter,
-        hackDayAbsenceService: HackDayAbsenceService,
+        aggregationWorkDayAdapter: AggregationWorkDayAdapter,
+        aggregationLeaveDayAdapter: AggregationLeaveDayAdapter,
+        aggregationSickDayAdapter: AggregationSickDayAdapter,
+        aggregationEventAdapter: AggregationEventAdapter,
     ) = AggregationService(
-        clientRepository = clientPersistenceAdapter,
+        clientPort = aggregationClientAdapter,
         dataService = aggregationDataService,
         averageOffDays =
             AverageOffDays(
@@ -53,9 +52,9 @@ class AggregationConfiguration {
                 publicDays = applicationConstants.averagePublicDays.toInt(),
                 trainingDays = applicationConstants.averageTrainingDays.toInt(),
             ),
-        workDayRepository = workDayPersistenceAdapter,
-        leaveDayRepository = leaveDayPersistenceAdapter,
-        sickDayRepository = sickDayPersistenceAdapter,
-        hackDayAbsenceService = hackDayAbsenceService,
+        workDayPort = aggregationWorkDayAdapter,
+        leaveDayPort = aggregationLeaveDayAdapter,
+        sickDayPort = aggregationSickDayAdapter,
+        eventPort = aggregationEventAdapter,
     )
 }

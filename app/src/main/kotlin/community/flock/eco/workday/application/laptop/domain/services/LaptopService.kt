@@ -7,13 +7,13 @@ import community.flock.eco.workday.application.laptop.domain.model.LaptopForm
 import community.flock.eco.workday.application.laptop.domain.model.LaptopPersonNotFoundException
 import community.flock.eco.workday.application.laptop.domain.model.LaptopSerialNumberInUseException
 import community.flock.eco.workday.application.laptop.domain.ports.LaptopPersistencePort
+import community.flock.eco.workday.application.laptop.domain.ports.PersonPort
 import community.flock.eco.workday.application.person.domain.model.Person
-import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
 import java.util.UUID
 
 class LaptopService(
     private val laptopRepository: LaptopPersistencePort,
-    private val personRepository: PersonPersistencePort,
+    private val personPort: PersonPort,
 ) {
     fun findAll(pageable: Pageable): Page<Laptop> = laptopRepository.findAll(pageable)
 
@@ -63,6 +63,6 @@ class LaptopService(
     }
 
     private fun findPerson(personId: UUID): Person =
-        personRepository.findByUuid(personId)
+        personPort.findByUuid(personId)
             ?: throw LaptopPersonNotFoundException(personId)
 }

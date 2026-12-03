@@ -3,12 +3,12 @@ package community.flock.eco.workday.application.event.domain.services
 import community.flock.eco.workday.application.event.domain.model.EventType
 import community.flock.eco.workday.application.event.domain.model.PeriodicReviewDue
 import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
+import community.flock.eco.workday.application.event.domain.ports.PersonPort
 import community.flock.eco.workday.application.person.domain.model.PersonName
-import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
 import java.time.LocalDate
 
 class PeriodicReviewService(
-    private val personRepository: PersonPersistencePort,
+    private val personPort: PersonPort,
     private val eventRepository: EventPersistencePort,
 ) {
     /**
@@ -16,7 +16,7 @@ class PeriodicReviewService(
      * after their last review (a planned one in the future counts). Persons without any review are left out.
      */
     fun findAllDue(before: LocalDate): List<PeriodicReviewDue> =
-        withLastReview(personRepository.findAllActiveNames())
+        withLastReview(personPort.findAllActiveNames())
             .filter { it.dueDate != null && !it.dueDate.isAfter(before) }
             .sortedBy { it.dueDate }
 
@@ -25,7 +25,7 @@ class PeriodicReviewService(
      * the next one is due. Persons who never had a review come first, then the longest ago.
      */
     fun findAllInternal(on: LocalDate): List<PeriodicReviewDue> =
-        withLastReview(personRepository.findAllActiveInternalNames(on))
+        withLastReview(personPort.findAllActiveInternalNames(on))
             .sortedWith(compareBy({ it.lastReview }, { it.person.firstname }, { it.person.lastname }))
 
     private fun withLastReview(persons: List<PersonName>): List<PeriodicReviewDue> {

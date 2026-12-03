@@ -9,27 +9,27 @@ import community.flock.eco.workday.application.contract.domain.model.InternalCon
 import community.flock.eco.workday.application.contract.domain.model.ManagementContract
 import community.flock.eco.workday.application.contract.domain.model.ServiceContract
 import community.flock.eco.workday.application.contract.domain.model.runsOn
-import community.flock.eco.workday.application.contract.domain.ports.ContractPersistencePort
-import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
-import community.flock.eco.workday.application.leaveday.domain.ports.LeaveDayPersistencePort
 import community.flock.eco.workday.application.person.domain.model.Person
 import community.flock.eco.workday.application.person.domain.model.PersonReport
 import community.flock.eco.workday.application.person.domain.model.PersonReportFigures
 import community.flock.eco.workday.application.person.domain.model.PersonReportMonth
-import community.flock.eco.workday.application.sickday.domain.ports.SickDayPersistencePort
-import community.flock.eco.workday.application.workday.domain.ports.WorkDayPersistencePort
+import community.flock.eco.workday.application.person.domain.ports.ContractPort
+import community.flock.eco.workday.application.person.domain.ports.EventPort
+import community.flock.eco.workday.application.person.domain.ports.LeaveDayPort
+import community.flock.eco.workday.application.person.domain.ports.SickDayPort
+import community.flock.eco.workday.application.person.domain.ports.WorkDayPort
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
 import java.time.YearMonth
 
 class PersonReportService(
-    private val contractRepository: ContractPersistencePort,
-    private val workDayRepository: WorkDayPersistencePort,
-    private val sickDayRepository: SickDayPersistencePort,
-    private val leaveDayRepository: LeaveDayPersistencePort,
-    private val eventRepository: EventPersistencePort,
+    private val contractPort: ContractPort,
+    private val workDayPort: WorkDayPort,
+    private val sickDayPort: SickDayPort,
+    private val leaveDayPort: LeaveDayPort,
+    private val eventPort: EventPort,
 ) {
     /**
      * Report per person over the months [from] up to and including [to]. Without [from] the
@@ -48,16 +48,16 @@ class PersonReportService(
         // Five queries, for everyone or for the one person, however many months there are
         val uuid = person?.uuid
         val allSickDays =
-            uuid?.let { sickDayRepository.findAllActiveByPerson(start, end, it) } ?: sickDayRepository.findAllActive(start, end)
+            uuid?.let { sickDayPort.findAllActiveByPerson(start, end, it) } ?: sickDayPort.findAllActive(start, end)
         val allLeaveDays =
-            uuid?.let { leaveDayRepository.findAllActiveByPerson(start, end, it) } ?: leaveDayRepository.findAllActive(start, end)
+            uuid?.let { leaveDayPort.findAllActiveByPerson(start, end, it) } ?: leaveDayPort.findAllActive(start, end)
         val allWorkDays =
-            uuid?.let { workDayRepository.findAllActiveByPerson(start, end, it) } ?: workDayRepository.findAllActive(start, end)
+            uuid?.let { workDayPort.findAllActiveByPerson(start, end, it) } ?: workDayPort.findAllActive(start, end)
         val allEventDays =
-            uuid?.let { eventRepository.findAllActiveAttendancesByPerson(start, end, it) }
-                ?: eventRepository.findAllActiveAttendances(start, end)
+            uuid?.let { eventPort.findAllActiveAttendancesByPerson(start, end, it) }
+                ?: eventPort.findAllActiveAttendances(start, end)
         val allContracts =
-            uuid?.let { contractRepository.findAllActiveByPerson(start, end, it) } ?: contractRepository.findAllActive(start, end)
+            uuid?.let { contractPort.findAllActiveByPerson(start, end, it) } ?: contractPort.findAllActive(start, end)
         val contractsPerPerson = allContracts.groupBy { it.person?.uuid }
 
         val contracts =

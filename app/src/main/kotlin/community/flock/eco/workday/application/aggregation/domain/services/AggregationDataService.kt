@@ -1,34 +1,34 @@
 package community.flock.eco.workday.application.aggregation.domain.services
 
 import community.flock.eco.workday.application.aggregation.domain.model.AggregationData
-import community.flock.eco.workday.application.assignment.domain.ports.AssignmentPersistencePort
-import community.flock.eco.workday.application.contract.domain.ports.ContractPersistencePort
-import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
-import community.flock.eco.workday.application.leaveday.domain.ports.LeaveDayPersistencePort
-import community.flock.eco.workday.application.sickday.domain.ports.SickDayPersistencePort
-import community.flock.eco.workday.application.workday.domain.ports.WorkDayPersistencePort
+import community.flock.eco.workday.application.aggregation.domain.ports.AssignmentPort
+import community.flock.eco.workday.application.aggregation.domain.ports.ContractPort
+import community.flock.eco.workday.application.aggregation.domain.ports.EventPort
+import community.flock.eco.workday.application.aggregation.domain.ports.LeaveDayPort
+import community.flock.eco.workday.application.aggregation.domain.ports.SickDayPort
+import community.flock.eco.workday.application.aggregation.domain.ports.WorkDayPort
 import java.time.LocalDate
 import java.util.UUID
 
 /** Loads what the reports are made of: six queries for a period, however much there is in it. */
 class AggregationDataService(
-    private val assignmentRepository: AssignmentPersistencePort,
-    private val contractRepository: ContractPersistencePort,
-    private val leaveDayRepository: LeaveDayPersistencePort,
-    private val sickDayRepository: SickDayPersistencePort,
-    private val workDayRepository: WorkDayPersistencePort,
-    private val eventRepository: EventPersistencePort,
+    private val assignmentPort: AssignmentPort,
+    private val contractPort: ContractPort,
+    private val leaveDayPort: LeaveDayPort,
+    private val sickDayPort: SickDayPort,
+    private val workDayPort: WorkDayPort,
+    private val eventPort: EventPort,
 ) {
     fun findAllData(
         from: LocalDate,
         to: LocalDate,
     ) = AggregationData(
-        sickDay = sickDayRepository.findAllActive(from, to),
-        leaveDay = leaveDayRepository.findAllActive(from, to),
-        workDay = workDayRepository.findAllActive(from, to),
-        eventDay = eventRepository.findAllActiveAttendances(from, to),
-        assignment = assignmentRepository.findAllActive(from, to),
-        contract = contractRepository.findAllActive(from, to),
+        sickDay = sickDayPort.findAllActive(from, to),
+        leaveDay = leaveDayPort.findAllActive(from, to),
+        workDay = workDayPort.findAllActive(from, to),
+        eventDay = eventPort.findAllActiveAttendances(from, to),
+        assignment = assignmentPort.findAllActive(from, to),
+        contract = contractPort.findAllActive(from, to),
     )
 
     fun findAllData(
@@ -36,11 +36,11 @@ class AggregationDataService(
         to: LocalDate,
         personId: UUID,
     ) = AggregationData(
-        sickDay = sickDayRepository.findAllActiveByPerson(from, to, personId),
-        leaveDay = leaveDayRepository.findAllActiveByPerson(from, to, personId),
-        workDay = workDayRepository.findAllActiveByPerson(from, to, personId),
-        eventDay = eventRepository.findAllActiveAttendancesByPerson(from, to, personId),
-        assignment = assignmentRepository.findAllActiveByPerson(from, to, personId),
-        contract = contractRepository.findAllActiveByPerson(from, to, personId),
+        sickDay = sickDayPort.findAllActiveByPerson(from, to, personId),
+        leaveDay = leaveDayPort.findAllActiveByPerson(from, to, personId),
+        workDay = workDayPort.findAllActiveByPerson(from, to, personId),
+        eventDay = eventPort.findAllActiveAttendancesByPerson(from, to, personId),
+        assignment = assignmentPort.findAllActiveByPerson(from, to, personId),
+        contract = contractPort.findAllActiveByPerson(from, to, personId),
     )
 }
