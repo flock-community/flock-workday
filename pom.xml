@@ -23,6 +23,7 @@
         <commons-lang3.version>3.20.0</commons-lang3.version>
         <frontend-maven-plugin.version>1.9.1</frontend-maven-plugin.version>
         <google-api-drive.version>v3-rev20251210-2.0.0</google-api-drive.version>
+        <google-api-gmail.version>v1-rev20251201-2.0.0</google-api-gmail.version>
         <google-api-sheets.version>v4-rev20251110-2.0.0</google-api-sheets.version>
         <h2.version>2.3.232</h2.version>
         <java.version>25</java.version>
@@ -79,6 +80,11 @@
                 <groupId>com.google.apis</groupId>
                 <artifactId>google-api-services-drive</artifactId>
                 <version>${google-api-drive.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.apis</groupId>
+                <artifactId>google-api-services-gmail</artifactId>
+                <version>${google-api-gmail.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.google.apis</groupId>

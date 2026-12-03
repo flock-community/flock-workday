@@ -1,0 +1,85 @@
+package community.flock.eco.workday.application.inbox.adapters.outbound.google
+
+import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport
+import com.google.api.client.json.gson.GsonFactory
+import com.google.api.services.gmail.Gmail
+import com.google.api.services.gmail.GmailScopes
+import com.google.api.services.gmail.model.MessagePart
+import com.google.auth.http.HttpCredentialsAdapter
+import com.google.auth.oauth2.GoogleCredentials
+import community.flock.eco.workday.application.config.properties.InboxProperties
+import community.flock.eco.workday.application.inbox.domain.model.IncomingEmail
+import community.flock.eco.workday.application.inbox.domain.ports.MailboxPort
+import jakarta.mail.internet.InternetAddress
+import java.time.Instant
+
+class GmailMailboxAdapter(
+    private val gmail: Gmail,
+    private val properties: InboxProperties,
+) : MailboxPort<GmailMessageId> {
+    constructor(properties: InboxProperties) : this(gmailClient(), properties)
+
+    override fun listMessageIds(): List<GmailMessageId> =
+        gmail
+            .users()
+            .messages()
+            .list(properties.mailbox)
+            .setQ(properties.query)
+            .setMaxResults(properties.maxMessages)
+            .execute()
+            .messages
+            .orEmpty()
+            .map { GmailMessageId(it.id) }
+
+    override fun fetch(messageId: GmailMessageId): IncomingEmail {
+        val message =
+            gmail
+                .users()
+                .messages()
+                .get(properties.mailbox, messageId.value)
+                .setFormat("full")
+                .execute()
+        val parts = message.payload.flatten()
+        val headers =
+            message.payload.headers
+                .orEmpty()
+                .associate { it.name.lowercase() to it.value }
+        return IncomingEmail(
+            messageId = GmailMessageId(message.id),
+            threadId = message.threadId,
+            from = headers["from"].orEmpty(),
+            to = headers["to"]?.let { InternetAddress.parseHeader(it, false).map(InternetAddress::toString) }.orEmpty(),
+            subject = headers["subject"].orEmpty(),
+            receivedAt = Instant.ofEpochMilli(message.internalDate),
+            body = parts.textBody(),
+            attachmentNames = parts.mapNotNull { part -> part.filename?.takeIf { it.isNotBlank() } },
+        )
+    }
+
+    private fun MessagePart.flatten(): List<MessagePart> = listOf(this) + parts.orEmpty().flatMap { it.flatten() }
+
+    private fun List<MessagePart>.textBody(): String =
+        inlinePart("text/plain")?.decodedText()
+            ?: inlinePart("text/html")?.decodedText()?.stripHtml()
+            ?: ""
+
+    private fun List<MessagePart>.inlinePart(mimeType: String): MessagePart? =
+        firstOrNull { it.mimeType == mimeType && it.filename.isNullOrBlank() && it.body?.data != null }
+
+    private fun MessagePart.decodedText(): String = String(body.decodeData(), Charsets.UTF_8)
+
+    private fun String.stripHtml(): String =
+        replace(Regex("(?is)<(script|style)[^>]*>.*?</\\1>"), " ")
+            .replace(Regex("<[^>]+>"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+}
+
+private fun gmailClient(): Gmail =
+    Gmail
+        .Builder(
+            GoogleNetHttpTransport.newTrustedTransport(),
+            GsonFactory.getDefaultInstance(),
+            HttpCredentialsAdapter(GoogleCredentials.getApplicationDefault().createScoped(GmailScopes.GMAIL_READONLY)),
+        ).setApplicationName("flock-workday")
+        .build()

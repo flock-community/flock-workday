@@ -379,10 +379,11 @@ byterails {
             allow("org.springframework.context.i18n")
             allow("org.springframework.http")
         }
-        // The Google Drive and Sheets clients of the google slice
+        // The Google Drive and Sheets clients of the google slice, and the Gmail client of the inbox slice
         pkg("adapters.outbound.google") {
             allow("com.google.api")
             allow("com.google.auth")
+            allow("jakarta.mail.internet")
         }
         // Document storage: a Google Cloud bucket or the local disk, chosen by a property
         pkg("adapters.outbound.storage") {
