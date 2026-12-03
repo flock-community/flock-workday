@@ -1,5 +1,8 @@
 package community.flock.eco.workday.application.assignment.adapters.outbound.database.mappers
 
+import community.flock.eco.workday.application.assignment.adapters.outbound.client.toAssignmentClient
+import community.flock.eco.workday.application.assignment.adapters.outbound.person.toAssignmentPerson
+import community.flock.eco.workday.application.assignment.adapters.outbound.project.toAssignmentProject
 import community.flock.eco.workday.application.assignment.domain.model.Assignment
 import community.flock.eco.workday.application.client.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
@@ -13,9 +16,9 @@ import community.flock.eco.workday.application.project.adapters.outbound.databas
 fun AssignmentEntity.toDomain(): Assignment =
     mapper {
         internalId = it.id
-        client = it.client.toDomain()
-        person = it.person.toDomain()
-        project = it.project?.toDomain()
+        client = it.client.toDomain().toAssignmentClient()
+        person = it.person.toDomain().toAssignmentPerson()
+        project = it.project?.toDomain()?.toAssignmentProject()
     }
 
 /** The entity to save for [this] assignment; [client], [person] and [project] are the entities it refers to. */

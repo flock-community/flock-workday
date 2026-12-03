@@ -1,8 +1,7 @@
 package community.flock.eco.workday.application.cv.adapters.outbound.person
 
+import community.flock.eco.workday.application.cv.domain.model.CvPerson
 import community.flock.eco.workday.application.cv.domain.ports.PersonPort
-import community.flock.eco.workday.application.person.domain.model.Person
-import community.flock.eco.workday.application.person.domain.model.PersonPhoto
 import community.flock.eco.workday.application.person.domain.services.PersonService
 import org.springframework.stereotype.Component
 import java.util.UUID
@@ -12,7 +11,7 @@ import java.util.UUID
 class CvPersonAdapter(
     private val personService: PersonService,
 ) : PersonPort {
-    override fun findByUuid(uuid: UUID): Person? = personService.findByUuid(uuid)
+    override fun findByUuid(uuid: UUID): CvPerson? = personService.findByUuid(uuid)?.toCvPerson()
 
-    override fun findPhoto(person: Person): PersonPhoto? = personService.findPhoto(person)
+    override fun findPhoto(person: CvPerson): ByteArray? = personService.findPhotoById(person.internalId)?.data
 }

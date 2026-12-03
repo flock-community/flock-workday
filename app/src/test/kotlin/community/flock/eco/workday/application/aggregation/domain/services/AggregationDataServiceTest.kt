@@ -1,6 +1,7 @@
 package community.flock.eco.workday.application.aggregation.domain.services
 
 import community.flock.eco.workday.WorkdayIntegrationTest
+import community.flock.eco.workday.application.aggregation.domain.model.BudgetCategory
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.AssignmentRepository
 import community.flock.eco.workday.application.contract.adapters.outbound.database.ContractRepository
 import community.flock.eco.workday.application.event.adapters.outbound.database.EventDayRepository
@@ -108,16 +109,13 @@ class AggregationDataServiceTest(
     }
 
     @Test
-    fun `an attendance comes with its event and an event is the same for all its attendances`() {
+    fun `an attendance comes with the budget it counts against`() {
         createPeople(2)
 
         val attendances = dataService.findAllData(from, to).eventDay
 
-        assertEquals(2, attendances.map { it.event.code }.distinct().size)
-        attendances.groupBy { it.event.code }.values.forEach { ofEvent ->
-            assertEquals(2, ofEvent.size)
-            assertTrue(ofEvent.all { it.event === ofEvent.first().event })
-            assertTrue(ofEvent.all { attendance -> attendance.event.eventDays.any { it.code == attendance.eventDay.code } })
-        }
+        assertEquals(4, attendances.size)
+        assertEquals(2, attendances.count { it.budgetCategory == BudgetCategory.HACK })
+        attendances.groupBy { it.eventDay.person.uuid }.values.forEach { assertEquals(2, it.size) }
     }
 }

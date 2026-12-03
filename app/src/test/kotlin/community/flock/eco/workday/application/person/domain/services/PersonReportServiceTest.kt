@@ -1,8 +1,9 @@
 package community.flock.eco.workday.application.person.domain.services
 
 import community.flock.eco.workday.WorkdayIntegrationTest
-import community.flock.eco.workday.application.contract.domain.model.ContractType
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
+import community.flock.eco.workday.application.person.domain.model.ReportContractType
+import community.flock.eco.workday.application.person.domain.model.ReportPerson
 import community.flock.eco.workday.helpers.CreateHelper
 import jakarta.transaction.Transactional
 import org.junit.jupiter.api.Test
@@ -13,6 +14,7 @@ import java.time.YearMonth
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person as PersonEntity
 
 @Transactional
 class PersonReportServiceTest(
@@ -43,9 +45,9 @@ class PersonReportServiceTest(
 
         val report = personReportService.personReport(person = person.toDomain()).single()
 
-        assertEquals(person.toDomain(), report.person)
+        assertEquals(person.reported(), report.person)
         assertEquals(listOf("2024-01", "2024-02", "2024-03"), report.months.map { it.yearMonth.toString() })
-        assertTrue(report.months.all { it.contractTypes == setOf(ContractType.INTERNAL) })
+        assertTrue(report.months.all { it.contractTypes == setOf(ReportContractType.INTERNAL) })
 
         val (january, february, march) = report.months.map { it.figures }
         assertNumber("184", january.contractHours)
@@ -129,7 +131,7 @@ class PersonReportServiceTest(
                 .months
                 .single()
 
-        assertEquals(setOf(ContractType.EXTERNAL), month.contractTypes)
+        assertEquals(setOf(ReportContractType.EXTERNAL), month.contractTypes)
         assertNumber("3000", month.figures.cost)
         assertNumber("3200", month.figures.revenue)
         assertNumber("200", month.figures.margin)
@@ -142,6 +144,9 @@ class PersonReportServiceTest(
 
         val persons = personReportService.personReport().map { it.person }
 
-        assertTrue(persons.containsAll(listOf(first.toDomain(), second.toDomain())))
+        assertTrue(persons.containsAll(listOf(first.reported(), second.reported())))
     }
+
+    // How the report knows the person
+    private fun PersonEntity.reported() = toDomain().let { ReportPerson(it.uuid, it.firstname, it.lastname, it.active) }
 }

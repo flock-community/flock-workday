@@ -4,6 +4,7 @@ import community.flock.eco.workday.application.common.adapters.outbound.database
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.common.domain.model.Status
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
+import community.flock.eco.workday.application.sickday.adapters.outbound.person.toSickDayPerson
 import community.flock.eco.workday.application.sickday.domain.model.SickDay
 import java.time.LocalDate
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person as PersonEntity
@@ -24,7 +25,7 @@ fun SickDayEntity.toDomain(): SickDay {
         days = days?.toList(),
         description = description,
         status = status?.toDomain(),
-        person = person?.toDomain(),
+        person = person?.toDomain()?.toSickDayPerson(),
     )
 }
 

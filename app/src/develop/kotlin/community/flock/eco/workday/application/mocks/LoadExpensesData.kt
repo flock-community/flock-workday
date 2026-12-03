@@ -1,6 +1,7 @@
 package community.flock.eco.workday.application.mocks
 
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
+import community.flock.eco.workday.application.expense.adapters.outbound.person.toExpensePerson
 import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.model.Expense
 import community.flock.eco.workday.application.expense.domain.model.TravelExpense
@@ -43,7 +44,7 @@ class LoadExpensesData(
                 id = UUID.randomUUID(),
                 date = now.plusDays(i.toLong()),
                 description = "Travel expense description $i",
-                person = person,
+                person = person.toExpensePerson(),
                 distance = 100.0,
                 allowance = 0.19,
                 status = ApprovalStatus.REQUESTED,
@@ -54,7 +55,7 @@ class LoadExpensesData(
                 id = UUID.randomUUID(),
                 date = now.plusDays(i.toLong()),
                 description = "Cost expense description $i",
-                person = person,
+                person = person.toExpensePerson(),
                 amount = 50.0,
                 status = ApprovalStatus.REQUESTED,
                 files = emptyList(),

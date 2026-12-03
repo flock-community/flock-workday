@@ -11,6 +11,7 @@ import community.flock.eco.workday.application.cv.domain.model.CvExperienceForm
 import community.flock.eco.workday.application.cv.domain.model.CvForm
 import community.flock.eco.workday.application.cv.domain.model.CvInvalidInputException
 import community.flock.eco.workday.application.cv.domain.model.CvLanguage
+import community.flock.eco.workday.application.cv.domain.model.CvPerson
 import community.flock.eco.workday.application.cv.domain.model.CvPersonNotFoundException
 import community.flock.eco.workday.application.cv.domain.model.CvRevision
 import community.flock.eco.workday.application.cv.domain.model.CvRevisionSummary
@@ -23,7 +24,6 @@ import community.flock.eco.workday.application.cv.domain.ports.CvRevisionPersist
 import community.flock.eco.workday.application.cv.domain.ports.CvTransactionPort
 import community.flock.eco.workday.application.cv.domain.ports.LogoPort
 import community.flock.eco.workday.application.cv.domain.ports.PersonPort
-import community.flock.eco.workday.application.person.domain.model.Person
 import java.time.Instant
 import java.time.YearMonth
 import java.util.UUID
@@ -194,7 +194,7 @@ class CvService(
     /** A copy of the base with [code], as it was saved last: always of the base, never of a copy. */
     private fun copyOf(
         code: String,
-        person: Person,
+        person: CvPerson,
         language: CvLanguage,
     ): CvLink {
         val base =
@@ -217,7 +217,7 @@ class CvService(
      * are CVs in it from before bases existed and an admin still has to pick one.
      */
     private fun placeIn(
-        person: Person,
+        person: CvPerson,
         language: CvLanguage,
     ): CvLink =
         cvRepository.findBaseByPersonUuidAndLanguage(person.uuid, language)?.linkOfCopy()
@@ -287,7 +287,7 @@ class CvService(
     private fun CvForm.internalize(
         existing: Cv? = null,
         check: Boolean = true,
-        person: Person = findPerson(personId),
+        person: CvPerson = findPerson(personId),
         link: CvLink = existing?.link() ?: CvLink.NONE,
     ): Cv {
         val name = name.trim()
@@ -465,7 +465,7 @@ class CvService(
             ?.ifEmpty { null }
             ?.also { if (it.length > maxLength) throw CvInvalidInputException("$field may be at most $maxLength characters") }
 
-    private fun findPerson(personId: UUID): Person =
+    private fun findPerson(personId: UUID): CvPerson =
         personPort
             .findByUuid(personId)
             ?: throw CvPersonNotFoundException(personId)

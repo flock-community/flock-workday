@@ -8,6 +8,7 @@ import community.flock.eco.workday.api.model.ExpenseStatus
 import community.flock.eco.workday.api.model.UUID
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.model.Document
+import community.flock.eco.workday.application.expense.adapters.outbound.person.toExpensePerson
 import community.flock.eco.workday.application.expense.authority.ExpenseAuthority
 import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.model.TravelExpense
@@ -251,7 +252,7 @@ class ExpenseControllerTest : WorkdayIntegrationTest() {
                 status = status,
                 id = expenseId,
                 date = date,
-                person = person,
+                person = person.toExpensePerson(),
                 distance = 7.0,
                 allowance = 0.99,
             )
@@ -473,7 +474,7 @@ class ExpenseControllerTest : WorkdayIntegrationTest() {
                 status = status,
                 id = expenseId,
                 date = date,
-                person = person,
+                person = person.toExpensePerson(),
                 amount = 1.23,
                 files = mutableListOf(Document(filename, fileId)),
             )

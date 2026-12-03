@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.event.adapters.outbound.person
 
+import community.flock.eco.workday.application.event.domain.model.EventPerson
+import community.flock.eco.workday.application.event.domain.model.EventPersonName
 import community.flock.eco.workday.application.event.domain.ports.PersonPort
-import community.flock.eco.workday.application.person.domain.model.Person
-import community.flock.eco.workday.application.person.domain.model.PersonName
 import community.flock.eco.workday.application.person.domain.services.PersonService
 import org.springframework.stereotype.Component
 import java.time.LocalDate
@@ -13,11 +13,17 @@ import java.util.UUID
 class EventPersonAdapter(
     private val personService: PersonService,
 ) : PersonPort {
-    override fun findByUuid(uuid: UUID): Person? = personService.findByUuid(uuid)
+    override fun findByUuid(uuid: UUID): EventPerson? = personService.findByUuid(uuid)?.toEventPerson()
 
-    override fun findByPersonCodeIdIn(uuids: List<UUID>): List<Person> = personService.findByPersonCodeIdIn(uuids)
+    override fun findByUserCode(userCode: String): EventPerson? = personService.findByUserCode(userCode)?.toEventPerson()
 
-    override fun findAllActiveNames(): List<PersonName> = personService.findAllActiveNames()
+    override fun findByPersonCodeIdIn(uuids: List<UUID>): List<EventPerson> =
+        personService.findByPersonCodeIdIn(uuids).map {
+            it.toEventPerson()
+        }
 
-    override fun findAllActiveInternalNames(date: LocalDate): List<PersonName> = personService.findAllActiveInternalNames(date)
+    override fun findAllActiveNames(): List<EventPersonName> = personService.findAllActiveNames().map { it.toEventPersonName() }
+
+    override fun findAllActiveInternalNames(date: LocalDate): List<EventPersonName> =
+        personService.findAllActiveInternalNames(date).map { it.toEventPersonName() }
 }

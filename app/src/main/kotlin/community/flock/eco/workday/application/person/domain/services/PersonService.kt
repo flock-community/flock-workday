@@ -89,7 +89,10 @@ class PersonService(
         form: PersonForm,
     ): Person? = findByUuid(code)?.render(form)?.save(form.photo)
 
-    fun findPhoto(person: Person): PersonPhoto? = personRepository.findPhoto(person.internalId)
+    fun findPhoto(person: Person): PersonPhoto? = findPhotoById(person.internalId)
+
+    /** The photo of the person with internal id [personId], if it has one. */
+    fun findPhotoById(personId: Long): PersonPhoto? = personRepository.findPhoto(personId)
 
     /** The photos of [persons] in one go, by person id; a person without a photo is left out. */
     fun findPhotos(persons: Iterable<Person>): Map<Long, PersonPhoto> =

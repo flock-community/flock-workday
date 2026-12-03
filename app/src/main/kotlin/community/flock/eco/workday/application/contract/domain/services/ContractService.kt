@@ -3,6 +3,7 @@ package community.flock.eco.workday.application.contract.domain.services
 import community.flock.eco.workday.application.common.domain.model.Page
 import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.contract.domain.model.Contract
+import community.flock.eco.workday.application.contract.domain.model.ContractPerson
 import community.flock.eco.workday.application.contract.domain.model.ContractPersonNotFoundException
 import community.flock.eco.workday.application.contract.domain.model.ExternalContract
 import community.flock.eco.workday.application.contract.domain.model.ExternalContractForm
@@ -14,7 +15,6 @@ import community.flock.eco.workday.application.contract.domain.model.ServiceCont
 import community.flock.eco.workday.application.contract.domain.model.ServiceContractForm
 import community.flock.eco.workday.application.contract.domain.ports.ContractPersistencePort
 import community.flock.eco.workday.application.contract.domain.ports.PersonPort
-import community.flock.eco.workday.application.person.domain.model.Person
 import java.time.LocalDate
 import java.util.UUID
 
@@ -138,7 +138,7 @@ class ContractService(
             description = description,
         )
 
-    private fun findPerson(personId: UUID): Person = personPort.findByUuid(personId) ?: throw ContractPersonNotFoundException()
+    private fun findPerson(personId: UUID): ContractPerson = personPort.findByUuid(personId) ?: throw ContractPersonNotFoundException()
 
     private fun newCode(): String = UUID.randomUUID().toString()
 

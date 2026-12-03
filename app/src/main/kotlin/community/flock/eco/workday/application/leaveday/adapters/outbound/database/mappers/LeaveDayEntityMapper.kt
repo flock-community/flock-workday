@@ -2,6 +2,7 @@ package community.flock.eco.workday.application.leaveday.adapters.outbound.datab
 
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
+import community.flock.eco.workday.application.leaveday.adapters.outbound.person.toLeaveDayPerson
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
@@ -16,7 +17,7 @@ fun LeaveDayEntity.toDomain(): LeaveDay =
         days = it.days?.toList()
         type = it.type.toDomain()
         status = it.status.toDomain()
-        person = it.person.toDomain()
+        person = it.person.toDomain().toLeaveDayPerson()
     }
 
 /** The entity to save for [this] leave day; [person] is the entity of the person it is of. */

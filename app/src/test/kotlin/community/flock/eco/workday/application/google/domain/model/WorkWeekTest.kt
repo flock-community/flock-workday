@@ -1,9 +1,5 @@
 package community.flock.eco.workday.application.google.domain.model
 
-import community.flock.eco.workday.application.assignment.domain.model.Assignment
-import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
-import community.flock.eco.workday.application.workday.domain.model.WorkDay
-import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import kotlin.test.DefaultAsserter.assertEquals
@@ -13,16 +9,19 @@ class WorkWeekTest {
     private val endDate = LocalDate.of(2023, 3, 15)
     private val days = listOf(8.0, 8.0, 8.0, 0.0, 0.0, 8.0, 8.0, 8.0, 8.0, 8.0, 0.0, 0.0, 8.0, 8.0, 8.0)
     private val workday =
-        WorkDay(
-            internalId = 0L,
-            hours = 24.0,
+        ExportedWorkDay(
+            code = "test",
             from = startDate,
             to = endDate,
-            assignment = mockk<Assignment>(),
             days = days,
-            code = "test",
-            sheets = listOf(),
-            status = ApprovalStatus.REQUESTED,
+            personFullName = "Henk Henkszoon",
+            personLastname = "Henkszoon",
+            personUserCode = null,
+            clientName = "Client",
+            clientCode = "client",
+            role = null,
+            assignmentFrom = startDate,
+            assignmentTo = null,
         )
 
     @Test

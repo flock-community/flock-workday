@@ -7,7 +7,7 @@ import community.flock.eco.workday.application.common.domain.model.Document
 import community.flock.eco.workday.application.common.domain.model.Status
 import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.model.TravelExpense
-import community.flock.eco.workday.application.person.domain.services.PersonService
+import community.flock.eco.workday.application.expense.domain.services.ExpenseService
 import org.springframework.stereotype.Component
 import java.time.LocalDate
 import java.util.UUID
@@ -15,7 +15,7 @@ import community.flock.eco.workday.api.model.ExpenseStatus as StatusApi
 
 @Component
 class TravelExpenseMapper(
-    private val personService: PersonService,
+    private val expenseService: ExpenseService,
 ) {
     fun consume(
         input: TravelExpenseInput,
@@ -28,15 +28,15 @@ class TravelExpenseMapper(
         allowance = input.allowance.toString().toDouble(),
         status = input.status.consumeStatus(),
         person =
-            personService
-                .findByUuid(UUID.fromString(input.personId.value))
+            expenseService
+                .findPerson(UUID.fromString(input.personId.value))
                 ?: error("Cannot find person"),
     )
 }
 
 @Component
 class CostExpenseMapper(
-    private val personService: PersonService,
+    private val expenseService: ExpenseService,
 ) {
     fun consume(
         input: CostExpenseInput,
@@ -56,8 +56,8 @@ class CostExpenseMapper(
                 },
         status = input.status.consumeStatus(),
         person =
-            personService
-                .findByUuid(UUID.fromString(input.personId.value))
+            expenseService
+                .findPerson(UUID.fromString(input.personId.value))
                 ?: error("Cannot find person"),
     )
 }

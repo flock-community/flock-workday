@@ -7,11 +7,11 @@ import community.flock.eco.workday.application.cv.domain.model.CvExperienceForm
 import community.flock.eco.workday.application.cv.domain.model.CvForm
 import community.flock.eco.workday.application.cv.domain.model.CvInvalidInputException
 import community.flock.eco.workday.application.cv.domain.model.CvLanguage
+import community.flock.eco.workday.application.cv.domain.model.CvPerson
 import community.flock.eco.workday.application.cv.domain.model.CvRevisionSummary
 import community.flock.eco.workday.application.cv.domain.model.CvSkillForm
 import community.flock.eco.workday.application.cv.domain.model.CvSyncAction
 import community.flock.eco.workday.application.cv.domain.services.CvSyncService
-import community.flock.eco.workday.application.person.domain.model.Person
 import community.flock.wirespec.kotlin.Wirespec
 import java.time.YearMonth
 import java.util.UUID
@@ -109,7 +109,7 @@ private fun CvLanguageApi.consume() =
  * The CV shows name, e-mail and date of birth of the person, so those are included. The
  * address and the user of the person are left out on purpose, unlike the person API.
  */
-private fun Person.produce(photo: String?) =
+private fun CvPerson.produce(photo: String?) =
     PersonApi(
         id = internalId,
         uuid = uuid.toString(),

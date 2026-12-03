@@ -5,9 +5,9 @@ import community.flock.eco.workday.application.event.domain.model.Event
 import community.flock.eco.workday.application.event.domain.model.EventDay
 import community.flock.eco.workday.application.event.domain.model.EventDayInput
 import community.flock.eco.workday.application.event.domain.model.EventForm
+import community.flock.eco.workday.application.event.domain.model.EventPerson
 import community.flock.eco.workday.application.event.domain.model.EventRating
 import community.flock.eco.workday.application.event.domain.model.EventType
-import community.flock.eco.workday.application.person.domain.model.Person
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
@@ -80,7 +80,7 @@ fun EventRating.produce(): EventRatingApi =
     )
 
 /** The event as someone who may sign up sees it; [me] is that person, who sees their own hours when signed up. */
-fun Event.produceProjection(me: Person?): EventProjectionApi =
+fun Event.produceProjection(me: EventPerson?): EventProjectionApi =
     EventProjectionApi(
         type = type.produceProjection(),
         from = from.toString(),
@@ -91,7 +91,7 @@ fun Event.produceProjection(me: Person?): EventProjectionApi =
         hours = eventDays.firstOrNull { it.person.uuid == me?.uuid }?.hours ?: hours,
     )
 
-private fun Person.produceProjection(): PersonProjectionApi =
+private fun EventPerson.produceProjection(): PersonProjectionApi =
     PersonProjectionApi(
         uuid = uuid.toString(),
         firstname = firstname,
@@ -100,7 +100,7 @@ private fun Person.produceProjection(): PersonProjectionApi =
     )
 
 // A person at an event is shown without address, user and photo
-private fun Person.produce(): PersonApi =
+private fun EventPerson.produce(): PersonApi =
     PersonApi(
         id = internalId,
         uuid = uuid.toString(),

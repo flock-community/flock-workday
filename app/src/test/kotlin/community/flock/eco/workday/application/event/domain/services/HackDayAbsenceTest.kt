@@ -2,11 +2,11 @@ package community.flock.eco.workday.application.event.domain.services
 
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.aggregation.domain.services.AggregationService
+import community.flock.eco.workday.application.budget.domain.model.AbsenceReason
 import community.flock.eco.workday.application.budget.domain.services.BudgetSummaryService
 import community.flock.eco.workday.application.event.adapters.outbound.database.EventDayRepository
 import community.flock.eco.workday.application.event.domain.model.Event
 import community.flock.eco.workday.application.event.domain.model.EventType
-import community.flock.eco.workday.application.event.domain.model.HackDayAbsenceReason
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayForm
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
 import community.flock.eco.workday.application.leaveday.domain.services.LeaveDayService
@@ -65,12 +65,12 @@ class HackDayAbsenceTest(
         val holidaySummary = budgetSummaryService.getSummary(onHoliday.uuid, year)
         assertEquals(8.0, holidaySummary.hackTimeBudget.used.toDouble())
         assertEquals(152.0, holidaySummary.hackTimeBudget.available.toDouble())
-        assertEquals(HackDayAbsenceReason.HOLIDAY, holidaySummary.events.single().absence)
+        assertEquals(AbsenceReason.HOLIDAY, holidaySummary.events.single().absence)
         assertEquals(hackDay, holidaySummary.events.single().from)
 
         val sickSummary = budgetSummaryService.getSummary(sick.uuid, year)
         assertEquals(8.0, sickSummary.hackTimeBudget.used.toDouble())
-        assertEquals(HackDayAbsenceReason.SICK, sickSummary.events.single().absence)
+        assertEquals(AbsenceReason.SICK, sickSummary.events.single().absence)
 
         val attendedSummary = budgetSummaryService.getSummary(attended.uuid, year)
         assertEquals(8.0, attendedSummary.hackTimeBudget.used.toDouble())
@@ -91,7 +91,7 @@ class HackDayAbsenceTest(
             assertEquals(0.0, it.holidayOnHackDayHours.toDouble())
         }
 
-        val details = aggregationService.getHackdayDetailsMe(year, onHoliday.toDomain())
+        val details = aggregationService.getHackdayDetailsMe(year, aggregationService.findPerson(onHoliday.uuid)!!)
         assertEquals(8.0, details.holidayOnHackDayHours.toDouble())
         assertEquals(152.0, details.totalHoursRemaining.toDouble())
     }
@@ -217,11 +217,11 @@ class HackDayAbsenceTest(
 
         budgetSummaryService.getSummary(fullDay.uuid, year).let {
             assertEquals(8.0, it.hackTimeBudget.used.toDouble())
-            assertEquals(HackDayAbsenceReason.SICK, it.events.single().absence)
+            assertEquals(AbsenceReason.SICK, it.events.single().absence)
         }
         budgetSummaryService.getSummary(halfDay.uuid, year).let {
             assertEquals(8.0, it.hackTimeBudget.used.toDouble())
-            assertEquals(listOf(null, HackDayAbsenceReason.SICK), it.events.map { e -> e.absence })
+            assertEquals(listOf(null, AbsenceReason.SICK), it.events.map { e -> e.absence })
             assertEquals(listOf(4.0, 4.0), it.events.map { e -> e.hours })
         }
 
@@ -246,7 +246,7 @@ class HackDayAbsenceTest(
         assertEquals(mapOf(halfDay.uuid to 4.0, leave.uuid to 8.0), signUpHours(event))
         budgetSummaryService.getSummary(fullDay.uuid, year).let {
             assertEquals(8.0, it.hackTimeBudget.used.toDouble())
-            assertEquals(HackDayAbsenceReason.HOLIDAY, it.events.single().absence)
+            assertEquals(AbsenceReason.HOLIDAY, it.events.single().absence)
         }
 
         // Cancelling the holiday doesn't sign them up again; they do that themselves.

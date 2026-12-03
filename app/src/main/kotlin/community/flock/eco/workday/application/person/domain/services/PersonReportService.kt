@@ -3,17 +3,17 @@ package community.flock.eco.workday.application.person.domain.services
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.model.isWorkingDay
 import community.flock.eco.workday.application.common.domain.model.workingDayHoursPerDayInPeriod
-import community.flock.eco.workday.application.contract.domain.model.Contract
-import community.flock.eco.workday.application.contract.domain.model.ExternalContract
-import community.flock.eco.workday.application.contract.domain.model.InternalContract
-import community.flock.eco.workday.application.contract.domain.model.ManagementContract
-import community.flock.eco.workday.application.contract.domain.model.ServiceContract
-import community.flock.eco.workday.application.contract.domain.model.runsOn
-import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
 import community.flock.eco.workday.application.person.domain.model.Person
 import community.flock.eco.workday.application.person.domain.model.PersonReport
 import community.flock.eco.workday.application.person.domain.model.PersonReportFigures
 import community.flock.eco.workday.application.person.domain.model.PersonReportMonth
+import community.flock.eco.workday.application.person.domain.model.ReportContract
+import community.flock.eco.workday.application.person.domain.model.ReportExternalContract
+import community.flock.eco.workday.application.person.domain.model.ReportInternalContract
+import community.flock.eco.workday.application.person.domain.model.ReportLeaveType
+import community.flock.eco.workday.application.person.domain.model.ReportManagementContract
+import community.flock.eco.workday.application.person.domain.model.ReportPerson
+import community.flock.eco.workday.application.person.domain.model.ReportServiceContract
 import community.flock.eco.workday.application.person.domain.ports.ContractPort
 import community.flock.eco.workday.application.person.domain.ports.EventPort
 import community.flock.eco.workday.application.person.domain.ports.LeaveDayPort
@@ -69,9 +69,9 @@ class PersonReportService(
             allWorkDays
                 .filter { it.status != ApprovalStatus.REJECTED }
                 .flatMap { workDay ->
-                    val workPerson = workDay.assignment.person
-                    val rate = workDay.assignment.hourlyRate.toBigDecimal()
-                    val externalContracts = contractsPerPerson[workPerson.uuid].orEmpty().filterIsInstance<ExternalContract>()
+                    val workPerson = workDay.person
+                    val rate = workDay.hourlyRate.toBigDecimal()
+                    val externalContracts = contractsPerPerson[workPerson.uuid].orEmpty().filterIsInstance<ReportExternalContract>()
                     hoursPerDay(workDay.from, workDay.to, workDay.hours, workDay.days, start, end)
                         .entries
                         .groupBy { YearMonth.from(it.key) }
@@ -113,18 +113,17 @@ class PersonReportService(
                 .flatMap { leaveDay ->
                     hoursPerMonth(leaveDay.from, leaveDay.to, leaveDay.hours, leaveDay.days, start, end).mapNotNull { (yearMonth, hours) ->
                         when (leaveDay.type) {
-                            LeaveDayType.HOLIDAY -> PersonReportFigures(holidayHours = hours)
-                            LeaveDayType.PAID_LEAVE -> PersonReportFigures(paidLeaveHours = hours)
-                            LeaveDayType.PAID_PARENTAL_LEAVE -> PersonReportFigures(paidParentalLeaveHours = hours)
-                            LeaveDayType.UNPAID_PARENTAL_LEAVE -> PersonReportFigures(unpaidParentalLeaveHours = hours)
+                            ReportLeaveType.HOLIDAY -> PersonReportFigures(holidayHours = hours)
+                            ReportLeaveType.PAID_LEAVE -> PersonReportFigures(paidLeaveHours = hours)
+                            ReportLeaveType.PAID_PARENTAL_LEAVE -> PersonReportFigures(paidParentalLeaveHours = hours)
+                            ReportLeaveType.UNPAID_PARENTAL_LEAVE -> PersonReportFigures(unpaidParentalLeaveHours = hours)
                             // Plus days add to the leave balance, they are not time off
-                            LeaveDayType.PLUSDAY -> null
+                            ReportLeaveType.PLUSDAY -> null
                         }?.let { leaveDay.person.month(yearMonth, it) }
                     }
                 }
         val eventDays =
-            allEventDays.flatMap { attendance ->
-                val eventDay = attendance.eventDay
+            allEventDays.flatMap { eventDay ->
                 hoursPerMonth(eventDay.from, eventDay.to, eventDay.hours, eventDay.days, start, end).map { (yearMonth, hours) ->
                     eventDay.person.month(yearMonth, PersonReportFigures(eventHours = hours))
                 }
@@ -150,7 +149,7 @@ class PersonReportService(
             }.sortedWith(compareBy({ it.person.lastname }, { it.person.firstname }))
     }
 
-    private fun Person.month(
+    private fun ReportPerson.month(
         yearMonth: YearMonth,
         figures: PersonReportFigures,
     ) = this to PersonReportMonth(yearMonth, emptySet(), figures)
@@ -186,7 +185,7 @@ class PersonReportService(
      * Contract hours and fixed cost of this contract for every month it overlaps with the period.
      * The cost of an external contract depends on the hours worked, so it is not part of this.
      */
-    private fun Contract.monthsInPeriod(
+    private fun ReportContract.monthsInPeriod(
         start: LocalDate,
         end: LocalDate,
     ): List<PersonReportMonth> {
@@ -195,16 +194,16 @@ class PersonReportService(
         if (last < first) return emptyList()
         val hoursPerDay =
             when (this) {
-                is InternalContract -> hoursPerWeek
-                is ExternalContract -> hoursPerWeek
-                is ManagementContract -> MANAGEMENT_HOURS_PER_WEEK
-                is ServiceContract -> 0
+                is ReportInternalContract -> hoursPerWeek
+                is ReportExternalContract -> hoursPerWeek
+                is ReportManagementContract -> MANAGEMENT_HOURS_PER_WEEK
+                is ReportServiceContract -> 0
             }.toBigDecimal().divide(BigDecimal.valueOf(5), 10, RoundingMode.HALF_UP)
         val monthlyCost =
             when (this) {
-                is InternalContract -> monthlySalary
-                is ManagementContract -> monthlyFee
-                is ExternalContract, is ServiceContract -> 0.0
+                is ReportInternalContract -> monthlySalary
+                is ReportManagementContract -> monthlyFee
+                is ReportExternalContract, is ReportServiceContract -> 0.0
             }.toBigDecimal()
         return generateSequence(YearMonth.from(first)) { it.plusMonths(1) }
             .takeWhile { it <= YearMonth.from(last) }

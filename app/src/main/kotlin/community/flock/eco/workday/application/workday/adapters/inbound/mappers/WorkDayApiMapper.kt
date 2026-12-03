@@ -1,12 +1,20 @@
 package community.flock.eco.workday.application.workday.adapters.inbound.mappers
 
-import community.flock.eco.workday.application.assignment.adapters.inbound.mappers.produce
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
+import community.flock.eco.workday.application.workday.domain.model.WorkDayAssignment
+import community.flock.eco.workday.application.workday.domain.model.WorkDayClient
 import community.flock.eco.workday.application.workday.domain.model.WorkDayForm
+import community.flock.eco.workday.application.workday.domain.model.WorkDayPerson
+import community.flock.eco.workday.application.workday.domain.model.WorkDayProject
 import community.flock.eco.workday.application.workday.domain.model.WorkDaySheetForm
+import community.flock.kmapper.mapper
 import java.time.LocalDate
 import java.util.UUID
+import community.flock.eco.workday.api.model.Assignment as AssignmentApi
+import community.flock.eco.workday.api.model.Client as ClientApi
+import community.flock.eco.workday.api.model.Person as PersonApi
+import community.flock.eco.workday.api.model.Project as ProjectApi
 import community.flock.eco.workday.api.model.WorkDay as WorkDayApi
 import community.flock.eco.workday.api.model.WorkDayForm as WorkDayFormApi
 import community.flock.eco.workday.api.model.WorkDayFormStatus as WorkDayFormStatusApi
@@ -27,6 +35,37 @@ fun WorkDay.produce(): WorkDayApi =
         sheets = sheets.map { WorkDaySheetApi(name = it.name, file = it.file.toString()) },
         type = "WorkDay",
     )
+
+/** As the assignment endpoints show an assignment, without its total hours and costs. */
+private fun WorkDayAssignment.produce(): AssignmentApi =
+    mapper {
+        id = it.internalId
+        from = it.from.toString()
+        to = it.to?.toString()
+        totalHours = null
+        totalCosts = null
+        client = it.client.produce()
+        person = it.person.produce()
+        project = it.project?.produce()
+    }
+
+/** The person of an assignment, without address, user and photo. */
+private fun WorkDayPerson.produce(): PersonApi =
+    mapper {
+        id = it.internalId
+        uuid = it.uuid.toString()
+        birthdate = it.birthdate?.toString()
+        joinDate = it.joinDate?.toString()
+        lastActiveAt = it.lastActiveAt?.toString()
+        address = null
+        user = null
+        fullName = it.getFullName()
+        photo = null
+    }
+
+private fun WorkDayClient.produce(): ClientApi = mapper { id = it.internalId }
+
+private fun WorkDayProject.produce(): ProjectApi = mapper { id = it.internalId }
 
 fun WorkDayFormApi.consume(): WorkDayForm =
     WorkDayForm(

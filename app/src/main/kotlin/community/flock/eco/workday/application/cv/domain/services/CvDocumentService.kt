@@ -26,13 +26,13 @@ class CvDocumentService(
     fun content(cv: Cv): CvDocumentContent =
         CvDocumentContent(
             cv = cv,
-            photo = personPort.findPhoto(cv.person)?.let { images.photo(it.data, PHOTO_SIZE) },
+            photo = personPort.findPhoto(cv.person)?.let { images.photo(it, PHOTO_SIZE) },
             logos =
                 cv.experiences
                     .mapNotNull { it.logoId }
                     .distinct()
                     .mapNotNull { id ->
-                        logoPort.findById(id)?.let { images.logo(it.data, LOGO_WIDTH, LOGO_HEIGHT) }?.let { id to it }
+                        logoPort.findImage(id)?.let { images.logo(it, LOGO_WIDTH, LOGO_HEIGHT) }?.let { id to it }
                     }.toMap(),
             disc = disc,
         )

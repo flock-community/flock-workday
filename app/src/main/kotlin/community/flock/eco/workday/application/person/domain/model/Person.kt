@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.person.domain.model
 
-import community.flock.eco.workday.application.user.domain.model.User
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
@@ -23,7 +22,7 @@ data class Person(
     val shirtSize: String?,
     val googleDriveId: String?,
     val address: Address?,
-    val user: User?,
+    val user: PersonUser?,
 ) {
     fun getFullName(): String = "$firstname $lastname"
 

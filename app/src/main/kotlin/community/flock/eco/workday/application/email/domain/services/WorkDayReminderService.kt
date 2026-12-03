@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.email.domain.services
 
+import community.flock.eco.workday.application.email.domain.model.ReminderRecipient
 import community.flock.eco.workday.application.email.domain.ports.PersonPort
 import community.flock.eco.workday.application.email.domain.ports.WorkDayHoursPort
-import community.flock.eco.workday.application.person.domain.model.Person
 import java.math.BigDecimal
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -24,13 +24,13 @@ class WorkDayReminderService(
             // equals, not compareTo: a total of zero with another scale, such as 0.0, does not count as
             // no hours. Kept as it was.
             .filter { it.workDayHours == BigDecimal.ZERO }
-            .mapNotNull { personPort.findByUuid(it.personUuid) }
+            .mapNotNull { personPort.findRecipient(it.personUuid) }
             .filter { it.reminders }
             .forEach { sendReminder(it, locale) }
     }
 
     fun sendReminder(
-        recipient: Person,
+        recipient: ReminderRecipient,
         locale: Locale,
     ) {
         val previousMonth = YearMonth.now().minusMonths(1)

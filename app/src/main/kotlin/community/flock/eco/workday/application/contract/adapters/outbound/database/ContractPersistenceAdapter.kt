@@ -8,12 +8,12 @@ import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.contract.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.contract.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.contract.domain.model.Contract
+import community.flock.eco.workday.application.contract.domain.model.ContractPerson
 import community.flock.eco.workday.application.contract.domain.model.ExternalContract
 import community.flock.eco.workday.application.contract.domain.model.InternalContract
 import community.flock.eco.workday.application.contract.domain.model.ManagementContract
 import community.flock.eco.workday.application.contract.domain.model.ServiceContract
 import community.flock.eco.workday.application.contract.domain.ports.ContractPersistencePort
-import community.flock.eco.workday.application.person.domain.model.Person
 import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
@@ -109,5 +109,5 @@ class ContractPersistenceAdapter(
 
     override fun deleteByCode(code: String) = contractRepository.deleteByCode(code)
 
-    private fun Person.reference(): PersonEntity = entityManager.getReference(PersonEntity::class.java, internalId)
+    private fun ContractPerson.reference(): PersonEntity = entityManager.getReference(PersonEntity::class.java, internalId)
 }

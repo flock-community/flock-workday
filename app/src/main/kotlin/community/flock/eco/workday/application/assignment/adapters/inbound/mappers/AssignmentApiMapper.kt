@@ -1,17 +1,19 @@
 package community.flock.eco.workday.application.assignment.adapters.inbound.mappers
 
 import community.flock.eco.workday.application.assignment.domain.model.Assignment
+import community.flock.eco.workday.application.assignment.domain.model.AssignmentClient
 import community.flock.eco.workday.application.assignment.domain.model.AssignmentForm
-import community.flock.eco.workday.application.client.adapters.inbound.mappers.produce
-import community.flock.eco.workday.application.person.domain.model.Person
-import community.flock.eco.workday.application.project.adapters.inbound.mappers.produce
+import community.flock.eco.workday.application.assignment.domain.model.AssignmentPerson
+import community.flock.eco.workday.application.assignment.domain.model.AssignmentProject
 import community.flock.kmapper.mapper
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
 import community.flock.eco.workday.api.model.Assignment as AssignmentApi
 import community.flock.eco.workday.api.model.AssignmentForm as AssignmentFormApi
+import community.flock.eco.workday.api.model.Client as ClientApi
 import community.flock.eco.workday.api.model.Person as PersonApi
+import community.flock.eco.workday.api.model.Project as ProjectApi
 
 /**
  * [totalHours] are the hours worked on the assignment so far, when the response has to show
@@ -30,7 +32,7 @@ fun Assignment.produce(totalHours: Int? = null): AssignmentApi =
     }
 
 /** The person of an assignment, without address, user and photo. */
-private fun Person.produceAssignee(): PersonApi =
+private fun AssignmentPerson.produceAssignee(): PersonApi =
     mapper {
         id = it.internalId
         uuid = it.uuid.toString()
@@ -42,6 +44,10 @@ private fun Person.produceAssignee(): PersonApi =
         fullName = it.getFullName()
         photo = null
     }
+
+private fun AssignmentClient.produce(): ClientApi = mapper { id = it.internalId }
+
+private fun AssignmentProject.produce(): ProjectApi = mapper { id = it.internalId }
 
 fun AssignmentFormApi.consume(): AssignmentForm =
     mapper {

@@ -13,18 +13,32 @@ import community.flock.eco.workday.application.aggregation.domain.model.Aggregat
 import community.flock.eco.workday.application.aggregation.domain.model.AggregationPerson
 import community.flock.eco.workday.application.aggregation.domain.model.AggregationPersonClientRevenueItem
 import community.flock.eco.workday.application.aggregation.domain.model.AggregationPersonClientRevenueOverview
+import community.flock.eco.workday.application.aggregation.domain.model.Assignment
 import community.flock.eco.workday.application.aggregation.domain.model.AverageOffDays
+import community.flock.eco.workday.application.aggregation.domain.model.BudgetCategory
+import community.flock.eco.workday.application.aggregation.domain.model.Contract
+import community.flock.eco.workday.application.aggregation.domain.model.ContractType
+import community.flock.eco.workday.application.aggregation.domain.model.ExternalContract
+import community.flock.eco.workday.application.aggregation.domain.model.InternalContract
+import community.flock.eco.workday.application.aggregation.domain.model.LeaveDay
+import community.flock.eco.workday.application.aggregation.domain.model.LeaveDayType
+import community.flock.eco.workday.application.aggregation.domain.model.ManagementContract
 import community.flock.eco.workday.application.aggregation.domain.model.NonProductiveHours
+import community.flock.eco.workday.application.aggregation.domain.model.Person
 import community.flock.eco.workday.application.aggregation.domain.model.PersonAssignmentCompositeIdentifier
 import community.flock.eco.workday.application.aggregation.domain.model.PersonHackdayDetails
 import community.flock.eco.workday.application.aggregation.domain.model.PersonHolidayDetails
+import community.flock.eco.workday.application.aggregation.domain.model.ServiceContract
+import community.flock.eco.workday.application.aggregation.domain.model.WorkDay
 import community.flock.eco.workday.application.aggregation.domain.model.amountPerWorkingDay
 import community.flock.eco.workday.application.aggregation.domain.model.booking
 import community.flock.eco.workday.application.aggregation.domain.model.calculateRevenue
 import community.flock.eco.workday.application.aggregation.domain.model.costPerHour
+import community.flock.eco.workday.application.aggregation.domain.model.holidayHours
 import community.flock.eco.workday.application.aggregation.domain.model.isPerson
 import community.flock.eco.workday.application.aggregation.domain.model.reportTypeName
 import community.flock.eco.workday.application.aggregation.domain.model.runsOn
+import community.flock.eco.workday.application.aggregation.domain.model.sickHours
 import community.flock.eco.workday.application.aggregation.domain.model.sum
 import community.flock.eco.workday.application.aggregation.domain.model.sumHoursWithinAPeriod
 import community.flock.eco.workday.application.aggregation.domain.model.totalCostInPeriod
@@ -34,32 +48,16 @@ import community.flock.eco.workday.application.aggregation.domain.model.totalRev
 import community.flock.eco.workday.application.aggregation.domain.ports.ClientPort
 import community.flock.eco.workday.application.aggregation.domain.ports.EventPort
 import community.flock.eco.workday.application.aggregation.domain.ports.LeaveDayPort
+import community.flock.eco.workday.application.aggregation.domain.ports.PersonPort
 import community.flock.eco.workday.application.aggregation.domain.ports.SickDayPort
 import community.flock.eco.workday.application.aggregation.domain.ports.WorkDayPort
-import community.flock.eco.workday.application.assignment.domain.model.Assignment
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
+import community.flock.eco.workday.application.common.domain.model.ContractPeriod
 import community.flock.eco.workday.application.common.domain.model.countWorkDaysInMonth
 import community.flock.eco.workday.application.common.domain.model.countWorkDaysInPeriod
 import community.flock.eco.workday.application.common.domain.model.dateRange
 import community.flock.eco.workday.application.common.domain.model.isWorkingDay
 import community.flock.eco.workday.application.common.domain.model.toDateRange
-import community.flock.eco.workday.application.contract.domain.model.Contract
-import community.flock.eco.workday.application.contract.domain.model.ContractPeriod
-import community.flock.eco.workday.application.contract.domain.model.ContractType
-import community.flock.eco.workday.application.contract.domain.model.ExternalContract
-import community.flock.eco.workday.application.contract.domain.model.InternalContract
-import community.flock.eco.workday.application.contract.domain.model.ManagementContract
-import community.flock.eco.workday.application.contract.domain.model.ServiceContract
-import community.flock.eco.workday.application.contract.domain.model.hackHoursIn
-import community.flock.eco.workday.application.contract.domain.model.leaveHoursIn
-import community.flock.eco.workday.application.contract.domain.model.runsOn
-import community.flock.eco.workday.application.event.domain.model.BudgetCategory
-import community.flock.eco.workday.application.event.domain.model.holidayHours
-import community.flock.eco.workday.application.event.domain.model.sickHours
-import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
-import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
-import community.flock.eco.workday.application.person.domain.model.Person
-import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.RoundingMode
@@ -82,7 +80,14 @@ class AggregationService(
     private val leaveDayPort: LeaveDayPort,
     private val sickDayPort: SickDayPort,
     private val eventPort: EventPort,
+    private val personPort: PersonPort,
 ) {
+    /** The person with [uuid], if there is one. */
+    fun findPerson(uuid: UUID): Person? = personPort.findByUuid(uuid)
+
+    /** The person whose user has [userCode], if there is one. */
+    fun findPersonByUserCode(userCode: String): Person? = personPort.findByUserCode(userCode)
+
     fun getHolidayDetailsMe(
         year: Int,
         person: Person,
@@ -485,7 +490,7 @@ class AggregationService(
                                 (it is InternalContract && it.billable) || (it is ExternalContract && it.billable) ||
                                     it is ManagementContract
                             }.filter { it.person isPerson person }
-                            .filter { monthPeriod.countDaysOf(it) > 0 }
+                            .filter { monthPeriod.countDaysOf(it.from, it.to) > 0 }
                             .map { it.type }
                             .toSet()
                     }
@@ -495,7 +500,7 @@ class AggregationService(
                     countContractInternal =
                         all.contract
                             .filterIsInstance<InternalContract>()
-                            .filter { monthPeriod.countDaysOf(it) > 0 }
+                            .filter { monthPeriod.countDaysOf(it.from, it.to) > 0 }
                             .filter { it.billable }
                             .distinctBy { it.person.internalId }
                             .count(),
@@ -503,13 +508,13 @@ class AggregationService(
                         all.contract
                             .filterIsInstance<ExternalContract>()
                             .filter { it.billable }
-                            .filter { monthPeriod.countDaysOf(it) > 0 }
+                            .filter { monthPeriod.countDaysOf(it.from, it.to) > 0 }
                             .distinctBy { it.person.internalId }
                             .count(),
                     countContractManagement =
                         all.contract
                             .filterIsInstance<ManagementContract>()
-                            .filter { monthPeriod.countDaysOf(it) > 0 }
+                            .filter { monthPeriod.countDaysOf(it.from, it.to) > 0 }
                             .distinctBy { it.person.internalId }
                             .count(),
                     forecastRevenueGross =

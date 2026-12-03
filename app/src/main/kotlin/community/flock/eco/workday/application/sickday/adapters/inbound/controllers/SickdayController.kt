@@ -136,5 +136,5 @@ class SickdayController(
             .map { it.authority }
             .contains(SickdayAuthority.ADMIN.toName())
 
-    private fun Authentication.isOwnerOf(sickDay: SickDay) = sickDay.person?.let { isAssociatedWith(it) } ?: false
+    private fun Authentication.isOwnerOf(sickDay: SickDay) = sickDay.person?.let { isAssociatedWith(it.userCode) } ?: false
 }

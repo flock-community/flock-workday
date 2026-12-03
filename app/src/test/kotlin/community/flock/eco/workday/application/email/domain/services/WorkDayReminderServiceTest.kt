@@ -2,6 +2,7 @@ package community.flock.eco.workday.application.email.domain.services
 
 import community.flock.eco.workday.application.email.domain.model.EmailMessage
 import community.flock.eco.workday.application.email.domain.model.PersonWorkDayHours
+import community.flock.eco.workday.application.email.domain.model.ReminderRecipient
 import community.flock.eco.workday.application.email.domain.ports.EmailSendPort
 import community.flock.eco.workday.application.email.domain.ports.PersonPort
 import community.flock.eco.workday.application.email.domain.ports.WorkDayHoursPort
@@ -35,7 +36,13 @@ class WorkDayReminderServiceTest {
     ) = aPerson()
         .toDomain()
         .copy(uuid = UUID.randomUUID(), email = email, reminders = reminders, receiveEmail = receiveEmail)
-        .also { every { personPort.findByUuid(it.uuid) } returns it }
+        .also {
+            every {
+                personPort.findRecipient(
+                    it.uuid,
+                )
+            } returns ReminderRecipient(it.firstname, it.email, it.reminders, it.receiveEmail)
+        }
 
     @Test
     fun `reminds who has no hours in the previous month and wants reminders`() {
@@ -44,7 +51,7 @@ class WorkDayReminderServiceTest {
         val zeroWithScale = person("scale@test.com")
         val noReminders = person("noreminders@test.com", reminders = false)
         val noEmail = person("noemail@test.com", receiveEmail = false)
-        val unknown = UUID.randomUUID().also { every { personPort.findByUuid(it) } returns null }
+        val unknown = UUID.randomUUID().also { every { personPort.findRecipient(it) } returns null }
 
         val previousMonth = YearMonth.now().minusMonths(1)
         val periods = mutableListOf<Pair<LocalDate, LocalDate>>()

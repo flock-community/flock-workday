@@ -10,11 +10,11 @@ import community.flock.eco.workday.application.event.domain.model.EventAttendanc
 import community.flock.eco.workday.application.event.domain.model.EventDay
 import community.flock.eco.workday.application.event.domain.model.EventDayInput
 import community.flock.eco.workday.application.event.domain.model.EventForm
+import community.flock.eco.workday.application.event.domain.model.EventPerson
 import community.flock.eco.workday.application.event.domain.model.EventType
 import community.flock.eco.workday.application.event.domain.model.splitEvenly
 import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
 import community.flock.eco.workday.application.event.domain.ports.PersonPort
-import community.flock.eco.workday.application.person.domain.model.Person
 import java.math.RoundingMode
 import java.time.LocalDate
 import java.util.UUID
@@ -31,6 +31,9 @@ class EventService(
     fun findAll(pageable: Pageable): Page<Event> = eventRepository.findAll(pageable)
 
     fun findByCode(code: String): Event? = eventRepository.findByCode(code)
+
+    /** The person whose user has [userCode], if there is one. */
+    fun findPersonByUserCode(userCode: String): EventPerson? = personPort.findByUserCode(userCode)
 
     fun findAllEventsOf(year: Int): List<Event> =
         eventRepository.findAllByFromBetween(
@@ -67,7 +70,7 @@ class EventService(
     /** Signs [person] up for the event, for [hours] hours or else the hours of the event; someone who is signed up already only gets other hours. */
     fun subscribeToEvent(
         eventCode: String,
-        person: Person,
+        person: EventPerson,
         hours: Double? = null,
     ): Event {
         val event = eventRepository.findByCode(eventCode) ?: error("Cannot subscribe to Event: $eventCode")
@@ -88,7 +91,7 @@ class EventService(
 
     fun unsubscribeFromEvent(
         eventCode: String,
-        person: Person,
+        person: EventPerson,
     ): Event {
         val event = eventRepository.findByCode(eventCode) ?: error("Cannot unsubscribe from Event: $eventCode")
         return event
@@ -156,7 +159,7 @@ class EventService(
     // dialog round-trips every attendee into personIds, so a self-subscriber is otherwise
     // indistinguishable from an admin-added participant.
     private fun Event.eventDaysFromTemplate(
-        persons: List<Person>,
+        persons: List<EventPerson>,
         previous: Event?,
     ): List<EventDay> {
         val overriddenHours =

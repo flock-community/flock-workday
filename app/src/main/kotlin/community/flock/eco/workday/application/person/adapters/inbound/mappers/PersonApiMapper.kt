@@ -4,7 +4,7 @@ import community.flock.eco.workday.application.person.domain.model.Address
 import community.flock.eco.workday.application.person.domain.model.Person
 import community.flock.eco.workday.application.person.domain.model.PersonEvent
 import community.flock.eco.workday.application.person.domain.model.PersonPhoto
-import community.flock.eco.workday.application.user.domain.model.User
+import community.flock.eco.workday.application.person.domain.model.PersonUser
 import community.flock.kmapper.mapper
 import community.flock.eco.workday.api.model.Address as AddressApi
 import community.flock.eco.workday.api.model.Person as PersonApi
@@ -27,7 +27,7 @@ fun Person.produce(personPhoto: PersonPhoto?): PersonApi =
 fun Address.produce(): AddressApi = mapper()
 
 /** A person's user is shown without its accounts. */
-private fun User.produce(): UserApi =
+private fun PersonUser.produce(): UserApi =
     mapper {
         id = it.code
         authorities = it.authorities.toList()

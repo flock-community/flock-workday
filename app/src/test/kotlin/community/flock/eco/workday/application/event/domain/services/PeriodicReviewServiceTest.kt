@@ -1,9 +1,9 @@
 package community.flock.eco.workday.application.event.domain.services
 
+import community.flock.eco.workday.application.event.domain.model.EventPersonName
 import community.flock.eco.workday.application.event.domain.model.EventType
 import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
 import community.flock.eco.workday.application.event.domain.ports.PersonPort
-import community.flock.eco.workday.application.person.domain.model.PersonName
 import io.mockk.every
 import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK
@@ -81,7 +81,7 @@ class PeriodicReviewServiceTest {
     private fun person(
         id: Long,
         firstname: String,
-    ) = PersonName(internalId = id, uuid = UUID.randomUUID(), firstname = firstname, lastname = "doe")
+    ) = EventPersonName(internalId = id, uuid = UUID.randomUUID(), firstname = firstname, lastname = "doe")
 
     private fun lastDate(
         personId: Long,

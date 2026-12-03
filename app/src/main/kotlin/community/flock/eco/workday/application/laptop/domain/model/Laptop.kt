@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.laptop.domain.model
 
-import community.flock.eco.workday.application.person.domain.model.Person
 import java.time.LocalDate
 
 /**
@@ -17,5 +16,5 @@ data class Laptop(
     val serialNumber: String,
     val contractSigned: Boolean,
     val purchaseDate: LocalDate?,
-    val person: Person?,
+    val person: LaptopPerson?,
 )

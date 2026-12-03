@@ -5,6 +5,7 @@ import community.flock.eco.workday.application.common.adapters.outbound.database
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.document.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.document.adapters.outbound.database.mappers.toEntity
+import community.flock.eco.workday.application.expense.adapters.outbound.person.toExpensePerson
 import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.model.TravelExpense
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
@@ -26,7 +27,7 @@ fun TravelExpenseEntity.toDomain(): TravelExpense<ApprovalStatus> =
         id = id,
         date = date,
         description = description,
-        person = person.toDomain(),
+        person = person.toDomain().toExpensePerson(),
         status = status.toDomain(),
         distance = distance,
         allowance = allowance,
@@ -45,7 +46,7 @@ fun CostExpenseEntity.toDomain(): CostExpense<ApprovalStatus> =
         id = id,
         date = date,
         description = description,
-        person = person.toDomain(),
+        person = person.toDomain().toExpensePerson(),
         status = status.toDomain(),
         amount = amount,
         files = files.map { it.toDomain() },

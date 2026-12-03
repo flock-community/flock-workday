@@ -6,10 +6,12 @@ import community.flock.eco.workday.application.assignment.adapters.outbound.data
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.anAssignment
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.expense.authority.ExpenseAuthority
+import community.flock.eco.workday.application.google.adapters.inbound.mappers.toExport
 import community.flock.eco.workday.application.google.adapters.outbound.user.GoogleUserAdapter
 import community.flock.eco.workday.application.google.config.GoogleConfiguration
 import community.flock.eco.workday.application.google.domain.services.WorkDayExportService
 import community.flock.eco.workday.application.user.domain.model.User
+import community.flock.eco.workday.application.workday.adapters.outbound.assignment.toWorkDayAssignment
 import community.flock.eco.workday.application.workday.authority.WorkDayAuthority
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import community.flock.eco.workday.application.workday.domain.services.WorkDayService
@@ -46,7 +48,7 @@ class GoogleExportControllerTest {
         )
 
     private fun workDay(days: List<Double>? = listOf(8.0)): WorkDay {
-        val assignment = anAssignment().toDomain()
+        val assignment = anAssignment().toDomain().toWorkDayAssignment()
         return WorkDay(
             internalId = 1,
             code = "work-day",
@@ -54,7 +56,7 @@ class GoogleExportControllerTest {
             to = LocalDate.of(2023, 3, 1),
             hours = 8.0,
             days = days,
-            assignment = assignment.copy(person = assignment.person.copy(user = owner)),
+            assignment = assignment.copy(person = assignment.person.copy(userCode = owner.code)),
             status = ApprovalStatus.REQUESTED,
             sheets = listOf(),
         ).also { every { workDayService.findByCode("work-day") } returns it }
@@ -63,7 +65,7 @@ class GoogleExportControllerTest {
     @Test
     fun `someone exports a work day of their own`() {
         val workDay = workDay()
-        every { workDayExportService.export(workDay, "owner-code") } returns "https://drive/copy"
+        every { workDayExportService.export(workDay.toExport(), "owner-code") } returns "https://drive/copy"
 
         val response = controller.exportWorkday("work-day", TestingAuthenticationToken("owner-code", null))
 
@@ -73,7 +75,7 @@ class GoogleExportControllerTest {
     @Test
     fun `the admin of expenses exports the work day of someone else`() {
         val workDay = workDay()
-        every { workDayExportService.export(workDay, "admin-code") } returns "https://drive/copy"
+        every { workDayExportService.export(workDay.toExport(), "admin-code") } returns "https://drive/copy"
 
         val response =
             controller.exportWorkday(

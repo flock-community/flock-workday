@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.event.domain.ports
 
-import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
+import community.flock.eco.workday.application.event.domain.model.EventLeaveDay
 import java.time.LocalDate
 import java.util.UUID
 
@@ -10,12 +10,12 @@ interface LeaveDayPort {
     fun findAllActive(
         from: LocalDate,
         to: LocalDate,
-    ): List<LeaveDay>
+    ): List<EventLeaveDay>
 
     /** The leave days of the person with [personUuid] that have at least one day between [from] and [to]. */
     fun findAllActiveByPerson(
         from: LocalDate,
         to: LocalDate,
         personUuid: UUID,
-    ): List<LeaveDay>
+    ): List<EventLeaveDay>
 }

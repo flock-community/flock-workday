@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.cv.domain.model
 
-import community.flock.eco.workday.application.person.domain.model.Person
 import java.util.UUID
 
 /** Thrown when a CV form cannot be turned into a valid CV. */
@@ -22,7 +21,7 @@ open class CvConflictException(
 ) : CvValidationException(message)
 
 class CvAlreadyExistsException(
-    person: Person,
+    person: CvPerson,
     name: String,
 ) : CvConflictException("${person.getFullName()} already has a CV named '$name'")
 

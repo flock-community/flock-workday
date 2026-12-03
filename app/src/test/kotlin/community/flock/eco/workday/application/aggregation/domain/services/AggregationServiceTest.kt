@@ -1,6 +1,7 @@
 package community.flock.eco.workday.application.aggregation.domain.services
 
 import community.flock.eco.workday.WorkdayIntegrationTest
+import community.flock.eco.workday.application.aggregation.adapters.outbound.workday.toAggregationWorkDay
 import community.flock.eco.workday.application.aggregation.domain.model.booking
 import community.flock.eco.workday.application.aggregation.domain.model.totalRevenueInPeriod
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.Assignment
@@ -143,8 +144,13 @@ class AggregationServiceTest(
                     ),
             )
 
-        val hours = workDay.toDomain().booking().totalHoursInPeriod(from, to)
-        val revenue = workDay.toDomain().totalRevenueInPeriod(from, to)
+        val hours =
+            workDay
+                .toDomain()
+                .toAggregationWorkDay()
+                .booking()
+                .totalHoursInPeriod(from, to)
+        val revenue = workDay.toDomain().toAggregationWorkDay().totalRevenueInPeriod(from, to)
 
         assertEquals(152.0.toBigDecimal(), hours)
         assertEquals(12160.0.toBigDecimal().setScale(2), revenue)
@@ -199,8 +205,13 @@ class AggregationServiceTest(
                     ),
             )
 
-        val hours = workDay.toDomain().booking().totalHoursInPeriod(from, LocalDate.of(2020, 1, 15))
-        val revenue = workDay.toDomain().totalRevenueInPeriod(from, LocalDate.of(2020, 1, 15))
+        val hours =
+            workDay
+                .toDomain()
+                .toAggregationWorkDay()
+                .booking()
+                .totalHoursInPeriod(from, LocalDate.of(2020, 1, 15))
+        val revenue = workDay.toDomain().toAggregationWorkDay().totalRevenueInPeriod(from, LocalDate.of(2020, 1, 15))
 
         assertEquals(64.0.toBigDecimal(), hours)
         assertEquals(5120.0.toBigDecimal().setScale(2), revenue)
@@ -742,7 +753,12 @@ class AggregationServiceTest(
         val endDate = LocalDate.of(2021, 12, 31)
         val workdays = createMockDataForClientHourOverview(startDate, endDate)
 
-        val result = aggregationService.personClientRevenueOverview(workdays.map { it.toDomain() }, startDate, endDate)
+        val result =
+            aggregationService.personClientRevenueOverview(
+                workdays.map { it.toDomain().toAggregationWorkDay() },
+                startDate,
+                endDate,
+            )
         val thomas = result.filter { it.key.name == "Thomas Creativelastname" }.values.flatMap { it.clients }
         val jesse = result.filter { it.key.name == "Jesse Pinkman" }.values.flatMap { it.clients }
 
@@ -820,7 +836,7 @@ class AggregationServiceTest(
         createHelper.createEvent(from, to, 40.0, listOf(8.0, 8.0, 8.0, 8.0, 8.0), listOf(person1.uuid, person2.uuid))
         createHelper.createEvent(from, to, 40.0, listOf(8.0, 8.0, 8.0, 8.0, 8.0), listOf(person2.uuid))
         createHelper.createSickDay(person1, from, to)
-        val result = aggregationService.totalPerPerson(from, to, person2.toDomain())
+        val result = aggregationService.totalPerPerson(from, to, aggregationService.findPerson(person2.uuid)!!)
         assertEquals(2, result.contractTypes.size)
         assertEquals(BigDecimal("40.0"), result.workDays)
         assertEquals(BigDecimal("40.0"), result.workDays)
@@ -851,8 +867,8 @@ class AggregationServiceTest(
         eventDayRepository.save(EventDay(from = day, to = day, hours = 4.0, days = mutableListOf(4.0), person = partTimer, event = event))
         eventDayRepository.save(EventDay(from = day, to = day, hours = 8.0, days = mutableListOf(8.0), person = fullDay, event = event))
 
-        assertEquals(4, aggregationService.totalPerPerson(day, day, partTimer.toDomain()).event)
-        assertEquals(8, aggregationService.totalPerPerson(day, day, fullDay.toDomain()).event)
+        assertEquals(4, aggregationService.totalPerPerson(day, day, aggregationService.findPerson(partTimer.uuid)!!).event)
+        assertEquals(8, aggregationService.totalPerPerson(day, day, aggregationService.findPerson(fullDay.uuid)!!).event)
     }
 
     @Test
@@ -895,7 +911,10 @@ class AggregationServiceTest(
             ),
         )
 
-        assertEquals(2.0, aggregationService.getHackdayDetailsMe(2021, person.toDomain()).hackHoursUsed.toDouble())
+        assertEquals(
+            2.0,
+            aggregationService.getHackdayDetailsMe(2021, aggregationService.findPerson(person.uuid)!!).hackHoursUsed.toDouble(),
+        )
     }
 
     @Test

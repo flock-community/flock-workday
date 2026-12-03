@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.aggregation.domain.ports
 
-import community.flock.eco.workday.application.sickday.domain.model.SickDay
+import community.flock.eco.workday.application.aggregation.domain.model.SickDay
 import java.time.LocalDate
 import java.util.UUID
 

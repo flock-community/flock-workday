@@ -1,8 +1,7 @@
 package community.flock.eco.workday.application.aggregation.domain.ports
 
-import community.flock.eco.workday.application.event.domain.model.Event
-import community.flock.eco.workday.application.event.domain.model.EventAttendance
-import community.flock.eco.workday.application.event.domain.model.HackDayAbsence
+import community.flock.eco.workday.application.aggregation.domain.model.EventAttendance
+import community.flock.eco.workday.application.aggregation.domain.model.HackDayAbsence
 import java.time.LocalDate
 import java.util.UUID
 

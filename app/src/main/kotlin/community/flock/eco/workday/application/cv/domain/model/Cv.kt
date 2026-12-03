@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.cv.domain.model
 
-import community.flock.eco.workday.application.person.domain.model.Person
 import java.time.Instant
 import java.time.YearMonth
 import java.util.UUID
@@ -29,7 +28,7 @@ enum class CvLanguage {
 data class Cv(
     val internalId: Long = 0,
     val code: String = UUID.randomUUID().toString(),
-    val person: Person,
+    val person: CvPerson,
     val name: String,
     val language: CvLanguage,
     val place: String? = null,

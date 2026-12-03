@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.aggregation.domain.ports
 
-import community.flock.eco.workday.application.workday.domain.model.WorkDay
+import community.flock.eco.workday.application.aggregation.domain.model.WorkDay
 import java.time.LocalDate
 import java.util.UUID
 

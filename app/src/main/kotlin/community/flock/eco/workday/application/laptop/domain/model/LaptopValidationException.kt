@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.laptop.domain.model
 
-import community.flock.eco.workday.application.person.domain.model.Person
 import java.util.UUID
 
 /** Thrown when a laptop form cannot be turned into a valid laptop. */

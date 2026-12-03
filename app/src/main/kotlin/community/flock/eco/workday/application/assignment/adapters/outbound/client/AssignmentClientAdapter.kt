@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.assignment.adapters.outbound.client
 
+import community.flock.eco.workday.application.assignment.domain.model.AssignmentClient
 import community.flock.eco.workday.application.assignment.domain.ports.ClientPort
-import community.flock.eco.workday.application.client.domain.model.Client
 import community.flock.eco.workday.application.client.domain.services.ClientService
 import org.springframework.stereotype.Component
 
@@ -10,5 +10,5 @@ import org.springframework.stereotype.Component
 class AssignmentClientAdapter(
     private val clientService: ClientService,
 ) : ClientPort {
-    override fun findByCode(code: String): Client? = clientService.findByCode(code)
+    override fun findByCode(code: String): AssignmentClient? = clientService.findByCode(code)?.toAssignmentClient()
 }

@@ -4,6 +4,7 @@ import community.flock.eco.workday.application.common.domain.model.ApprovalStatu
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
 import community.flock.eco.workday.application.email.domain.services.EmailService
 import community.flock.eco.workday.application.expense.adapters.outbound.database.model.CostExpense
+import community.flock.eco.workday.application.expense.adapters.outbound.person.toExpensePerson
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.aPerson
 import io.mockk.every
@@ -26,7 +27,7 @@ class CostExpenseMailServiceTest {
                 id = UUID.randomUUID(),
                 date = LocalDate.of(2025, 2, 13),
                 description = "Aankoop ergonomische hagelslag",
-                person = aPerson().toDomain(),
+                person = aPerson().toDomain().toExpensePerson(),
                 status = ApprovalStatus.REQUESTED,
                 amount = 43.21,
                 files = mutableListOf(),

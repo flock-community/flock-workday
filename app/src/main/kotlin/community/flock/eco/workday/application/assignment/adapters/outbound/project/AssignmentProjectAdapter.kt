@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.assignment.adapters.outbound.project
 
+import community.flock.eco.workday.application.assignment.domain.model.AssignmentProject
 import community.flock.eco.workday.application.assignment.domain.ports.ProjectPort
-import community.flock.eco.workday.application.project.domain.model.Project
 import community.flock.eco.workday.application.project.domain.services.ProjectService
 import org.springframework.stereotype.Component
 
@@ -10,5 +10,5 @@ import org.springframework.stereotype.Component
 class AssignmentProjectAdapter(
     private val projectService: ProjectService,
 ) : ProjectPort {
-    override fun findByCode(code: String): Project? = projectService.findByCode(code)
+    override fun findByCode(code: String): AssignmentProject? = projectService.findByCode(code)?.toAssignmentProject()
 }

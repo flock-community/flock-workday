@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.person.domain.model
 
-import community.flock.eco.workday.application.contract.domain.model.ContractType
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.YearMonth
@@ -10,14 +9,14 @@ import java.time.YearMonth
  * and the same figures for every month the person was active in.
  */
 data class PersonReport(
-    val person: Person,
+    val person: ReportPerson,
     val total: PersonReportFigures,
     val months: List<PersonReportMonth>,
 )
 
 data class PersonReportMonth(
     val yearMonth: YearMonth,
-    val contractTypes: Set<ContractType>,
+    val contractTypes: Set<ReportContractType>,
     val figures: PersonReportFigures,
 ) {
     operator fun plus(other: PersonReportMonth) =

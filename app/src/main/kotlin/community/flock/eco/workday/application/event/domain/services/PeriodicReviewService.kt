@@ -1,10 +1,10 @@
 package community.flock.eco.workday.application.event.domain.services
 
+import community.flock.eco.workday.application.event.domain.model.EventPersonName
 import community.flock.eco.workday.application.event.domain.model.EventType
 import community.flock.eco.workday.application.event.domain.model.PeriodicReviewDue
 import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
 import community.flock.eco.workday.application.event.domain.ports.PersonPort
-import community.flock.eco.workday.application.person.domain.model.PersonName
 import java.time.LocalDate
 
 class PeriodicReviewService(
@@ -28,7 +28,7 @@ class PeriodicReviewService(
         withLastReview(personPort.findAllActiveInternalNames(on))
             .sortedWith(compareBy({ it.lastReview }, { it.person.firstname }, { it.person.lastname }))
 
-    private fun withLastReview(persons: List<PersonName>): List<PeriodicReviewDue> {
+    private fun withLastReview(persons: List<EventPersonName>): List<PeriodicReviewDue> {
         val lastReviews = eventRepository.findLastDatePerPersonByEventType(EventType.PERIODIC_REVIEW)
 
         return persons.map { person ->

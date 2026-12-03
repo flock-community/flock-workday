@@ -1,14 +1,15 @@
 package community.flock.eco.workday.application.laptop.domain.services
 
+import community.flock.eco.workday.application.laptop.adapters.outbound.person.toLaptopPerson
 import community.flock.eco.workday.application.laptop.domain.model.Laptop
 import community.flock.eco.workday.application.laptop.domain.model.LaptopForm
+import community.flock.eco.workday.application.laptop.domain.model.LaptopPerson
 import community.flock.eco.workday.application.laptop.domain.model.LaptopPersonNotFoundException
 import community.flock.eco.workday.application.laptop.domain.model.LaptopSerialNumberInUseException
 import community.flock.eco.workday.application.laptop.domain.ports.LaptopPersistencePort
 import community.flock.eco.workday.application.laptop.domain.ports.PersonPort
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.aPerson
-import community.flock.eco.workday.application.person.domain.model.Person
 import io.mockk.every
 import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK
@@ -54,7 +55,7 @@ class LaptopServiceTest {
         code: String = UUID.randomUUID().toString(),
         name: String,
         serialNumber: String,
-        person: Person? = null,
+        person: LaptopPerson? = null,
     ) = Laptop(
         internalId = internalId,
         code = code,
@@ -72,7 +73,7 @@ class LaptopServiceTest {
 
     @Test
     fun `create trims the name and serial number and links the person`() {
-        val person = aPerson().toDomain()
+        val person = aPerson().toDomain().toLaptopPerson()
         every { laptopRepository.findBySerialNumberIgnoreCase("C02XK1") } returns null
         every { personPort.findByUuid(person.uuid) } returns person
         stubSave()
@@ -128,7 +129,13 @@ class LaptopServiceTest {
     @Test
     fun `update keeps the id and code and may keep its own serial number`() {
         val existing =
-            aLaptop(internalId = 7, code = "the-code", name = "Old name", serialNumber = "C02XK1", person = aPerson().toDomain())
+            aLaptop(
+                internalId = 7,
+                code = "the-code",
+                name = "Old name",
+                serialNumber = "C02XK1",
+                person = aPerson().toDomain().toLaptopPerson(),
+            )
         every { laptopRepository.findByCode("the-code") } returns existing
         every { laptopRepository.findBySerialNumberIgnoreCase("C02XK1") } returns existing
         stubSave()

@@ -3,12 +3,13 @@ package community.flock.eco.workday.application.google.domain.services
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.model.anAssignment
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
+import community.flock.eco.workday.application.google.adapters.inbound.mappers.toExport
 import community.flock.eco.workday.application.google.domain.model.DriveFile
 import community.flock.eco.workday.application.google.domain.ports.GoogleDrivePort
 import community.flock.eco.workday.application.google.domain.ports.GoogleSheetsPort
 import community.flock.eco.workday.application.google.domain.ports.UserPort
-import community.flock.eco.workday.application.user.domain.model.User
 import community.flock.eco.workday.application.user.domain.model.UserAccount
+import community.flock.eco.workday.application.workday.adapters.outbound.assignment.toWorkDayAssignment
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import io.mockk.every
 import io.mockk.mockk
@@ -30,7 +31,7 @@ class WorkDayExportServiceTest {
                 title: String,
             ): DriveFile {
                 calls.add("copy $fileId")
-                assertTrue(title.endsWith(" Workday ${workDay.assignment.person.lastname} MARCH"), title)
+                assertTrue(title.endsWith(" Workday ${workDay.personLastname} MARCH"), title)
                 return DriveFile(id = "copy", link = "https://drive/copy", ownerEmails = listOf("service@flock.community"))
             }
 
@@ -81,24 +82,17 @@ class WorkDayExportServiceTest {
             to = LocalDate.of(2023, 3, 5),
             hours = 24.0,
             days = listOf(8.0, 8.0, 8.0, 0.0, 0.0),
-            assignment = anAssignment().toDomain(),
+            assignment = anAssignment().toDomain().toWorkDayAssignment(),
             status = ApprovalStatus.REQUESTED,
             sheets = listOf(),
-        )
+        ).toExport()
 
     private fun user(
         email: String,
         accounts: Set<UserAccount> = setOf(mockk()),
-    ) = User(
-        internalId = 1,
-        code = "user-code",
-        name = "User",
-        email = email,
-        enabled = true,
-        authorities = setOf(),
-        accounts = accounts,
-        created = null,
-    ).also { every { userPort.findByCode("user-code") } returns it }
+    ) {
+        every { userPort.findEmailOfUserWithAccount("user-code") } returns email.takeIf { accounts.isNotEmpty() }
+    }
 
     @Test
     fun `fills a copy of the template and makes someone of the same domain its owner`() {
@@ -108,16 +102,15 @@ class WorkDayExportServiceTest {
 
         assertEquals("https://drive/copy", link)
         assertEquals(listOf("copy template", "owner copy henk@flock.community"), calls)
-        val assignment = workDay.assignment
-        assertEquals(assignment.person.getFullName(), replaced["#{personFullName}"])
+        assertEquals(workDay.personFullName, replaced["#{personFullName}"])
         assertEquals("2023-03-01", replaced["#{fromDate}"])
         assertEquals("2023-03-05", replaced["#{toDate}"])
         assertEquals("MARCH", replaced["#{month}"])
-        assertEquals(assignment.client.name, replaced["#{assignmentClientName}"])
-        assertEquals(assignment.client.code, replaced["#{assignmentClientId}"])
-        assertEquals(assignment.role ?: "-", replaced["#{assignmentDeveloperRole}"])
-        assertEquals(assignment.from.toString(), replaced["#{assignmentDateFrom}"])
-        assertEquals(assignment.to?.toString() ?: "-", replaced["#{assignmentDateTo}"])
+        assertEquals(workDay.clientName, replaced["#{assignmentClientName}"])
+        assertEquals(workDay.clientCode, replaced["#{assignmentClientId}"])
+        assertEquals(workDay.role ?: "-", replaced["#{assignmentDeveloperRole}"])
+        assertEquals(workDay.assignmentFrom.toString(), replaced["#{assignmentDateFrom}"])
+        assertEquals(workDay.assignmentTo?.toString() ?: "-", replaced["#{assignmentDateTo}"])
         assertEquals(LocalDate.now().toString(), replaced["#{exportDate}"])
         val expectedTable: Map<String, List<List<Any?>>> =
             mapOf(

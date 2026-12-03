@@ -66,7 +66,7 @@ class AggregationController(
     fun totalsPerPersonMeByYearMonth(authentication: Authentication): Map<YearMonth, AggregationPersonApi?> {
         val now = LocalDate.now()
         val person =
-            personService.findByUserCode(authentication.name) ?: throw ResponseStatusException(HttpStatus.FORBIDDEN)
+            aggregationService.findPersonByUserCode(authentication.name) ?: throw ResponseStatusException(HttpStatus.FORBIDDEN)
         return (0..12).associate {
             val month = YearMonth.from(now.minusMonths(it.toLong()))
             month to aggregationService.totalPerPerson(month.atDay(1), month.atEndOfMonth(), person).produce()
@@ -106,7 +106,7 @@ class AggregationController(
     @PreAuthorize("isAuthenticated()")
     override suspend fun leaveDayReportMeByYear(request: LeaveDayReportMeByYear.Request): LeaveDayReportMeByYear.Response<*> {
         val person =
-            personService.findByUserCode(authentication().name)
+            aggregationService.findPersonByUserCode(authentication().name)
                 ?: throw ResponseStatusException(HttpStatus.FORBIDDEN)
         return LeaveDayReportMeByYear.Response200(
             aggregationService.leaveDayReportMe(request.queries.year, person).produce(),
@@ -150,7 +150,7 @@ class AggregationController(
         val from = LocalDate.parse(request.queries.from)
         val to = LocalDate.parse(request.queries.to)
         val body =
-            personService.findByUuid(personId)?.let { person ->
+            aggregationService.findPerson(personId)?.let { person ->
                 aggregationService
                     .personNonProductiveHoursPerDay(person, from, to)
                     .map { it.produce() }
@@ -182,7 +182,7 @@ class AggregationController(
     @PreAuthorize("isAuthenticated()")
     override suspend fun holidayDetailsMeYear(request: HolidayDetailsMeYear.Request): HolidayDetailsMeYear.Response<*> {
         val person =
-            personService.findByUserCode(authentication().name)
+            aggregationService.findPersonByUserCode(authentication().name)
                 ?: throw ResponseStatusException(HttpStatus.FORBIDDEN)
         return HolidayDetailsMeYear.Response200(
             aggregationService.getHolidayDetailsMe(request.queries.year, person).produce(),
@@ -192,7 +192,7 @@ class AggregationController(
     @PreAuthorize("isAuthenticated()")
     override suspend fun hackdayDetailsMeYear(request: HackdayDetailsMeYear.Request): HackdayDetailsMeYear.Response<*> {
         val person =
-            personService.findByUserCode(authentication().name)
+            aggregationService.findPersonByUserCode(authentication().name)
                 ?: throw ResponseStatusException(HttpStatus.FORBIDDEN)
         return HackdayDetailsMeYear.Response200(
             aggregationService.getHackdayDetailsMe(year = request.queries.year, person = person).produce(),

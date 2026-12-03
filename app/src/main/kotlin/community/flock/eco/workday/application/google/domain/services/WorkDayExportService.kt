@@ -1,12 +1,12 @@
 package community.flock.eco.workday.application.google.domain.services
 
 import community.flock.eco.workday.application.google.domain.model.DriveFile
+import community.flock.eco.workday.application.google.domain.model.ExportedWorkDay
 import community.flock.eco.workday.application.google.domain.model.WorkDaySheetTag
 import community.flock.eco.workday.application.google.domain.model.toWorkWeeks
 import community.flock.eco.workday.application.google.domain.ports.GoogleDrivePort
 import community.flock.eco.workday.application.google.domain.ports.GoogleSheetsPort
 import community.flock.eco.workday.application.google.domain.ports.UserPort
-import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -19,7 +19,7 @@ class WorkDayExportService(
 ) {
     /** Exports [workday] to a copy of the sheet template for the user [userCode], and returns the link to it. */
     fun export(
-        workday: WorkDay,
+        workday: ExportedWorkDay,
         userCode: String,
     ): String {
         val file = drive.copyFile(templateId, buildFileName(workday))
@@ -47,15 +47,12 @@ class WorkDayExportService(
     // Someone without any account got a NoSuchElementException here before, and still does: after
     // the file is copied.
     private fun getUserEmail(userCode: String): String =
-        userPort
-            .findByCode(userCode)
-            ?.takeIf { it.accounts.isNotEmpty() }
-            ?.email
+        userPort.findEmailOfUserWithAccount(userCode)
             ?: throw NoSuchElementException("Collection is empty.")
 
     private fun insertTable(
         id: String,
-        workday: WorkDay,
+        workday: ExportedWorkDay,
     ) {
         val weekRows =
             workday.toWorkWeeks().flatMap { (weekNumber, workedDays) ->
@@ -84,28 +81,28 @@ class WorkDayExportService(
 
     private fun replaceSimpleTags(
         id: String,
-        workday: WorkDay,
+        workday: ExportedWorkDay,
     ) {
         sheets.findAndReplaceCellByTag(
             id,
             WorkDaySheetTag.ASSIGNMENT_DEVELOPER_FULL_NAME.value,
-            workday.assignment.person.getFullName(),
+            workday.personFullName,
         )
         sheets.findAndReplaceCellByTag(id, WorkDaySheetTag.FROM_DATE.value, workday.from.format(DateTimeFormatter.ISO_DATE))
         sheets.findAndReplaceCellByTag(id, WorkDaySheetTag.TO_DATE.value, workday.to.format(DateTimeFormatter.ISO_DATE))
         sheets.findAndReplaceCellByTag(id, WorkDaySheetTag.MONTH.value, workday.from.month.name)
-        sheets.findAndReplaceCellByTag(id, WorkDaySheetTag.ASSIGNMENT_CLIENT_NAME.value, workday.assignment.client.name)
-        sheets.findAndReplaceCellByTag(id, WorkDaySheetTag.ASSIGNMENT_CLIENT_CODE.value, workday.assignment.client.code)
-        sheets.findAndReplaceCellByTag(id, WorkDaySheetTag.ASSIGNMENT_DEVELOPER_ROLE.value, workday.assignment.role ?: "-")
+        sheets.findAndReplaceCellByTag(id, WorkDaySheetTag.ASSIGNMENT_CLIENT_NAME.value, workday.clientName)
+        sheets.findAndReplaceCellByTag(id, WorkDaySheetTag.ASSIGNMENT_CLIENT_CODE.value, workday.clientCode)
+        sheets.findAndReplaceCellByTag(id, WorkDaySheetTag.ASSIGNMENT_DEVELOPER_ROLE.value, workday.role ?: "-")
         sheets.findAndReplaceCellByTag(
             id,
             WorkDaySheetTag.ASSIGNMENT_CONTRACT_DATE_FROM.value,
-            workday.assignment.from.format(DateTimeFormatter.ISO_DATE),
+            workday.assignmentFrom.format(DateTimeFormatter.ISO_DATE),
         )
         sheets.findAndReplaceCellByTag(
             id,
             WorkDaySheetTag.ASSIGNMENT_CONTRACT_DATE_TO.value,
-            workday.assignment.to?.format(DateTimeFormatter.ISO_DATE) ?: "-",
+            workday.assignmentTo?.format(DateTimeFormatter.ISO_DATE) ?: "-",
         )
         sheets.findAndReplaceCellByTag(
             id,
@@ -114,10 +111,10 @@ class WorkDayExportService(
         )
     }
 
-    private fun buildFileName(workday: WorkDay): String =
+    private fun buildFileName(workday: ExportedWorkDay): String =
         "${
             LocalDateTime.now().format(
                 DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"),
             )
-        } Workday ${workday.assignment.person.lastname} ${workday.from.month.name}"
+        } Workday ${workday.personLastname} ${workday.from.month.name}"
 }

@@ -1,12 +1,11 @@
 package community.flock.eco.workday.application.cv.domain.ports
 
-import community.flock.eco.workday.application.logo.domain.model.Logo
 import java.util.UUID
 
-/** The logos of the logo slice, as the cv slice uses them. */
+/** The logos of the logo slice, as the cv slice uses them: images to show with an assignment. */
 interface LogoPort {
-    /** The logo with [id], if there is one. */
-    fun findById(id: UUID): Logo?
+    /** The image of the logo with [id], if there is one. */
+    fun findImage(id: UUID): ByteArray?
 
     /** Whether there is a logo with [id]. */
     fun exists(id: UUID): Boolean

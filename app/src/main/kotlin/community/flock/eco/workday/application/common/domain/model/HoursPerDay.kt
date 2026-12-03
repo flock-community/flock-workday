@@ -1,4 +1,4 @@
-package community.flock.eco.workday.application.event.domain.model
+package community.flock.eco.workday.application.common.domain.model
 
 import java.math.BigDecimal
 import java.math.RoundingMode
