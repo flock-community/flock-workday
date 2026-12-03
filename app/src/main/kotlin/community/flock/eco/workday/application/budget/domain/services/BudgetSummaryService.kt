@@ -1,19 +1,14 @@
 package community.flock.eco.workday.application.budget.domain.services
 
+import community.flock.eco.workday.application.budget.domain.model.AbsenceReason
+import community.flock.eco.workday.application.budget.domain.model.BudgetCategory
+import community.flock.eco.workday.application.budget.domain.model.MissedHackDay
 import community.flock.eco.workday.application.budget.domain.model.PersonBudgetEvent
 import community.flock.eco.workday.application.budget.domain.model.PersonBudgetItem
 import community.flock.eco.workday.application.budget.domain.model.PersonBudgetSummary
 import community.flock.eco.workday.application.budget.domain.ports.ContractPort
 import community.flock.eco.workday.application.budget.domain.ports.EventPort
-import community.flock.eco.workday.application.contract.domain.model.ContractPeriod
-import community.flock.eco.workday.application.contract.domain.model.InternalContract
-import community.flock.eco.workday.application.contract.domain.model.hackHoursIn
-import community.flock.eco.workday.application.contract.domain.model.trainingHoursIn
-import community.flock.eco.workday.application.contract.domain.model.trainingMoneyIn
-import community.flock.eco.workday.application.event.domain.model.BudgetCategory
-import community.flock.eco.workday.application.event.domain.model.HackDayAbsenceReason
-import community.flock.eco.workday.application.event.domain.model.holidayHours
-import community.flock.eco.workday.application.event.domain.model.sickHours
+import community.flock.eco.workday.application.common.domain.model.ContractPeriod
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
@@ -29,52 +24,46 @@ class BudgetSummaryService(
         val from = LocalDate.of(year, 1, 1)
         val to = LocalDate.of(year, 12, 31)
         val period = ContractPeriod(from, to)
-        val internalContracts =
-            contractPort.findAllActiveByPerson(from, to, personId).filterIsInstance<InternalContract>()
-        // The attendances of the person, each with its event
+        val internalContracts = contractPort.findAllActiveInternalByPerson(from, to, personId)
         val eventDays =
             eventPort
-                .findAllAttendedByPerson(from, to, personId)
-                .flatMap { event ->
-                    event.eventDays
-                        .filter { it.person.uuid == personId && it.from <= to && it.to >= from }
-                        .map { event to it }
-                }
+                .findAllAttendancesOfPerson(from, to, personId)
+                .filter { it.from <= to && it.to >= from }
 
         val hackHoursBudget = internalContracts.map { it.hackHoursIn(period) }.sum()
         val trainingHoursBudget = internalContracts.map { it.trainingHoursIn(period) }.sum()
         val trainingMoneyBudget = internalContracts.map { it.trainingMoneyIn(period) }.sum()
 
-        val hackDays = eventDays.filter { (event, day) -> (day.budgetCategory ?: event.budgetCategory) == BudgetCategory.HACK }
-        val trainingDays = eventDays.filter { (event, day) -> (day.budgetCategory ?: event.budgetCategory) == BudgetCategory.TRAINING }
-        val hackDayAbsences = eventPort.findAllByYearAndPerson(year, personId)
+        val hackDays = eventDays.filter { it.category == BudgetCategory.HACK }
+        val trainingDays = eventDays.filter { it.category == BudgetCategory.TRAINING }
+        val hackDayAbsences = eventPort.findAllMissedHackDays(year, personId)
         val hackHoursUsed =
-            hackDays.sumOf { (_, day) -> day.hours }.toBigDecimal() + hackDayAbsences.holidayHours() + hackDayAbsences.sickHours()
-        val trainingHoursUsed = trainingDays.sumOf { (_, day) -> day.hours }.toBigDecimal()
-        val trainingMoneyUsed = trainingDays.sumOf { (_, day) -> day.cost ?: BigDecimal.ZERO }
+            hackDays.sumOf { it.hours }.toBigDecimal() + hackDayAbsences.holidayHours() + hackDayAbsences.sickHours()
+        val trainingHoursUsed = trainingDays.sumOf { it.hours }.toBigDecimal()
+        val trainingMoneyUsed = trainingDays.sumOf { it.cost ?: BigDecimal.ZERO }
 
         val budgetBearingDays = hackDays + trainingDays
         val attendedEvents =
-            budgetBearingDays.map { (event, day) ->
+            budgetBearingDays.map {
                 PersonBudgetEvent(
-                    eventCode = event.code,
-                    description = event.description,
-                    from = event.from,
-                    hours = day.hours,
-                    cost = day.cost,
-                    category = day.budgetCategory ?: event.budgetCategory!!,
+                    eventCode = it.eventCode,
+                    description = it.eventDescription,
+                    from = it.eventFrom,
+                    hours = it.hours,
+                    cost = it.cost,
+                    category = it.category!!,
                 )
             }
         val missedHackDays =
             hackDayAbsences.flatMap { absence ->
                 listOf(
-                    HackDayAbsenceReason.HOLIDAY to absence.holidayHours,
-                    HackDayAbsenceReason.SICK to absence.sickHours,
+                    AbsenceReason.HOLIDAY to absence.holidayHours,
+                    AbsenceReason.SICK to absence.sickHours,
                 ).filter { (_, hours) -> hours > BigDecimal.ZERO }
                     .map { (reason, hours) ->
                         PersonBudgetEvent(
-                            eventCode = absence.event.code,
-                            description = absence.event.description,
+                            eventCode = absence.eventCode,
+                            description = absence.eventDescription,
                             from = absence.date,
                             hours = hours.toDouble(),
                             cost = null,
@@ -92,6 +81,10 @@ class BudgetSummaryService(
             events = events,
         )
     }
+
+    private fun List<MissedHackDay>.holidayHours(): BigDecimal = map { it.holidayHours }.sum()
+
+    private fun List<MissedHackDay>.sickHours(): BigDecimal = map { it.sickHours }.sum()
 
     private fun Iterable<BigDecimal>.sum(): BigDecimal = fold(BigDecimal.ZERO) { acc, cur -> acc + cur }
 }

@@ -3,6 +3,7 @@ package community.flock.eco.workday.application.workday.adapters.outbound.databa
 import community.flock.eco.workday.application.assignment.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
+import community.flock.eco.workday.application.workday.adapters.outbound.assignment.toWorkDayAssignment
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import community.flock.eco.workday.application.workday.domain.model.WorkDaySheet
 import community.flock.kmapper.mapper
@@ -14,7 +15,7 @@ fun WorkDayEntity.toDomain(): WorkDay =
     mapper {
         internalId = it.id
         days = it.days?.toList()
-        assignment = it.assignment.toDomain()
+        assignment = it.assignment.toDomain().toWorkDayAssignment()
         status = it.status.toDomain()
         sheets = it.sheets.map { sheet -> sheet.toDomain() }
     }

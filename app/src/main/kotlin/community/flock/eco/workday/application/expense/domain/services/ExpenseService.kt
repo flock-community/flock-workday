@@ -6,13 +6,19 @@ import community.flock.eco.workday.application.common.domain.model.Status
 import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
 import community.flock.eco.workday.application.expense.domain.model.DeleteExpenseEvent
 import community.flock.eco.workday.application.expense.domain.model.Expense
+import community.flock.eco.workday.application.expense.domain.model.ExpensePerson
 import community.flock.eco.workday.application.expense.domain.ports.ExpensePersistencePort
+import community.flock.eco.workday.application.expense.domain.ports.PersonPort
 import java.util.UUID
 
 class ExpenseService(
     private val expenseRepository: ExpensePersistencePort,
     private val applicationEventPublisher: ApplicationEventPublisherPort,
+    private val personPort: PersonPort,
 ) {
+    /** The person with [uuid] as an expense knows it, if there is one. */
+    fun findPerson(uuid: UUID): ExpensePerson? = personPort.findByUuid(uuid)
+
     fun findAll(pageable: Pageable): Page<Expense<*>> =
         expenseRepository
             .findAll(pageable)

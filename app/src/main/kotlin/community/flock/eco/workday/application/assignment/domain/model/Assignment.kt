@@ -1,8 +1,5 @@
 package community.flock.eco.workday.application.assignment.domain.model
 
-import community.flock.eco.workday.application.client.domain.model.Client
-import community.flock.eco.workday.application.person.domain.model.Person
-import community.flock.eco.workday.application.project.domain.model.Project
 import java.time.LocalDate
 
 /**
@@ -17,7 +14,7 @@ data class Assignment(
     val to: LocalDate?,
     val hourlyRate: Double,
     val hoursPerWeek: Int,
-    val client: Client,
-    val person: Person,
-    val project: Project?,
+    val client: AssignmentClient,
+    val person: AssignmentPerson,
+    val project: AssignmentProject?,
 )

@@ -1,7 +1,5 @@
 package community.flock.eco.workday.application.budget.domain.model
 
-import community.flock.eco.workday.application.event.domain.model.BudgetCategory
-import community.flock.eco.workday.application.event.domain.model.HackDayAbsenceReason
 import java.math.BigDecimal
 import java.time.LocalDate
 
@@ -21,7 +19,7 @@ data class PersonBudgetEvent(
     val cost: BigDecimal?,
     val category: BudgetCategory,
     // Set when the person missed this hack day but it still counts against their budget.
-    val absence: HackDayAbsenceReason? = null,
+    val absence: AbsenceReason? = null,
 )
 
 data class PersonBudgetItem(

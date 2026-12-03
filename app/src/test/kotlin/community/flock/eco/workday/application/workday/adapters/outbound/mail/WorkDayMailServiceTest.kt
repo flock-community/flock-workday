@@ -5,6 +5,7 @@ import community.flock.eco.workday.application.assignment.adapters.outbound.data
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
 import community.flock.eco.workday.application.email.domain.services.EmailService
+import community.flock.eco.workday.application.workday.adapters.outbound.assignment.toWorkDayAssignment
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import community.flock.eco.workday.application.workday.domain.model.WorkDaySheet
 import io.mockk.every
@@ -28,7 +29,7 @@ class WorkDayMailServiceTest {
             days = null,
             from = LocalDate.of(2024, 1, 1),
             to = LocalDate.of(2024, 1, 31),
-            assignment = anAssignment().toDomain(),
+            assignment = anAssignment().toDomain().toWorkDayAssignment(),
             status = ApprovalStatus.REQUESTED,
             sheets =
                 listOf(

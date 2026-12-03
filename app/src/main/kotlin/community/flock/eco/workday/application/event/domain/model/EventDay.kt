@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.event.domain.model
 
-import community.flock.eco.workday.application.person.domain.model.Person
 import java.math.BigDecimal
 import java.time.LocalDate
 
@@ -18,5 +17,5 @@ data class EventDay(
     val cost: BigDecimal?,
     // null falls back to the category derived from the type of the event; set per row to split a person across budgets.
     val budgetCategory: BudgetCategory?,
-    val person: Person,
+    val person: EventPerson,
 )

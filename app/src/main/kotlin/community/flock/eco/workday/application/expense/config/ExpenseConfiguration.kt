@@ -6,6 +6,7 @@ import community.flock.eco.workday.application.expense.adapters.outbound.databas
 import community.flock.eco.workday.application.expense.adapters.outbound.database.TravelExpensePersistenceAdapter
 import community.flock.eco.workday.application.expense.adapters.outbound.mail.CostExpenseMailService
 import community.flock.eco.workday.application.expense.adapters.outbound.mail.TravelExpenseMailService
+import community.flock.eco.workday.application.expense.adapters.outbound.person.ExpensePersonAdapter
 import community.flock.eco.workday.application.expense.domain.services.CostExpenseService
 import community.flock.eco.workday.application.expense.domain.services.ExpenseService
 import community.flock.eco.workday.application.expense.domain.services.TravelExpenseService
@@ -18,9 +19,11 @@ class ExpenseConfiguration {
     fun expenseService(
         expenseRepository: ExpensePersistenceAdapter,
         applicationEventPublisher: ApplicationEventPublisherPort,
+        expensePersonAdapter: ExpensePersonAdapter,
     ) = ExpenseService(
         expenseRepository = expenseRepository,
         applicationEventPublisher = applicationEventPublisher,
+        personPort = expensePersonAdapter,
     )
 
     @Bean

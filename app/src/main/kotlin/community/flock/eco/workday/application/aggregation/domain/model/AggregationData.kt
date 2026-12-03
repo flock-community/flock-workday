@@ -1,13 +1,5 @@
 package community.flock.eco.workday.application.aggregation.domain.model
 
-import community.flock.eco.workday.application.assignment.domain.model.Assignment
-import community.flock.eco.workday.application.contract.domain.model.Contract
-import community.flock.eco.workday.application.event.domain.model.EventAttendance
-import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
-import community.flock.eco.workday.application.person.domain.model.Person
-import community.flock.eco.workday.application.sickday.domain.model.SickDay
-import community.flock.eco.workday.application.workday.domain.model.WorkDay
-
 /** Everything the reports are made of, for one period: of everyone, or of one person. */
 data class AggregationData(
     val sickDay: List<SickDay>,

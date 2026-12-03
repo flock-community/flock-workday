@@ -268,7 +268,7 @@ class CvController(
         val auth = authentication()
         return cvService
             .findByCode(code)
-            ?.takeIf { auth.isAdmin() || (auth.has(CvAuthority.READ) && auth.isAssociatedWith(it.person)) }
+            ?.takeIf { auth.isAdmin() || (auth.has(CvAuthority.READ) && auth.isAssociatedWith(it.person.userCode)) }
     }
 
     /** The CV with [code], when the current user may write it: any for an admin, else their own with WRITE. */
@@ -276,7 +276,7 @@ class CvController(
         val auth = authentication()
         return cvService
             .findByCode(code)
-            ?.takeIf { auth.isAdmin() || (auth.has(CvAuthority.WRITE) && auth.isAssociatedWith(it.person)) }
+            ?.takeIf { auth.isAdmin() || (auth.has(CvAuthority.WRITE) && auth.isAssociatedWith(it.person.userCode)) }
     }
 
     /**
@@ -298,7 +298,7 @@ class CvController(
         }
 
     /** The CV shows name, e-mail and date of birth of the person, and the photo, so those are included. */
-    private fun Cv.produce(): CvApi = produce(photo = personService.findPhoto(person)?.dataUrl())
+    private fun Cv.produce(): CvApi = produce(photo = personService.findPhotoById(person.internalId)?.dataUrl())
 
     /**
      * An admin may write the CV of any person (their own when no person is given);

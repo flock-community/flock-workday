@@ -1,5 +1,7 @@
 package community.flock.eco.workday.application.person.adapters.outbound.sickday
 
+import community.flock.eco.workday.application.person.domain.model.ReportPerson
+import community.flock.eco.workday.application.person.domain.model.ReportSickDay
 import community.flock.eco.workday.application.person.domain.ports.SickDayPort
 import community.flock.eco.workday.application.sickday.domain.model.SickDay
 import community.flock.eco.workday.application.sickday.domain.services.SickDayService
@@ -15,11 +17,22 @@ class PersonSickDayAdapter(
     override fun findAllActive(
         from: LocalDate,
         to: LocalDate,
-    ): List<SickDay> = sickDayService.findAllActive(from, to)
+    ): List<ReportSickDay> = sickDayService.findAllActive(from, to).map { it.toReportSickDay() }
 
     override fun findAllActiveByPerson(
         from: LocalDate,
         to: LocalDate,
         personUuid: UUID,
-    ): List<SickDay> = sickDayService.findAllActiveByPerson(from, to, personUuid)
+    ): List<ReportSickDay> = sickDayService.findAllActiveByPerson(from, to, personUuid).map { it.toReportSickDay() }
+
+    private fun SickDay.toReportSickDay(): ReportSickDay =
+        ReportSickDay(
+            code = code,
+            person = person?.let { ReportPerson(it.uuid, it.firstname, it.lastname, it.active) },
+            status = status,
+            from = from,
+            to = to,
+            hours = hours,
+            days = days,
+        )
 }

@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.contract.adapters.outbound.database.mappers
 
+import community.flock.eco.workday.application.contract.adapters.outbound.person.toContractPerson
 import community.flock.eco.workday.application.contract.domain.model.Contract
 import community.flock.eco.workday.application.contract.domain.model.ExternalContract
 import community.flock.eco.workday.application.contract.domain.model.InternalContract
@@ -26,19 +27,19 @@ fun ContractEntity.toDomain(): Contract =
 fun ContractInternalEntity.toDomain(): InternalContract =
     mapper {
         internalId = it.id
-        person = it.personEntity().toDomain()
+        person = it.personEntity().toDomain().toContractPerson()
     }
 
 fun ContractExternalEntity.toDomain(): ExternalContract =
     mapper {
         internalId = it.id
-        person = it.personEntity().toDomain()
+        person = it.personEntity().toDomain().toContractPerson()
     }
 
 fun ContractManagementEntity.toDomain(): ManagementContract =
     mapper {
         internalId = it.id
-        person = it.personEntity().toDomain()
+        person = it.personEntity().toDomain().toContractPerson()
     }
 
 fun ContractServiceEntity.toDomain(): ServiceContract =

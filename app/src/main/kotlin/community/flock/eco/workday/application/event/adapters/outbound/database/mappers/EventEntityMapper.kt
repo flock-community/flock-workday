@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.event.adapters.outbound.database.mappers
 
+import community.flock.eco.workday.application.event.adapters.outbound.person.toEventPerson
 import community.flock.eco.workday.application.event.domain.model.BudgetCategory
 import community.flock.eco.workday.application.event.domain.model.Event
 import community.flock.eco.workday.application.event.domain.model.EventDay
@@ -27,13 +28,13 @@ fun EventDayEntity.toDomain(): EventDay =
         internalId = it.id
         days = it.days?.toList()
         budgetCategory = it.budgetCategory?.toDomain()
-        person = it.person.toDomain()
+        person = it.person.toDomain().toEventPerson()
     }
 
 fun EventRatingEntity.toDomain(): EventRating =
     EventRating(
         eventCode = event.code,
-        person = person.toDomain(),
+        person = person.toDomain().toEventPerson(),
         rating = rating,
     )
 

@@ -1,7 +1,6 @@
 package community.flock.eco.workday.application.aggregation.domain.model
 
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
-import community.flock.eco.workday.application.sickday.domain.model.SickDay
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import java.math.BigDecimal
@@ -58,13 +57,11 @@ class HoursBookingTest {
     fun `a sick day without a period cannot be reported on`() {
         val sickDay =
             SickDay(
-                internalId = 1,
                 code = "code",
                 from = friday,
                 to = null,
                 hours = 8.0,
                 days = null,
-                description = null,
                 status = ApprovalStatus.REQUESTED,
                 person = null,
             )

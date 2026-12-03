@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.sickday.adapters.outbound.person
 
-import community.flock.eco.workday.application.person.domain.model.Person
 import community.flock.eco.workday.application.person.domain.services.PersonService
+import community.flock.eco.workday.application.sickday.domain.model.SickDayPerson
 import community.flock.eco.workday.application.sickday.domain.ports.PersonPort
 import org.springframework.stereotype.Component
 import java.util.UUID
@@ -11,5 +11,5 @@ import java.util.UUID
 class SickDayPersonAdapter(
     private val personService: PersonService,
 ) : PersonPort {
-    override fun findByUuid(uuid: UUID): Person? = personService.findByUuid(uuid)
+    override fun findByUuid(uuid: UUID): SickDayPerson? = personService.findByUuid(uuid)?.toSickDayPerson()
 }

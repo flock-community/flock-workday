@@ -1,21 +1,20 @@
 package community.flock.eco.workday.application.event.domain.services
 
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
-import community.flock.eco.workday.application.contract.domain.model.InternalContract
+import community.flock.eco.workday.application.common.domain.model.hoursPerDay
 import community.flock.eco.workday.application.event.domain.model.AbsenceChanged
 import community.flock.eco.workday.application.event.domain.model.Event
 import community.flock.eco.workday.application.event.domain.model.EventDay
+import community.flock.eco.workday.application.event.domain.model.EventLeaveDay
+import community.flock.eco.workday.application.event.domain.model.EventSickDay
 import community.flock.eco.workday.application.event.domain.model.EventType
 import community.flock.eco.workday.application.event.domain.model.HackDayAbsence
 import community.flock.eco.workday.application.event.domain.model.HackDayAbsenceReason
-import community.flock.eco.workday.application.event.domain.model.hoursPerDay
+import community.flock.eco.workday.application.event.domain.model.HackTimeContract
 import community.flock.eco.workday.application.event.domain.ports.ContractPort
 import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
 import community.flock.eco.workday.application.event.domain.ports.LeaveDayPort
 import community.flock.eco.workday.application.event.domain.ports.SickDayPort
-import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
-import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
-import community.flock.eco.workday.application.sickday.domain.model.SickDay
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
@@ -35,7 +34,7 @@ class HackDayAbsenceService(
         val to = LocalDate.of(year, 12, 31)
         return hackDayAbsences(
             hackDays = eventRepository.findAllByFromBetween(from, to),
-            contracts = contractPort.findAllActive(from, to).filterIsInstance<InternalContract>(),
+            contracts = contractPort.findAllActiveInternal(from, to),
             leaveDays = leaveDayPort.findAllActive(from, to),
             sickDays = sickDayPort.findAllActive(from, to),
         )
@@ -49,7 +48,7 @@ class HackDayAbsenceService(
         val to = LocalDate.of(year, 12, 31)
         return hackDayAbsences(
             hackDays = eventRepository.findAllByFromBetween(from, to),
-            contracts = contractPort.findAllActiveByPerson(from, to, personId).filterIsInstance<InternalContract>(),
+            contracts = contractPort.findAllActiveInternalByPerson(from, to, personId),
             leaveDays = leaveDayPort.findAllActiveByPerson(from, to, personId),
             sickDays = sickDayPort.findAllActiveByPerson(from, to, personId),
         )
@@ -153,8 +152,8 @@ class HackDayAbsenceService(
 
     // Sickness wins over holiday when someone has both on the same hack day.
     private fun Event.missedThrough(
-        leaveDays: List<LeaveDay>,
-        sickDays: List<SickDay>,
+        leaveDays: List<EventLeaveDay>,
+        sickDays: List<EventSickDay>,
     ): HackDayAbsenceReason? {
         if (type != EventType.FLOCK_HACK_DAY) return null
         val hackDates = hoursPerDay().filterValues { it > BigDecimal.ZERO }.keys
@@ -175,18 +174,18 @@ class HackDayAbsenceService(
 
     private fun hackDayAbsences(
         hackDays: List<Event>,
-        contracts: List<InternalContract>,
-        leaveDays: List<LeaveDay>,
-        sickDays: List<SickDay>,
+        contracts: List<HackTimeContract>,
+        leaveDays: List<EventLeaveDay>,
+        sickDays: List<EventSickDay>,
     ): List<HackDayAbsence> {
         val holidayHoursByPerson =
             leaveDays
                 .filter { it.countsAsHoliday() }
-                .groupBy({ it.person.uuid }, { it.hoursPerDay() })
+                .groupBy({ it.personUuid }, { it.hoursPerDay() })
         val sickHoursByPerson =
             sickDays
                 .filter { it.counts() }
-                .mapNotNull { sickDay -> sickDay.person?.let { it.uuid to sickDay.hoursPerDay() } }
+                .mapNotNull { sickDay -> sickDay.personUuid?.let { it to sickDay.hoursPerDay() } }
                 .groupBy({ it.first }, { it.second })
 
         // One absence per person per date, even when several hack day events share that date.
@@ -213,7 +212,7 @@ class HackDayAbsenceService(
                         .mapValues { (_, hours) -> hours.fold(BigDecimal.ZERO, BigDecimal::add) }
                 contracts
                     .filter { it.hackTimeBudget > 0 && it.covers(date) }
-                    .map { it.person.uuid }
+                    .map { it.personUuid }
                     .distinct()
                     .mapNotNull { personId ->
                         val missable = (hackHours - (attendedHours[personId] ?: BigDecimal.ZERO)).max(BigDecimal.ZERO)
@@ -225,20 +224,20 @@ class HackDayAbsenceService(
             }
     }
 
-    private fun LeaveDay.countsAsHoliday() = type == LeaveDayType.HOLIDAY && status != ApprovalStatus.REJECTED
+    private fun EventLeaveDay.countsAsHoliday() = holiday && status != ApprovalStatus.REJECTED
 
-    private fun SickDay.counts() = status != ApprovalStatus.REJECTED
+    private fun EventSickDay.counts() = status != ApprovalStatus.REJECTED
 
-    private fun LeaveDay.hoursPerDay() = hoursPerDay(from, to, hours, days)
+    private fun EventLeaveDay.hoursPerDay() = hoursPerDay(from, to, hours, days)
 
     // Every sick day that was saved has a period; one without is on no date at all
-    private fun SickDay.hoursPerDay(): Map<LocalDate, BigDecimal> {
+    private fun EventSickDay.hoursPerDay(): Map<LocalDate, BigDecimal> {
         val from = from ?: return emptyMap()
         val to = to ?: return emptyMap()
         return hoursPerDay(from, to, hours, days)
     }
 
-    private fun InternalContract.covers(date: LocalDate) = !from.isAfter(date) && to?.isBefore(date) != true
+    private fun HackTimeContract.covers(date: LocalDate) = !from.isAfter(date) && to?.isBefore(date) != true
 
     private fun Map<UUID, List<Map<LocalDate, BigDecimal>>>.hoursOn(
         personId: UUID,

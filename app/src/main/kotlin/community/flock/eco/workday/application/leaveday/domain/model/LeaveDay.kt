@@ -2,7 +2,6 @@ package community.flock.eco.workday.application.leaveday.domain.model
 
 import community.flock.eco.workday.application.common.domain.model.Approvable
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
-import community.flock.eco.workday.application.person.domain.model.Person
 import java.time.LocalDate
 
 /**
@@ -19,5 +18,5 @@ data class LeaveDay(
     val description: String,
     val type: LeaveDayType,
     override val status: ApprovalStatus,
-    val person: Person,
+    val person: LeaveDayPerson,
 ) : Approvable<ApprovalStatus>

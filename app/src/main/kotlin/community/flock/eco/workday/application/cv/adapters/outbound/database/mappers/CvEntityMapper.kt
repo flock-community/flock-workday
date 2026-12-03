@@ -3,6 +3,7 @@ package community.flock.eco.workday.application.cv.adapters.outbound.database.ma
 import community.flock.eco.workday.application.cv.adapters.outbound.database.model.CvClientExperienceRow
 import community.flock.eco.workday.application.cv.adapters.outbound.database.model.CvRevisionContentRow
 import community.flock.eco.workday.application.cv.adapters.outbound.database.model.CvRevisionSummaryRow
+import community.flock.eco.workday.application.cv.adapters.outbound.person.toCvPerson
 import community.flock.eco.workday.application.cv.domain.model.Cv
 import community.flock.eco.workday.application.cv.domain.model.CvClientExperience
 import community.flock.eco.workday.application.cv.domain.model.CvExperience
@@ -29,7 +30,7 @@ fun CvEntity.toDomain(): Cv = toDomain(emptySet())
 private fun CvEntity.toDomain(seen: Set<Long>): Cv =
     mapper {
         internalId = it.id
-        person = it.person.toDomain()
+        person = it.person.toDomain().toCvPerson()
         // Copied: the lists of an entity are Hibernate's own
         experiences = it.experiences.map { experience -> experience.toDomain() }
         skills = it.skills.map { skill -> skill.toDomain() }

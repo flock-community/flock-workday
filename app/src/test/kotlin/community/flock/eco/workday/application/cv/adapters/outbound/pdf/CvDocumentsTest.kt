@@ -6,8 +6,8 @@ import community.flock.eco.workday.application.cv.domain.model.Cv
 import community.flock.eco.workday.application.cv.domain.model.CvDocumentContent
 import community.flock.eco.workday.application.cv.domain.model.CvExperience
 import community.flock.eco.workday.application.cv.domain.model.CvLanguage
+import community.flock.eco.workday.application.cv.domain.model.CvPerson
 import community.flock.eco.workday.application.cv.domain.model.CvSkill
-import community.flock.eco.workday.application.person.domain.model.Person
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.text.PDFTextStripper
 import org.assertj.core.api.Assertions.assertThat
@@ -29,7 +29,7 @@ class CvDocumentsTest {
     private fun cv(language: CvLanguage = CvLanguage.NL) =
         Cv(
             person =
-                Person(
+                CvPerson(
                     internalId = 0,
                     uuid = UUID.randomUUID(),
                     firstname = "Tommy",
@@ -46,8 +46,7 @@ class CvDocumentsTest {
                     shoeSize = null,
                     shirtSize = null,
                     googleDriveId = null,
-                    address = null,
-                    user = null,
+                    userCode = null,
                 ),
             name = "Algemeen",
             language = language,

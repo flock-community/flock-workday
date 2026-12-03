@@ -22,14 +22,13 @@ import community.flock.eco.workday.application.event.adapters.inbound.mappers.pr
 import community.flock.eco.workday.application.event.adapters.inbound.mappers.produceProjection
 import community.flock.eco.workday.application.event.authority.EventAuthority
 import community.flock.eco.workday.application.event.domain.model.Event
+import community.flock.eco.workday.application.event.domain.model.EventPerson
 import community.flock.eco.workday.application.event.domain.model.EventRating
 import community.flock.eco.workday.application.event.domain.model.EventRatingForm
 import community.flock.eco.workday.application.event.domain.model.HackDayAbsenceReason
 import community.flock.eco.workday.application.event.domain.services.EventRatingService
 import community.flock.eco.workday.application.event.domain.services.EventService
 import community.flock.eco.workday.application.event.domain.services.HackDayAbsenceService
-import community.flock.eco.workday.application.person.domain.model.Person
-import community.flock.eco.workday.application.person.domain.services.PersonService
 import org.springframework.http.HttpStatus
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.Authentication
@@ -42,7 +41,6 @@ import java.util.UUID
 class EventController(
     private val eventService: EventService,
     private val eventRatingService: EventRatingService,
-    private val personService: PersonService,
     private val hackDayAbsenceService: HackDayAbsenceService,
 ) : GetEventAll.Handler,
     GetEventByCode.Handler,
@@ -83,7 +81,7 @@ class EventController(
     @PreAuthorize("hasAuthority('EventAuthority.SUBSCRIBE')")
     override suspend fun getEventsByYear(request: GetEventsByYear.Request): GetEventsByYear.Response<*> {
         val year = request.queries.year ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "year is required")
-        val me = personService.findByUserCode(authentication().name)
+        val me = eventService.findPersonByUserCode(authentication().name)
         val projections =
             eventService
                 .findAllEventsOf(year)
@@ -191,7 +189,7 @@ class EventController(
     // A hack day missed through holiday or sickness counts against the budget, so its attendance is locked.
     private fun missedHackDay(
         eventCode: String,
-        person: Person,
+        person: EventPerson,
     ): Error? =
         eventService
             .findByCode(eventCode)
@@ -203,8 +201,8 @@ class EventController(
                 }
             }
 
-    private fun currentPerson(): Person =
-        personService.findByUserCode(authentication().name)
+    private fun currentPerson(): EventPerson =
+        eventService.findPersonByUserCode(authentication().name)
             ?: throw ResponseStatusException(HttpStatus.FORBIDDEN, "User is not linked to person")
 
     private fun Event.redact(): Event =
@@ -234,7 +232,7 @@ class EventController(
         }
 
     private fun Event.isAuthenticated(authentication: Authentication?): Boolean =
-        authentication?.isAdmin() == true || persons.any { it.isUser(authentication?.name) }
+        authentication?.isAdmin() == true || persons.any { it.userCode == authentication?.name }
 
     private fun Event.applyAuthentication(authentication: Authentication?): Event =
         apply {
@@ -244,5 +242,5 @@ class EventController(
         }
 
     private fun EventRating.isAuthenticated(authentication: Authentication?): Boolean =
-        authentication?.isAdmin() == true || person.isUser(authentication?.name)
+        authentication?.isAdmin() == true || person.userCode == authentication?.name
 }

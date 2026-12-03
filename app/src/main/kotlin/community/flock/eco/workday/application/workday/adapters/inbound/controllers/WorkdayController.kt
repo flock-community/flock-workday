@@ -169,5 +169,5 @@ class WorkdayController(
             .map { it.authority }
             .contains(WorkDayAuthority.ADMIN.toName())
 
-    private fun Authentication.isOwnerOf(workDay: WorkDay) = isAssociatedWith(workDay.assignment.person)
+    private fun Authentication.isOwnerOf(workDay: WorkDay) = isAssociatedWith(workDay.assignment.person.userCode)
 }

@@ -3,6 +3,7 @@ package community.flock.eco.workday.application.leaveday.adapters.outbound.mail
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
 import community.flock.eco.workday.application.email.domain.services.EmailService
+import community.flock.eco.workday.application.leaveday.adapters.outbound.person.toLeaveDayPerson
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
@@ -26,7 +27,7 @@ class LeaveDayMailServiceTest {
             LeaveDay(
                 internalId = 42L,
                 description = "Papadagen voor de win",
-                person = aPerson().toDomain(),
+                person = aPerson().toDomain().toLeaveDayPerson(),
                 status = ApprovalStatus.REQUESTED,
                 code = UUID.randomUUID().toString(),
                 from = LocalDate.of(2028, 9, 12),

@@ -1,7 +1,6 @@
 package community.flock.eco.workday.application.google.adapters.outbound.user
 
 import community.flock.eco.workday.application.google.domain.ports.UserPort
-import community.flock.eco.workday.application.user.domain.model.User
 import community.flock.eco.workday.application.user.domain.services.UserService
 import org.springframework.stereotype.Component
 
@@ -10,5 +9,9 @@ import org.springframework.stereotype.Component
 class GoogleUserAdapter(
     private val userService: UserService,
 ) : UserPort {
-    override fun findByCode(code: String): User? = userService.findByCode(code)
+    override fun findEmailOfUserWithAccount(code: String): String? =
+        userService
+            .findByCode(code)
+            ?.takeIf { it.accounts.isNotEmpty() }
+            ?.email
 }

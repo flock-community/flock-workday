@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.event.domain.ports
 
-import community.flock.eco.workday.application.sickday.domain.model.SickDay
+import community.flock.eco.workday.application.event.domain.model.EventSickDay
 import java.time.LocalDate
 import java.util.UUID
 
@@ -10,12 +10,12 @@ interface SickDayPort {
     fun findAllActive(
         from: LocalDate,
         to: LocalDate,
-    ): List<SickDay>
+    ): List<EventSickDay>
 
     /** The sick days of the person with [personUuid] that have at least one day between [from] and [to]. */
     fun findAllActiveByPerson(
         from: LocalDate,
         to: LocalDate,
         personUuid: UUID,
-    ): List<SickDay>
+    ): List<EventSickDay>
 }

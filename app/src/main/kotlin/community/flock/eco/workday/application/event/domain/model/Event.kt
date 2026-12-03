@@ -1,6 +1,6 @@
 package community.flock.eco.workday.application.event.domain.model
 
-import community.flock.eco.workday.application.person.domain.model.Person
+import community.flock.eco.workday.application.common.domain.model.hoursPerDay
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
@@ -22,7 +22,7 @@ data class Event(
     val type: EventType,
     val eventDays: List<EventDay>,
 ) {
-    val persons: List<Person> get() = eventDays.map { it.person }.distinctBy { it.uuid }
+    val persons: List<EventPerson> get() = eventDays.map { it.person }.distinctBy { it.uuid }
 
     val budgetCategory: BudgetCategory?
         get() =
@@ -36,7 +36,7 @@ data class Event(
 
     /** A new attendance of [person] at this event; it takes the hours and days of the event unless given. */
     fun eventDayFor(
-        person: Person,
+        person: EventPerson,
         cost: BigDecimal? = null,
         hours: Double = this.hours,
         days: List<Double>? = this.days,

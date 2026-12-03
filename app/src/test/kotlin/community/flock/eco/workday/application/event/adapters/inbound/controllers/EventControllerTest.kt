@@ -3,6 +3,7 @@ package community.flock.eco.workday.application.event.adapters.inbound.controlle
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.event.adapters.outbound.database.EventDayRepository
 import community.flock.eco.workday.application.event.adapters.outbound.database.EventRepository
+import community.flock.eco.workday.application.event.adapters.outbound.person.toEventPerson
 import community.flock.eco.workday.application.event.authority.EventAuthority
 import community.flock.eco.workday.application.event.domain.model.BudgetCategory
 import community.flock.eco.workday.application.event.domain.model.EventDayInput
@@ -237,7 +238,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
         assertEquals(0, eventDayRepository.findAllByEventCode(hackDay.code).size)
 
         // Already signed up before falling ill: leaving is locked too.
-        eventService.subscribeToEvent(hackDay.code, person)
+        eventService.subscribeToEvent(hackDay.code, person.toEventPerson())
         mvc
             .perform(
                 put("$baseUrl/${hackDay.code}/unsubscribe")
@@ -405,7 +406,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
                 type = EventType.FLOCK_HACK_DAY,
             ).run { eventService.create(this) }
 
-        eventService.subscribeToEvent(created.code, person, 4.0)
+        eventService.subscribeToEvent(created.code, person.toEventPerson(), 4.0)
         assertEquals(4.0, eventDayRepository.findAllByEventCode(created.code).single().hours)
 
         EventForm(
@@ -475,11 +476,11 @@ class EventControllerTest : WorkdayIntegrationTest() {
         assertEquals(BigDecimal("1000.00"), costSumOf(created.code))
 
         val p3 = createPerson(createUser(userAuthorities).user.code)
-        eventService.subscribeToEvent(created.code, p3)
+        eventService.subscribeToEvent(created.code, p3.toEventPerson())
         assertEquals(3, eventDayRepository.findAllByEventCode(created.code).size)
         assertEquals(BigDecimal("1000.00"), costSumOf(created.code))
 
-        eventService.unsubscribeFromEvent(created.code, p3)
+        eventService.unsubscribeFromEvent(created.code, p3.toEventPerson())
         assertEquals(BigDecimal("1000.00"), costSumOf(created.code))
     }
 

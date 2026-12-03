@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.person.adapters.outbound.user
 
+import community.flock.eco.workday.application.person.domain.model.PersonUser
 import community.flock.eco.workday.application.person.domain.ports.UserPort
-import community.flock.eco.workday.application.user.domain.model.User
 import community.flock.eco.workday.application.user.domain.services.UserService
 import org.springframework.stereotype.Component
 
@@ -10,5 +10,5 @@ import org.springframework.stereotype.Component
 class PersonUserAdapter(
     private val userService: UserService,
 ) : UserPort {
-    override fun findByCode(code: String): User? = userService.findByCode(code)
+    override fun findByCode(code: String): PersonUser? = userService.findByCode(code)?.toPersonUser()
 }

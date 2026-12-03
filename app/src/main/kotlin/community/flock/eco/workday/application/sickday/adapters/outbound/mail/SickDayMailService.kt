@@ -3,8 +3,8 @@ package community.flock.eco.workday.application.sickday.adapters.outbound.mail
 import community.flock.eco.workday.application.common.adapters.outbound.mail.toHumanReadable
 import community.flock.eco.workday.application.config.properties.MailjetTemplateProperties
 import community.flock.eco.workday.application.email.domain.services.EmailService
-import community.flock.eco.workday.application.person.domain.model.Person
 import community.flock.eco.workday.application.sickday.domain.model.SickDay
+import community.flock.eco.workday.application.sickday.domain.model.SickDayPerson
 import community.flock.eco.workday.application.sickday.domain.ports.SickDayMailPort
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -80,7 +80,7 @@ class SickDayMailService(
         """.trimMargin()
 
     // A mail is about a sick day that was just saved, which has a person and a period
-    private fun SickDay.recipient(): Person = person ?: error("Sick day $code has no person")
+    private fun SickDay.recipient(): SickDayPerson = person ?: error("Sick day $code has no person")
 
     private fun LocalDate?.humanReadable(): String = this?.toHumanReadable() ?: error("Sick day has no period")
 }

@@ -1,8 +1,9 @@
 package community.flock.eco.workday.application.google.adapters.inbound.controllers
 
 import community.flock.eco.workday.application.expense.authority.ExpenseAuthority
+import community.flock.eco.workday.application.google.adapters.inbound.mappers.toExport
+import community.flock.eco.workday.application.google.domain.model.ExportedWorkDay
 import community.flock.eco.workday.application.google.domain.services.WorkDayExportService
-import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import community.flock.eco.workday.application.workday.domain.services.WorkDayService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -42,8 +43,8 @@ class GoogleExportController(
         authentication: Authentication,
     ): ExportResponse {
         log.info("Exporting workday $code to google drive")
-        val workday: WorkDay =
-            workDayService.findByCode(code)?.applyAuthentication(authentication)
+        val workday: ExportedWorkDay =
+            workDayService.findByCode(code)?.toExport()?.applyAuthentication(authentication)
                 ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Workday not found with Id $code")
         if (workday.days == null) {
             throw ResponseStatusException(HttpStatus.NOT_ACCEPTABLE, "Workday days are empty for Id $code")
@@ -59,9 +60,9 @@ class GoogleExportController(
             .map { it.authority }
             .contains(ExpenseAuthority.ADMIN.toName())
 
-    private fun WorkDay.applyAuthentication(authentication: Authentication) =
+    private fun ExportedWorkDay.applyAuthentication(authentication: Authentication) =
         apply {
-            if (!(authentication.isAdmin() || this.assignment.person.isUser(authentication.name))) {
+            if (!(authentication.isAdmin() || this.isOfUser(authentication.name))) {
                 throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "User has no access to workday: $code")
             }
         }

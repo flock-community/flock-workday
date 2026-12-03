@@ -3,6 +3,7 @@ package community.flock.eco.workday.application.todo.adapters.inbound.controller
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.common.authority.Authority
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
+import community.flock.eco.workday.application.expense.adapters.outbound.person.toExpensePerson
 import community.flock.eco.workday.application.expense.authority.ExpenseAuthority
 import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.services.CostExpenseService
@@ -160,7 +161,7 @@ class TodoControllerTest : WorkdayIntegrationTest() {
                 description = "Test expense",
                 status = ApprovalStatus.REQUESTED,
                 date = from,
-                person = person.toDomain(),
+                person = person.toDomain().toExpensePerson(),
                 amount = 100.0,
                 files = emptyList(),
             )
@@ -310,7 +311,7 @@ class TodoControllerTest : WorkdayIntegrationTest() {
                 description = "Test expense",
                 status = ApprovalStatus.REQUESTED,
                 date = LocalDate.of(2020, 1, 1),
-                person = person.toDomain(),
+                person = person.toDomain().toExpensePerson(),
                 amount = 100.0,
                 files = emptyList(),
             )

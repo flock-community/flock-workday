@@ -1,20 +1,15 @@
 package community.flock.eco.workday.application.aggregation.domain.model
 
-import community.flock.eco.workday.application.contract.domain.model.ExternalContract
-import community.flock.eco.workday.application.contract.domain.model.InternalContract
-import community.flock.eco.workday.application.contract.domain.model.ManagementContract
-import community.flock.eco.workday.application.contract.domain.model.ServiceContract
-import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.aPerson
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.YearMonth
+import java.util.UUID
 import kotlin.test.assertEquals
 
 class ContractCostsTest {
-    private val person = aPerson().toDomain()
+    private val person = Person(0, UUID.randomUUID(), "Henk", "Henkszoon", true)
     private val january = YearMonth.of(2020, 1)
 
     private fun internal(
@@ -22,7 +17,7 @@ class ContractCostsTest {
         to: LocalDate?,
         monthlySalary: Double = 4000.0,
         hoursPerWeek: Int = 40,
-    ) = InternalContract(1, "internal", from, to, person, monthlySalary, hoursPerWeek, 192, 160, true, 0, BigDecimal.ZERO)
+    ) = InternalContract(1, "internal", from, to, person, monthlySalary, hoursPerWeek, 192, 160, true)
 
     private fun external(
         from: LocalDate,
@@ -37,7 +32,7 @@ class ContractCostsTest {
     private fun service(
         from: LocalDate,
         to: LocalDate?,
-    ) = ServiceContract(4, "service", from, to, monthlyCosts = 310.0, description = "Hosting")
+    ) = ServiceContract(4, "service", from, to, monthlyCosts = 310.0)
 
     @Test
     fun `the kinds of contract keep the names the reports have always shown`() {

@@ -1,15 +1,9 @@
 package community.flock.eco.workday.application.aggregation.domain.model
 
-import community.flock.eco.workday.application.assignment.domain.model.Assignment
+import community.flock.eco.workday.application.common.domain.model.ContractPeriod
 import community.flock.eco.workday.application.common.domain.model.countWorkDaysInMonth
 import community.flock.eco.workday.application.common.domain.model.dateRange
 import community.flock.eco.workday.application.common.domain.model.isWorkingDay
-import community.flock.eco.workday.application.contract.domain.model.Contract
-import community.flock.eco.workday.application.contract.domain.model.ContractPeriod
-import community.flock.eco.workday.application.contract.domain.model.ExternalContract
-import community.flock.eco.workday.application.contract.domain.model.InternalContract
-import community.flock.eco.workday.application.contract.domain.model.ManagementContract
-import community.flock.eco.workday.application.contract.domain.model.ServiceContract
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.RoundingMode
@@ -96,7 +90,7 @@ private fun Contract.monthlyAmountIn(
     yearMonth: YearMonth,
     monthlyAmount: Double,
 ): BigDecimal =
-    List(ContractPeriod.of(yearMonth).countDaysOf(this).toInt()) { monthlyAmount.toBigDecimal() }
+    List(ContractPeriod.of(yearMonth).countDaysOf(from, to).toInt()) { monthlyAmount.toBigDecimal() }
         .sum()
         .divide(yearMonth.lengthOfMonth().toBigDecimal(), 10, RoundingMode.HALF_UP)
 

@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.contract.domain.model
 
-import community.flock.eco.workday.application.person.domain.model.Person
 import java.math.BigDecimal
 import java.time.LocalDate
 
@@ -16,7 +15,7 @@ sealed interface Contract {
     val to: LocalDate?
 
     /** The person the contract is with; a [ServiceContract] has none. */
-    val person: Person?
+    val person: ContractPerson?
     val type: ContractType
 }
 
@@ -26,7 +25,7 @@ data class InternalContract(
     override val code: String,
     override val from: LocalDate,
     override val to: LocalDate?,
-    override val person: Person,
+    override val person: ContractPerson,
     val monthlySalary: Double,
     val hoursPerWeek: Int,
     val holidayHours: Int,
@@ -44,7 +43,7 @@ data class ExternalContract(
     override val code: String,
     override val from: LocalDate,
     override val to: LocalDate?,
-    override val person: Person,
+    override val person: ContractPerson,
     val hourlyRate: Double,
     val hoursPerWeek: Int,
     val billable: Boolean,
@@ -58,7 +57,7 @@ data class ManagementContract(
     override val code: String,
     override val from: LocalDate,
     override val to: LocalDate?,
-    override val person: Person,
+    override val person: ContractPerson,
     val monthlyFee: Double,
 ) : Contract {
     override val type: ContractType get() = ContractType.MANAGEMENT
@@ -73,6 +72,6 @@ data class ServiceContract(
     val monthlyCosts: Double,
     val description: String,
 ) : Contract {
-    override val person: Person? get() = null
+    override val person: ContractPerson? get() = null
     override val type: ContractType get() = ContractType.SERVICE
 }

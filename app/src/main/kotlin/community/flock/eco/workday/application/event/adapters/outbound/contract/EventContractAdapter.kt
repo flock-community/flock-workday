@@ -1,7 +1,9 @@
 package community.flock.eco.workday.application.event.adapters.outbound.contract
 
 import community.flock.eco.workday.application.contract.domain.model.Contract
+import community.flock.eco.workday.application.contract.domain.model.InternalContract
 import community.flock.eco.workday.application.contract.domain.services.ContractService
+import community.flock.eco.workday.application.event.domain.model.HackTimeContract
 import community.flock.eco.workday.application.event.domain.ports.ContractPort
 import org.springframework.stereotype.Component
 import java.time.LocalDate
@@ -12,14 +14,17 @@ import java.util.UUID
 class EventContractAdapter(
     private val contractService: ContractService,
 ) : ContractPort {
-    override fun findAllActive(
+    override fun findAllActiveInternal(
         from: LocalDate,
         to: LocalDate,
-    ): List<Contract> = contractService.findAllActive(from, to)
+    ): List<HackTimeContract> = contractService.findAllActive(from, to).toHackTimeContracts()
 
-    override fun findAllActiveByPerson(
+    override fun findAllActiveInternalByPerson(
         from: LocalDate,
         to: LocalDate,
         personUuid: UUID,
-    ): List<Contract> = contractService.findAllActiveByPerson(from, to, personUuid)
+    ): List<HackTimeContract> = contractService.findAllActiveByPerson(from, to, personUuid).toHackTimeContracts()
+
+    private fun List<Contract>.toHackTimeContracts(): List<HackTimeContract> =
+        filterIsInstance<InternalContract>().map { HackTimeContract(it.person.uuid, it.from, it.to, it.hackTimeBudget) }
 }

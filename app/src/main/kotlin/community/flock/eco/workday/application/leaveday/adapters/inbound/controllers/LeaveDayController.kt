@@ -136,5 +136,5 @@ class LeaveDayController(
             .map { it.authority }
             .contains(LeaveDayAuthority.ADMIN.toName())
 
-    private fun Authentication.isOwnerOf(leaveDay: LeaveDay) = isAssociatedWith(leaveDay.person)
+    private fun Authentication.isOwnerOf(leaveDay: LeaveDay) = isAssociatedWith(leaveDay.person.userCode)
 }

@@ -1,7 +1,7 @@
 package community.flock.eco.workday.application.workday.adapters.outbound.assignment
 
-import community.flock.eco.workday.application.assignment.domain.model.Assignment
 import community.flock.eco.workday.application.assignment.domain.services.AssignmentService
+import community.flock.eco.workday.application.workday.domain.model.WorkDayAssignment
 import community.flock.eco.workday.application.workday.domain.ports.AssignmentPort
 import org.springframework.stereotype.Component
 
@@ -10,5 +10,5 @@ import org.springframework.stereotype.Component
 class WorkDayAssignmentAdapter(
     private val assignmentService: AssignmentService,
 ) : AssignmentPort {
-    override fun findByCode(code: String): Assignment? = assignmentService.findByCode(code)
+    override fun findByCode(code: String): WorkDayAssignment? = assignmentService.findByCode(code)?.toWorkDayAssignment()
 }

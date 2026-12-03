@@ -245,7 +245,7 @@ private fun Authentication.isAdmin(): Boolean =
         .map { it.authority }
         .contains(ExpenseAuthority.ADMIN.toName())
 
-private fun Authentication.isOwnerOf(expense: Expense<*>) = isAssociatedWith(expense.person)
+private fun Authentication.isOwnerOf(expense: Expense<*>) = isAssociatedWith(expense.person.userCode)
 
 private fun getMediaType(name: String): MediaType {
     val extension = File(name).extension.lowercase()

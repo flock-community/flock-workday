@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.calendar.domain.model
 
-import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
 import java.time.LocalDate
 import java.time.Period
 
@@ -16,15 +15,15 @@ data class CalendarEvent(
     val durationInDays: Int?,
 )
 
-fun Iterable<LeaveDay>.toCalendar() = Calendar(map { it.toCalendarEvent() })
+fun Iterable<Holiday>.toCalendar() = Calendar(map { it.toCalendarEvent() })
 
-private fun LeaveDay.toCalendarEvent() =
+private fun Holiday.toCalendarEvent() =
     CalendarEvent(
         uid = code,
         startDate = from,
         durationInDays = durationInDays,
-        summary = "Vakantie ${person.getFullName()} ($durationInDays dagen)",
+        summary = "Vakantie $personName ($durationInDays dagen)",
     )
 
 // Kept as it was: Period.days is the days part only, so leave of a month or longer shows too few days
-private val LeaveDay.durationInDays get() = Period.between(from, to).days + 1
+private val Holiday.durationInDays get() = Period.between(from, to).days + 1

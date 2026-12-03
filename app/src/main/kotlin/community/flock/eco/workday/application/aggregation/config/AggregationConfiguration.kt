@@ -6,6 +6,7 @@ import community.flock.eco.workday.application.aggregation.adapters.outbound.cli
 import community.flock.eco.workday.application.aggregation.adapters.outbound.contract.AggregationContractAdapter
 import community.flock.eco.workday.application.aggregation.adapters.outbound.event.AggregationEventAdapter
 import community.flock.eco.workday.application.aggregation.adapters.outbound.leaveday.AggregationLeaveDayAdapter
+import community.flock.eco.workday.application.aggregation.adapters.outbound.person.AggregationPersonAdapter
 import community.flock.eco.workday.application.aggregation.adapters.outbound.sickday.AggregationSickDayAdapter
 import community.flock.eco.workday.application.aggregation.adapters.outbound.workday.AggregationWorkDayAdapter
 import community.flock.eco.workday.application.aggregation.domain.model.AverageOffDays
@@ -42,6 +43,7 @@ class AggregationConfiguration {
         aggregationLeaveDayAdapter: AggregationLeaveDayAdapter,
         aggregationSickDayAdapter: AggregationSickDayAdapter,
         aggregationEventAdapter: AggregationEventAdapter,
+        aggregationPersonAdapter: AggregationPersonAdapter,
     ) = AggregationService(
         clientPort = aggregationClientAdapter,
         dataService = aggregationDataService,
@@ -56,5 +58,6 @@ class AggregationConfiguration {
         leaveDayPort = aggregationLeaveDayAdapter,
         sickDayPort = aggregationSickDayAdapter,
         eventPort = aggregationEventAdapter,
+        personPort = aggregationPersonAdapter,
     )
 }

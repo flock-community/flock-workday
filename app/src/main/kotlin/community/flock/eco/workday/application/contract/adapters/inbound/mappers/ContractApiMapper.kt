@@ -1,6 +1,7 @@
 package community.flock.eco.workday.application.contract.adapters.inbound.mappers
 
 import community.flock.eco.workday.application.contract.domain.model.Contract
+import community.flock.eco.workday.application.contract.domain.model.ContractPerson
 import community.flock.eco.workday.application.contract.domain.model.ContractType
 import community.flock.eco.workday.application.contract.domain.model.ExternalContract
 import community.flock.eco.workday.application.contract.domain.model.ExternalContractForm
@@ -10,7 +11,6 @@ import community.flock.eco.workday.application.contract.domain.model.ManagementC
 import community.flock.eco.workday.application.contract.domain.model.ManagementContractForm
 import community.flock.eco.workday.application.contract.domain.model.ServiceContract
 import community.flock.eco.workday.application.contract.domain.model.ServiceContractForm
-import community.flock.eco.workday.application.person.domain.model.Person
 import community.flock.kmapper.mapper
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -105,7 +105,7 @@ private fun ContractType.produce(): ContractTypeApi =
     }
 
 /** The person of a contract, without address, user and photo. */
-private fun Person.produceContractPerson(): PersonApi =
+private fun ContractPerson.produceContractPerson(): PersonApi =
     mapper {
         id = it.internalId
         uuid = it.uuid.toString()

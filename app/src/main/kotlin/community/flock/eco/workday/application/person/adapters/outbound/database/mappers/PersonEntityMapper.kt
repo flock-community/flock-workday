@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.person.adapters.outbound.database.mappers
 
+import community.flock.eco.workday.application.person.adapters.outbound.user.toPersonUser
 import community.flock.eco.workday.application.person.domain.model.Address
 import community.flock.eco.workday.application.person.domain.model.Person
 import community.flock.eco.workday.application.person.domain.model.PersonPhoto
@@ -19,7 +20,7 @@ fun PersonEntity.toDomain(): Person =
         email = orEmpty(it.email)
         position = orEmpty(it.position)
         address = it.address?.toDomain()
-        user = it.user?.toDomain()
+        user = it.user?.toDomain()?.toPersonUser()
     }
 
 private fun orEmpty(value: String?): String = value ?: ""

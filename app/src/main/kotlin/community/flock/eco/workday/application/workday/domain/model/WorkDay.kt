@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.workday.domain.model
 
-import community.flock.eco.workday.application.assignment.domain.model.Assignment
 import community.flock.eco.workday.application.common.domain.model.Approvable
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import java.time.LocalDate
@@ -18,7 +17,7 @@ data class WorkDay(
     val to: LocalDate,
     val hours: Double,
     val days: List<Double>?,
-    val assignment: Assignment,
+    val assignment: WorkDayAssignment,
     override val status: ApprovalStatus,
     val sheets: List<WorkDaySheet>,
 ) : Approvable<ApprovalStatus>

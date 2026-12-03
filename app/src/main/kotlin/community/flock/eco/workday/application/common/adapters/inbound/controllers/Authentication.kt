@@ -1,13 +1,11 @@
 package community.flock.eco.workday.application.common.adapters.inbound.controllers
 
-import community.flock.eco.workday.application.person.domain.model.Person
 import org.springframework.security.core.Authentication
 
 /**
- * Checks if the current user (through the provided Authentication) is associated
- * with the given person
+ * Checks if the current user (through the provided Authentication) is the user with [userCode],
+ * the code of the user of a person, or null when the person has no user.
  *
- * @param person The person whose user code is being checked.
- * @return True if the person's user code matches the authentication name; otherwise, false.
+ * @return True if [userCode] matches the authentication name; otherwise, false.
  */
-fun Authentication.isAssociatedWith(person: Person) = person.user?.code == this.name
+fun Authentication.isAssociatedWith(userCode: String?) = userCode == this.name
