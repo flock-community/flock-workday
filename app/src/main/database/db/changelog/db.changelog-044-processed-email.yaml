@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: db.changelog-044-processed-email-1
+      author: shanekoppers
+      comment: >-
+        The emails the inbox sync has handled, so none is handled twice. Only the
+        Gmail message id and the time are kept; the content of an email is never stored.
+      changes:
+        - createTable:
+            tableName: processed_email
+            columns:
+              - column:
+                  name: message_id
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: processed_emailPK
+              - column:
+                  name: processed_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
