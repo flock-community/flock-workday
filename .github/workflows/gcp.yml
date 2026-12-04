@@ -7,6 +7,8 @@ on:
   pull_request:
     branches:
       - main
+    # `labeled` so that adding the `develop` label to an open pull request starts a run that deploys it.
+    types: [opened, synchronize, reopened, labeled]
 
 env:
   E2E_SHARD_TOTAL: 3
@@ -252,11 +254,12 @@ jobs:
           retention-days: 30
 
   # Build the develop image and push it. Gated on backend tests + e2e passing.
+  # Only for a pull request that carries the `develop` label, so not for pushes to main.
   deploy-develop:
     name: Deploy develop image
     runs-on: ubuntu-24.04
     needs: [backend-tests, e2e]
-    if: github.actor != 'dependabot[bot]'
+    if: github.actor != 'dependabot[bot]' && github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'develop')
 
     permissions:
       contents: "read"
