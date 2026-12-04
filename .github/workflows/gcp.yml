@@ -7,6 +7,8 @@ on:
   pull_request:
     branches:
       - main
+    # `labeled` so that adding the `develop` label to an open pull request starts a run that deploys it.
+    types: [opened, synchronize, reopened, labeled]
 
 env:
   E2E_SHARD_TOTAL: 3
@@ -251,12 +253,13 @@ jobs:
           path: playwright-report/
           retention-days: 30
 
-  # Build the develop image and push it. Gated on backend tests + e2e passing.
+  # Build the develop image, push it and roll it out to Cloud Run. Gated on backend tests + e2e passing.
+  # Only for a pull request that carries the `develop` label, so not for pushes to main.
   deploy-develop:
     name: Deploy develop image
     runs-on: ubuntu-24.04
     needs: [backend-tests, e2e]
-    if: github.actor != 'dependabot[bot]'
+    if: github.actor != 'dependabot[bot]' && github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'develop')
 
     permissions:
       contents: "read"
@@ -347,12 +350,20 @@ jobs:
         id: deploy-develop
         run: ./mvnw -B -T 1C package jib:build -DskipTests -Pdevelop,frontend -Dnpm.ci.skip -Djib.container.environment=SPRING_PROFILES_ACTIVE=develop -Djib.to.image=eu.gcr.io/flock-community/flock-eco-workday-develop -Djib.to.tags=${{ github.sha }} --file pom.xml
 
+      - name: Deploy image to Cloud Run (develop)
+        id: rollout-develop
+        run: |
+          gcloud run deploy workday-app-develop \
+            --image eu.gcr.io/flock-community/flock-eco-workday-develop:${{ github.sha }} \
+            --region europe-west1 \
+            --project flock-community
+
       - name: Finish develop deployment
         if: always() && steps.deployment-develop.outputs.deployment_id != ''
         uses: actions/github-script@v9
         with:
           script: |
-            const state = '${{ steps.deploy-develop.outcome }}' === 'success' ? 'success' : 'failure';
+            const state = '${{ steps.rollout-develop.outcome }}' === 'success' ? 'success' : 'failure';
             await github.rest.repos.createDeploymentStatus({
               owner: context.repo.owner,
               repo: context.repo.repo,
