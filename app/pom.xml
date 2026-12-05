@@ -222,14 +222,14 @@
         <sourceDirectory>${project.basedir}/src/main/kotlin</sourceDirectory>
         <testSourceDirectory>${project.basedir}/src/test/kotlin</testSourceDirectory>
         <plugins>
-            <!-- Architecture rules on the compiled classes; the rules are in byterails.kts in the root -->
+            <!-- Architecture rules on the compiled classes; the rules are in byterails.dsl in the root -->
             <plugin>
                 <groupId>community.flock.byterails</groupId>
                 <artifactId>byterails-maven-plugin</artifactId>
                 <version>${byterails.version}</version>
                 <configuration>
                     <basePackage>community.flock.eco.workday</basePackage>
-                    <!-- Every feature is a slice in the hexagonalSpring layout; byterails.kts has what the layout gets on top -->
+                    <!-- Every feature is a slice in the hexagonalSpring layout; byterails.dsl has what the layout gets on top -->
                     <slices>
                         <slice>application.aggregation</slice>
                         <slice>application.assignment</slice>
