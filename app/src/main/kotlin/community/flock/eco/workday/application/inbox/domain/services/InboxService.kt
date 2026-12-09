@@ -21,7 +21,9 @@ class InboxService<ID : MessageId>(
         val newIds = ids.filterNot { it in processed }.reversed()
         newIds.forEach { id ->
             val email = mailbox.fetch(id)
-            handler.handle(email, classifier.classify(email))
+            val category = classifier.classify(email)
+            handler.handle(email, category)
+            category.label?.let { mailbox.label(id, it) }
             processedEmails.markProcessed(id, Instant.now(clock))
         }
         return newIds.size

@@ -21,7 +21,16 @@ class InboxServiceTest {
     private class FakeMailbox(
         private val newestFirst: List<String>,
     ) : MailboxPort<TestId> {
+        val labels = mutableMapOf<String, String>()
+
         override fun listMessageIds() = newestFirst.map(::TestId)
+
+        override fun label(
+            messageId: TestId,
+            label: String,
+        ) {
+            labels[messageId.value] = label
+        }
 
         override fun fetch(messageId: TestId) =
             IncomingEmail(
@@ -123,6 +132,23 @@ class InboxServiceTest {
         val retrying = InboxService(mailbox, processedEmails, other, { email, _ -> handled += email.messageId.value }, clock)
         assertEquals(1, retrying.sync())
         assertEquals(listOf("b"), handled)
+    }
+
+    @Test
+    fun `labels assignment and recruitment emails and leaves other emails unlabelled`() {
+        val mailbox = FakeMailbox(listOf("c", "b", "a"))
+        val classifier =
+            EmailClassifierPort {
+                when (it.messageId.value) {
+                    "a" -> EmailCategory.ASSIGNMENT
+                    "b" -> EmailCategory.RECRUITMENT
+                    else -> EmailCategory.OTHER
+                }
+            }
+
+        InboxService(mailbox, FakeProcessedEmails(), classifier, { _, _ -> }, clock).sync()
+
+        assertEquals(mapOf("a" to "Assignment", "b" to "Recruitment"), mailbox.labels)
     }
 
     @Test

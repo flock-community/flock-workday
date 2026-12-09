@@ -4,7 +4,9 @@ import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport
 import com.google.api.client.json.gson.GsonFactory
 import com.google.api.services.gmail.Gmail
 import com.google.api.services.gmail.GmailScopes
+import com.google.api.services.gmail.model.Label
 import com.google.api.services.gmail.model.MessagePart
+import com.google.api.services.gmail.model.ModifyMessageRequest
 import com.google.auth.http.HttpCredentialsAdapter
 import com.google.auth.oauth2.ServiceAccountCredentials
 import community.flock.eco.workday.application.config.properties.InboxProperties
@@ -12,11 +14,13 @@ import community.flock.eco.workday.application.inbox.domain.model.IncomingEmail
 import community.flock.eco.workday.application.inbox.domain.ports.MailboxPort
 import jakarta.mail.internet.InternetAddress
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 
 class GmailMailboxAdapter(
     private val properties: InboxProperties,
 ) : MailboxPort<GmailMessageId> {
     private val gmail by lazy { gmailClient() }
+    private val labelIds = ConcurrentHashMap<String, String>()
 
     override fun listMessageIds(): List<GmailMessageId> =
         gmail
@@ -55,6 +59,40 @@ class GmailMailboxAdapter(
         )
     }
 
+    override fun label(
+        messageId: GmailMessageId,
+        label: String,
+    ) {
+        gmail
+            .users()
+            .messages()
+            .modify(properties.mailbox, messageId.value, ModifyMessageRequest().setAddLabelIds(listOf(labelId(label))))
+            .execute()
+    }
+
+    private fun labelId(name: String): String = labelIds.getOrPut(name) { existingLabelId(name) ?: createLabel(name) }
+
+    private fun existingLabelId(name: String): String? =
+        gmail
+            .users()
+            .labels()
+            .list(properties.mailbox)
+            .execute()
+            .labels
+            .orEmpty()
+            .firstOrNull { it.name.equals(name, ignoreCase = true) }
+            ?.id
+
+    private fun createLabel(name: String): String =
+        gmail
+            .users()
+            .labels()
+            .create(
+                properties.mailbox,
+                Label().setName(name).setLabelListVisibility("labelShow").setMessageListVisibility("show"),
+            ).execute()
+            .id
+
     private fun MessagePart.flatten(): List<MessagePart> = listOf(this) + parts.orEmpty().flatMap { it.flatten() }
 
     private fun List<MessagePart>.textBody(): String =
@@ -78,7 +116,7 @@ class GmailMailboxAdapter(
         val credentials =
             ServiceAccountCredentials
                 .fromStream(properties.serviceAccountKey.byteInputStream())
-                .createScoped(GmailScopes.GMAIL_READONLY)
+                .createScoped(GmailScopes.GMAIL_MODIFY)
                 .createDelegated(properties.mailbox)
         return Gmail
             .Builder(
