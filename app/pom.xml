@@ -29,6 +29,10 @@
         </dependency>
         <dependency>
             <groupId>com.google.apis</groupId>
+            <artifactId>google-api-services-gmail</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.google.apis</groupId>
             <artifactId>google-api-services-sheets</artifactId>
         </dependency>
         <dependency>
@@ -51,6 +55,19 @@
             <groupId>com.twelvemonkeys.imageio</groupId>
             <artifactId>imageio-webp</artifactId>
             <version>${twelvemonkeys.version}</version>
+        </dependency>
+        <!-- aigentic: the agent that classifies the inbox, and publishing its runs to the platform -->
+        <dependency>
+            <groupId>community.flock.aigentic</groupId>
+            <artifactId>core-jvm</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>community.flock.aigentic</groupId>
+            <artifactId>gemini-jvm</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>community.flock.aigentic</groupId>
+            <artifactId>platform-jvm</artifactId>
         </dependency>
         <dependency>
             <groupId>community.flock.wirespec.integration</groupId>
@@ -242,6 +259,7 @@
                         <slice>application.document</slice>
                         <slice>application.email</slice>
                         <slice>application.event</slice>
+                        <slice>application.inbox</slice>
                         <slice>application.expense</slice>
                         <slice>application.google</slice>
                         <slice>application.laptop</slice>
