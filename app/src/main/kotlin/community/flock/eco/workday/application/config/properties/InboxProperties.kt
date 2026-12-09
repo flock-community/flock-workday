@@ -10,6 +10,10 @@ data class InboxProperties(
     val maxMessages: Long = 50,
     val syncToken: String = "",
     val serviceAccountKey: String = "",
+    val aigenticAgent: String = "",
+    val aigenticSecret: String = "",
+    val geminiApiKey: String = "",
 ) {
-    override fun toString() = "InboxProperties(enabled=$enabled, mailbox=$mailbox, query=$query, maxMessages=$maxMessages)"
+    override fun toString() =
+        "InboxProperties(enabled=$enabled, mailbox=$mailbox, query=$query, maxMessages=$maxMessages, aigenticAgent=$aigenticAgent)"
 }

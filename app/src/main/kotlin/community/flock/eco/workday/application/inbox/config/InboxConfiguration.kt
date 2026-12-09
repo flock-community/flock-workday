@@ -1,6 +1,7 @@
 package community.flock.eco.workday.application.inbox.config
 
 import community.flock.eco.workday.application.config.properties.InboxProperties
+import community.flock.eco.workday.application.inbox.adapters.outbound.aigentic.AigenticEmailClassifierAdapter
 import community.flock.eco.workday.application.inbox.adapters.outbound.database.ProcessedEmailPersistenceAdapter
 import community.flock.eco.workday.application.inbox.adapters.outbound.google.GmailMailboxAdapter
 import community.flock.eco.workday.application.inbox.adapters.outbound.logging.LoggingIncomingEmailHandler
@@ -19,6 +20,7 @@ class InboxConfiguration {
     ) = InboxService(
         mailbox = GmailMailboxAdapter(properties),
         processedEmails = processedEmailPersistenceAdapter,
+        classifier = AigenticEmailClassifierAdapter(properties),
         handler = LoggingIncomingEmailHandler(),
     )
 }

@@ -15,6 +15,7 @@
     </modules>
 
     <properties>
+        <aigentic.version>0.13.1</aigentic.version>
         <batik.version>1.19</batik.version>
         <biweekly.version>0.6.8</biweekly.version>
         <build-helper-maven-plugin.version>3.0.0</build-helper-maven-plugin.version>
@@ -33,6 +34,8 @@
         <kotlin-maven-plugin.version>${kotlin.version}</kotlin-maven-plugin.version>
         <kotlin.compiler.incremental>true</kotlin.compiler.incremental>
         <kotlin.version>2.4.21</kotlin.version>
+        <kotlinx-coroutines.version>1.11.0</kotlinx-coroutines.version>
+        <kotlinx-serialization.version>1.11.0</kotlinx-serialization.version>
         <liquibase.version>5.0.1</liquibase.version>
         <mailjet.version>6.0.1</mailjet.version>
         <maven-compiler-plugin.version>3.14.1</maven-compiler-plugin.version>
@@ -68,6 +71,22 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+
+            <!-- aigentic needs newer kotlinx libraries than the Spring Boot BOM manages -->
+            <dependency>
+                <groupId>org.jetbrains.kotlinx</groupId>
+                <artifactId>kotlinx-coroutines-bom</artifactId>
+                <version>${kotlinx-coroutines.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.jetbrains.kotlinx</groupId>
+                <artifactId>kotlinx-serialization-bom</artifactId>
+                <version>${kotlinx-serialization.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <!-- Spring Boot BOM -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
@@ -100,6 +119,21 @@
                 <groupId>com.mailjet</groupId>
                 <artifactId>mailjet-client</artifactId>
                 <version>${mailjet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>community.flock.aigentic</groupId>
+                <artifactId>core-jvm</artifactId>
+                <version>${aigentic.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>community.flock.aigentic</groupId>
+                <artifactId>gemini-jvm</artifactId>
+                <version>${aigentic.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>community.flock.aigentic</groupId>
+                <artifactId>platform-jvm</artifactId>
+                <version>${aigentic.version}</version>
             </dependency>
             <dependency>
                 <groupId>community.flock.wirespec.integration</groupId>
@@ -206,6 +240,7 @@
                         <compilerPlugins>
                             <plugin>jpa</plugin>
                             <plugin>spring</plugin>
+                            <plugin>kotlinx-serialization</plugin>
                         </compilerPlugins>
                         <jvmTarget>${java.version}</jvmTarget>
                     </configuration>
@@ -223,6 +258,11 @@
                         <dependency>
                             <groupId>org.jetbrains.kotlin</groupId>
                             <artifactId>kotlin-maven-noarg</artifactId>
+                            <version>${kotlin.version}</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.jetbrains.kotlin</groupId>
+                            <artifactId>kotlin-maven-serialization</artifactId>
                             <version>${kotlin.version}</version>
                         </dependency>
                     </dependencies>

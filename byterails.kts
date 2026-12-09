@@ -45,6 +45,7 @@ byterails {
         allow("org.springframework.context.annotation")
         allow("org.springframework.data.jpa.repository.config")
         allow("org.springframework.stereotype")
+        
     }
 
     // Spring, security and wirespec configuration of the whole application
@@ -384,6 +385,12 @@ byterails {
             allow("com.google.api")
             allow("com.google.auth")
             allow("jakarta.mail.internet")
+        }
+        // The inbox slice classifies an email with an aigentic agent and publishes the run to the aigentic platform
+        pkg("adapters.outbound.aigentic") {
+            allow("community.flock.aigentic")
+            allow("kotlinx.coroutines")
+            allow("kotlinx.serialization")
         }
         // Document storage: a Google Cloud bucket or the local disk, chosen by a property
         pkg("adapters.outbound.storage") {

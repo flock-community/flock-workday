@@ -1,7 +1,9 @@
 package community.flock.eco.workday.application.inbox.domain.services
 
+import community.flock.eco.workday.application.inbox.domain.model.EmailCategory
 import community.flock.eco.workday.application.inbox.domain.model.IncomingEmail
 import community.flock.eco.workday.application.inbox.domain.model.MessageId
+import community.flock.eco.workday.application.inbox.domain.ports.EmailClassifierPort
 import community.flock.eco.workday.application.inbox.domain.ports.MailboxPort
 import community.flock.eco.workday.application.inbox.domain.ports.ProcessedEmailPersistencePort
 import org.junit.jupiter.api.Test
@@ -52,11 +54,20 @@ class InboxServiceTest {
 
     private val clock = Clock.fixed(Instant.parse("2026-12-02T09:00:00Z"), ZoneOffset.UTC)
 
+    private val other = EmailClassifierPort { EmailCategory.OTHER }
+
     @Test
     fun `handles new emails oldest first and marks them processed`() {
         val handled = mutableListOf<String>()
         val processedEmails = FakeProcessedEmails()
-        val service = InboxService(FakeMailbox(listOf("c", "b", "a")), processedEmails, { handled += it.messageId.value }, clock)
+        val service =
+            InboxService(
+                FakeMailbox(listOf("c", "b", "a")),
+                processedEmails,
+                other,
+                { email, _ -> handled += email.messageId.value },
+                clock,
+            )
 
         val count = service.sync()
 
@@ -69,7 +80,13 @@ class InboxServiceTest {
     fun `skips emails that were processed before`() {
         val handled = mutableListOf<String>()
         val service =
-            InboxService(FakeMailbox(listOf("c", "b", "a")), FakeProcessedEmails(setOf("a", "c")), { handled += it.messageId.value }, clock)
+            InboxService(
+                FakeMailbox(listOf("c", "b", "a")),
+                FakeProcessedEmails(setOf("a", "c")),
+                other,
+                { email, _ -> handled += email.messageId.value },
+                clock,
+            )
 
         assertEquals(1, service.sync())
         assertEquals(listOf("b"), handled)
@@ -78,7 +95,14 @@ class InboxServiceTest {
     @Test
     fun `a second sync handles nothing`() {
         val handled = mutableListOf<String>()
-        val service = InboxService(FakeMailbox(listOf("b", "a")), FakeProcessedEmails(), { handled += it.messageId.value }, clock)
+        val service =
+            InboxService(
+                FakeMailbox(listOf("b", "a")),
+                FakeProcessedEmails(),
+                other,
+                { email, _ -> handled += email.messageId.value },
+                clock,
+            )
 
         service.sync()
         assertEquals(0, service.sync())
@@ -86,17 +110,33 @@ class InboxServiceTest {
     }
 
     @Test
-    fun `an email whose handling fails is not marked processed and is retried`() {
+    fun `an email whose classification fails is not marked processed and is retried`() {
         val processedEmails = FakeProcessedEmails()
         val mailbox = FakeMailbox(listOf("b", "a"))
-        val failing = InboxService(mailbox, processedEmails, { if (it.messageId.value == "b") error("aigentic down") }, clock)
+        val failingClassifier = EmailClassifierPort { if (it.messageId.value == "b") error("aigentic down") else EmailCategory.OTHER }
+        val failing = InboxService(mailbox, processedEmails, failingClassifier, { _, _ -> }, clock)
 
         assertThrows<IllegalStateException> { failing.sync() }
         assertEquals(setOf("a"), processedEmails.processed)
 
         val handled = mutableListOf<String>()
-        val retrying = InboxService(mailbox, processedEmails, { handled += it.messageId.value }, clock)
+        val retrying = InboxService(mailbox, processedEmails, other, { email, _ -> handled += email.messageId.value }, clock)
         assertEquals(1, retrying.sync())
         assertEquals(listOf("b"), handled)
+    }
+
+    @Test
+    fun `hands each email to the handler with its category`() {
+        val handled = mutableListOf<Pair<String, EmailCategory>>()
+        val classifier =
+            EmailClassifierPort { if (it.messageId.value == "a") EmailCategory.ASSIGNMENT else EmailCategory.RECRUITMENT }
+        val service =
+            InboxService(FakeMailbox(listOf("b", "a")), FakeProcessedEmails(), classifier, { email, category ->
+                handled += email.messageId.value to category
+            }, clock)
+
+        service.sync()
+
+        assertEquals(listOf("a" to EmailCategory.ASSIGNMENT, "b" to EmailCategory.RECRUITMENT), handled)
     }
 }

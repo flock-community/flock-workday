@@ -56,6 +56,19 @@
             <artifactId>imageio-webp</artifactId>
             <version>${twelvemonkeys.version}</version>
         </dependency>
+        <!-- aigentic: the agent that classifies the inbox, and publishing its runs to the platform -->
+        <dependency>
+            <groupId>community.flock.aigentic</groupId>
+            <artifactId>core-jvm</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>community.flock.aigentic</groupId>
+            <artifactId>gemini-jvm</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>community.flock.aigentic</groupId>
+            <artifactId>platform-jvm</artifactId>
+        </dependency>
         <dependency>
             <groupId>community.flock.wirespec.integration</groupId>
             <artifactId>jackson-jvm</artifactId>
