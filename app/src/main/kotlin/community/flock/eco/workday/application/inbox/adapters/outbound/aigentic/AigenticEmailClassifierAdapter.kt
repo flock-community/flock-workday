@@ -35,11 +35,20 @@ class AigenticEmailClassifierAdapter(
             task("Classify an email that arrived in the inbox of Flock, a software consultancy") {
                 addInstruction(
                     "ASSIGNMENT: a client or an intermediary offers or asks about work for Flock, " +
-                        "such as a request for a developer, a freelance assignment or a project inquiry",
+                        "such as a request for a developer, a freelance assignment or a project inquiry, " +
+                        "but not the contract for that work, which is CONTRACTS",
                 )
                 addInstruction(
                     "RECRUITMENT: about people joining Flock, such as a job application, a candidate " +
                         "introduced by a recruiter or a reply to a vacancy",
+                )
+                addInstruction(
+                    "HOURS: about hours worked, such as hours that are not logged or not approved, " +
+                        "hours that do not match a timesheet or an invoice, or a reminder to fill in hours",
+                )
+                addInstruction(
+                    "CONTRACTS: about a contract, such as a contract that ends, an extension or renewal, " +
+                        "a contract proposal or offer, a change to rates or terms, or a signature that is needed",
                 )
                 addInstruction("OTHER: everything else, such as newsletters, invoices, notifications and internal mail")
                 addInstruction("The email can be in Dutch or English")
