@@ -15,6 +15,7 @@ import LeaveDayPage from '../features/holiday/LeaveDayPage';
 import { HomeFeature } from '../features/home/HomeFeature';
 import { LaptopFeature } from '../features/laptop/LaptopFeature';
 import { MonthFeature } from '../features/month/MonthFeature';
+import { PasswordFeature } from '../features/password/PasswordFeature';
 import { PersonFeature } from '../features/person/PersonFeature';
 import { ProfileFeature } from '../features/profile/ProfileFeature';
 import { ProjectFeature } from '../features/project/ProjectFeature';
@@ -71,6 +72,7 @@ export const AuthenticatedApplication = () => {
         <Route path="/users" exact component={UserFeature} />
         <Route path="/person" component={PersonFeature} />
         <Route path="/laptops" exact component={LaptopFeature} />
+        <Route path="/passwords" exact component={PasswordFeature} />
         <Route path="/cvs" component={CvFeature} />
         <Route path="/cv-logos" exact component={LogosPage} />
         <Route path="/profile" component={ProfileFeature} />

@@ -265,6 +265,7 @@
                         <slice>application.laptop</slice>
                         <slice>application.leaveday</slice>
                         <slice>application.logo</slice>
+                        <slice>application.password</slice>
                         <slice>application.person</slice>
                         <slice>application.project</slice>
                         <slice>application.sickday</slice>

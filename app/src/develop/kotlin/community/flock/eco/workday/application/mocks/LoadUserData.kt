@@ -6,6 +6,7 @@ import community.flock.eco.workday.application.cv.authority.CvAuthority
 import community.flock.eco.workday.application.event.authority.EventAuthority
 import community.flock.eco.workday.application.expense.authority.ExpenseAuthority
 import community.flock.eco.workday.application.leaveday.authority.LeaveDayAuthority
+import community.flock.eco.workday.application.password.authority.PasswordAuthority
 import community.flock.eco.workday.application.sickday.authority.SickdayAuthority
 import community.flock.eco.workday.application.user.adapters.outbound.database.UserRepository
 import community.flock.eco.workday.application.user.adapters.outbound.database.model.User
@@ -44,6 +45,8 @@ class LoadUserData(
             EventAuthority.SUBSCRIBE,
             CvAuthority.READ,
             CvAuthority.WRITE,
+            PasswordAuthority.READ,
+            PasswordAuthority.WRITE,
         )
 
     private val allAuthorities = userAuthorityService.allAuthorities()
