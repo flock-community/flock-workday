@@ -5,5 +5,7 @@ enum class EmailCategory(
 ) {
     ASSIGNMENT("Assignment"),
     RECRUITMENT("Recruitment"),
+    HOURS("Hours"),
+    CONTRACTS("Contracts"),
     OTHER(null),
 }

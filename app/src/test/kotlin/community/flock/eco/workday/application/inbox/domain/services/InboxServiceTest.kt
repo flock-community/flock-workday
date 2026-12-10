@@ -135,20 +135,25 @@ class InboxServiceTest {
     }
 
     @Test
-    fun `labels assignment and recruitment emails and leaves other emails unlabelled`() {
-        val mailbox = FakeMailbox(listOf("c", "b", "a"))
+    fun `labels emails by category and leaves other emails unlabelled`() {
+        val mailbox = FakeMailbox(listOf("e", "d", "c", "b", "a"))
         val classifier =
             EmailClassifierPort {
                 when (it.messageId.value) {
                     "a" -> EmailCategory.ASSIGNMENT
                     "b" -> EmailCategory.RECRUITMENT
+                    "c" -> EmailCategory.HOURS
+                    "d" -> EmailCategory.CONTRACTS
                     else -> EmailCategory.OTHER
                 }
             }
 
         InboxService(mailbox, FakeProcessedEmails(), classifier, { _, _ -> }, clock).sync()
 
-        assertEquals(mapOf("a" to "Assignment", "b" to "Recruitment"), mailbox.labels)
+        assertEquals(
+            mapOf("a" to "Assignment", "b" to "Recruitment", "c" to "Hours", "d" to "Contracts"),
+            mailbox.labels,
+        )
     }
 
     @Test
