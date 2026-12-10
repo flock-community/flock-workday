@@ -22,6 +22,9 @@ import community.flock.eco.workday.application.cv.domain.services.CvService
 import community.flock.eco.workday.application.event.domain.model.EventForm
 import community.flock.eco.workday.application.event.domain.model.EventType
 import community.flock.eco.workday.application.event.domain.services.EventService
+import community.flock.eco.workday.application.job.domain.model.Job
+import community.flock.eco.workday.application.job.domain.model.JobForm
+import community.flock.eco.workday.application.job.domain.services.JobService
 import community.flock.eco.workday.application.laptop.domain.model.Laptop
 import community.flock.eco.workday.application.laptop.domain.model.LaptopForm
 import community.flock.eco.workday.application.laptop.domain.services.LaptopService
@@ -72,6 +75,7 @@ class CreateHelper(
     private val workDayRepository: WorkDayRepository,
     private val eventService: EventService,
     private val laptopService: LaptopService,
+    private val jobService: JobService,
     private val cvService: CvService,
 ) {
     fun createUser(authorities: Set<Authority>) = createUserEntity(authorities).toDomain()
@@ -121,6 +125,14 @@ class CreateHelper(
         ).run {
             laptopService.create(this)
         }
+
+    fun createJob(
+        title: String = "Kotlin developer ${UUID.randomUUID()}",
+        description: String = "Build a backend in Kotlin",
+        startDate: LocalDate? = null,
+        endDate: LocalDate? = null,
+        rate: Double? = null,
+    ): Job = jobService.create(JobForm(title, description, startDate, endDate, rate))
 
     fun createCv(
         person: Person,

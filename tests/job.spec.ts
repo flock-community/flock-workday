@@ -1,0 +1,96 @@
+import { expect, type Page, test } from '@playwright/test';
+import {
+  Given_I_am_logged_in_as_user,
+  selectDateInPicker,
+} from './steps/workdaySteps';
+
+const JOB_URL = '/jobs';
+const ADMIN_USERNAME = 'bert';
+
+// The list is sorted by title; "Test job ..." sorts after the seeded jobs.
+function buildTitle(suffix: string): string {
+  return `Test job ${suffix} ${Date.now()}${Math.floor(Math.random() * 1000)}`;
+}
+
+function jobRow(page: Page, title: string) {
+  return page.locator('table tbody tr').filter({ hasText: title }).first();
+}
+
+async function saveDialog(page: Page) {
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden({ timeout: 10000 });
+  await page.waitForLoadState('networkidle');
+}
+
+async function createJob(page: Page, title: string, description: string) {
+  await page.getByRole('button', { name: 'Add' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText('Add a job')).toBeVisible();
+  await dialog.getByRole('textbox', { name: 'Title' }).fill(title);
+  await dialog.getByRole('textbox', { name: 'Description' }).fill(description);
+}
+
+test.describe('Jobs', () => {
+  test.beforeEach(async ({ page, context }) => {
+    await context.clearCookies();
+    await Given_I_am_logged_in_as_user(page, ADMIN_USERNAME);
+    await page.goto(JOB_URL);
+    await expect(page.getByRole('heading', { name: 'Jobs' })).toBeVisible();
+    await page.waitForLoadState('networkidle');
+  });
+
+  test('shows the seeded jobs', async ({ page }) => {
+    await expect(jobRow(page, 'Senior Kotlin developer')).toContainText('105');
+    await expect(jobRow(page, 'Cloud architect')).toContainText('Unknown');
+  });
+
+  test('adds a job with dates and a rate, then edits and deletes it', async ({
+    page,
+  }) => {
+    const title = buildTitle('Create');
+
+    await createJob(page, title, 'Build a backend in Kotlin');
+    await selectDateInPicker(page, 'Start date', 3, 5, 2027);
+    await page.getByRole('dialog').getByLabel('Rate').fill('97.5');
+    await saveDialog(page);
+
+    const row = jobRow(page, title);
+    await expect(row).toBeVisible({ timeout: 30000 });
+    await expect(row).toContainText('Build a backend in Kotlin');
+    await expect(row).toContainText('03-05-2027');
+    await expect(row).toContainText('97.5');
+
+    // Edit: clear the rate
+    await row.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText('Edit job')).toBeVisible();
+    await expect(dialog.getByLabel('Rate')).toHaveValue('97.5');
+    await dialog.getByLabel('Rate').fill('');
+    await saveDialog(page);
+    await expect(jobRow(page, title)).not.toContainText('97.5');
+
+    // Delete
+    await jobRow(page, title).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Delete' })
+      .click();
+    await expect(
+      page.getByText(`Are you sure you would like to delete job '${title}'?`),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Confirm' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 10000 });
+    await page.waitForLoadState('networkidle');
+    await expect(jobRow(page, title)).toHaveCount(0);
+  });
+
+  test('requires a title and a description', async ({ page }) => {
+    await page.getByRole('button', { name: 'Add' }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Save' })
+      .click();
+    await expect(page.getByText('Title is required')).toBeVisible();
+    await expect(page.getByText('Description is required')).toBeVisible();
+  });
+});

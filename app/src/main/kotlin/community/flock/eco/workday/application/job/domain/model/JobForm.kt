@@ -1,0 +1,11 @@
+package community.flock.eco.workday.application.job.domain.model
+
+import java.time.LocalDate
+
+data class JobForm(
+    val title: String,
+    val description: String,
+    val startDate: LocalDate? = null,
+    val endDate: LocalDate? = null,
+    val rate: Double? = null,
+)

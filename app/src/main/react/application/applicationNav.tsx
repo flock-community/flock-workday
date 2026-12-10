@@ -18,6 +18,7 @@ import UserIcon from '@mui/icons-material/Person';
 import BudgetIcon from '@mui/icons-material/Savings';
 import MonthIcon from '@mui/icons-material/Schedule';
 import HolidayIcon from '@mui/icons-material/WbSunny';
+import JobIcon from '@mui/icons-material/Work';
 import WorkdayIcon from '@mui/icons-material/Work';
 import type { SvgIconTypeMap } from '@mui/material';
 import type { OverridableComponent } from '@mui/material/OverridableComponent';
@@ -129,6 +130,12 @@ export const navSections: NavSection[] = [
         icon: AssignmentIcon,
         url: '/assignments',
         authority: 'AssignmentAuthority.READ',
+      },
+      {
+        name: 'Jobs',
+        icon: JobIcon,
+        url: '/jobs',
+        authority: 'JobAuthority.READ',
       },
       {
         name: 'Contracts',

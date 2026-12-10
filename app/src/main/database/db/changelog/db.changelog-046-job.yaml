@@ -1,0 +1,87 @@
+databaseChangeLog:
+  - changeSet:
+      id: db.changelog-046-job-1
+      author: willemveelenturf
+      comment: >-
+        Jobs: new assignments that are open. A job has a title and a description, and
+        optionally the day it starts, the day it ends and the rate it pays.
+      changes:
+        - createTable:
+            tableName: job
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: jobPK
+              - column:
+                  name: code
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: job_code_unique
+              - column:
+                  name: title
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: VARCHAR(32768)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: start_date
+                  type: DATE
+              - column:
+                  name: end_date
+                  type: DATE
+              - column:
+                  name: rate
+                  type: DOUBLE
+  - changeSet:
+      id: db.changelog-046-job-2
+      author: willemveelenturf
+      comment: Hibernate 6 entity-specific sequence for job ids (see db.changelog-026).
+      changes:
+        - createSequence:
+            sequenceName: job_seq
+            startValue: 1
+            incrementBy: 50
+  - changeSet:
+      id: db.changelog-046-job-3
+      author: willemveelenturf
+      comment: >-
+        Hand the new JobAuthority.* to everybody who can already manage all persons
+        (PersonAuthority.ADMIN), so jobs can be added right after the deploy.
+        Idempotent: users that already have an authority are skipped.
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO user_authorities (user_id, authorities)
+              SELECT DISTINCT ua.user_id, 'JobAuthority.READ'
+              FROM user_authorities ua
+              WHERE ua.authorities = 'PersonAuthority.ADMIN'
+                AND NOT EXISTS (
+                  SELECT 1 FROM user_authorities x
+                  WHERE x.user_id = ua.user_id AND x.authorities = 'JobAuthority.READ'
+                );
+              INSERT INTO user_authorities (user_id, authorities)
+              SELECT DISTINCT ua.user_id, 'JobAuthority.WRITE'
+              FROM user_authorities ua
+              WHERE ua.authorities = 'PersonAuthority.ADMIN'
+                AND NOT EXISTS (
+                  SELECT 1 FROM user_authorities x
+                  WHERE x.user_id = ua.user_id AND x.authorities = 'JobAuthority.WRITE'
+                );
+              INSERT INTO user_authorities (user_id, authorities)
+              SELECT DISTINCT ua.user_id, 'JobAuthority.ADMIN'
+              FROM user_authorities ua
+              WHERE ua.authorities = 'PersonAuthority.ADMIN'
+                AND NOT EXISTS (
+                  SELECT 1 FROM user_authorities x
+                  WHERE x.user_id = ua.user_id AND x.authorities = 'JobAuthority.ADMIN'
+                );
