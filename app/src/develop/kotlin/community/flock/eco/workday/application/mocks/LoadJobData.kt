@@ -20,7 +20,12 @@ class LoadJobData(
                 title = "Senior Kotlin developer",
                 description = "Build and maintain the payment platform of a large retailer, in a team of six.",
                 startDate = LocalDate.now().plusMonths(1).withDayOfMonth(1),
-                endDate = LocalDate.now().plusMonths(13).withDayOfMonth(1).minusDays(1),
+                endDate =
+                    LocalDate
+                        .now()
+                        .plusMonths(13)
+                        .withDayOfMonth(1)
+                        .minusDays(1),
                 rate = 105.0,
             )
             create(
