@@ -11,6 +11,7 @@ import DashboardIcon from '@mui/icons-material/Dashboard';
 import ContractIcon from '@mui/icons-material/Description';
 import HealingIcon from '@mui/icons-material/Healing';
 import HomeIcon from '@mui/icons-material/Home';
+import PasswordIcon from '@mui/icons-material/Key';
 import LaptopIcon from '@mui/icons-material/Laptop';
 import ExpensesIcon from '@mui/icons-material/Payments';
 import UserIcon from '@mui/icons-material/Person';
@@ -65,6 +66,12 @@ export const navSections: NavSection[] = [
         authority: 'TodoAuthority.READ',
       },
       { name: 'Budget', icon: BudgetIcon, url: '/budget' },
+      {
+        name: 'Passwords',
+        icon: PasswordIcon,
+        url: '/passwords',
+        authority: 'PasswordAuthority.READ',
+      },
     ],
   },
   {

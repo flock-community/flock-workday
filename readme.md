@@ -21,7 +21,7 @@ flock-eco-workday/
 
 Within `app`, the Kotlin code lives under `community.flock.eco.workday.application` and is organised in **vertical slices**: one package per feature, holding everything that feature needs, every one in the same layout (see below). Tests mirror the same packages under `src/test/kotlin`.
 
-- **Feature slices**: `aggregation`, `assignment`, `budget`, `calendar`, `client`, `contract`, `cv`, `event`, `expense`, `laptop`, `leaveday`, `logo`, `person`, `project`, `sickday`, `todo`, `user`, `workday`.
+- **Feature slices**: `aggregation`, `assignment`, `budget`, `calendar`, `client`, `contract`, `cv`, `event`, `expense`, `laptop`, `leaveday`, `logo`, `password`, `person`, `project`, `sickday`, `todo`, `user`, `workday`.
 - **Supporting slices**: `document` (file storage), `email` (Mailjet and reminders), `google` (Drive and Sheets export).
 - **common**: What several slices share: the shared kernel of the domains (paging, approval status, events, the working-day calendar), the base entities and `Day`, and the paging helpers of the adapters.
 - **config**: Spring, security and wirespec configuration.

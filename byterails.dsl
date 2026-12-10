@@ -417,6 +417,8 @@ byterails {
             allow("org.openxmlformats")
         }
         pkg("adapters.outbound.images") { allow("org.apache.batik") }
+        // The password slice encrypts its secrets with the JDK (AES-GCM) before they are stored
+        pkg("adapters.outbound.crypto") { }
 
         // -- The domain: isolated, on top of the JDK and Kotlin only what is named here --
         // A domain uses only its own slice and the shared kernel, the domain model of common (paging,
