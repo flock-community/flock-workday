@@ -1,0 +1,53 @@
+package community.flock.eco.workday.application.mocks
+
+import community.flock.eco.workday.application.job.adapters.outbound.database.JobRepository
+import community.flock.eco.workday.application.job.adapters.outbound.database.model.Job
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
+import org.springframework.stereotype.Component
+import java.time.LocalDate
+
+@Component
+@ConditionalOnProperty(prefix = "flock.eco.workday", name = ["develop"])
+class LoadJobData(
+    private val jobRepository: JobRepository,
+    loadData: LoadData,
+) {
+    val data: MutableSet<Job> = mutableSetOf()
+
+    init {
+        loadData.load {
+            create(
+                title = "Senior Kotlin developer",
+                description = "Build and maintain the payment platform of a large retailer, in a team of six.",
+                startDate = LocalDate.now().plusMonths(1).withDayOfMonth(1),
+                endDate =
+                    LocalDate
+                        .now()
+                        .plusMonths(13)
+                        .withDayOfMonth(1)
+                        .minusDays(1),
+                rate = 105.0,
+            )
+            create(
+                title = "React frontend engineer",
+                description = "Rebuild the customer portal of an insurer in React and TypeScript.",
+                startDate = LocalDate.now().plusWeeks(2),
+                rate = 95.0,
+            )
+            create(
+                title = "Cloud architect",
+                description = "Help a public organisation move its applications to the cloud. Start and rate to be agreed.",
+            )
+        }
+    }
+
+    private fun create(
+        title: String,
+        description: String,
+        startDate: LocalDate? = null,
+        endDate: LocalDate? = null,
+        rate: Double? = null,
+    ) = jobRepository
+        .save(Job(title = title, description = description, startDate = startDate, endDate = endDate, rate = rate))
+        .also { data.add(it) }
+}

@@ -13,4 +13,9 @@ describe('visibleSections', () => {
     expect(visibleUrls(['CvAuthority.WRITE'])).not.toContain('/cvs');
     expect(visibleUrls([])).not.toContain('/cvs');
   });
+
+  it('shows the jobs to anybody who may read them', () => {
+    expect(visibleUrls(['JobAuthority.READ'])).toContain('/jobs');
+    expect(visibleUrls([])).not.toContain('/jobs');
+  });
 });

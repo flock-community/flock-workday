@@ -1,0 +1,91 @@
+import dayjs, { type Dayjs } from 'dayjs';
+import { mixed, number, object, string } from 'yup';
+import type { Job, JobRequest } from '../../clients/JobClient';
+import { ISO_8601_DATE } from '../../clients/util/DateFormats';
+import { validateIsoDate } from '../../wirespec/model/IsoDate';
+import { validateJobDescription } from '../../wirespec/model/JobDescription';
+import { validateJobTitle } from '../../wirespec/model/JobTitle';
+
+export type JobFormValues = {
+  title: string;
+  description: string;
+  /** The day the job starts; null when not known yet. */
+  startDate: Dayjs | null;
+  /** The day the job ends; null when not known yet. */
+  endDate: Dayjs | null;
+  /** The rate the job pays; null when not known yet. */
+  rate: number | null;
+};
+
+const validDay = (value: unknown) =>
+  value == null ||
+  (dayjs.isDayjs(value) &&
+    value.isValid() &&
+    validateIsoDate(value.format(ISO_8601_DATE)));
+
+/**
+ * Mirrors the wirespec contract (jobs.ws): `required` gives the friendly message
+ * for an empty field, the generated `validate*` guards apply the contract's patterns.
+ */
+export const JOB_FORM_SCHEMA = object({
+  title: string()
+    .trim()
+    .required('Title is required')
+    .default('')
+    .test('contract', 'Title may be at most 255 characters', (value) =>
+      validateJobTitle(value),
+    ),
+  description: string()
+    .trim()
+    .required('Description is required')
+    .default('')
+    .test('contract', 'Description is too long', (value) =>
+      validateJobDescription(value),
+    ),
+  startDate: mixed<Dayjs>()
+    .nullable()
+    .default(null)
+    .test('contract', 'Start date must be a valid date', validDay),
+  endDate: mixed<Dayjs>()
+    .nullable()
+    .default(null)
+    .test('contract', 'End date must be a valid date', validDay)
+    .test(
+      'after-start',
+      'End date may not be before the start date',
+      (value, context) => {
+        const start = context.parent.startDate;
+        return !(
+          dayjs.isDayjs(value) &&
+          dayjs.isDayjs(start) &&
+          value.isBefore(start, 'day')
+        );
+      },
+    ),
+  rate: number()
+    .transform((value, original) =>
+      original === '' || original == null || Number.isNaN(value) ? null : value,
+    )
+    .typeError('Rate must be a number')
+    .nullable()
+    .default(null)
+    .min(0, 'Rate may not be negative'),
+});
+
+export const toJobFormValues = (job: Job): JobFormValues => ({
+  title: job.title,
+  description: job.description,
+  startDate: job.startDate ?? null,
+  endDate: job.endDate ?? null,
+  rate: job.rate ?? null,
+});
+
+export const toJobRequest = (values: JobFormValues): JobRequest => ({
+  title: values.title.trim(),
+  description: values.description.trim(),
+  startDate: values.startDate
+    ? values.startDate.format(ISO_8601_DATE)
+    : undefined,
+  endDate: values.endDate ? values.endDate.format(ISO_8601_DATE) : undefined,
+  rate: values.rate ?? undefined,
+});

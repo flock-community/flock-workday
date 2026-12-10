@@ -1,0 +1,110 @@
+package community.flock.eco.workday.application.job.domain.services
+
+import community.flock.eco.workday.application.job.domain.model.Job
+import community.flock.eco.workday.application.job.domain.model.JobForm
+import community.flock.eco.workday.application.job.domain.model.JobInvalidInputException
+import community.flock.eco.workday.application.job.domain.ports.JobPersistencePort
+import io.mockk.every
+import io.mockk.impl.annotations.InjectMockKs
+import io.mockk.impl.annotations.MockK
+import io.mockk.junit5.MockKExtension
+import io.mockk.slot
+import io.mockk.verify
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.extension.ExtendWith
+import java.time.LocalDate
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+@ExtendWith(MockKExtension::class)
+class JobServiceTest {
+    @MockK
+    lateinit var jobRepository: JobPersistencePort
+
+    @InjectMockKs
+    lateinit var jobService: JobService
+
+    private val saved = slot<Job>()
+
+    private fun stubSave() {
+        every { jobRepository.save(capture(saved)) } answers { saved.captured }
+    }
+
+    @Test
+    fun `create trims the text and keeps the optional fields`() {
+        stubSave()
+
+        val job =
+            jobService.create(
+                JobForm(
+                    title = "  Kotlin developer ",
+                    description = " Build a backend ",
+                    startDate = LocalDate.of(2027, 1, 1),
+                    endDate = LocalDate.of(2027, 12, 31),
+                    rate = 100.0,
+                ),
+            )
+
+        assertEquals(0, job.internalId)
+        assertEquals("Kotlin developer", job.title)
+        assertEquals("Build a backend", job.description)
+        assertEquals(LocalDate.of(2027, 1, 1), job.startDate)
+        assertEquals(LocalDate.of(2027, 12, 31), job.endDate)
+        assertEquals(100.0, job.rate)
+    }
+
+    @Test
+    fun `a job does not need dates or a rate`() {
+        stubSave()
+
+        val job = jobService.create(JobForm(title = "Architect", description = "To be agreed"))
+
+        assertNull(job.startDate)
+        assertNull(job.endDate)
+        assertNull(job.rate)
+    }
+
+    @Test
+    fun `a job may not end before it starts`() {
+        assertThrows<JobInvalidInputException> {
+            jobService.create(
+                JobForm(
+                    title = "Architect",
+                    description = "Backwards",
+                    startDate = LocalDate.of(2027, 2, 1),
+                    endDate = LocalDate.of(2027, 1, 31),
+                ),
+            )
+        }
+        verify(exactly = 0) { jobRepository.save(any()) }
+    }
+
+    @Test
+    fun `a job may not pay a negative rate`() {
+        assertThrows<JobInvalidInputException> {
+            jobService.create(JobForm(title = "Architect", description = "Pays us", rate = -1.0))
+        }
+    }
+
+    @Test
+    fun `update keeps the id and code of the existing job`() {
+        val existing = Job(42, "abc", "Old", "Old description", null, null, null)
+        every { jobRepository.findByCode("abc") } returns existing
+        stubSave()
+
+        val job = jobService.update("abc", JobForm(title = "New", description = "New description", rate = 80.0))
+
+        assertEquals(42, job?.internalId)
+        assertEquals("abc", job?.code)
+        assertEquals("New", job?.title)
+        assertEquals(80.0, job?.rate)
+    }
+
+    @Test
+    fun `update of an unknown job is null`() {
+        every { jobRepository.findByCode("nope") } returns null
+
+        assertNull(jobService.update("nope", JobForm(title = "New", description = "New")))
+    }
+}
