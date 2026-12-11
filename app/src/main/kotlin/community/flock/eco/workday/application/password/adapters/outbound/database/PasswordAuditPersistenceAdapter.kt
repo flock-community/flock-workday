@@ -19,6 +19,7 @@ class PasswordAuditPersistenceAdapter(
                 action = event.action.name,
                 userCode = event.userCode,
                 occurredAt = event.at,
+                agent = event.agent,
             ),
         )
     }
@@ -32,6 +33,7 @@ class PasswordAuditPersistenceAdapter(
                     action = PasswordAuditAction.valueOf(it.action),
                     userCode = it.userCode,
                     at = it.occurredAt,
+                    agent = it.agent,
                 )
             }
 }

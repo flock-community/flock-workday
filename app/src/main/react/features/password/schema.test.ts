@@ -23,6 +23,7 @@ const valid = {
   removeOtp: false,
   notes: '',
   shared: false,
+  agents: [],
 };
 
 describe('PASSWORD_FORM_SCHEMA', () => {
@@ -36,6 +37,7 @@ describe('PASSWORD_FORM_SCHEMA', () => {
       removeOtp: false,
       notes: '',
       shared: false,
+      agents: [],
     });
   });
 
@@ -128,6 +130,7 @@ describe('toPasswordRequest', () => {
       removeOtp: false,
       notes: undefined,
       shared: false,
+      agents: [],
     });
   });
 
@@ -158,6 +161,7 @@ describe('toPasswordFormValues', () => {
           hasOtp: true,
           shared: true,
           mine: true,
+          agents: ['stedin-vms'],
           updatedAt: '2026-12-10T10:00:00Z',
         },
         { password: 'hunter2', notes: undefined },
@@ -171,6 +175,24 @@ describe('toPasswordFormValues', () => {
       removeOtp: false,
       notes: '',
       shared: true,
+      agents: ['stedin-vms'],
     });
+  });
+});
+
+describe('agents', () => {
+  it('sends the agents that may use the login', () => {
+    expect(
+      toPasswordRequest({ ...valid, agents: ['stedin-vms'] }).agents,
+    ).toEqual(['stedin-vms']);
+  });
+
+  it('only lets an agent use a password that has a website', async () => {
+    await expect(
+      errorsOf({ ...valid, url: ' ', agents: ['stedin-vms'] }),
+    ).resolves.toEqual(['agents']);
+    await expect(
+      errorsOf({ ...valid, agents: ['stedin-vms'] }),
+    ).resolves.toEqual([]);
   });
 });

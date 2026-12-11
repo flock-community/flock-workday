@@ -2,6 +2,7 @@ package community.flock.eco.workday.application.password.domain.services
 
 import community.flock.eco.workday.application.common.domain.model.Page
 import community.flock.eco.workday.application.common.domain.model.Pageable
+import community.flock.eco.workday.application.password.domain.model.AgentLogin
 import community.flock.eco.workday.application.password.domain.model.EncryptedValue
 import community.flock.eco.workday.application.password.domain.model.OtpCode
 import community.flock.eco.workday.application.password.domain.model.PasswordAccessDeniedException
@@ -18,6 +19,7 @@ import community.flock.eco.workday.application.password.domain.ports.PasswordCip
 import community.flock.eco.workday.application.password.domain.ports.PasswordPersistencePort
 import community.flock.eco.workday.application.password.domain.ports.PasswordTransactionPort
 import community.flock.eco.workday.application.password.domain.ports.UserPort
+import java.net.URI
 import java.time.Clock
 import java.util.UUID
 
@@ -33,6 +35,9 @@ import java.util.UUID
  *
  * Who created, changed, opened or deleted an entry goes into the audit trail, in the same
  * unit of work: a secret that could not be written down as opened is not given.
+ *
+ * Agents that work on their own, without a user, only get a login through [loginForAgent]:
+ * the one of an entry whose owner granted that agent, for the website the agent is on.
  */
 class PasswordService(
     private val passwordRepository: PasswordPersistencePort,
@@ -82,6 +87,46 @@ class PasswordService(
             }
 
     /**
+     * The login the agent with key [agent] may use on the website of [url]: that of an entry
+     * whose owner granted the agent, for the same host. The password is opened and, when the
+     * entry has two-factor authentication set up, the one-time password that is valid now is
+     * made. The audit trail notes that the agent used it, for the owner who granted it, before
+     * the login is given. Null when no entry grants the agent a login for that website.
+     */
+    fun loginForAgent(
+        agent: String,
+        url: String,
+    ): AgentLogin? {
+        val host = hostOf(url) ?: return null
+        val entry =
+            passwordRepository
+                .findAllGrantedTo(agent)
+                .filter { it.grants(agent) && it.url != null && hostOf(it.url) == host }
+                .maxByOrNull { it.updatedAt }
+                ?: return null
+        val login =
+            AgentLogin(
+                entryCode = entry.code,
+                url = checkNotNull(entry.url),
+                username = entry.username,
+                password = cipher.decrypt(entry.password, context(entry.code, PASSWORD)),
+                otp = entry.otp?.let { Totp.parse(cipher.decrypt(it, context(entry.code, OTP))).codeAt(clock.instant()) },
+            )
+        transaction.inTransaction {
+            audit.record(
+                PasswordAuditEvent(
+                    entryCode = entry.code,
+                    action = PasswordAuditAction.AGENT_USED,
+                    userCode = entry.ownerCode,
+                    at = clock.instant(),
+                    agent = agent,
+                ),
+            )
+        }
+        return login
+    }
+
+    /**
      * The audit trail of the entry with [code], newest first, with the names of the users
      * in it; null when there is no such entry for the actor. Everyone who may see an entry
      * may see who used it.
@@ -119,6 +164,9 @@ class PasswordService(
         findByCode(actor, code)?.let { existing ->
             if (!existing.isOwnedBy(actor) && form.shared != existing.shared) {
                 throw PasswordAccessDeniedException("Only the owner can stop sharing a password")
+            }
+            if (!existing.isOwnedBy(actor) && form.agents != null && form.agents != existing.agents) {
+                throw PasswordAccessDeniedException("Only the owner can choose the agents that may use a password")
             }
             transaction.inTransaction {
                 passwordRepository
@@ -178,6 +226,10 @@ class PasswordService(
         ) {
             throw PasswordInvalidInputException("notes may be at most $MAX_NOTES_LENGTH characters")
         }
+        val agents = agents?.map { it.trim() }?.toSet() ?: existing?.agents.orEmpty()
+        if (agents.size > MAX_AGENTS) throw PasswordInvalidInputException("at most $MAX_AGENTS agents may use a password")
+        agents.find { !AGENT_KEY.matches(it) }?.let { throw PasswordInvalidInputException("$it is not the key of an agent") }
+        if (agents.isNotEmpty() && url == null) throw PasswordInvalidInputException("an agent can only use a password that has a website")
         return PasswordEntry(
             internalId = existing?.internalId ?: 0,
             code = code,
@@ -190,6 +242,7 @@ class PasswordService(
             shared = shared,
             ownerCode = existing?.ownerCode ?: actor.userCode,
             updatedAt = clock.instant(),
+            agents = agents,
         )
     }
 
@@ -211,6 +264,14 @@ class PasswordService(
         field: String,
     ) = "$code:$field"
 
+    /** The host of a website, also when it was written without https://, in lower case and without www. */
+    private fun hostOf(url: String): String? =
+        runCatching { URI(if (url.contains("://")) url.trim() else "https://${url.trim()}").host }
+            .getOrNull()
+            ?.lowercase()
+            ?.removePrefix("www.")
+            ?.takeIf { it.isNotEmpty() }
+
     companion object {
         private const val PASSWORD = "password"
         private const val OTP = "otp"
@@ -219,5 +280,7 @@ class PasswordService(
         private const val MAX_URL_LENGTH = 2048
         private const val MAX_SECRET_LENGTH = 1024
         private const val MAX_NOTES_LENGTH = 10_000
+        private const val MAX_AGENTS = 20
+        private val AGENT_KEY = Regex("^[a-z0-9][a-z0-9-]{0,63}$")
     }
 }

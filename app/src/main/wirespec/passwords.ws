@@ -42,7 +42,7 @@ endpoint DeletePassword DELETE /api/passwords/{code: String} -> {
 
 type PasswordEntryName = String(/^(?!\s*$).{1,255}$/g)
 
-// otp is the set-up key of two-factor authentication (base32 key or otpauth address); on a PUT, leaving it out keeps the one-time passwords and removeOtp takes them off
+// otp is the set-up key of two-factor authentication (base32 key or otpauth address); on a PUT, leaving it out keeps the one-time passwords and removeOtp takes them off. agents are the keys of the agents that may log in with the entry (GET /api/agents); leaving it out keeps them, only the owner may change them
 type PasswordEntryForm {
   name: PasswordEntryName,
   url: String?,
@@ -51,9 +51,10 @@ type PasswordEntryForm {
   otp: String?,
   removeOtp: Boolean?,
   notes: String?,
-  shared: Boolean?
+  shared: Boolean?,
+  agents: String[]?
 }
-// An entry without its secrets. mine says the entry belongs to the user who asks.
+// An entry without its secrets. mine says the entry belongs to the user who asks, agents are the keys of the agents that may log in with it.
 type PasswordEntry {
   id: Integer,
   code: String,
@@ -63,6 +64,7 @@ type PasswordEntry {
   hasOtp: Boolean,
   shared: Boolean,
   mine: Boolean,
+  agents: String[],
   updatedAt: String
 }
 type PasswordSecret {
@@ -75,12 +77,13 @@ type PasswordOtp {
   remainingSeconds: Integer32
 }
 enum PasswordAuditAction {
-  CREATED, UPDATED, VIEWED, OTP_VIEWED, DELETED
+  CREATED, UPDATED, VIEWED, OTP_VIEWED, DELETED, AGENT_USED
 }
-// user is the name of the user, when it still exists
+// user is the name of the user, when it still exists. agent is the key of the agent that used the entry, for the user who granted it
 type PasswordAuditEvent {
   action: PasswordAuditAction,
   user: String?,
   userCode: String,
+  agent: String?,
   at: String
 }

@@ -11,6 +11,7 @@ fun PasswordEntryEntity.toDomain(): PasswordEntry =
         password = EncryptedValue(it.password)
         otp = it.otp?.let(::EncryptedValue)
         notes = it.notes?.let(::EncryptedValue)
+        agents = it.agents.toSet()
     }
 
 fun PasswordEntry.toEntity(): PasswordEntryEntity =
@@ -19,4 +20,5 @@ fun PasswordEntry.toEntity(): PasswordEntryEntity =
         password = it.password.value
         otp = it.otp?.value
         notes = it.notes?.value
+        agents = it.agents.toMutableSet()
     }

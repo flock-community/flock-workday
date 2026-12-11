@@ -303,6 +303,38 @@ The application integrates with:
 
 Integration configurations are managed in `application-cloud.properties` and can be disabled with feature flags.
 
+### Agents (the `aigentic` slice)
+
+The `aigentic` slice (`application/aigentic`) holds the agents, built with [aigentic](https://github.com/flock-community/aigentic) on Gemini:
+
+| Agent | Key | What it does |
+|---|---|---|
+| Inbox classifier | `inbox-classifier` | Sorts the mail of the inbox into assignments, recruitment, hours, contracts and other mail, and labels it in Gmail |
+| Assignment agent | `assignment` | Turns an assignment email into a job. It opens the links of the email that lead to the request itself, with the browser service |
+| Stedin VMS agent | `stedin-vms` | Logs into the Stedin VMS (`stedin-vms.my.site.com`) and reads the details of a Stedin request for the assignment agent |
+
+`POST /tasks/inbox/sync` (with the `x-inbox-token` header) runs them on the new mail. The settings keep the `flock.eco.workday.inbox` prefix of the first agent.
+
+**Logins.** An agent never gets a password unless its owner grants it: in the password manager, the owner of an entry ticks the agents that may use it. An agent only gets a login for the host of the entry's website, and every use is in the entry's history as `Used to log in by agent <key>`. For the Stedin VMS, add an entry with website `https://stedin-vms.my.site.com/vms/login` and grant it to the Stedin VMS agent. When the VMS asks for a verification code, set up its authenticator app key on the entry: the agent then gives the one-time code. A code sent by email or text message stops the agent, and the job is then created from the email alone.
+
+**Browser service.** Pages are opened in headless Chromium in [browserless](https://docs.browserless.io), a separate Cloud Run service, so that the app image needs no browser. The scripts it runs are in `app/src/main/resources/aigentic/browser`. Only `https` links to public hosts are opened, at most five per email. To deploy it behind Cloud Run IAM:
+
+```bash
+gcloud run deploy workday-browser --image ghcr.io/browserless/chromium --region europe-west1 --project flock-community --memory 2Gi --cpu 2 --concurrency 2 --no-allow-unauthenticated --set-env-vars TIMEOUT=120000,CONCURRENT=2
+```
+
+```bash
+gcloud run services add-iam-policy-binding workday-browser --region europe-west1 --project flock-community --member serviceAccount:<service account of workday-app> --role roles/run.invoker
+```
+
+| Environment variable | Setting | |
+|---|---|---|
+| `BROWSER_URL` | `browser-url` | The URL of the browser service |
+| `BROWSER_GOOGLE_AUTH` | `browser-google-auth` | `true` to call it with a Google ID token (behind Cloud Run IAM) |
+| `BROWSER_TOKEN` | `browser-token` | The browserless `TOKEN`, when it has one |
+| `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_JOB_AGENT`, `AIGENTIC_JOB_PLATFORM_SECRET` | `aigentic-job-agent`, `aigentic-job-secret` | Publishes the runs of the assignment agent to the aigentic platform |
+| `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_STEDIN_AGENT`, `AIGENTIC_STEDIN_PLATFORM_SECRET` | `aigentic-stedin-agent`, `aigentic-stedin-secret` | The same for the Stedin VMS agent |
+
 ## Technology Stack
 
 ### Backend

@@ -12,6 +12,12 @@ const ACTIONS: Record<PasswordAuditEvent['action'], string> = {
   VIEWED: 'Password opened',
   OTP_VIEWED: 'One-time code asked',
   DELETED: 'Deleted',
+  AGENT_USED: 'Used to log in',
+};
+
+const actor = (event: PasswordAuditEvent): string => {
+  const user = event.user ?? 'a user that no longer exists';
+  return event.agent ? `agent ${event.agent}, granted by ${user}` : user;
 };
 
 /** The audit trail of a password: who added, changed or opened it, newest first. */
@@ -43,8 +49,7 @@ export function PasswordHistory({ events }: PasswordHistoryProps) {
             }}
           >
             <Typography variant="body2">
-              {ACTIONS[event.action] ?? event.action} by{' '}
-              {event.user ?? 'a user that no longer exists'}
+              {ACTIONS[event.action] ?? event.action} by {actor(event)}
             </Typography>
             <Typography
               variant="body2"

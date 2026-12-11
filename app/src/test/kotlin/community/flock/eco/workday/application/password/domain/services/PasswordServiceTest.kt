@@ -70,15 +70,18 @@ class PasswordServiceTest {
         removeOtp: Boolean = false,
         notes: String? = null,
         shared: Boolean = false,
+        url: String = "https://github.com/login",
+        agents: Set<String>? = null,
     ) = PasswordEntryForm(
         name = name,
-        url = "https://github.com/login",
+        url = url,
         username = "bert@sesam.straat",
         password = password,
         otp = otp,
         removeOtp = removeOtp,
         notes = notes,
         shared = shared,
+        agents = agents,
     )
 
     @Test
@@ -278,6 +281,55 @@ class PasswordServiceTest {
     }
 
     /** The persistence port in memory; it filters like the database does. */
+    @Test
+    fun `gives an agent the login granted to it for the website it is on, and notes that in the audit trail`() {
+        val created =
+            service.create(
+                bert,
+                form(url = "stedin-vms.my.site.com/vms/login", otp = "JBSWY3DPEHPK3PXP", agents = setOf("stedin-vms")),
+            )
+
+        val login = service.loginForAgent("stedin-vms", "https://stedin-vms.my.site.com/vms/a1JQt00000Ft3uHMAR")!!
+
+        assertEquals(created.code, login.entryCode)
+        assertEquals("bert@sesam.straat", login.username)
+        assertEquals("hunter2", login.password)
+        assertEquals(service.otpCode(bert, created.code)!!.code, login.otp!!.code)
+        assertFalse(login.toString().contains("hunter2"))
+        assertEquals(
+            PasswordAuditEvent(created.code, PasswordAuditAction.AGENT_USED, "bert", now, agent = "stedin-vms"),
+            trail.first { it.action == PasswordAuditAction.AGENT_USED },
+        )
+    }
+
+    @Test
+    fun `gives an agent no login that was not granted to it, or that is for another website`() {
+        service.create(bert, form(url = "https://stedin-vms.my.site.com/vms/login", agents = setOf("stedin-vms")))
+        service.create(bert, form(url = "https://stedin-vms.my.site.com/vms/login"))
+
+        assertNull(service.loginForAgent("assignment", "https://stedin-vms.my.site.com/vms/x"))
+        assertNull(service.loginForAgent("stedin-vms", "https://stedin-vms.evil.example/vms/x"))
+        assertNull(service.loginForAgent("stedin-vms", "not a link"))
+        assertTrue(trail.none { it.action == PasswordAuditAction.AGENT_USED })
+    }
+
+    @Test
+    fun `keeps the agents when a change leaves them out, and only the owner may change them`() {
+        val created = service.create(bert, form(shared = true, agents = setOf("stedin-vms")))
+
+        assertEquals(setOf("stedin-vms"), service.update(ernie, created.code, form(shared = true, password = "new"))!!.agents)
+        assertEquals(setOf("stedin-vms"), service.update(ernie, created.code, form(shared = true, agents = setOf("stedin-vms")))!!.agents)
+        assertThrows<PasswordAccessDeniedException> { service.update(ernie, created.code, form(shared = true, agents = emptySet())) }
+        assertEquals(emptySet(), service.update(bert, created.code, form(shared = true, agents = emptySet()))!!.agents)
+    }
+
+    @Test
+    fun `only grants agents by their key, and only for a password with a website`() {
+        assertThrows<PasswordInvalidInputException> { service.create(bert, form(agents = setOf("Stedin VMS"))) }
+        assertThrows<PasswordInvalidInputException> { service.create(bert, form(url = " ", agents = setOf("stedin-vms"))) }
+        assertEquals(setOf("stedin-vms"), service.create(bert, form(agents = setOf(" stedin-vms "))).agents)
+    }
+
     private class InMemoryPasswords : PasswordPersistencePort {
         private val entries = linkedMapOf<String, PasswordEntry>()
 
@@ -292,6 +344,8 @@ class PasswordServiceTest {
                 .let { Page(totalPages = 1, totalElements = it.size.toLong(), content = it) }
 
         override fun findByCode(code: String): PasswordEntry? = entries[code]
+
+        override fun findAllGrantedTo(agent: String): List<PasswordEntry> = entries.values.filter { agent in it.agents }
 
         override fun save(entry: PasswordEntry): PasswordEntry =
             entry.copy(internalId = entry.internalId.takeIf { it != 0L } ?: (entries.size + 1L)).also { entries[it.code] = it }

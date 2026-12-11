@@ -17,6 +17,9 @@ interface PasswordPersistencePort {
 
     fun findByCode(code: String): PasswordEntry?
 
+    /** The entries whose owner lets the agent with key [agent] log in with them. */
+    fun findAllGrantedTo(agent: String): List<PasswordEntry>
+
     /** Saves [entry]; a new one has internal id 0. */
     fun save(entry: PasswordEntry): PasswordEntry
 
