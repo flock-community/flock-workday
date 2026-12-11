@@ -227,16 +227,22 @@ byterails {
             allow("org.springframework.context.i18n")
             allow("org.springframework.http")
         }
-        // The Google Drive and Sheets clients of the google slice, and the Gmail client of the inbox slice
+        // The Google Drive and Sheets clients of the google slice, and the Gmail client of the aigentic slice
         pkg("adapters.outbound.google") {
             allow("com.google.api")
             allow("com.google.auth")
             allow("jakarta.mail.internet")
         }
-        // The inbox slice classifies an email with an aigentic agent and publishes the run to the aigentic platform
+        // The agents of the aigentic slice, which publish their runs to the aigentic platform
         pkg("adapters.outbound.aigentic") {
             allow("community.flock.aigentic")
             allow("kotlinx.coroutines")
+            allow("kotlinx.serialization")
+        }
+        // The browser agent of the aigentic slice drives Chrome with Playwright, and reads what the page
+        // scripts answer as JSON
+        pkg("adapters.outbound.browser") {
+            allow("com.microsoft.playwright")
             allow("kotlinx.serialization")
         }
         // Document storage: a Google Cloud bucket or the local disk, chosen by a property

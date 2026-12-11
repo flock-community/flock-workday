@@ -16,6 +16,7 @@
 
     <properties>
         <aigentic.version>0.13.1</aigentic.version>
+        <playwright.version>1.60.0</playwright.version>
         <batik.version>1.19</batik.version>
         <biweekly.version>0.6.8</biweekly.version>
         <build-helper-maven-plugin.version>3.0.0</build-helper-maven-plugin.version>
@@ -134,6 +135,11 @@
                 <groupId>community.flock.aigentic</groupId>
                 <artifactId>platform-jvm</artifactId>
                 <version>${aigentic.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.microsoft.playwright</groupId>
+                <artifactId>playwright</artifactId>
+                <version>${playwright.version}</version>
             </dependency>
             <dependency>
                 <groupId>community.flock.wirespec.integration</groupId>

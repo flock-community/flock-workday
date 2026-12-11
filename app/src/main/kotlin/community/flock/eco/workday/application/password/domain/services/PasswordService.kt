@@ -2,6 +2,7 @@ package community.flock.eco.workday.application.password.domain.services
 
 import community.flock.eco.workday.application.common.domain.model.Page
 import community.flock.eco.workday.application.common.domain.model.Pageable
+import community.flock.eco.workday.application.password.domain.model.AgentLogin
 import community.flock.eco.workday.application.password.domain.model.EncryptedValue
 import community.flock.eco.workday.application.password.domain.model.OtpCode
 import community.flock.eco.workday.application.password.domain.model.PasswordAccessDeniedException
@@ -18,6 +19,7 @@ import community.flock.eco.workday.application.password.domain.ports.PasswordCip
 import community.flock.eco.workday.application.password.domain.ports.PasswordPersistencePort
 import community.flock.eco.workday.application.password.domain.ports.PasswordTransactionPort
 import community.flock.eco.workday.application.password.domain.ports.UserPort
+import java.net.URI
 import java.time.Clock
 import java.util.UUID
 
@@ -33,6 +35,9 @@ import java.util.UUID
  *
  * Who created, changed, opened or deleted an entry goes into the audit trail, in the same
  * unit of work: a secret that could not be written down as opened is not given.
+ *
+ * Agents that work on their own, without a user, only get a login through [loginForAgent]:
+ * the one of the entry for the website the agent is on, matched on the host of its url.
  */
 class PasswordService(
     private val passwordRepository: PasswordPersistencePort,
@@ -80,6 +85,29 @@ class PasswordService(
                     ?.let { Totp.parse(it).codeAt(clock.instant()) }
                     ?.also { record(actor, entry.code, PasswordAuditAction.OTP_VIEWED) }
             }
+
+    /**
+     * The login for the website of [url], for an agent: that of the entry whose url has the same
+     * host (the newest when there are more). The password is opened and, when the entry has
+     * two-factor authentication set up, the one-time password that is valid now is made. Null
+     * when no entry has a url on that host.
+     */
+    fun loginForAgent(url: String): AgentLogin? {
+        val host = hostOf(url) ?: return null
+        val entry =
+            passwordRepository
+                .findAllForHost(host)
+                .filter { it.url != null && hostOf(it.url) == host }
+                .maxByOrNull { it.updatedAt }
+                ?: return null
+        return AgentLogin(
+            entryCode = entry.code,
+            url = checkNotNull(entry.url),
+            username = entry.username,
+            password = cipher.decrypt(entry.password, context(entry.code, PASSWORD)),
+            otp = entry.otp?.let { Totp.parse(cipher.decrypt(it, context(entry.code, OTP))).codeAt(clock.instant()) },
+        )
+    }
 
     /**
      * The audit trail of the entry with [code], newest first, with the names of the users
@@ -210,6 +238,14 @@ class PasswordService(
         code: String,
         field: String,
     ) = "$code:$field"
+
+    /** The host of a website, also when it was written without https://, in lower case and without www. */
+    private fun hostOf(url: String): String? =
+        runCatching { URI(if (url.contains("://")) url.trim() else "https://${url.trim()}").host }
+            .getOrNull()
+            ?.lowercase()
+            ?.removePrefix("www.")
+            ?.takeIf { it.isNotEmpty() }
 
     companion object {
         private const val PASSWORD = "password"

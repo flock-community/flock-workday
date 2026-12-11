@@ -286,6 +286,13 @@ jobs:
       - name: Setup docker
         run: gcloud auth configure-docker
 
+      # The app runs on the base image with Google Chrome for the browser agent (docker/base/Dockerfile)
+      - name: Build the base image when the registry does not hold it yet
+        id: base-image
+        run: |
+          image="$(docker/base/build.sh)"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-java@v5
         with:
           distribution: "temurin"
@@ -348,7 +355,7 @@ jobs:
 
       - name: Build and Deploy Development version
         id: deploy-develop
-        run: ./mvnw -B -T 1C package jib:build -DskipTests -Pdevelop,frontend -Dnpm.ci.skip -Djib.container.environment=SPRING_PROFILES_ACTIVE=develop -Djib.to.image=eu.gcr.io/flock-community/flock-eco-workday-develop -Djib.to.tags=${{ github.sha }} --file pom.xml
+        run: ./mvnw -B -T 1C package jib:build -Djib.from.image=${{ steps.base-image.outputs.image }} -DskipTests -Pdevelop,frontend -Dnpm.ci.skip -Djib.container.environment=SPRING_PROFILES_ACTIVE=develop -Djib.to.image=eu.gcr.io/flock-community/flock-eco-workday-develop -Djib.to.tags=${{ github.sha }} --file pom.xml
 
       - name: Deploy image to Cloud Run (develop)
         id: rollout-develop
@@ -419,6 +426,13 @@ jobs:
       - name: Setup docker
         run: gcloud auth configure-docker
 
+      # The app runs on the base image with Google Chrome for the browser agent (docker/base/Dockerfile)
+      - name: Build the base image when the registry does not hold it yet
+        id: base-image
+        run: |
+          image="$(docker/base/build.sh)"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-java@v5
         with:
           distribution: "temurin"
@@ -454,7 +468,7 @@ jobs:
       - run: npm ci
 
       - name: Build and Deploy
-        run: ./mvnw -B -T 1C clean package jib:build -DskipTests -Pfrontend -Dnpm.ci.skip -Djib.to.image=eu.gcr.io/flock-community/flock-eco-workday -Djib.to.tags=${{ github.sha }} --file pom.xml
+        run: ./mvnw -B -T 1C clean package jib:build -Djib.from.image=${{ steps.base-image.outputs.image }} -DskipTests -Pfrontend -Dnpm.ci.skip -Djib.to.image=eu.gcr.io/flock-community/flock-eco-workday -Djib.to.tags=${{ github.sha }} --file pom.xml
 
       - name: Deploy image to Cloud Run (production)
         run: |

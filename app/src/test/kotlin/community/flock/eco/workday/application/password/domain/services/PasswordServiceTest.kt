@@ -70,9 +70,10 @@ class PasswordServiceTest {
         removeOtp: Boolean = false,
         notes: String? = null,
         shared: Boolean = false,
+        url: String = "https://github.com/login",
     ) = PasswordEntryForm(
         name = name,
-        url = "https://github.com/login",
+        url = url,
         username = "bert@sesam.straat",
         password = password,
         otp = otp,
@@ -277,6 +278,47 @@ class PasswordServiceTest {
         assertThrows<IllegalStateException> { failing.reveal(bert, created.code) }
     }
 
+    @Test
+    fun `gives an agent the login for the website it is on`() {
+        val created = service.create(bert, form(url = "stedin-vms.my.site.com/vms/login", otp = "JBSWY3DPEHPK3PXP"))
+
+        val login = service.loginForAgent("https://stedin-vms.my.site.com/vms/a1JQt00000Ft3uHMAR")!!
+
+        assertEquals(created.code, login.entryCode)
+        assertEquals("bert@sesam.straat", login.username)
+        assertEquals("hunter2", login.password)
+        assertEquals(service.otpCode(bert, created.code)!!.code, login.otp!!.code)
+        assertFalse(login.toString().contains("hunter2"))
+    }
+
+    @Test
+    fun `matches the login on the host of the website, also with www`() {
+        val github = service.create(bert, form(url = "https://www.GitHub.com/login"))
+
+        assertEquals(github.code, service.loginForAgent("https://github.com/settings")!!.entryCode)
+        assertNull(service.loginForAgent("https://gist.github.com/x"))
+        assertNull(service.loginForAgent("https://github.com.evil.example/login"))
+        assertNull(service.loginForAgent("https://evil.example/github.com"))
+        assertNull(service.loginForAgent("not a link"))
+    }
+
+    @Test
+    fun `gives the newest login when the password manager has more for a website`() {
+        service.create(bert, form(name = "old", url = "https://stedin-vms.my.site.com/vms/login"))
+        val aMinuteLater =
+            PasswordService(
+                passwordRepository = entries,
+                cipher = AesGcmPasswordCipherAdapter(ByteArray(32) { it.toByte() }),
+                audit = audit,
+                transaction = transaction,
+                userPort = users,
+                clock = Clock.fixed(now.plusSeconds(60), ZoneOffset.UTC),
+            )
+        val newest = aMinuteLater.create(ernie, form(name = "new", url = "https://stedin-vms.my.site.com/vms/login"))
+
+        assertEquals(newest.code, service.loginForAgent("https://stedin-vms.my.site.com/vms/x")!!.entryCode)
+    }
+
     /** The persistence port in memory; it filters like the database does. */
     private class InMemoryPasswords : PasswordPersistencePort {
         private val entries = linkedMapOf<String, PasswordEntry>()
@@ -292,6 +334,9 @@ class PasswordServiceTest {
                 .let { Page(totalPages = 1, totalElements = it.size.toLong(), content = it) }
 
         override fun findByCode(code: String): PasswordEntry? = entries[code]
+
+        override fun findAllForHost(host: String): List<PasswordEntry> =
+            entries.values.filter { it.url?.lowercase()?.contains(host.lowercase()) == true }
 
         override fun save(entry: PasswordEntry): PasswordEntry =
             entry.copy(internalId = entry.internalId.takeIf { it != 0L } ?: (entries.size + 1L)).also { entries[it.code] = it }

@@ -17,6 +17,9 @@ interface PasswordPersistencePort {
 
     fun findByCode(code: String): PasswordEntry?
 
+    /** The entries whose website may be on [host]: at least those whose url contains it. */
+    fun findAllForHost(host: String): List<PasswordEntry>
+
     /** Saves [entry]; a new one has internal id 0. */
     fun save(entry: PasswordEntry): PasswordEntry
 

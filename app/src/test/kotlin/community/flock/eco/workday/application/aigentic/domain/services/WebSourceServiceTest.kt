@@ -1,0 +1,48 @@
+package community.flock.eco.workday.application.aigentic.domain.services
+
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class WebSourceServiceTest {
+    private val browsed = mutableListOf<Pair<String, String>>()
+    private val service =
+        WebSourceService(
+            browserService(agent = { url, goal, _ -> "details of $url".also { browsed += url to goal } }),
+        )
+
+    @Test
+    fun `has the browser agent read a link for the details of the job`() {
+        val link = "https://stedin-vms.my.site.com/vms/a1JQt00000Ft3uHMAR"
+
+        assertEquals("details of $link", service.reader().read(link))
+        assertEquals(listOf(link to WebSourceService.GOAL), browsed)
+    }
+
+    @Test
+    fun `only opens https links to public hosts`() {
+        val reader = service.reader()
+        listOf(
+            "http://www.stedin.net",
+            "https://169.254.169.254/computeMetadata/v1/",
+            "https://metadata.google.internal/computeMetadata/v1/",
+            "https://localhost/admin",
+            "https://workday-app-abc.a.run.app/api",
+            "https://user:pw@www.stedin.net",
+            "https://www.stedin.net:8443",
+            "file:///etc/passwd",
+            "not a link",
+        ).forEach { assertTrue(reader.read(it).startsWith("Not read"), it) }
+        assertEquals(emptyList<Pair<String, String>>(), browsed)
+    }
+
+    @Test
+    fun `opens at most a few links for one email`() {
+        val reader = service.reader()
+        repeat(WebSourceService.MAX_READS) { reader.read("https://www.stedin.net/$it") }
+
+        assertTrue(reader.read("https://www.stedin.net/more").startsWith("Not read"))
+        assertEquals(WebSourceService.MAX_READS, browsed.size)
+        assertEquals("details of https://www.stedin.net/more", service.reader().read("https://www.stedin.net/more"))
+    }
+}

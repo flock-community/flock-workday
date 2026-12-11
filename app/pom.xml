@@ -56,7 +56,7 @@
             <artifactId>imageio-webp</artifactId>
             <version>${twelvemonkeys.version}</version>
         </dependency>
-        <!-- aigentic: the agent that classifies the inbox, and publishing its runs to the platform -->
+        <!-- aigentic: the agents of the aigentic slice, on Gemini, and publishing their runs to the platform -->
         <dependency>
             <groupId>community.flock.aigentic</groupId>
             <artifactId>core-jvm</artifactId>
@@ -68,6 +68,11 @@
         <dependency>
             <groupId>community.flock.aigentic</groupId>
             <artifactId>platform-jvm</artifactId>
+        </dependency>
+        <!-- Playwright drives the Chrome of the container image (docker/base) for the browser agent -->
+        <dependency>
+            <groupId>com.microsoft.playwright</groupId>
+            <artifactId>playwright</artifactId>
         </dependency>
         <dependency>
             <groupId>community.flock.wirespec.integration</groupId>
@@ -249,6 +254,7 @@
                     <!-- Every feature is a slice in the hexagonalSpring layout; byterails.dsl has what the layout gets on top -->
                     <slices>
                         <slice>application.aggregation</slice>
+                        <slice>application.aigentic</slice>
                         <slice>application.assignment</slice>
                         <slice>application.budget</slice>
                         <slice>application.calendar</slice>
@@ -259,7 +265,6 @@
                         <slice>application.document</slice>
                         <slice>application.email</slice>
                         <slice>application.event</slice>
-                        <slice>application.inbox</slice>
                         <slice>application.job</slice>
                         <slice>application.expense</slice>
                         <slice>application.google</slice>

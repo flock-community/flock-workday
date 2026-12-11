@@ -28,6 +28,9 @@ class PasswordPersistenceAdapter(
 
     override fun findByCode(code: String): PasswordEntry? = passwordEntryRepository.findByCode(code)?.toDomain()
 
+    override fun findAllForHost(host: String): List<PasswordEntry> =
+        passwordEntryRepository.findAllWithUrlContaining(host.lowercase()).map { it.toDomain() }
+
     override fun save(entry: PasswordEntry): PasswordEntry = passwordEntryRepository.save(entry.toEntity()).toDomain()
 
     override fun deleteByCode(code: String) = passwordEntryRepository.deleteByCode(code)
