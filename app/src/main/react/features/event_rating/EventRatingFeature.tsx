@@ -5,6 +5,10 @@ import Grid from '@mui/material/Grid';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { EventClient, type FlockEvent } from '../../clients/EventClient';
+import { FlockPagination } from '../../components/pagination/FlockPagination';
+import { useClientPagination } from '../../hooks/PaginationHook';
+
+const PERSON_PAGE_SIZE = 20;
 
 /**
  * @return {null}
@@ -14,6 +18,10 @@ export function EventRatingFeature() {
 
   const [event, setEvent] = useState<FlockEvent | null>(null);
   const [ratings, setRatings] = useState<any>(null);
+  const { pageItems: pagePersons, paginationProps } = useClientPagination(
+    event?.persons,
+    PERSON_PAGE_SIZE,
+  );
 
   useEffect(() => {
     EventClient.get(eventCode).then((res) => setEvent(res));
@@ -70,7 +78,7 @@ export function EventRatingFeature() {
   return (
     <Container maxWidth="md">
       <Typography variant="h3">{event.description}</Typography>
-      {event.persons.map((person) => (
+      {pagePersons.map((person) => (
         <Grid
           key={`person-${person.uuid}`}
           container
@@ -85,6 +93,7 @@ export function EventRatingFeature() {
           <Grid>{renderRow(person)}</Grid>
         </Grid>
       ))}
+      <FlockPagination {...paginationProps} />
     </Container>
   );
 }

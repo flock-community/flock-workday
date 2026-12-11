@@ -1,6 +1,10 @@
 import { Box, Typography } from '@mui/material';
 import dayjs from 'dayjs';
 import type { PasswordAuditEvent } from '../../clients/PasswordClient';
+import { FlockPagination } from '../../components/pagination/FlockPagination';
+import { useClientPagination } from '../../hooks/PaginationHook';
+
+const HISTORY_PAGE_SIZE = 5;
 
 type PasswordHistoryProps = {
   events: PasswordAuditEvent[];
@@ -16,6 +20,11 @@ const ACTIONS: Record<PasswordAuditEvent['action'], string> = {
 
 /** The audit trail of a password: who added, changed or opened it, newest first. */
 export function PasswordHistory({ events }: PasswordHistoryProps) {
+  const { page, pageItems, paginationProps } = useClientPagination(
+    events,
+    HISTORY_PAGE_SIZE,
+  );
+
   return (
     <Box data-testid="password-history" sx={{ mt: 3 }}>
       <Typography variant="subtitle2" gutterBottom>
@@ -27,14 +36,12 @@ export function PasswordHistory({ events }: PasswordHistoryProps) {
           m: 0,
           p: 0,
           listStyle: 'none',
-          maxHeight: 180,
-          overflowY: 'auto',
         }}
       >
-        {events.map((event, index) => (
+        {pageItems.map((event, index) => (
           <Box
             component="li"
-            key={`${event.at}-${index}`}
+            key={`${event.at}-${page * HISTORY_PAGE_SIZE + index}`}
             sx={{
               display: 'flex',
               justifyContent: 'space-between',
@@ -56,6 +63,7 @@ export function PasswordHistory({ events }: PasswordHistoryProps) {
           </Box>
         ))}
       </Box>
+      <FlockPagination {...paginationProps} />
     </Box>
   );
 }

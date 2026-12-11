@@ -9,7 +9,11 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
+import { FlockPagination } from '../../components/pagination/FlockPagination';
+import { useClientPagination } from '../../hooks/PaginationHook';
 import type { BudgetEvent } from '../../wirespec/model';
+
+const EVENT_PAGE_SIZE = 10;
 
 interface BudgetEventsTableProps {
   events: BudgetEvent[];
@@ -40,6 +44,11 @@ export function BudgetEventsTable({
   events,
   onEditEvent,
 }: Readonly<BudgetEventsTableProps>) {
+  const { pageItems, paginationProps } = useClientPagination(
+    events,
+    EVENT_PAGE_SIZE,
+  );
+
   if (events.length === 0) return null;
 
   return (
@@ -65,7 +74,7 @@ export function BudgetEventsTable({
             </TableRow>
           </TableHead>
           <TableBody>
-            {events.map((event) => {
+            {pageItems.map((event) => {
               const editable = Boolean(onEditEvent) && !event.absence;
               return (
                 <TableRow
@@ -123,6 +132,7 @@ export function BudgetEventsTable({
             })}
           </TableBody>
         </Table>
+        <FlockPagination {...paginationProps} />
       </CardContent>
     </Card>
   );

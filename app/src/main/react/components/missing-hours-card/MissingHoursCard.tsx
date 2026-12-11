@@ -13,6 +13,8 @@ import {
 import Typography from '@mui/material/Typography';
 import { AlignedLoader } from '@workday-core/components/AlignedLoader';
 import { useEffect, useState } from 'react';
+import { useClientPagination } from '../../hooks/PaginationHook';
+import { FlockPagination } from '../pagination/FlockPagination';
 import { MissingHoursDetailDialog } from './MissingHoursDetailDialog';
 
 type MissingHoursCardProps = {
@@ -41,12 +43,18 @@ const toAggregationPersonObject = (item: any): AggregationPersonObject => {
   return { ...item } as AggregationPersonObject;
 };
 
+const MISSING_HOURS_PAGE_SIZE = 6;
+
 export function MissingHoursCard({ totalPerPersonMe }: MissingHoursCardProps) {
   const [data, setData] = useState<AggregationPersonObject[]>([]);
   const [missingHoursDetailsOpen, setMissingHoursDetailsOpen] =
     useState<boolean>(false);
   const [missingHoursDetailsItem, setMissingHoursDetailsItem] =
     useState<AggregationPersonObject>();
+  const { pageItems, paginationProps } = useClientPagination(
+    data,
+    MISSING_HOURS_PAGE_SIZE,
+  );
 
   useEffect(() => {
     if (totalPerPersonMe) {
@@ -86,7 +94,7 @@ export function MissingHoursCard({ totalPerPersonMe }: MissingHoursCardProps) {
     setMissingHoursDetailsItem(undefined);
   };
 
-  function renderItem(item: AggregationPersonObject, index: number) {
+  function renderItem(item: AggregationPersonObject) {
     const monthLabel = new Date(item.monthYear).toLocaleString('en-EN', {
       month: 'long',
       year: 'numeric',
@@ -95,7 +103,7 @@ export function MissingHoursCard({ totalPerPersonMe }: MissingHoursCardProps) {
     return (
       <TableRow
         hover
-        key={index}
+        key={item.monthYear}
         onClick={() => openWorkDayDialog(item)}
         sx={{ cursor: 'pointer' }}
         data-testid={'table-row-missing-hours'}
@@ -130,8 +138,9 @@ export function MissingHoursCard({ totalPerPersonMe }: MissingHoursCardProps) {
                 <TableCell align={'right'}>Missing</TableCell>
               </TableRow>
             </TableHead>
-            <TableBody>{data.map((it, idx) => renderItem(it, idx))}</TableBody>
+            <TableBody>{pageItems.map(renderItem)}</TableBody>
           </Table>
+          <FlockPagination {...paginationProps} />
         </CardContent>
       )}
       <MissingHoursDetailDialog

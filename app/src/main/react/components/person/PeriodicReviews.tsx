@@ -16,7 +16,11 @@ import { AlignedLoader } from '@workday-core/components/AlignedLoader';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import type { PeriodicReviewDue } from '../../clients/PeriodicReviewClient';
+import { useClientPagination } from '../../hooks/PaginationHook';
+import { FlockPagination } from '../pagination/FlockPagination';
 import { PlanPeriodicReviewDialog } from './PlanPeriodicReviewDialog';
+
+const REVIEW_PAGE_SIZE = 10;
 
 type PeriodicReviewsProps = {
   withinNWeeks: number;
@@ -36,6 +40,10 @@ export default function PeriodicReviews({
   onPlanned,
 }: PeriodicReviewsProps) {
   const [planning, setPlanning] = useState<PeriodicReviewDue>();
+  const { pageItems, paginationProps } = useClientPagination(
+    periodicReviews,
+    REVIEW_PAGE_SIZE,
+  );
 
   const handlePlanned = () => {
     setPlanning(undefined);
@@ -85,8 +93,9 @@ export default function PeriodicReviews({
             <TableCell>Due</TableCell>
           </TableRow>
         </TableHead>
-        <TableBody>{periodicReviews?.map(renderItem)}</TableBody>
+        <TableBody>{pageItems.map(renderItem)}</TableBody>
       </Table>
+      <FlockPagination {...paginationProps} />
     </TableContainer>
   );
 
