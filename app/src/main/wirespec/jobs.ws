@@ -26,7 +26,8 @@ type JobForm {
   description: JobDescription,
   startDate: IsoDate?,
   endDate: IsoDate?,
-  rate: Number?
+  rate: Number?,
+  clientCode: String?
 }
 type Job {
   id: Integer?,
@@ -35,5 +36,6 @@ type Job {
   description: String?,
   startDate: String?,
   endDate: String?,
-  rate: Number?
+  rate: Number?,
+  client: Client?
 }

@@ -17,6 +17,7 @@ const valid = {
   startDate: null,
   endDate: null,
   rate: null,
+  clientCode: null,
 };
 
 describe('JOB_FORM_SCHEMA', () => {
@@ -27,6 +28,7 @@ describe('JOB_FORM_SCHEMA', () => {
       startDate: null,
       endDate: null,
       rate: null,
+      clientCode: null,
     });
   });
 
@@ -75,6 +77,7 @@ describe('toJobRequest', () => {
         startDate: dayjs('2027-03-01'),
         endDate: null,
         rate: 95.5,
+        clientCode: null,
       }),
     ).toEqual({
       title: 'Architect',
@@ -82,6 +85,7 @@ describe('toJobRequest', () => {
       startDate: '2027-03-01',
       endDate: undefined,
       rate: 95.5,
+      clientCode: undefined,
     });
   });
 
@@ -94,6 +98,7 @@ describe('toJobRequest', () => {
       startDate: dayjs('2027-03-01'),
       endDate: dayjs('2027-12-31'),
       rate: 100,
+      client: { id: 7, code: 'acme', name: 'Acme' },
     };
     expect(toJobRequest(toJobFormValues(job))).toEqual({
       title: 'Architect',
@@ -101,6 +106,7 @@ describe('toJobRequest', () => {
       startDate: '2027-03-01',
       endDate: '2027-12-31',
       rate: 100,
+      clientCode: 'acme',
     });
   });
 });

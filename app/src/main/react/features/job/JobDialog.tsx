@@ -66,7 +66,7 @@ export function JobDialog({ open, code, onClose }: JobDialogProps) {
         <DialogHeader
           icon={<WorkIcon />}
           headline={code ? 'Edit job' : 'Add a job'}
-          subheadline="A new assignment: what it is, when and at what rate"
+          subheadline="A new assignment: for whom, what it is, when and at what rate"
           onClose={onClose}
         />
         <DialogBody>
