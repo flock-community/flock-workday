@@ -27,7 +27,7 @@ class InboxService<ID : MessageId>(
             handler.handle(email, category)
             category.label?.let { mailbox.label(id, it) }
             // Last before the email is marked processed, so that a failure before it does not create the job twice
-            if (category == EmailCategory.ASSIGNMENT) jobs.createJob(email)
+            if (category == EmailCategory.JOB) jobs.createJob(email)
             processedEmails.markProcessed(id, Instant.now(clock))
         }
         return newIds.size

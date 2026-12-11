@@ -28,7 +28,7 @@ class AigenticEmailClassifierAdapter(
             flockGemini(properties)
             task("Classify an email that arrived in the inbox of Flock, a software consultancy") {
                 addInstruction(
-                    "ASSIGNMENT: a client or an intermediary offers or asks about work for Flock, " +
+                    "JOB: a client or an intermediary offers or asks about work for Flock, " +
                         "such as a request for a developer, a freelance assignment or a project inquiry, " +
                         "but not the contract for that work, which is CONTRACTS",
                 )

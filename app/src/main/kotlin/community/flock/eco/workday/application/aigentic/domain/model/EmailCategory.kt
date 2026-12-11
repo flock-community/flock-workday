@@ -3,7 +3,7 @@ package community.flock.eco.workday.application.aigentic.domain.model
 enum class EmailCategory(
     val label: String?,
 ) {
-    ASSIGNMENT("Assignment"),
+    JOB("Job"),
     RECRUITMENT("Recruitment"),
     HOURS("Hours"),
     CONTRACTS("Contracts"),

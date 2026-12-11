@@ -156,7 +156,7 @@ class InboxServiceTest {
         val classifier =
             EmailClassifierPort {
                 when (it.messageId.value) {
-                    "a" -> EmailCategory.ASSIGNMENT
+                    "a" -> EmailCategory.JOB
                     "b" -> EmailCategory.RECRUITMENT
                     "c" -> EmailCategory.HOURS
                     "d" -> EmailCategory.CONTRACTS
@@ -167,7 +167,7 @@ class InboxServiceTest {
         InboxService(mailbox, FakeProcessedEmails(), classifier, { _, _ -> }, noJobs, clock).sync()
 
         assertEquals(
-            mapOf("a" to "Assignment", "b" to "Recruitment", "c" to "Hours", "d" to "Contracts"),
+            mapOf("a" to "Job", "b" to "Recruitment", "c" to "Hours", "d" to "Contracts"),
             mailbox.labels,
         )
     }
@@ -176,7 +176,7 @@ class InboxServiceTest {
     fun `hands each email to the handler with its category`() {
         val handled = mutableListOf<Pair<String, EmailCategory>>()
         val classifier =
-            EmailClassifierPort { if (it.messageId.value == "a") EmailCategory.ASSIGNMENT else EmailCategory.RECRUITMENT }
+            EmailClassifierPort { if (it.messageId.value == "a") EmailCategory.JOB else EmailCategory.RECRUITMENT }
         val service =
             InboxService(FakeMailbox(listOf("b", "a")), FakeProcessedEmails(), classifier, { email, category ->
                 handled += email.messageId.value to category
@@ -184,36 +184,36 @@ class InboxServiceTest {
 
         service.sync()
 
-        assertEquals(listOf("a" to EmailCategory.ASSIGNMENT, "b" to EmailCategory.RECRUITMENT), handled)
+        assertEquals(listOf("a" to EmailCategory.JOB, "b" to EmailCategory.RECRUITMENT), handled)
     }
 
     @Test
-    fun `creates a job for an assignment email and not for other email`() {
-        val classifier = EmailClassifierPort { if (it.messageId.value == "a") EmailCategory.ASSIGNMENT else EmailCategory.HOURS }
+    fun `creates a job for a job email and not for other email`() {
+        val classifier = EmailClassifierPort { if (it.messageId.value == "a") EmailCategory.JOB else EmailCategory.HOURS }
         val read = mutableListOf<String>()
-        val assignmentJobs =
+        val jobEmails =
             jobs { email ->
                 read += email.messageId.value
                 EmailJob(email.subject, "", null, null, null, null)
             }
 
-        InboxService(FakeMailbox(listOf("b", "a")), FakeProcessedEmails(), classifier, { _, _ -> }, assignmentJobs, clock).sync()
+        InboxService(FakeMailbox(listOf("b", "a")), FakeProcessedEmails(), classifier, { _, _ -> }, jobEmails, clock).sync()
 
         assertEquals(listOf("a"), read)
         assertEquals(listOf("job-Subject a"), createdJobs)
     }
 
     @Test
-    fun `an assignment email whose job cannot be created is labelled but not marked processed`() {
+    fun `a job email whose job cannot be created is labelled but not marked processed`() {
         val processedEmails = FakeProcessedEmails()
         val mailbox = FakeMailbox(listOf("a"))
         val failing = jobs { error("gemini down") }
 
         assertThrows<IllegalStateException> {
-            InboxService(mailbox, processedEmails, { EmailCategory.ASSIGNMENT }, { _, _ -> }, failing, clock).sync()
+            InboxService(mailbox, processedEmails, { EmailCategory.JOB }, { _, _ -> }, failing, clock).sync()
         }
 
-        assertEquals(mapOf("a" to "Assignment"), mailbox.labels)
+        assertEquals(mapOf("a" to "Job"), mailbox.labels)
         assertEquals(emptySet(), processedEmails.processed)
     }
 }

@@ -319,8 +319,8 @@ The `aigentic` slice (`application/aigentic`) holds the agents, built with [aige
 
 | Agent | What it does |
 |---|---|
-| Inbox classifier | Sorts the mail of the inbox into assignments, recruitment, hours, contracts and other mail, and labels it in Gmail |
-| Assignment agent | Turns an assignment email into a job. It has the browser agent read the links of the email that lead to the request itself |
+| Inbox classifier | Sorts the mail of the inbox into jobs, recruitment, hours, contracts and other mail, and labels it in Gmail |
+| Assignment agent | Turns a job email into a job. It has the browser agent read the links of the email that lead to the request itself |
 | Browser agent | Opens a link in Chrome for the other agents and reads it, logged in where the password manager has a login for the website |
 
 `POST /tasks/inbox/sync` (with the `x-inbox-token` header) runs them on the new mail. The settings keep the `flock.eco.workday.inbox` prefix of the first agent.
