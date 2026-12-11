@@ -336,13 +336,13 @@ The scripts it runs in the page are in `app/src/main/resources/aigentic/browser`
 
 **Logins.** The browser agent takes its logins from the password manager, matched on the website: on a page it gets the login of the entry whose website has the same host (`www.` aside; the newest entry when there are more). It never gets a login for another host, and every use is in the entry's history as `Used to log in by agent browser`. For the Stedin VMS, add an entry with website `https://stedin-vms.my.site.com/vms/login`. When the VMS asks for a verification code, set up its authenticator app key on the entry: the agent then gives the one-time code. A code sent by email or text message stops the agent, and the job is then created from the email alone.
 
-**Chrome in the image.** The app image is built on `docker/base/Dockerfile`: `eclipse-temurin:25-jre` with Google Chrome. The deploy jobs build it with `docker/base/build.sh` when the registry does not hold it yet (its tag is the hash of the Dockerfile and the month, so Chrome is updated each month) and pass it to Jib as `-Djib.from.image`. Chrome needs memory: give the Cloud Run service at least 2 GiB. To run the agent locally, install Google Chrome or set `BROWSER_EXECUTABLE`.
+**Chrome in the image.** The app image is built on `docker/base/Dockerfile`: `eclipse-temurin:25-jre` with Google Chrome. The deploy jobs build it with `docker/base/build.sh` when the registry does not hold it yet (its tag is the hash of the Dockerfile and the month, so Chrome is updated each month) and pass it to Jib as `-Djib.from.image`. Chrome needs memory: give the Cloud Run service at least 2 GiB. To run the agent locally, install Google Chrome or set `FLOCK_ECO_WORKDAY_INBOX_BROWSER_EXECUTABLE`.
 
 | Environment variable | Setting | |
 |---|---|---|
-| `BROWSER_EXECUTABLE` | `browser-executable` | The Chrome to drive; empty is Google Chrome where it is installed |
-| `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_JOB_AGENT`, `AIGENTIC_JOB_PLATFORM_SECRET` | `aigentic-job-agent`, `aigentic-job-secret` | Publishes the runs of the assignment agent to the aigentic platform |
-| `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_BROWSER_AGENT`, `AIGENTIC_BROWSER_PLATFORM_SECRET` | `aigentic-browser-agent`, `aigentic-browser-secret` | The same for the browser agent |
+| `FLOCK_ECO_WORKDAY_INBOX_BROWSER_EXECUTABLE` | `browser-executable` | The Chrome to drive; empty is Google Chrome where it is installed |
+| `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_JOB_AGENT`, `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_JOB_SECRET` | `aigentic-job-agent`, `aigentic-job-secret` | Publishes the runs of the assignment agent to the aigentic platform |
+| `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_BROWSER_AGENT`, `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_BROWSER_SECRET` | `aigentic-browser-agent`, `aigentic-browser-secret` | The same for the browser agent |
 
 ## Technology Stack
 
