@@ -38,6 +38,10 @@ class LoadPersonData(
             .find { it.email == email }
             ?: error("Cannot find Client")
 
+    fun findUserCodeByEmail(email: String): String =
+        findPersonByUserEmail(email).userId?.let(userCodes::get)
+            ?: error("Cannot find User")
+
     fun findPersonByUserCode(code: String): Person =
         data
             .find { person -> person.userId?.let(userCodes::get) == code }
