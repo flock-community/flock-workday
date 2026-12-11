@@ -20,13 +20,15 @@ enum class AigenticAgent(
     ASSIGNMENT(
         key = "assignment",
         title = "Assignment agent",
-        description = "Turns an assignment email into a job, with what it reads on the websites the email links to",
+        description = "Turns an assignment email into a job, with what the browser agent reads behind the links of the email",
         usesLogins = false,
     ),
-    STEDIN_VMS(
-        key = "stedin-vms",
-        title = "Stedin VMS agent",
-        description = "Logs into the Stedin VMS (stedin-vms.my.site.com) to read the details of a Stedin request",
+    BROWSER(
+        key = "browser",
+        title = "Browser agent",
+        description =
+            "Opens a link for the other agents and reads it, logged in with the login granted to it for that website. " +
+                "It stays on the website of the link and only looks: it does not offer, send or change anything",
         usesLogins = true,
     ),
 }

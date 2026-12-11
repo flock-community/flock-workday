@@ -73,7 +73,7 @@ class InboxServiceTest {
             extractor = { email, _, _ -> read(email) },
             jobs = { job -> "job-${job.title}".also { createdJobs += it } },
             clients = { emptyList() },
-            webSources = WebSourceService({ "" }, StedinRequestService({ _, _ -> null }, { _, _ -> "" }, { _, _ -> error("no Stedin") })),
+            webSources = WebSourceService(browserService()),
         )
 
     private val noJobs = jobs { null }

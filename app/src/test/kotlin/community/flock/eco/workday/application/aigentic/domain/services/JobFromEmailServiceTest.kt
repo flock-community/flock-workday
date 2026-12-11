@@ -29,8 +29,7 @@ class JobFromEmailServiceTest {
 
     private val stedin = AigenticClient(code = "stedin", name = "Stedin")
     private val created = mutableListOf<EmailJob>()
-    private val webSources =
-        WebSourceService({ "" }, StedinRequestService({ _, _ -> null }, { _, _ -> "" }, { _, _ -> error("no Stedin") }))
+    private val webSources = WebSourceService(browserService())
 
     private fun service(job: EmailJob?) =
         JobFromEmailService(
@@ -86,11 +85,7 @@ class JobFromEmailServiceTest {
             },
             jobs = { error("no job") },
             clients = { listOf(stedin) },
-            webSources =
-                WebSourceService(
-                    { "page of $it" },
-                    StedinRequestService({ _, _ -> null }, { _, _ -> "" }, { _, _ -> error("no Stedin") }),
-                ),
+            webSources = WebSourceService(browserService(agent = { url, _, _ -> "page of $url" })),
         ).createJob(email)
 
         assertEquals(listOf(stedin), clients)

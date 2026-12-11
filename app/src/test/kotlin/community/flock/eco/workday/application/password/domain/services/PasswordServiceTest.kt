@@ -286,10 +286,10 @@ class PasswordServiceTest {
         val created =
             service.create(
                 bert,
-                form(url = "stedin-vms.my.site.com/vms/login", otp = "JBSWY3DPEHPK3PXP", agents = setOf("stedin-vms")),
+                form(url = "stedin-vms.my.site.com/vms/login", otp = "JBSWY3DPEHPK3PXP", agents = setOf("browser")),
             )
 
-        val login = service.loginForAgent("stedin-vms", "https://stedin-vms.my.site.com/vms/a1JQt00000Ft3uHMAR")!!
+        val login = service.loginForAgent("browser", "https://stedin-vms.my.site.com/vms/a1JQt00000Ft3uHMAR")!!
 
         assertEquals(created.code, login.entryCode)
         assertEquals("bert@sesam.straat", login.username)
@@ -297,28 +297,28 @@ class PasswordServiceTest {
         assertEquals(service.otpCode(bert, created.code)!!.code, login.otp!!.code)
         assertFalse(login.toString().contains("hunter2"))
         assertEquals(
-            PasswordAuditEvent(created.code, PasswordAuditAction.AGENT_USED, "bert", now, agent = "stedin-vms"),
+            PasswordAuditEvent(created.code, PasswordAuditAction.AGENT_USED, "bert", now, agent = "browser"),
             trail.first { it.action == PasswordAuditAction.AGENT_USED },
         )
     }
 
     @Test
     fun `gives an agent no login that was not granted to it, or that is for another website`() {
-        service.create(bert, form(url = "https://stedin-vms.my.site.com/vms/login", agents = setOf("stedin-vms")))
+        service.create(bert, form(url = "https://stedin-vms.my.site.com/vms/login", agents = setOf("browser")))
         service.create(bert, form(url = "https://stedin-vms.my.site.com/vms/login"))
 
         assertNull(service.loginForAgent("assignment", "https://stedin-vms.my.site.com/vms/x"))
-        assertNull(service.loginForAgent("stedin-vms", "https://stedin-vms.evil.example/vms/x"))
-        assertNull(service.loginForAgent("stedin-vms", "not a link"))
+        assertNull(service.loginForAgent("browser", "https://stedin-vms.evil.example/vms/x"))
+        assertNull(service.loginForAgent("browser", "not a link"))
         assertTrue(trail.none { it.action == PasswordAuditAction.AGENT_USED })
     }
 
     @Test
     fun `keeps the agents when a change leaves them out, and only the owner may change them`() {
-        val created = service.create(bert, form(shared = true, agents = setOf("stedin-vms")))
+        val created = service.create(bert, form(shared = true, agents = setOf("browser")))
 
-        assertEquals(setOf("stedin-vms"), service.update(ernie, created.code, form(shared = true, password = "new"))!!.agents)
-        assertEquals(setOf("stedin-vms"), service.update(ernie, created.code, form(shared = true, agents = setOf("stedin-vms")))!!.agents)
+        assertEquals(setOf("browser"), service.update(ernie, created.code, form(shared = true, password = "new"))!!.agents)
+        assertEquals(setOf("browser"), service.update(ernie, created.code, form(shared = true, agents = setOf("browser")))!!.agents)
         assertThrows<PasswordAccessDeniedException> { service.update(ernie, created.code, form(shared = true, agents = emptySet())) }
         assertEquals(emptySet(), service.update(bert, created.code, form(shared = true, agents = emptySet()))!!.agents)
     }
@@ -326,8 +326,8 @@ class PasswordServiceTest {
     @Test
     fun `only grants agents by their key, and only for a password with a website`() {
         assertThrows<PasswordInvalidInputException> { service.create(bert, form(agents = setOf("Stedin VMS"))) }
-        assertThrows<PasswordInvalidInputException> { service.create(bert, form(url = " ", agents = setOf("stedin-vms"))) }
-        assertEquals(setOf("stedin-vms"), service.create(bert, form(agents = setOf(" stedin-vms "))).agents)
+        assertThrows<PasswordInvalidInputException> { service.create(bert, form(url = " ", agents = setOf("browser"))) }
+        assertEquals(setOf("browser"), service.create(bert, form(agents = setOf(" stedin-vms "))).agents)
     }
 
     private class InMemoryPasswords : PasswordPersistencePort {

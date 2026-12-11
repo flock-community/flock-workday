@@ -239,10 +239,10 @@ byterails {
             allow("kotlinx.coroutines")
             allow("kotlinx.serialization")
         }
-        // The browser service (browserless) that opens web pages for the agents of the aigentic slice:
-        // JSON over the JDK HTTP client, with a Google ID token when it runs on Cloud Run behind IAM
+        // The browser agent of the aigentic slice drives Chrome with Playwright, and reads what the page
+        // scripts answer as JSON
         pkg("adapters.outbound.browser") {
-            allow("com.google.auth")
+            allow("com.microsoft.playwright")
             allow("kotlinx.serialization")
         }
         // Document storage: a Google Cloud bucket or the local disk, chosen by a property

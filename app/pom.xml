@@ -69,6 +69,11 @@
             <groupId>community.flock.aigentic</groupId>
             <artifactId>platform-jvm</artifactId>
         </dependency>
+        <!-- Playwright drives the Chrome of the container image (docker/base) for the browser agent -->
+        <dependency>
+            <groupId>com.microsoft.playwright</groupId>
+            <artifactId>playwright</artifactId>
+        </dependency>
         <dependency>
             <groupId>community.flock.wirespec.integration</groupId>
             <artifactId>jackson-jvm</artifactId>

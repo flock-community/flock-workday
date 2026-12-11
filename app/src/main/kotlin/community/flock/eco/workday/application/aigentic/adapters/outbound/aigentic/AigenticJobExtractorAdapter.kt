@@ -36,7 +36,8 @@ class AigenticJobExtractorAdapter(
                 addInstruction("The job is the work asked for: a role, a freelance assignment or a project")
                 addInstruction(
                     "When the email links to the request or the vacancy itself, such as a request in the Stedin VMS " +
-                        "(stedin-vms.my.site.com), open it with readLink: the details are often only there",
+                        "(stedin-vms.my.site.com), read it with readLink: the details are often only there. The browser " +
+                        "agent opens it, logged in where Flock has a login for the website",
                 )
                 addInstruction(
                     "Only open links to the request, the vacancy or the client's description of the work; never open " +
@@ -56,7 +57,10 @@ class AigenticJobExtractorAdapter(
                     "Pick the client from the known clients by its name, also when the email is sent by an intermediary on behalf of that client",
                 )
             }
-            addTool<LinkToRead, LinkContent>("readLink", "Opens a link from the email and gives what the page says") {
+            addTool<LinkToRead, LinkContent>(
+                "readLink",
+                "Has the browser agent read a link from the email, and gives the details it found",
+            ) {
                 LinkContent(url = it.url, content = links.read(it.url))
             }
             publishRuns(properties.aigenticJobAgent, properties.aigenticJobSecret)

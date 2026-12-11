@@ -246,6 +246,16 @@ Then build the Docker image:
 ./mvnw jib:dockerBuild
 ```
 
+This builds on plain `eclipse-temurin:25-jre`, without the Chrome of the browser agent. To build on the base image with Chrome:
+
+```bash
+docker build -t workday-base docker/base
+```
+
+```bash
+./mvnw jib:dockerBuild -Djib.from.image=docker://workday-base
+```
+
 ### Running with Docker Locally
 
 ```bash
@@ -310,30 +320,29 @@ The `aigentic` slice (`application/aigentic`) holds the agents, built with [aige
 | Agent | Key | What it does |
 |---|---|---|
 | Inbox classifier | `inbox-classifier` | Sorts the mail of the inbox into assignments, recruitment, hours, contracts and other mail, and labels it in Gmail |
-| Assignment agent | `assignment` | Turns an assignment email into a job. It opens the links of the email that lead to the request itself, with the browser service |
-| Stedin VMS agent | `stedin-vms` | Logs into the Stedin VMS (`stedin-vms.my.site.com`) and reads the details of a Stedin request for the assignment agent |
+| Assignment agent | `assignment` | Turns an assignment email into a job. It has the browser agent read the links of the email that lead to the request itself |
+| Browser agent | `browser` | Opens a link in Chrome for the other agents and reads it, logged in where it has a login for the website |
 
 `POST /tasks/inbox/sync` (with the `x-inbox-token` header) runs them on the new mail. The settings keep the `flock.eco.workday.inbox` prefix of the first agent.
 
-**Logins.** An agent never gets a password unless its owner grants it: in the password manager, the owner of an entry ticks the agents that may use it. An agent only gets a login for the host of the entry's website, and every use is in the entry's history as `Used to log in by agent <key>`. For the Stedin VMS, add an entry with website `https://stedin-vms.my.site.com/vms/login` and grant it to the Stedin VMS agent. When the VMS asks for a verification code, set up its authenticator app key on the entry: the agent then gives the one-time code. A code sent by email or text message stops the agent, and the job is then created from the email alone.
+**Browser agent.** The browser agent drives the Google Chrome of the app image with Playwright: it opens the link, reads the page and clicks or logs in until it has what it was asked for. It is held to the website of the link it is given:
 
-**Browser service.** Pages are opened in headless Chromium in [browserless](https://docs.browserless.io), a separate Cloud Run service, so that the app image needs no browser. The scripts it runs are in `app/src/main/resources/aigentic/browser`. Only `https` links to public hosts are opened, at most five per email. To deploy it behind Cloud Run IAM:
+- It opens no page of another host. Chrome blocks every navigation of a page to another host, popups are closed, and a page that a redirect of the server takes to another host is left without being read.
+- Only `https` links to public hosts are opened (no IP addresses, internal hosts or Cloud Run), at most five per email.
+- It only looks: what could offer, send, accept, confirm, save, delete, register or log out is not clicked (such as `Aanbieden` in the Stedin VMS), it types only in text fields, and it stops after 15 actions.
+- It never sees a password: `logIn` has the browser fill in the login form.
 
-```bash
-gcloud run deploy workday-browser --image ghcr.io/browserless/chromium --region europe-west1 --project flock-community --memory 2Gi --cpu 2 --concurrency 2 --no-allow-unauthenticated --set-env-vars TIMEOUT=120000,CONCURRENT=2
-```
+The scripts it runs in the page are in `app/src/main/resources/aigentic/browser`.
 
-```bash
-gcloud run services add-iam-policy-binding workday-browser --region europe-west1 --project flock-community --member serviceAccount:<service account of workday-app> --role roles/run.invoker
-```
+**Logins.** An agent never gets a password unless its owner grants it: in the password manager, the owner of an entry ticks the agents that may use it. An agent only gets a login for the host of the entry's website, and every use is in the entry's history as `Used to log in by agent <key>`. For the Stedin VMS, add an entry with website `https://stedin-vms.my.site.com/vms/login` and grant it to the browser agent. When the VMS asks for a verification code, set up its authenticator app key on the entry: the agent then gives the one-time code. A code sent by email or text message stops the agent, and the job is then created from the email alone.
+
+**Chrome in the image.** The app image is built on `docker/base/Dockerfile`: `eclipse-temurin:25-jre` with Google Chrome. The deploy jobs build it with `docker/base/build.sh` when the registry does not hold it yet (its tag is the hash of the Dockerfile and the month, so Chrome is updated each month) and pass it to Jib as `-Djib.from.image`. Chrome needs memory: give the Cloud Run service at least 2 GiB. To run the agent locally, install Google Chrome or set `BROWSER_EXECUTABLE`.
 
 | Environment variable | Setting | |
 |---|---|---|
-| `BROWSER_URL` | `browser-url` | The URL of the browser service |
-| `BROWSER_GOOGLE_AUTH` | `browser-google-auth` | `true` to call it with a Google ID token (behind Cloud Run IAM) |
-| `BROWSER_TOKEN` | `browser-token` | The browserless `TOKEN`, when it has one |
+| `BROWSER_EXECUTABLE` | `browser-executable` | The Chrome to drive; empty is Google Chrome where it is installed |
 | `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_JOB_AGENT`, `AIGENTIC_JOB_PLATFORM_SECRET` | `aigentic-job-agent`, `aigentic-job-secret` | Publishes the runs of the assignment agent to the aigentic platform |
-| `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_STEDIN_AGENT`, `AIGENTIC_STEDIN_PLATFORM_SECRET` | `aigentic-stedin-agent`, `aigentic-stedin-secret` | The same for the Stedin VMS agent |
+| `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_BROWSER_AGENT`, `AIGENTIC_BROWSER_PLATFORM_SECRET` | `aigentic-browser-agent`, `aigentic-browser-secret` | The same for the browser agent |
 
 ## Technology Stack
 

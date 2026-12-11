@@ -161,7 +161,7 @@ describe('toPasswordFormValues', () => {
           hasOtp: true,
           shared: true,
           mine: true,
-          agents: ['stedin-vms'],
+          agents: ['browser'],
           updatedAt: '2026-12-10T10:00:00Z',
         },
         { password: 'hunter2', notes: undefined },
@@ -175,24 +175,24 @@ describe('toPasswordFormValues', () => {
       removeOtp: false,
       notes: '',
       shared: true,
-      agents: ['stedin-vms'],
+      agents: ['browser'],
     });
   });
 });
 
 describe('agents', () => {
   it('sends the agents that may use the login', () => {
-    expect(
-      toPasswordRequest({ ...valid, agents: ['stedin-vms'] }).agents,
-    ).toEqual(['stedin-vms']);
+    expect(toPasswordRequest({ ...valid, agents: ['browser'] }).agents).toEqual(
+      ['browser'],
+    );
   });
 
   it('only lets an agent use a password that has a website', async () => {
     await expect(
-      errorsOf({ ...valid, url: ' ', agents: ['stedin-vms'] }),
+      errorsOf({ ...valid, url: ' ', agents: ['browser'] }),
     ).resolves.toEqual(['agents']);
-    await expect(
-      errorsOf({ ...valid, agents: ['stedin-vms'] }),
-    ).resolves.toEqual([]);
+    await expect(errorsOf({ ...valid, agents: ['browser'] })).resolves.toEqual(
+      [],
+    );
   });
 });

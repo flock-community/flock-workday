@@ -111,14 +111,14 @@ class PasswordControllerTest(
     @Test
     fun `an entry keeps the agents its owner grants it`() {
         val bert = createHelper.createUserEntity(writeAuthorities)
-        val code = create(bert, passwordJson(url = "https://stedin-vms.my.site.com/vms/login", agents = listOf("stedin-vms")))
+        val code = create(bert, passwordJson(url = "https://stedin-vms.my.site.com/vms/login", agents = listOf("browser")))
 
         call(get("$baseUrl/$code"), bert)
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.agents[0]").value("stedin-vms"))
+            .andExpect(jsonPath("$.agents[0]").value("browser"))
         call(put("$baseUrl/$code"), bert, passwordJson(url = "https://stedin-vms.my.site.com/vms/login"))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.agents[0]").value("stedin-vms"))
+            .andExpect(jsonPath("$.agents[0]").value("browser"))
         call(put("$baseUrl/$code"), bert, passwordJson(url = "https://stedin-vms.my.site.com/vms/login", agents = emptyList()))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.agents").isEmpty)
@@ -130,7 +130,7 @@ class PasswordControllerTest(
 
         call(get("/api/agents"), bert)
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$[?(@.key == 'stedin-vms')].usesLogins").value(true))
+            .andExpect(jsonPath("$[?(@.key == 'browser')].usesLogins").value(true))
     }
 
     @Test

@@ -5,9 +5,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties
 /**
  * The agents of the aigentic slice. The prefix is still that of the inbox, the first agent, so
  * that the settings of the deployment keep working. Each agent publishes its runs to the
- * aigentic platform under its own name and secret, when it has them. The browser service
- * (browserless) opens web pages for the agents: [browserUrl], with [browserToken] when it has
- * one and a Google ID token when it runs on Cloud Run behind IAM ([browserGoogleAuth]).
+ * aigentic platform under its own name and secret, when it has them. The browser agent drives
+ * the Google Chrome of the container image; [browserExecutable] can name another Chrome or
+ * Chromium, such as for local development.
  */
 @ConfigurationProperties(prefix = "flock.eco.workday.inbox")
 data class InboxProperties(
@@ -21,15 +21,12 @@ data class InboxProperties(
     val aigenticSecret: String = "",
     val aigenticJobAgent: String = "",
     val aigenticJobSecret: String = "",
-    val aigenticStedinAgent: String = "",
-    val aigenticStedinSecret: String = "",
+    val aigenticBrowserAgent: String = "",
+    val aigenticBrowserSecret: String = "",
     val geminiApiKey: String = "",
-    val browserUrl: String = "",
-    val browserToken: String = "",
-    val browserGoogleAuth: Boolean = false,
+    val browserExecutable: String = "",
 ) {
     override fun toString() =
         "InboxProperties(enabled=$enabled, mailbox=$mailbox, query=$query, maxMessages=$maxMessages, aigenticAgent=$aigenticAgent, " +
-            "aigenticJobAgent=$aigenticJobAgent, aigenticStedinAgent=$aigenticStedinAgent, browserUrl=$browserUrl, " +
-            "browserGoogleAuth=$browserGoogleAuth)"
+            "aigenticJobAgent=$aigenticJobAgent, aigenticBrowserAgent=$aigenticBrowserAgent, browserExecutable=$browserExecutable)"
 }
