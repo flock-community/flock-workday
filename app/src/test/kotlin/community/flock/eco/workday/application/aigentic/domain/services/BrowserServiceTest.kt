@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.aigentic.domain.services
 
-import community.flock.eco.workday.application.aigentic.domain.model.AigenticAgent
 import community.flock.eco.workday.application.aigentic.domain.model.BrowserTools
 import community.flock.eco.workday.application.aigentic.domain.model.PageElement
 import community.flock.eco.workday.application.aigentic.domain.model.WebLogin
@@ -38,7 +37,7 @@ class BrowserServiceTest {
     /** Runs [steps] as the agent, and gives what each answered. */
     private fun browse(
         url: String = request,
-        passwords: PasswordPort = PasswordPort { _, _ -> null },
+        passwords: PasswordPort = PasswordPort { null },
         steps: (BrowserTools) -> List<String>,
     ): List<String> {
         var answers = emptyList<String>()
@@ -94,11 +93,11 @@ class BrowserServiceTest {
 
     @Test
     fun `logs in with the login of the password manager for the website of the page`() {
-        val asked = mutableListOf<Pair<AigenticAgent, String>>()
+        val asked = mutableListOf<String>()
         val answers =
-            browse(passwords = { agent, url -> login.also { asked += agent to url } }) { listOf(it.open(request), it.logIn()) }
+            browse(passwords = { url -> login.also { asked += url } }) { listOf(it.open(request), it.logIn()) }
 
-        assertEquals(listOf(AigenticAgent.BROWSER to request), asked)
+        assertEquals(listOf(request), asked)
         assertEquals(login, browser.loggedInWith)
         assertFalse(answers.any { it.contains("hunter2") })
     }
@@ -132,7 +131,7 @@ class BrowserServiceTest {
 
         assertEquals(
             "Could not read $request: The browser failed: Chrome is not installed",
-            BrowserService(broken, { _, _, _ -> "" }, { _, _ -> null }).browse(request, "goal"),
+            BrowserService(broken, { _, _, _ -> "" }, { null }).browse(request, "goal"),
         )
     }
 

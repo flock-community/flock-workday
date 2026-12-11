@@ -317,11 +317,11 @@ Integration configurations are managed in `application-cloud.properties` and can
 
 The `aigentic` slice (`application/aigentic`) holds the agents, built with [aigentic](https://github.com/flock-community/aigentic) on Gemini:
 
-| Agent | Key | What it does |
-|---|---|---|
-| Inbox classifier | `inbox-classifier` | Sorts the mail of the inbox into assignments, recruitment, hours, contracts and other mail, and labels it in Gmail |
-| Assignment agent | `assignment` | Turns an assignment email into a job. It has the browser agent read the links of the email that lead to the request itself |
-| Browser agent | `browser` | Opens a link in Chrome for the other agents and reads it, logged in where the password manager has a login for the website |
+| Agent | What it does |
+|---|---|
+| Inbox classifier | Sorts the mail of the inbox into assignments, recruitment, hours, contracts and other mail, and labels it in Gmail |
+| Assignment agent | Turns an assignment email into a job. It has the browser agent read the links of the email that lead to the request itself |
+| Browser agent | Opens a link in Chrome for the other agents and reads it, logged in where the password manager has a login for the website |
 
 `POST /tasks/inbox/sync` (with the `x-inbox-token` header) runs them on the new mail. The settings keep the `flock.eco.workday.inbox` prefix of the first agent.
 
@@ -334,7 +334,7 @@ The `aigentic` slice (`application/aigentic`) holds the agents, built with [aige
 
 The scripts it runs in the page are in `app/src/main/resources/aigentic/browser`.
 
-**Logins.** The browser agent takes its logins from the password manager, matched on the website: on a page it gets the login of the entry whose website has the same host (`www.` aside; the newest entry when there are more). It never gets a login for another host, and every use is in the entry's history as `Used to log in by agent browser`. For the Stedin VMS, add an entry with website `https://stedin-vms.my.site.com/vms/login`. When the VMS asks for a verification code, set up its authenticator app key on the entry: the agent then gives the one-time code. A code sent by email or text message stops the agent, and the job is then created from the email alone.
+**Logins.** The browser agent takes its logins from the password manager, matched on the website: on a page it gets the login of the entry whose website has the same host (`www.` aside; the newest entry when there are more). It never gets a login for another host. For the Stedin VMS, add an entry with website `https://stedin-vms.my.site.com/vms/login`. When the VMS asks for a verification code, set up its authenticator app key on the entry: the agent then gives the one-time code. A code sent by email or text message stops the agent, and the job is then created from the email alone.
 
 **Chrome in the image.** The app image is built on `docker/base/Dockerfile`: `eclipse-temurin:25-jre` with Google Chrome. The deploy jobs build it with `docker/base/build.sh` when the registry does not hold it yet (its tag is the hash of the Dockerfile and the month, so Chrome is updated each month) and pass it to Jib as `-Djib.from.image`. Chrome needs memory: give the Cloud Run service at least 2 GiB. To run the agent locally, install Google Chrome or set `FLOCK_ECO_WORKDAY_INBOX_BROWSER_EXECUTABLE`.
 

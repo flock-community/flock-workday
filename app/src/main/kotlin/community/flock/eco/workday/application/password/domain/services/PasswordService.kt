@@ -87,16 +87,12 @@ class PasswordService(
             }
 
     /**
-     * The login for the website of [url], for the agent with key [agent]: that of the entry whose
-     * url has the same host (the newest when there are more). The password is opened and, when
-     * the entry has two-factor authentication set up, the one-time password that is valid now is
-     * made. The audit trail notes that the agent used it before the login is given. Null when no
-     * entry has a url on that host.
+     * The login for the website of [url], for an agent: that of the entry whose url has the same
+     * host (the newest when there are more). The password is opened and, when the entry has
+     * two-factor authentication set up, the one-time password that is valid now is made. Null
+     * when no entry has a url on that host.
      */
-    fun loginForAgent(
-        agent: String,
-        url: String,
-    ): AgentLogin? {
+    fun loginForAgent(url: String): AgentLogin? {
         val host = hostOf(url) ?: return null
         val entry =
             passwordRepository
@@ -104,26 +100,13 @@ class PasswordService(
                 .filter { it.url != null && hostOf(it.url) == host }
                 .maxByOrNull { it.updatedAt }
                 ?: return null
-        val login =
-            AgentLogin(
-                entryCode = entry.code,
-                url = checkNotNull(entry.url),
-                username = entry.username,
-                password = cipher.decrypt(entry.password, context(entry.code, PASSWORD)),
-                otp = entry.otp?.let { Totp.parse(cipher.decrypt(it, context(entry.code, OTP))).codeAt(clock.instant()) },
-            )
-        transaction.inTransaction {
-            audit.record(
-                PasswordAuditEvent(
-                    entryCode = entry.code,
-                    action = PasswordAuditAction.AGENT_USED,
-                    userCode = entry.ownerCode,
-                    at = clock.instant(),
-                    agent = agent,
-                ),
-            )
-        }
-        return login
+        return AgentLogin(
+            entryCode = entry.code,
+            url = checkNotNull(entry.url),
+            username = entry.username,
+            password = cipher.decrypt(entry.password, context(entry.code, PASSWORD)),
+            otp = entry.otp?.let { Totp.parse(cipher.decrypt(it, context(entry.code, OTP))).codeAt(clock.instant()) },
+        )
     }
 
     /**

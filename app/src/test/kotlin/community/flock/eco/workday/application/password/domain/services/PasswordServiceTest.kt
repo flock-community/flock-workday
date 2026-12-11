@@ -279,32 +279,27 @@ class PasswordServiceTest {
     }
 
     @Test
-    fun `gives an agent the login for the website it is on, and notes that in the audit trail`() {
+    fun `gives an agent the login for the website it is on`() {
         val created = service.create(bert, form(url = "stedin-vms.my.site.com/vms/login", otp = "JBSWY3DPEHPK3PXP"))
 
-        val login = service.loginForAgent("browser", "https://stedin-vms.my.site.com/vms/a1JQt00000Ft3uHMAR")!!
+        val login = service.loginForAgent("https://stedin-vms.my.site.com/vms/a1JQt00000Ft3uHMAR")!!
 
         assertEquals(created.code, login.entryCode)
         assertEquals("bert@sesam.straat", login.username)
         assertEquals("hunter2", login.password)
         assertEquals(service.otpCode(bert, created.code)!!.code, login.otp!!.code)
         assertFalse(login.toString().contains("hunter2"))
-        assertEquals(
-            PasswordAuditEvent(created.code, PasswordAuditAction.AGENT_USED, "bert", now, agent = "browser"),
-            trail.first { it.action == PasswordAuditAction.AGENT_USED },
-        )
     }
 
     @Test
     fun `matches the login on the host of the website, also with www`() {
         val github = service.create(bert, form(url = "https://www.GitHub.com/login"))
 
-        assertEquals(github.code, service.loginForAgent("browser", "https://github.com/settings")!!.entryCode)
-        assertNull(service.loginForAgent("browser", "https://gist.github.com/x"))
-        assertNull(service.loginForAgent("browser", "https://github.com.evil.example/login"))
-        assertNull(service.loginForAgent("browser", "https://evil.example/github.com"))
-        assertNull(service.loginForAgent("browser", "not a link"))
-        assertEquals(1, trail.count { it.action == PasswordAuditAction.AGENT_USED })
+        assertEquals(github.code, service.loginForAgent("https://github.com/settings")!!.entryCode)
+        assertNull(service.loginForAgent("https://gist.github.com/x"))
+        assertNull(service.loginForAgent("https://github.com.evil.example/login"))
+        assertNull(service.loginForAgent("https://evil.example/github.com"))
+        assertNull(service.loginForAgent("not a link"))
     }
 
     @Test
@@ -321,7 +316,7 @@ class PasswordServiceTest {
             )
         val newest = aMinuteLater.create(ernie, form(name = "new", url = "https://stedin-vms.my.site.com/vms/login"))
 
-        assertEquals(newest.code, service.loginForAgent("browser", "https://stedin-vms.my.site.com/vms/x")!!.entryCode)
+        assertEquals(newest.code, service.loginForAgent("https://stedin-vms.my.site.com/vms/x")!!.entryCode)
     }
 
     /** The persistence port in memory; it filters like the database does. */

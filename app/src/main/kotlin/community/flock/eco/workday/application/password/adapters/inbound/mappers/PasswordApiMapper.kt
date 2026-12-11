@@ -37,7 +37,6 @@ fun PasswordAuditEvent.produce(): PasswordAuditEventApi =
         action = PasswordAuditActionApi.valueOf(action.name),
         user = userName,
         userCode = userCode,
-        agent = agent,
         at = at.toString(),
     )
 

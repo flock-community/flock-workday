@@ -51,6 +51,6 @@ fun page(
 
 fun browserService(
     browser: FakeBrowser = FakeBrowser(),
-    passwords: PasswordPort = PasswordPort { _, _ -> null },
+    passwords: PasswordPort = PasswordPort { null },
     agent: BrowserAgentPort = BrowserAgentPort { url, _, tools -> tools.open(url) },
 ) = BrowserService(browser, agent, passwords)

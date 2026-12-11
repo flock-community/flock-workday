@@ -1,6 +1,5 @@
 package community.flock.eco.workday.application.aigentic.domain.services
 
-import community.flock.eco.workday.application.aigentic.domain.model.AigenticAgent
 import community.flock.eco.workday.application.aigentic.domain.model.BrowserTools
 import community.flock.eco.workday.application.aigentic.domain.model.WebAddress
 import community.flock.eco.workday.application.aigentic.domain.model.WebPage
@@ -80,7 +79,7 @@ class BrowserService(
         override fun logIn(): String =
             act {
                 val current = page
-                val login = current?.let { passwords.loginFor(AigenticAgent.BROWSER, it.url) }
+                val login = current?.let { passwords.loginFor(it.url) }
                 when {
                     current == null -> "Open a page first"
                     login == null ->

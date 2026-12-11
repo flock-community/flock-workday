@@ -75,13 +75,12 @@ type PasswordOtp {
   remainingSeconds: Integer32
 }
 enum PasswordAuditAction {
-  CREATED, UPDATED, VIEWED, OTP_VIEWED, DELETED, AGENT_USED
+  CREATED, UPDATED, VIEWED, OTP_VIEWED, DELETED
 }
-// user is the name of the user, when it still exists. agent is the key of the agent that logged in with the entry, user the owner of the entry
+// user is the name of the user, when it still exists
 type PasswordAuditEvent {
   action: PasswordAuditAction,
   user: String?,
   userCode: String,
-  agent: String?,
   at: String
 }
