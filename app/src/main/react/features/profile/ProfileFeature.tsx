@@ -32,14 +32,22 @@ import {
   type GeneratedKey,
 } from '../../clients/ApiKeyClient';
 import { type Person, PersonClient } from '../../clients/PersonClient';
+import { FlockPagination } from '../../components/pagination/FlockPagination';
 import { PersonWidget } from '../../components/person-widget/PersonWidget';
+import { useClientPagination } from '../../hooks/PaginationHook';
 import { useLoginStatus } from '../../hooks/StatusHook';
 import { useUserMe } from '../../hooks/UserMeHook';
 import { PersonDialog } from '../person/PersonDialog';
 
+const API_KEY_PAGE_SIZE = 10;
+
 export function ProfileFeature() {
   const [user] = useUserMe();
   const [keys, setKeys] = useState<ApiKeyAccount[]>([]);
+  const { pageItems: pageKeys, paginationProps } = useClientPagination(
+    keys,
+    API_KEY_PAGE_SIZE,
+  );
   const [refresh, setRefresh] = useState(false);
   const [generateOpen, setGenerateOpen] = useState(false);
   const [label, setLabel] = useState('');
@@ -164,7 +172,7 @@ export function ProfileFeature() {
                     </TableCell>
                   </TableRow>
                 )}
-                {keys.map((k) => (
+                {pageKeys.map((k) => (
                   <TableRow key={k.id}>
                     <TableCell>{k.label}</TableCell>
                     <TableCell>{k.created}</TableCell>
@@ -183,6 +191,7 @@ export function ProfileFeature() {
               </TableBody>
             </Table>
           </TableContainer>
+          <FlockPagination {...paginationProps} />
 
           <Box sx={{ mt: 2, p: 2, bgcolor: 'action.hover', borderRadius: 1 }}>
             <Typography variant="body2" color="textSecondary">

@@ -1,4 +1,10 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import '@testing-library/jest-dom';
 import dayjs from 'dayjs';
 import type { Laptop } from '../../clients/LaptopClient';
@@ -71,5 +77,22 @@ describe('LaptopsCard', () => {
     expect(within(rows[1]).getByText('Not signed')).toBeInTheDocument();
 
     expect(screen.queryByTestId('laptops-empty')).not.toBeInTheDocument();
+  });
+
+  it('pages the laptops when there are more than fit on a page', () => {
+    const laptops = Array.from({ length: 7 }, (_, i) =>
+      laptop({ id: i + 1, code: `laptop-${i + 1}`, name: `Laptop ${i + 1}` }),
+    );
+    render(<LaptopsCard items={laptops} />);
+
+    expect(screen.getAllByTestId('table-row-laptop')).toHaveLength(5);
+    expect(screen.getByText('Laptop 1')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go to page 2' }));
+
+    const rows = screen.getAllByTestId('table-row-laptop');
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]).getByText('Laptop 6')).toBeInTheDocument();
+    expect(within(rows[1]).getByText('Laptop 7')).toBeInTheDocument();
   });
 });

@@ -15,6 +15,10 @@ import type {
   PersonEvent,
   PersonEventType,
 } from '../../clients/PersonEventClient';
+import { useClientPagination } from '../../hooks/PaginationHook';
+import { FlockPagination } from '../pagination/FlockPagination';
+
+const PERSON_EVENT_PAGE_SIZE = 10;
 
 type PersonEventsProps = {
   withinNWeeks: number;
@@ -25,6 +29,11 @@ export default function PersonEvents({
   withinNWeeks,
   personEvents,
 }: PersonEventsProps) {
+  const { pageItems, paginationProps } = useClientPagination(
+    personEvents,
+    PERSON_EVENT_PAGE_SIZE,
+  );
+
   const noContent = (
     <Typography color="text.secondary">
       No person events within {withinNWeeks} weeks
@@ -42,8 +51,10 @@ export default function PersonEvents({
     }
   };
 
-  const renderPersonEvent = (personEvent: PersonEvent, index) => (
-    <TableRow key={index}>
+  const renderPersonEvent = (personEvent: PersonEvent) => (
+    <TableRow
+      key={`${personEvent.person.uuid}-${personEvent.eventType}-${personEvent.eventDate.format('YYYY-MM-DD')}`}
+    >
       <TableCell>{personEvent.person.fullName}</TableCell>
       <TableCell>{renderEventType(personEvent.eventType)}</TableCell>
       <TableCell>{personEvent.eventDate.format('DD-MM-YYYY')}</TableCell>
@@ -60,8 +71,9 @@ export default function PersonEvents({
             <TableCell>Date</TableCell>
           </TableRow>
         </TableHead>
-        <TableBody>{personEvents?.map(renderPersonEvent)}</TableBody>
+        <TableBody>{pageItems.map(renderPersonEvent)}</TableBody>
       </Table>
+      <FlockPagination {...paginationProps} />
     </TableContainer>
   );
 

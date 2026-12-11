@@ -13,6 +13,10 @@ import Typography from '@mui/material/Typography';
 import { AlignedLoader } from '@workday-core/components/AlignedLoader';
 import type { Contract } from '../../clients/ContractClient';
 import { DMY_DATE } from '../../clients/util/DateFormats';
+import { useClientPagination } from '../../hooks/PaginationHook';
+import { FlockPagination } from '../pagination/FlockPagination';
+
+const CONTRACT_PAGE_SIZE = 10;
 
 type ContractsEndingProps = {
   withinNWeeks: number;
@@ -23,14 +27,19 @@ export default function ContractsEnding({
   withinNWeeks,
   contracts,
 }: ContractsEndingProps) {
+  const { pageItems, paginationProps } = useClientPagination(
+    contracts,
+    CONTRACT_PAGE_SIZE,
+  );
+
   const noContent = (
     <Typography color="text.secondary">
       No contracts ending within {withinNWeeks} weeks
     </Typography>
   );
 
-  const renderContract = (contract, index) => (
-    <TableRow key={index}>
+  const renderContract = (contract: Contract) => (
+    <TableRow key={contract.code}>
       <TableCell>{contract.person?.fullName ?? 'NVT'}</TableCell>
       <TableCell>{contract.from.format(DMY_DATE)}</TableCell>
       <TableCell>{contract.to.format(DMY_DATE)}</TableCell>
@@ -49,8 +58,9 @@ export default function ContractsEnding({
             <TableCell>Type</TableCell>
           </TableRow>
         </TableHead>
-        <TableBody>{contracts?.map(renderContract)}</TableBody>
+        <TableBody>{pageItems.map(renderContract)}</TableBody>
       </Table>
+      <FlockPagination {...paginationProps} />
     </TableContainer>
   );
 

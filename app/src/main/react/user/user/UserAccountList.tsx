@@ -12,6 +12,10 @@ import {
   Typography,
 } from '@mui/material';
 import type { UserAccount } from '@workday-user/user/response/user';
+import { FlockPagination } from '../../components/pagination/FlockPagination';
+import { useClientPagination } from '../../hooks/PaginationHook';
+
+const ACCOUNT_PAGE_SIZE = 5;
 
 type UserAccountListProps = {
   accounts?: UserAccount[];
@@ -43,36 +47,44 @@ function icon(type?: string) {
 }
 
 export function UserAccountList({ accounts, onDelete }: UserAccountListProps) {
+  const { pageItems, paginationProps } = useClientPagination(
+    accounts,
+    ACCOUNT_PAGE_SIZE,
+  );
+
   return (
-    <List subheader={<ListSubheader disableGutters>Accounts</ListSubheader>}>
-      {(!accounts || accounts.length === 0) && (
-        <Typography color="textSecondary">No accounts</Typography>
-      )}
-      {accounts?.map((account) => (
-        <ListItem
-          key={account.id}
-          disableGutters
-          secondaryAction={
-            <IconButton
-              edge="end"
-              aria-label="delete account"
-              onClick={() => onDelete(account)}
-            >
-              <DeleteIcon />
-            </IconButton>
-          }
-        >
-          <ListItemIcon>{icon(account.type)}</ListItemIcon>
-          <ListItemText
-            primary={describe(account)}
-            secondary={
-              account.created
-                ? new Date(account.created).toLocaleString()
-                : undefined
+    <>
+      <List subheader={<ListSubheader disableGutters>Accounts</ListSubheader>}>
+        {(!accounts || accounts.length === 0) && (
+          <Typography color="textSecondary">No accounts</Typography>
+        )}
+        {pageItems.map((account) => (
+          <ListItem
+            key={account.id}
+            disableGutters
+            secondaryAction={
+              <IconButton
+                edge="end"
+                aria-label="delete account"
+                onClick={() => onDelete(account)}
+              >
+                <DeleteIcon />
+              </IconButton>
             }
-          />
-        </ListItem>
-      ))}
-    </List>
+          >
+            <ListItemIcon>{icon(account.type)}</ListItemIcon>
+            <ListItemText
+              primary={describe(account)}
+              secondary={
+                account.created
+                  ? new Date(account.created).toLocaleString()
+                  : undefined
+              }
+            />
+          </ListItem>
+        ))}
+      </List>
+      <FlockPagination {...paginationProps} />
+    </>
   );
 }

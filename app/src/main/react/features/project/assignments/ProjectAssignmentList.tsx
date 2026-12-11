@@ -7,10 +7,18 @@ import {
   type Assignment,
   AssignmentClient,
 } from '../../../clients/AssignmentClient';
+import { FlockPagination } from '../../../components/pagination/FlockPagination';
+import { useClientPagination } from '../../../hooks/PaginationHook';
 import ProjectAssignmentListItem from './ProjectAssignmentListItem';
+
+const ASSIGNMENT_PAGE_SIZE = 10;
 
 export default function ProjectAssignmentList({ project }) {
   const [assignments, setAssignments] = useState<Assignment[]>([]);
+  const { pageItems, paginationProps } = useClientPagination(
+    assignments,
+    ASSIGNMENT_PAGE_SIZE,
+  );
 
   useEffect(() => {
     AssignmentClient.findAllByProject(project).then((res) =>
@@ -32,20 +40,23 @@ export default function ProjectAssignmentList({ project }) {
   }
 
   return (
-    <Table size="small">
-      <TableHead>
-        <TableRow>
-          <TableCell>Name</TableCell>
-          <TableCell>Role</TableCell>
-          <TableCell>Hours / week</TableCell>
-          <TableCell>Hourly rate</TableCell>
-          <TableCell>From</TableCell>
-          <TableCell>To</TableCell>
-          <TableCell>Total hours</TableCell>
-          <TableCell>Total costs</TableCell>
-        </TableRow>
-      </TableHead>
-      <TableBody>{assignments.map(renderAssignment)}</TableBody>
-    </Table>
+    <>
+      <Table size="small">
+        <TableHead>
+          <TableRow>
+            <TableCell>Name</TableCell>
+            <TableCell>Role</TableCell>
+            <TableCell>Hours / week</TableCell>
+            <TableCell>Hourly rate</TableCell>
+            <TableCell>From</TableCell>
+            <TableCell>To</TableCell>
+            <TableCell>Total hours</TableCell>
+            <TableCell>Total costs</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>{pageItems.map(renderAssignment)}</TableBody>
+      </Table>
+      <FlockPagination {...paginationProps} />
+    </>
   );
 }

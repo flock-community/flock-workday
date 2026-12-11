@@ -18,9 +18,13 @@ import { ConfirmDialog } from '@workday-core/components/ConfirmDialog';
 import { useState } from 'react';
 import { type Logo, LogoClient } from '../../clients/LogoClient';
 import { apiErrorMessage } from '../../clients/util/ApiErrorMessage';
+import { FlockPagination } from '../../components/pagination/FlockPagination';
+import { useClientPagination } from '../../hooks/PaginationHook';
 import { useLoginStatus } from '../../hooks/StatusHook';
 import { LogoDialog } from './LogoDialog';
 import { useLogos } from './logos';
+
+const LOGO_PAGE_SIZE = 24;
 
 /**
  * The company logos everybody shares for the assignments on their CVs. Whoever writes
@@ -28,6 +32,10 @@ import { useLogos } from './logos';
  */
 export function LogosPage() {
   const [logos, reload] = useLogos();
+  const { pageItems, paginationProps } = useClientPagination(
+    logos,
+    LOGO_PAGE_SIZE,
+  );
   const status = useLoginStatus();
   const isAdmin = status?.authorities?.includes('CvAuthority.ADMIN') ?? false;
   const [dialog, setDialog] = useState<{ open: boolean; logo?: Logo }>({
@@ -80,7 +88,7 @@ export function LogosPage() {
           gap: 2,
         }}
       >
-        {logos?.map((logo) => (
+        {pageItems.map((logo) => (
           <Card key={logo.id} data-testid="logo-card">
             <CardContent>
               <Box
@@ -128,6 +136,7 @@ export function LogosPage() {
           </Card>
         ))}
       </Box>
+      <FlockPagination {...paginationProps} />
       <LogoDialog
         open={dialog.open}
         logo={dialog.logo}
