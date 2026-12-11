@@ -4,12 +4,20 @@ import Box from '@mui/material/Box';
 import { DataTable } from '@workday-core/components/DataTable';
 import { useEffect, useState } from 'react';
 import { type Project, ProjectClient } from '../../clients/ProjectClient';
+import { FlockPagination } from '../../components/pagination/FlockPagination';
 import { TableCard } from '../../components/TableCard';
+import { useClientPagination } from '../../hooks/PaginationHook';
 import ProjectListItem from './ProjectListItem';
+
+const PROJECT_PAGE_SIZE = 15;
 
 export default function ProjectList({ editProject, refresh, onClickAdd }) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const { pageItems, paginationProps } = useClientPagination(
+    projects,
+    PROJECT_PAGE_SIZE,
+  );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: refresh needs to be in dependencies to trigger reloads when parent changes it
   useEffect(() => {
@@ -20,9 +28,13 @@ export default function ProjectList({ editProject, refresh, onClickAdd }) {
     });
   }, [refresh]);
 
-  function renderItem(item: Project, key: number) {
+  function renderItem(item: Project) {
     return (
-      <ProjectListItem key={key} project={item} editProject={editProject} />
+      <ProjectListItem
+        key={item.code}
+        project={item}
+        editProject={editProject}
+      />
     );
   }
 
@@ -39,12 +51,13 @@ export default function ProjectList({ editProject, refresh, onClickAdd }) {
       >
         <DataTable
           columns={[{}, { header: 'Project name' }, {}]}
-          items={projects}
+          items={pageItems}
           renderRow={renderItem}
           emptyMessage="No projects"
           aria-label="collapsible table"
         />
       </TableCard>
+      <FlockPagination {...paginationProps} />
     </Box>
   );
 }

@@ -10,6 +10,10 @@ import { AlignedLoader } from '@workday-core/components/AlignedLoader';
 import { DataTable } from '@workday-core/components/DataTable';
 import type { Laptop } from '../../clients/LaptopClient';
 import { LaptopContractChip } from '../../features/laptop/LaptopContractChip';
+import { useClientPagination } from '../../hooks/PaginationHook';
+import { FlockPagination } from '../pagination/FlockPagination';
+
+const LAPTOP_PAGE_SIZE = 5;
 
 type LaptopsCardProps = {
   /** The laptops handed out to the current person; undefined while they load. */
@@ -29,12 +33,19 @@ export function LaptopsCard({ items }: LaptopsCardProps) {
       sx={{ borderRadius: '14px' }}
     >
       <CardHeader title={'Laptops'} />
-      <CardContent>{renderContent(items)}</CardContent>
+      <CardContent>
+        <LaptopsContent items={items} />
+      </CardContent>
     </Card>
   );
 }
 
-function renderContent(items?: Laptop[]) {
+function LaptopsContent({ items }: LaptopsCardProps) {
+  const { pageItems, paginationProps } = useClientPagination(
+    items,
+    LAPTOP_PAGE_SIZE,
+  );
+
   if (items === undefined) {
     return <AlignedLoader height={80} />;
   }
@@ -46,26 +57,29 @@ function renderContent(items?: Laptop[]) {
     );
   }
   return (
-    <DataTable
-      aria-label="My laptops"
-      columns={[
-        { header: 'Laptop' },
-        { header: 'Serial number' },
-        { header: 'Contract' },
-      ]}
-      items={items}
-      renderRow={(it) => (
-        <TableRow key={it.code} data-testid={'table-row-laptop'}>
-          <TableCell>{it.name}</TableCell>
-          <TableCell sx={{ fontFamily: 'monospace' }}>
-            {it.serialNumber}
-          </TableCell>
-          <TableCell>
-            <LaptopContractChip signed={it.contractSigned} />
-          </TableCell>
-        </TableRow>
-      )}
-      emptyMessage="No laptop assigned to you."
-    />
+    <>
+      <DataTable
+        aria-label="My laptops"
+        columns={[
+          { header: 'Laptop' },
+          { header: 'Serial number' },
+          { header: 'Contract' },
+        ]}
+        items={pageItems}
+        renderRow={(it) => (
+          <TableRow key={it.code} data-testid={'table-row-laptop'}>
+            <TableCell>{it.name}</TableCell>
+            <TableCell sx={{ fontFamily: 'monospace' }}>
+              {it.serialNumber}
+            </TableCell>
+            <TableCell>
+              <LaptopContractChip signed={it.contractSigned} />
+            </TableCell>
+          </TableRow>
+        )}
+        emptyMessage="No laptop assigned to you."
+      />
+      <FlockPagination {...paginationProps} />
+    </>
   );
 }

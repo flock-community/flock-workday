@@ -10,6 +10,8 @@ import { AlignedLoader } from '@workday-core/components/AlignedLoader';
 import type { Dayjs } from 'dayjs';
 import { Fragment, useEffect, useState } from 'react';
 import { AggregationClient } from '../../../clients/AggregationClient';
+import { FlockPagination } from '../../../components/pagination/FlockPagination';
+import { useClientPagination } from '../../../hooks/PaginationHook';
 import type { AggregationClientPersonAssignmentOverview } from '../../../wirespec/model';
 import AssignmentReportTableRow from './AssignmentReportTableRow';
 
@@ -25,6 +27,8 @@ const StyledTableContainer = styled(TableContainer)({
   },
 });
 
+const CLIENT_PAGE_SIZE = 5;
+
 type AssignmentReportTableProps = {
   from: Dayjs;
   to: Dayjs;
@@ -37,6 +41,10 @@ export default function AssignmentReportTable({
   const [clientHourOverviewState, setClientHourOverviewState] =
     useState<AggregationClientPersonAssignmentOverview[]>();
   const [dayRange, setDayRange] = useState<string[]>();
+  const { pageItems, paginationProps } = useClientPagination(
+    clientHourOverviewState,
+    CLIENT_PAGE_SIZE,
+  );
 
   useEffect(() => {
     const daysInMonth = to.diff(from, 'days', false) + 1;
@@ -65,7 +73,7 @@ export default function AssignmentReportTable({
     <StyledTableContainer className={classes.tableContainer}>
       <Table size="small">
         <TableBody>
-          {clientHourOverviewState.map((it) => (
+          {pageItems.map((it) => (
             <Fragment key={it.client.id}>
               <TableRow>
                 <TableCell colSpan={(dayRange?.length ?? 0) + 2}>
@@ -104,6 +112,7 @@ export default function AssignmentReportTable({
           ))}
         </TableBody>
       </Table>
+      <FlockPagination {...paginationProps} />
     </StyledTableContainer>
   );
 }

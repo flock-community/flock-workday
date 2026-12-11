@@ -8,13 +8,24 @@ import {
 import { AlignedLoader } from '@workday-core/components/AlignedLoader';
 import { useEffect, useState } from 'react';
 import { AggregationClient } from '../../clients/AggregationClient';
+import { useClientPagination } from '../../hooks/PaginationHook';
+import { FlockPagination } from '../pagination/FlockPagination';
+
+const PERSON_PAGE_SIZE = 20;
 
 type GrossMarginTableProps = {
   year?: number;
 };
 
 export function GrossMarginTable({ year }: GrossMarginTableProps) {
-  const [state, setState] = useState<any>();
+  const [state, setState] = useState<any[]>();
+  const rows = state
+    ?.filter((it) => it.revenue?.total)
+    .filter((it) => it.contractTypes.includes('ContractInternal'));
+  const { pageItems, paginationProps } = useClientPagination(
+    rows,
+    PERSON_PAGE_SIZE,
+  );
 
   useEffect(() => {
     const date = new Date();
@@ -26,21 +37,19 @@ export function GrossMarginTable({ year }: GrossMarginTableProps) {
   if (!state) return <AlignedLoader />;
 
   return (
-    <Table>
-      <TableHead>
-        <TableRow>
-          <TableCell>Name</TableCell>
-          <TableCell>Revenue</TableCell>
-          <TableCell>Cost</TableCell>
-          <TableCell>Margin</TableCell>
-          <TableCell>Percentage</TableCell>
-        </TableRow>
-      </TableHead>
-      <TableBody>
-        {state
-          .filter((it) => it.revenue?.total)
-          .filter((it) => it.contractTypes.includes('ContractInternal'))
-          .map((it) => (
+    <>
+      <Table>
+        <TableHead>
+          <TableRow>
+            <TableCell>Name</TableCell>
+            <TableCell>Revenue</TableCell>
+            <TableCell>Cost</TableCell>
+            <TableCell>Margin</TableCell>
+            <TableCell>Percentage</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {pageItems.map((it) => (
             <TableRow key={`row-${it.id}`}>
               <TableCell>{it.name}</TableCell>
               <TableCell>{it.revenue.total.toFixed(2)}</TableCell>
@@ -55,7 +64,9 @@ export function GrossMarginTable({ year }: GrossMarginTableProps) {
               </TableCell>
             </TableRow>
           ))}
-      </TableBody>
-    </Table>
+        </TableBody>
+      </Table>
+      <FlockPagination {...paginationProps} />
+    </>
   );
 }

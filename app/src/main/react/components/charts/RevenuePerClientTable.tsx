@@ -14,7 +14,9 @@ import {
   AggregationClient,
   type ClientGrossRevenue,
 } from '../../clients/AggregationClient';
+import { useClientPagination } from '../../hooks/PaginationHook';
 import { currencyFormatter } from '../../utils/Currency';
+import { FlockPagination } from '../pagination/FlockPagination';
 
 const PREFIX = 'RevenuePerClientTable';
 
@@ -34,12 +36,18 @@ const percentageFormatter = new Intl.NumberFormat('nl-NL', {
   maximumFractionDigits: 1,
 });
 
+const CLIENT_PAGE_SIZE = 15;
+
 type RevenuePerClientChartProps = {
   year?: number;
 };
 
 export function RevenuePerClientTable({ year }: RevenuePerClientChartProps) {
   const [items, setItems] = useState<ClientGrossRevenue[]>();
+  const { pageItems, paginationProps } = useClientPagination(
+    items,
+    CLIENT_PAGE_SIZE,
+  );
 
   useEffect(() => {
     const date = new Date();
@@ -89,7 +97,7 @@ export function RevenuePerClientTable({ year }: RevenuePerClientChartProps) {
           </TableRow>
         </TableHead>
         <TableBody>
-          {items.map((item) => (
+          {pageItems.map((item) => (
             <TableRow key={item.name}>
               {renderRow(item.name, item.revenueGross, item.cost)}
             </TableRow>
@@ -97,6 +105,7 @@ export function RevenuePerClientTable({ year }: RevenuePerClientChartProps) {
           <TableRow>{renderRow('Total', totalRevenue, totalCost)}</TableRow>
         </TableBody>
       </Table>
+      <FlockPagination {...paginationProps} />
       <Typography
         variant="caption"
         color="text.secondary"
