@@ -5,7 +5,6 @@ import community.flock.eco.workday.application.event.domain.model.EventPersonNam
 import community.flock.eco.workday.application.event.domain.ports.PersonPort
 import community.flock.eco.workday.application.person.domain.services.PersonService
 import org.springframework.stereotype.Component
-import java.time.LocalDate
 import java.util.UUID
 
 // The event slice takes the persons from the domain service of the person slice
@@ -24,6 +23,6 @@ class EventPersonAdapter(
 
     override fun findAllActiveNames(): List<EventPersonName> = personService.findAllActiveNames().map { it.toEventPersonName() }
 
-    override fun findAllActiveInternalNames(date: LocalDate): List<EventPersonName> =
-        personService.findAllActiveInternalNames(date).map { it.toEventPersonName() }
+    override fun findAllByInternalIds(ids: Set<Long>): List<EventPerson> =
+        personService.findAllByInternalIds(ids).map { it.toEventPerson() }
 }

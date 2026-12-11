@@ -107,7 +107,7 @@ class CvPersistenceAdapterTest(
             }
         }.isInstanceOf(IllegalStateException::class.java)
 
-        assertThat(cvRepository.findByPersonUuidAndNameIgnoreCase(person.uuid, "Algemeen")).isNull()
+        assertThat(cvRepository.findByPersonIdAndNameIgnoreCase(person.id, "Algemeen")).isNull()
     }
 
     @Test

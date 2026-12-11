@@ -30,7 +30,7 @@ class LoadExpensesData(
             // To get some variety in the list sizes of expenses, the number of
             // expense sets (one of each type) is based on the list index
             loadPersonData.data.forEachIndexed { index, person ->
-                createExpenses(person.toDomain(), index)
+                createExpenses(person.toDomain(user = null), index)
             }
         }
     }

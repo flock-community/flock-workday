@@ -54,7 +54,7 @@ class LoadPasswordData(
         notes: String? = null,
         shared: Boolean = false,
     ) = passwordService.create(
-        PasswordActor(userCode = loadPersonData.findPersonByUserEmail(email).user!!.code),
+        PasswordActor(userCode = loadPersonData.findUserCodeByEmail(email)),
         PasswordEntryForm(name = name, url = url, username = username, password = password, otp = otp, notes = notes, shared = shared),
     )
 }

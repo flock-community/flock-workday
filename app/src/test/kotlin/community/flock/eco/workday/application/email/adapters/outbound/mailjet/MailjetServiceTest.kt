@@ -32,8 +32,8 @@ internal class MailjetServiceTest {
             email = "person@test.com",
             position = "",
             number = "",
-            user = null,
-        ).toDomain()
+            userId = null,
+        ).toDomain(user = null)
 
     @BeforeAll
     fun beforeAll() {

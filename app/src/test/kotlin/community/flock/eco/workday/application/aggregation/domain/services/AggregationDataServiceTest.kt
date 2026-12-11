@@ -76,7 +76,7 @@ class AggregationDataServiceTest(
     }
 
     @Test
-    fun `loading the data takes the queries of reading the rows and none for the mapping`() {
+    fun `loading the data takes the queries of reading the rows and one per batch of rows of another slice`() {
         createPeople(3)
 
         val asEntities =
@@ -91,8 +91,14 @@ class AggregationDataServiceTest(
         val data = dataService.findAllData(from, to)
         val asDomain = countStatements { dataService.findAllData(from, to) }
 
+        // The rows refer to other slices by id; those are loaded in one batch per kind of row:
+        // the persons of the sick days, leave days, event days and contracts (4), the persons and
+        // clients of the assignments (2), and the assignments of the work days with their persons
+        // and clients (3). Projects take none, as no assignment has one.
+        val batches = 4 + 2 + 3
+
         assertTrue(asEntities >= 6)
-        assertEquals(asEntities, asDomain)
+        assertEquals(asEntities + batches, asDomain)
         assertEquals(
             listOf(
                 3,

@@ -21,7 +21,7 @@ class AssignmentServiceTest(
     fun `when passing a date, find assigments with to date after`() {
         val to = LocalDate.of(2021, 12, 31)
 
-        val data = dataHelper.createAssignmentData().mapValues { it.value.toDomain() }
+        val data = dataHelper.createAssignmentData().mapValues { assignmentService.findByCode(it.value.code)!! }
 
         val res = assignmentService.findAllByToAfterOrToNull(to, AssignmentPaging.Paged(page = 0, size = 10))
 

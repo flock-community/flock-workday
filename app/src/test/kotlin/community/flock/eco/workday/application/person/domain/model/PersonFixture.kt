@@ -1,6 +1,5 @@
-package community.flock.eco.workday.application.person.adapters.outbound.database.model
+package community.flock.eco.workday.application.person.domain.model
 
-import community.flock.eco.workday.application.user.adapters.outbound.database.model.User
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -8,8 +7,8 @@ import java.util.UUID
 
 fun aPerson() =
     Person(
-        id = 3,
-        UUID.randomUUID(),
+        internalId = 3,
+        uuid = UUID.randomUUID(),
         firstname = "Henk",
         lastname = "Henkszoon",
         email = "henk@hotmail.com",
@@ -20,15 +19,19 @@ fun aPerson() =
         active = true,
         lastActiveAt = Instant.now(),
         reminders = true,
+        receiveEmail = true,
+        shoeSize = null,
+        shirtSize = null,
+        googleDriveId = null,
+        address = null,
         user =
-            User(
-                id = 4,
+            PersonUser(
+                internalId = 4,
                 code = UUID.randomUUID().toString(),
                 name = "Henk Henkszoon",
                 email = "henk@hotmail.com",
                 enabled = true,
-                authorities = mutableSetOf(),
-                accounts = mutableSetOf(),
+                authorities = emptySet(),
                 created = LocalDateTime.of(2020, 4, 5, 14, 30),
             ),
     )

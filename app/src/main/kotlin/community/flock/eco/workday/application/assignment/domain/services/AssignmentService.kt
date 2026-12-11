@@ -21,6 +21,9 @@ class AssignmentService(
 ) {
     fun findByCode(code: String): Assignment? = assignmentRepository.findByCode(code)
 
+    /** The assignments with one of the internal [ids], in one go; an id without a assignment is left out. */
+    fun findAllByInternalIds(ids: Collection<Long>): List<Assignment> = assignmentRepository.findAllByInternalIds(ids.toSet())
+
     fun findAllByPersonUuid(
         personUuid: UUID,
         paging: AssignmentPaging = AssignmentPaging.Unpaged(),

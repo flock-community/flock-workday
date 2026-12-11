@@ -21,6 +21,7 @@ import community.flock.eco.workday.application.user.adapters.inbound.security.Us
 import community.flock.eco.workday.application.user.domain.model.UserAccountPasswordForm
 import community.flock.eco.workday.application.user.domain.services.UserAccountService
 import community.flock.eco.workday.application.user.domain.services.UserService
+import community.flock.eco.workday.helpers.CreateHelper
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
@@ -48,6 +49,9 @@ class EventControllerTest : WorkdayIntegrationTest() {
 
     @Autowired
     private lateinit var mvc: MockMvc
+
+    @Autowired
+    private lateinit var createHelper: CreateHelper
 
     @Autowired
     private lateinit var eventService: EventService
@@ -454,7 +458,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
 
         val remaining = eventDayRepository.findAllByEventCode(created.code)
         assertEquals(1, remaining.size)
-        assertEquals(keep.uuid, remaining.single().person.uuid)
+        assertEquals(keep.uuid, createHelper.personUuid(remaining.single().personId))
     }
 
     @Test
@@ -506,7 +510,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
                 type = EventType.CONFERENCE,
             ).run { eventService.create(this) }
 
-        val byPerson = eventDayRepository.findAllByEventCode(created.code).associateBy { it.person.uuid }
+        val byPerson = eventDayRepository.findAllByEventCode(created.code).associateBy { createHelper.personUuid(it.personId) }
         assertEquals(2, byPerson.size)
         assertEquals(4.0, byPerson.getValue(p1.uuid).hours)
         assertEquals(12.0, byPerson.getValue(p2.uuid).hours)
@@ -567,7 +571,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
             .andExpect(status().isOk)
 
         val rows = eventDayRepository.findAllByEventCode(created.code)
-        val byPerson = rows.associateBy { it.person.uuid }
+        val byPerson = rows.associateBy { createHelper.personUuid(it.personId) }
         assertEquals(setOf(p1.uuid, p3.uuid), byPerson.keys)
         assertEquals(6.0, byPerson.getValue(p1.uuid).hours)
         assertEquals(10.0, byPerson.getValue(p3.uuid).hours)
@@ -600,7 +604,7 @@ class EventControllerTest : WorkdayIntegrationTest() {
                 type = EventType.FLOCK_HACK_DAY,
             ).run { eventService.create(this) }
 
-        val byPerson = eventDayRepository.findAllByEventCode(created.code).associateBy { it.person.uuid }
+        val byPerson = eventDayRepository.findAllByEventCode(created.code).associateBy { createHelper.personUuid(it.personId) }
         assertEquals(listOf(8.0, 8.0), byPerson.getValue(p1.uuid).days!!.toList())
         assertEquals(listOf(8.0, 0.0), byPerson.getValue(p2.uuid).days!!.toList())
         assertEquals(8.0, byPerson.getValue(p2.uuid).hours)

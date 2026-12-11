@@ -3,31 +3,29 @@ package community.flock.eco.workday.application.expense.adapters.outbound.databa
 import community.flock.eco.workday.application.expense.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.expense.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.expense.domain.model.TravelExpense
+import community.flock.eco.workday.application.expense.domain.ports.PersonPort
 import community.flock.eco.workday.application.expense.domain.ports.TravelExpensePersistencePort
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
-import jakarta.persistence.EntityManager
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
+// The expense refers to its person by id only: the person comes from the person slice, through the person port.
 @Component
 @Transactional
 class TravelExpensePersistenceAdapter(
     private val travelExpenseRepository: TravelExpenseRepository,
-    private val entityManager: EntityManager,
+    private val personPort: PersonPort,
 ) : TravelExpensePersistencePort {
-    override fun create(travelExpense: TravelExpense<*>): TravelExpense<*> {
-        val personReference = entityManager.getReference(Person::class.java, travelExpense.person.internalId)
-        return travelExpenseRepository
-            .save(travelExpense.toEntity(personReference))
-            .toDomain()
-    }
+    override fun create(travelExpense: TravelExpense<*>): TravelExpense<*> =
+        travelExpenseRepository
+            .save(travelExpense.toEntity())
+            .toDomain(travelExpense.person)
 
     override fun findById(id: UUID): TravelExpense<*>? =
         travelExpenseRepository
             .findByIdOrNull(id)
-            ?.toDomain()
+            ?.let { it.toDomain(personPort.findAllByInternalIds(setOf(it.personId)).single()) }
 
     override fun updateIfExists(
         id: UUID,
@@ -37,10 +35,7 @@ class TravelExpensePersistenceAdapter(
         return travelExpenseRepository
             .existsById(id)
             .takeIf { it }
-            ?.let {
-                val personReference = entityManager.getReference(Person::class.java, travelExpense.person.internalId)
-                val entity = travelExpense.toEntity(personReference)
-                travelExpenseRepository.save(entity)
-            }?.toDomain()
+            ?.let { travelExpenseRepository.save(travelExpense.toEntity()) }
+            ?.toDomain(travelExpense.person)
     }
 }

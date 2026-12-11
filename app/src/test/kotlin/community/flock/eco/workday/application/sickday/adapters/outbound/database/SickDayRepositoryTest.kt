@@ -24,7 +24,7 @@ class SickDayRepositoryTest(
                 email = "denholm@reynholm-industries.co.uk",
                 position = "Chief Executive Officer",
                 number = null,
-                user = null,
+                userId = null,
             ),
         )
     }
@@ -36,7 +36,7 @@ class SickDayRepositoryTest(
         val sickDay =
             SickDay(
                 hours = 8.0,
-                person = person,
+                personId = person.id,
                 from = from,
                 to = LocalDate.of(1970, 1, 6),
                 days = mutableListOf(8.0, 8.0, 8.0, 8.0, 8.0),
@@ -79,7 +79,7 @@ class SickDayRepositoryTest(
             sickDayList.add(
                 SickDay(
                     hours = i * 8.0,
-                    person = person,
+                    personId = person.id,
                     from = from,
                     to = LocalDate.of(1970, 1, i),
                     days = mutableListOf(8.0, 8.0, 8.0, 8.0, 8.0),

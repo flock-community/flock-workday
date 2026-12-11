@@ -2,7 +2,6 @@ package community.flock.eco.workday.application.event.adapters.outbound.database
 
 import community.flock.eco.workday.application.common.adapters.outbound.database.EventEntityListeners
 import community.flock.eco.workday.application.common.adapters.outbound.database.model.AbstractCodeEntity
-import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
 import jakarta.persistence.ElementCollection
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
@@ -32,8 +31,6 @@ class Event(
     @BatchSize(size = 50)
     val eventDays: MutableList<EventDay> = mutableListOf(),
 ) : AbstractCodeEntity(id, code) {
-    val persons: List<Person> get() = eventDays.map { it.person }.distinct()
-
     val budgetCategory: BudgetCategory?
         get() =
             when (type) {

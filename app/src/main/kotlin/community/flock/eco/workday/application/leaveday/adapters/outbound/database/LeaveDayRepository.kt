@@ -10,21 +10,13 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import java.time.LocalDate
 import java.util.Optional
-import java.util.UUID
 
 @Repository
 interface LeaveDayRepository : JpaRepository<LeaveDay, Long> {
     fun findByCode(code: String): Optional<LeaveDay>
 
-    fun findAllByPersonUuid(personCode: UUID): Iterable<LeaveDay>
-
-    fun findAllByPersonUuid(
-        personCode: UUID,
-        pageable: Pageable,
-    ): Page<LeaveDay>
-
-    fun findAllByPersonUserCode(
-        personCode: String,
+    fun findAllByPersonId(
+        personId: Long,
         pageable: Pageable,
     ): Page<LeaveDay>
 
@@ -47,13 +39,13 @@ interface LeaveDayRepository : JpaRepository<LeaveDay, Long> {
             LEFT JOIN FETCH h.days
             WHERE h.from <= :to
             AND (h.to is null OR h.to >= :from)
-            AND h.person.uuid = :personCode
+            AND h.personId = :personId
         """,
     )
     fun findAllActiveByPerson(
         from: LocalDate,
         to: LocalDate,
-        personCode: UUID,
+        personId: Long,
     ): List<LeaveDay>
 
     fun deleteByCode(code: String): Unit

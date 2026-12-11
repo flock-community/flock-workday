@@ -9,6 +9,8 @@ import java.util.UUID
 interface AssignmentPersistencePort {
     fun findByCode(code: String): Assignment?
 
+    fun findAllByInternalIds(ids: Set<Long>): List<Assignment>
+
     fun findAllByPersonUuid(
         personUuid: UUID,
         paging: AssignmentPaging,

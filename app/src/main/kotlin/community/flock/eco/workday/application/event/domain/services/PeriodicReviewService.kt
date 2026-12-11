@@ -3,12 +3,14 @@ package community.flock.eco.workday.application.event.domain.services
 import community.flock.eco.workday.application.event.domain.model.EventPersonName
 import community.flock.eco.workday.application.event.domain.model.EventType
 import community.flock.eco.workday.application.event.domain.model.PeriodicReviewDue
+import community.flock.eco.workday.application.event.domain.ports.ContractPort
 import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
 import community.flock.eco.workday.application.event.domain.ports.PersonPort
 import java.time.LocalDate
 
 class PeriodicReviewService(
     private val personPort: PersonPort,
+    private val contractPort: ContractPort,
     private val eventRepository: EventPersistencePort,
 ) {
     /**
@@ -24,9 +26,11 @@ class PeriodicReviewService(
      * Every active person with an internal contract running on [on], with their last review and when
      * the next one is due. Persons who never had a review come first, then the longest ago.
      */
-    fun findAllInternal(on: LocalDate): List<PeriodicReviewDue> =
-        withLastReview(personPort.findAllActiveInternalNames(on))
+    fun findAllInternal(on: LocalDate): List<PeriodicReviewDue> {
+        val internal = contractPort.findAllActiveInternal(on, on).map { it.personUuid }.toSet()
+        return withLastReview(personPort.findAllActiveNames().filter { it.uuid in internal })
             .sortedWith(compareBy({ it.lastReview }, { it.person.firstname }, { it.person.lastname }))
+    }
 
     private fun withLastReview(persons: List<EventPersonName>): List<PeriodicReviewDue> {
         val lastReviews = eventRepository.findLastDatePerPersonByEventType(EventType.PERIODIC_REVIEW)

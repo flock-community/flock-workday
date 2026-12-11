@@ -12,4 +12,9 @@ class AssignmentPersonAdapter(
     private val personService: PersonService,
 ) : PersonPort {
     override fun findByUuid(uuid: UUID): AssignmentPerson? = personService.findByUuid(uuid)?.toAssignmentPerson()
+
+    override fun findByUserCode(userCode: String): AssignmentPerson? = personService.findByUserCode(userCode)?.toAssignmentPerson()
+
+    override fun findAllByInternalIds(ids: Set<Long>): List<AssignmentPerson> =
+        personService.findAllByInternalIds(ids).map { it.toAssignmentPerson() }
 }

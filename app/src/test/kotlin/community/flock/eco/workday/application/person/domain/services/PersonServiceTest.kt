@@ -36,11 +36,11 @@ class PersonServiceTest {
                 email = "john@doe",
                 position = "Software engineer",
                 number = null,
-                user = null,
+                userId = null,
                 birthdate = LocalDate.of(1985, Month.JANUARY, 1),
             )
 
-        every { repository.findAllByActive(true) } returns listOf(person.toDomain())
+        every { repository.findAllByActive(true) } returns listOf(person.toDomain(user = null))
 
         val result = personService.findAllPersonEvents(start, end)
 
@@ -58,11 +58,11 @@ class PersonServiceTest {
                 email = "john@doe",
                 position = "Software engineer",
                 number = null,
-                user = null,
+                userId = null,
                 birthdate = LocalDate.of(1985, Month.DECEMBER, 15),
             )
 
-        every { repository.findAllByActive(true) } returns listOf(person.toDomain())
+        every { repository.findAllByActive(true) } returns listOf(person.toDomain(user = null))
 
         val result = personService.findAllPersonEvents(start, end)
 
