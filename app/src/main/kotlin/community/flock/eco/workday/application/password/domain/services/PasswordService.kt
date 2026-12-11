@@ -37,7 +37,7 @@ import java.util.UUID
  * unit of work: a secret that could not be written down as opened is not given.
  *
  * Agents that work on their own, without a user, only get a login through [loginForAgent]:
- * the one of an entry whose owner granted that agent, for the website the agent is on.
+ * the one of the entry for the website the agent is on, matched on the host of its url.
  */
 class PasswordService(
     private val passwordRepository: PasswordPersistencePort,
@@ -87,11 +87,11 @@ class PasswordService(
             }
 
     /**
-     * The login the agent with key [agent] may use on the website of [url]: that of an entry
-     * whose owner granted the agent, for the same host. The password is opened and, when the
-     * entry has two-factor authentication set up, the one-time password that is valid now is
-     * made. The audit trail notes that the agent used it, for the owner who granted it, before
-     * the login is given. Null when no entry grants the agent a login for that website.
+     * The login for the website of [url], for the agent with key [agent]: that of the entry whose
+     * url has the same host (the newest when there are more). The password is opened and, when
+     * the entry has two-factor authentication set up, the one-time password that is valid now is
+     * made. The audit trail notes that the agent used it before the login is given. Null when no
+     * entry has a url on that host.
      */
     fun loginForAgent(
         agent: String,
@@ -100,8 +100,8 @@ class PasswordService(
         val host = hostOf(url) ?: return null
         val entry =
             passwordRepository
-                .findAllGrantedTo(agent)
-                .filter { it.grants(agent) && it.url != null && hostOf(it.url) == host }
+                .findAllForHost(host)
+                .filter { it.url != null && hostOf(it.url) == host }
                 .maxByOrNull { it.updatedAt }
                 ?: return null
         val login =
@@ -165,9 +165,6 @@ class PasswordService(
             if (!existing.isOwnedBy(actor) && form.shared != existing.shared) {
                 throw PasswordAccessDeniedException("Only the owner can stop sharing a password")
             }
-            if (!existing.isOwnedBy(actor) && form.agents != null && form.agents != existing.agents) {
-                throw PasswordAccessDeniedException("Only the owner can choose the agents that may use a password")
-            }
             transaction.inTransaction {
                 passwordRepository
                     .save(form.internalize(actor, existing))
@@ -226,10 +223,6 @@ class PasswordService(
         ) {
             throw PasswordInvalidInputException("notes may be at most $MAX_NOTES_LENGTH characters")
         }
-        val agents = agents?.map { it.trim() }?.toSet() ?: existing?.agents.orEmpty()
-        if (agents.size > MAX_AGENTS) throw PasswordInvalidInputException("at most $MAX_AGENTS agents may use a password")
-        agents.find { !AGENT_KEY.matches(it) }?.let { throw PasswordInvalidInputException("$it is not the key of an agent") }
-        if (agents.isNotEmpty() && url == null) throw PasswordInvalidInputException("an agent can only use a password that has a website")
         return PasswordEntry(
             internalId = existing?.internalId ?: 0,
             code = code,
@@ -242,7 +235,6 @@ class PasswordService(
             shared = shared,
             ownerCode = existing?.ownerCode ?: actor.userCode,
             updatedAt = clock.instant(),
-            agents = agents,
         )
     }
 
@@ -280,7 +272,5 @@ class PasswordService(
         private const val MAX_URL_LENGTH = 2048
         private const val MAX_SECRET_LENGTH = 1024
         private const val MAX_NOTES_LENGTH = 10_000
-        private const val MAX_AGENTS = 20
-        private val AGENT_KEY = Regex("^[a-z0-9][a-z0-9-]{0,63}$")
     }
 }

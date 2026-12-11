@@ -1,4 +1,4 @@
-import { array, boolean, object, string } from 'yup';
+import { boolean, object, string } from 'yup';
 import type {
   PasswordEntry,
   PasswordRequest,
@@ -16,8 +16,6 @@ export type PasswordFormValues = {
   removeOtp: boolean;
   notes: string;
   shared: boolean;
-  /** The keys of the agents that may log in with the entry. */
-  agents: string[];
 };
 
 const BASE32_KEY = /^[A-Za-z2-7\s-]+=*$/;
@@ -69,15 +67,6 @@ export const PASSWORD_FORM_SCHEMA = object({
     .max(10000, 'Notes may be at most 10000 characters')
     .default(''),
   shared: boolean().default(false),
-  agents: array(string().required())
-    .default([])
-    .test(
-      'website',
-      'An agent can only use a password that has a website',
-      function (agents) {
-        return !agents?.length || Boolean(this.parent.url?.trim());
-      },
-    ),
 });
 
 export const toPasswordFormValues = (
@@ -92,7 +81,6 @@ export const toPasswordFormValues = (
   removeOtp: false,
   notes: secret.notes ?? '',
   shared: entry.shared,
-  agents: entry.agents ?? [],
 });
 
 export const toPasswordRequest = (
@@ -106,5 +94,4 @@ export const toPasswordRequest = (
   removeOtp: values.removeOtp,
   notes: values.notes.trim() ? values.notes : undefined,
   shared: values.shared,
-  agents: values.agents,
 });

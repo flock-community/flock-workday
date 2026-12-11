@@ -7,7 +7,7 @@ import java.time.Instant
 /**
  * A line of the audit trail of the password manager. [entryCode] and [userCode] are plain
  * codes, not relations: the line stays when the entry or the user is gone. [agent] is the
- * key of the agent that used the entry, for the owner in [userCode] who granted it.
+ * key of the agent that logged in with the entry; [userCode] is then the owner of the entry.
  */
 @Entity
 class PasswordAudit(

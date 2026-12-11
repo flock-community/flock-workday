@@ -321,7 +321,7 @@ The `aigentic` slice (`application/aigentic`) holds the agents, built with [aige
 |---|---|---|
 | Inbox classifier | `inbox-classifier` | Sorts the mail of the inbox into assignments, recruitment, hours, contracts and other mail, and labels it in Gmail |
 | Assignment agent | `assignment` | Turns an assignment email into a job. It has the browser agent read the links of the email that lead to the request itself |
-| Browser agent | `browser` | Opens a link in Chrome for the other agents and reads it, logged in where it has a login for the website |
+| Browser agent | `browser` | Opens a link in Chrome for the other agents and reads it, logged in where the password manager has a login for the website |
 
 `POST /tasks/inbox/sync` (with the `x-inbox-token` header) runs them on the new mail. The settings keep the `flock.eco.workday.inbox` prefix of the first agent.
 
@@ -330,11 +330,11 @@ The `aigentic` slice (`application/aigentic`) holds the agents, built with [aige
 - It opens no page of another host. Chrome blocks every navigation of a page to another host, popups are closed, and a page that a redirect of the server takes to another host is left without being read.
 - Only `https` links to public hosts are opened (no IP addresses, internal hosts or Cloud Run), at most five per email.
 - It only looks: what could offer, send, accept, confirm, save, delete, register or log out is not clicked (such as `Aanbieden` in the Stedin VMS), it types only in text fields, and it stops after 15 actions.
-- It never sees a password: `logIn` has the browser fill in the login form.
+- It never sees a password: `logIn` has the browser fill in the login form with the login of the password manager for the website.
 
 The scripts it runs in the page are in `app/src/main/resources/aigentic/browser`.
 
-**Logins.** An agent never gets a password unless its owner grants it: in the password manager, the owner of an entry ticks the agents that may use it. An agent only gets a login for the host of the entry's website, and every use is in the entry's history as `Used to log in by agent <key>`. For the Stedin VMS, add an entry with website `https://stedin-vms.my.site.com/vms/login` and grant it to the browser agent. When the VMS asks for a verification code, set up its authenticator app key on the entry: the agent then gives the one-time code. A code sent by email or text message stops the agent, and the job is then created from the email alone.
+**Logins.** The browser agent takes its logins from the password manager, matched on the website: on a page it gets the login of the entry whose website has the same host (`www.` aside; the newest entry when there are more). It never gets a login for another host, and every use is in the entry's history as `Used to log in by agent browser`. For the Stedin VMS, add an entry with website `https://stedin-vms.my.site.com/vms/login`. When the VMS asks for a verification code, set up its authenticator app key on the entry: the agent then gives the one-time code. A code sent by email or text message stops the agent, and the job is then created from the email alone.
 
 **Chrome in the image.** The app image is built on `docker/base/Dockerfile`: `eclipse-temurin:25-jre` with Google Chrome. The deploy jobs build it with `docker/base/build.sh` when the registry does not hold it yet (its tag is the hash of the Dockerfile and the month, so Chrome is updated each month) and pass it to Jib as `-Djib.from.image`. Chrome needs memory: give the Cloud Run service at least 2 GiB. To run the agent locally, install Google Chrome or set `BROWSER_EXECUTABLE`.
 

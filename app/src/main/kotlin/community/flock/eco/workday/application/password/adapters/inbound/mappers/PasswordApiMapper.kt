@@ -25,7 +25,6 @@ fun PasswordEntry.produce(actor: PasswordActor): PasswordEntryApi =
         hasOtp = hasOtp,
         shared = shared,
         mine = isOwnedBy(actor),
-        agents = agents.sorted(),
         updatedAt = updatedAt.toString(),
     )
 
@@ -53,5 +52,4 @@ fun PasswordEntryFormApi.consume(): PasswordEntryForm =
         removeOtp = removeOtp ?: false,
         notes = notes,
         shared = shared ?: false,
-        agents = agents?.toSet(),
     )

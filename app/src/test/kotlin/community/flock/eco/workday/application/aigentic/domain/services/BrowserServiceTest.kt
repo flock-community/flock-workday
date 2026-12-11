@@ -93,7 +93,7 @@ class BrowserServiceTest {
     }
 
     @Test
-    fun `logs in with the login granted to the browser agent for the website of the page`() {
+    fun `logs in with the login of the password manager for the website of the page`() {
         val asked = mutableListOf<Pair<AigenticAgent, String>>()
         val answers =
             browse(passwords = { agent, url -> login.also { asked += agent to url } }) { listOf(it.open(request), it.logIn()) }
@@ -104,11 +104,11 @@ class BrowserServiceTest {
     }
 
     @Test
-    fun `tells the agent when no login is granted`() {
+    fun `tells the agent when the password manager has no login for the website`() {
         val answers = browse { listOf(it.logIn(), it.open(request), it.logIn()) }
 
         assertEquals("Open a page first", answers[0])
-        assertTrue(answers[2].contains("No login for stedin-vms.my.site.com"))
+        assertTrue(answers[2].contains("has no login for stedin-vms.my.site.com"))
         assertNull(browser.loggedInWith)
     }
 

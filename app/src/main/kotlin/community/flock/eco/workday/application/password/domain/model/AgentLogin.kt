@@ -1,8 +1,8 @@
 package community.flock.eco.workday.application.password.domain.model
 
 /**
- * A login of the password manager, opened for an agent that the owner of the entry granted
- * it: the [password], and the one-time password that is valid right now when the entry has
+ * A login of the password manager, opened for an agent on the website of the entry: the
+ * [password], and the one-time password that is valid right now when the entry has
  * two-factor authentication set up.
  */
 data class AgentLogin(

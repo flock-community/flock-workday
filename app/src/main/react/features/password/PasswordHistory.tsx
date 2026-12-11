@@ -17,7 +17,7 @@ const ACTIONS: Record<PasswordAuditEvent['action'], string> = {
 
 const actor = (event: PasswordAuditEvent): string => {
   const user = event.user ?? 'a user that no longer exists';
-  return event.agent ? `agent ${event.agent}, granted by ${user}` : user;
+  return event.agent ? `agent ${event.agent}` : user;
 };
 
 /** The audit trail of a password: who added, changed or opened it, newest first. */

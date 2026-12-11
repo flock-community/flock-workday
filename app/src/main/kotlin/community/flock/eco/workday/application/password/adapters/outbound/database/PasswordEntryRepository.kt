@@ -33,8 +33,8 @@ interface PasswordEntryRepository : JpaRepository<PasswordEntry, Long> {
         pageable: Pageable,
     ): Page<PasswordEntry>
 
-    @Query("select p from PasswordEntry p join p.agents a where a = :agent")
-    fun findAllGrantedTo(agent: String): List<PasswordEntry>
+    @Query("select p from PasswordEntry p where lower(p.url) like concat('%', :host, '%')")
+    fun findAllWithUrlContaining(host: String): List<PasswordEntry>
 
     fun deleteByCode(code: String)
 }

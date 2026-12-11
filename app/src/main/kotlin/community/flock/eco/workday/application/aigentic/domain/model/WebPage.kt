@@ -18,7 +18,11 @@ data class WebPage(
         buildString {
             appendLine("Page: ${WebAddress.redacted(url)}")
             appendLine("Title: $title")
-            if (hasLoginForm) appendLine("This page has a login form: call logIn to log in with the login granted to you for this website")
+            if (hasLoginForm) {
+                appendLine(
+                    "This page has a login form: call logIn to log in with the password manager's login for this website",
+                )
+            }
             appendLine()
             appendLine(text.take(MAX_TEXT_LENGTH))
             if (text.length > MAX_TEXT_LENGTH) appendLine("(the rest of the text is left out)")

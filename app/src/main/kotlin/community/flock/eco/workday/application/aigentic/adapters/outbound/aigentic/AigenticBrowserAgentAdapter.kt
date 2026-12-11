@@ -33,7 +33,7 @@ class AigenticBrowserAgentAdapter(
                 addInstruction("Start by opening the link with openPage. You can only open pages of the website of that link")
                 addInstruction(
                     "When a page has a login form or asks for a verification code, call logIn: the browser fills in the login " +
-                        "the owner granted you for this website. You never see or type a password",
+                        "of the password manager for this website. You never see or type a password",
                 )
                 addInstruction(
                     "When after logging in the website asks to complete the login, such as 'Inloggen voltooien', click that; " +
@@ -55,7 +55,7 @@ class AigenticBrowserAgentAdapter(
             addTool<TextToType, PageView>("typeText", "Types text into a text field of the page by its number") {
                 PageView(tools.type(it.element, it.text))
             }
-            addTool<LogInOnPage, PageView>("logIn", "Logs in on the page with the login granted to you for this website") {
+            addTool<LogInOnPage, PageView>("logIn", "Logs in on the page with the login of the password manager for this website") {
                 PageView(tools.logIn())
             }
             publishRuns(properties.aigenticBrowserAgent, properties.aigenticBrowserSecret)

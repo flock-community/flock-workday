@@ -14,8 +14,8 @@ import community.flock.eco.workday.application.aigentic.domain.ports.PasswordPor
  * The browser agent: opens a link in a browser and reads what [browse] is asked, for another agent.
  * It is held to the website of the link: it opens no page of another host, and the browser does not
  * go there either. It only looks: what would offer, send, accept or change something is not clicked,
- * and it does at most [MAX_ACTIONS] things. It logs in with the login the password manager grants the
- * browser agent for the host of the page, which the browser fills in: the agent never sees it.
+ * and it does at most [MAX_ACTIONS] things. It logs in with the login the password manager has for the
+ * host of the page, which the browser fills in: the agent never sees it.
  */
 class BrowserService(
     private val browser: BrowserPort,
@@ -84,7 +84,7 @@ class BrowserService(
                 when {
                     current == null -> "Open a page first"
                     login == null ->
-                        "No login for $host is granted to the browser agent (${AigenticAgent.BROWSER.key}) in the password manager"
+                        "The password manager has no login for $host"
                     else -> show(session.logIn(login))
                 }
             }

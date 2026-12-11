@@ -48,7 +48,6 @@ class PasswordControllerTest(
         removeOtp: Boolean? = null,
         notes: String? = null,
         shared: Boolean? = null,
-        agents: List<String>? = null,
     ): String =
         mapper.writeValueAsString(
             mapOf(
@@ -60,7 +59,6 @@ class PasswordControllerTest(
                 "removeOtp" to removeOtp,
                 "notes" to notes,
                 "shared" to shared,
-                "agents" to agents,
             ),
         )
 
@@ -106,31 +104,6 @@ class PasswordControllerTest(
             .andExpect(jsonPath("$.password").doesNotExist())
             .andExpect(jsonPath("$.otp").doesNotExist())
             .andExpect(jsonPath("$.notes").doesNotExist())
-    }
-
-    @Test
-    fun `an entry keeps the agents its owner grants it`() {
-        val bert = createHelper.createUserEntity(writeAuthorities)
-        val code = create(bert, passwordJson(url = "https://stedin-vms.my.site.com/vms/login", agents = listOf("browser")))
-
-        call(get("$baseUrl/$code"), bert)
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.agents[0]").value("browser"))
-        call(put("$baseUrl/$code"), bert, passwordJson(url = "https://stedin-vms.my.site.com/vms/login"))
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.agents[0]").value("browser"))
-        call(put("$baseUrl/$code"), bert, passwordJson(url = "https://stedin-vms.my.site.com/vms/login", agents = emptyList()))
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.agents").isEmpty)
-    }
-
-    @Test
-    fun `GET agents lists the agents a password can be granted to`() {
-        val bert = createHelper.createUserEntity(writeAuthorities)
-
-        call(get("/api/agents"), bert)
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$[?(@.key == 'browser')].usesLogins").value(true))
     }
 
     @Test

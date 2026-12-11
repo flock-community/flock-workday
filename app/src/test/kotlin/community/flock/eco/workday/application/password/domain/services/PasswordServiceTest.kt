@@ -71,7 +71,6 @@ class PasswordServiceTest {
         notes: String? = null,
         shared: Boolean = false,
         url: String = "https://github.com/login",
-        agents: Set<String>? = null,
     ) = PasswordEntryForm(
         name = name,
         url = url,
@@ -81,7 +80,6 @@ class PasswordServiceTest {
         removeOtp = removeOtp,
         notes = notes,
         shared = shared,
-        agents = agents,
     )
 
     @Test
@@ -280,14 +278,9 @@ class PasswordServiceTest {
         assertThrows<IllegalStateException> { failing.reveal(bert, created.code) }
     }
 
-    /** The persistence port in memory; it filters like the database does. */
     @Test
-    fun `gives an agent the login granted to it for the website it is on, and notes that in the audit trail`() {
-        val created =
-            service.create(
-                bert,
-                form(url = "stedin-vms.my.site.com/vms/login", otp = "JBSWY3DPEHPK3PXP", agents = setOf("browser")),
-            )
+    fun `gives an agent the login for the website it is on, and notes that in the audit trail`() {
+        val created = service.create(bert, form(url = "stedin-vms.my.site.com/vms/login", otp = "JBSWY3DPEHPK3PXP"))
 
         val login = service.loginForAgent("browser", "https://stedin-vms.my.site.com/vms/a1JQt00000Ft3uHMAR")!!
 
@@ -303,33 +296,35 @@ class PasswordServiceTest {
     }
 
     @Test
-    fun `gives an agent no login that was not granted to it, or that is for another website`() {
-        service.create(bert, form(url = "https://stedin-vms.my.site.com/vms/login", agents = setOf("browser")))
-        service.create(bert, form(url = "https://stedin-vms.my.site.com/vms/login"))
+    fun `matches the login on the host of the website, also with www`() {
+        val github = service.create(bert, form(url = "https://www.GitHub.com/login"))
 
-        assertNull(service.loginForAgent("assignment", "https://stedin-vms.my.site.com/vms/x"))
-        assertNull(service.loginForAgent("browser", "https://stedin-vms.evil.example/vms/x"))
+        assertEquals(github.code, service.loginForAgent("browser", "https://github.com/settings")!!.entryCode)
+        assertNull(service.loginForAgent("browser", "https://gist.github.com/x"))
+        assertNull(service.loginForAgent("browser", "https://github.com.evil.example/login"))
+        assertNull(service.loginForAgent("browser", "https://evil.example/github.com"))
         assertNull(service.loginForAgent("browser", "not a link"))
-        assertTrue(trail.none { it.action == PasswordAuditAction.AGENT_USED })
+        assertEquals(1, trail.count { it.action == PasswordAuditAction.AGENT_USED })
     }
 
     @Test
-    fun `keeps the agents when a change leaves them out, and only the owner may change them`() {
-        val created = service.create(bert, form(shared = true, agents = setOf("browser")))
+    fun `gives the newest login when the password manager has more for a website`() {
+        service.create(bert, form(name = "old", url = "https://stedin-vms.my.site.com/vms/login"))
+        val aMinuteLater =
+            PasswordService(
+                passwordRepository = entries,
+                cipher = AesGcmPasswordCipherAdapter(ByteArray(32) { it.toByte() }),
+                audit = audit,
+                transaction = transaction,
+                userPort = users,
+                clock = Clock.fixed(now.plusSeconds(60), ZoneOffset.UTC),
+            )
+        val newest = aMinuteLater.create(ernie, form(name = "new", url = "https://stedin-vms.my.site.com/vms/login"))
 
-        assertEquals(setOf("browser"), service.update(ernie, created.code, form(shared = true, password = "new"))!!.agents)
-        assertEquals(setOf("browser"), service.update(ernie, created.code, form(shared = true, agents = setOf("browser")))!!.agents)
-        assertThrows<PasswordAccessDeniedException> { service.update(ernie, created.code, form(shared = true, agents = emptySet())) }
-        assertEquals(emptySet(), service.update(bert, created.code, form(shared = true, agents = emptySet()))!!.agents)
+        assertEquals(newest.code, service.loginForAgent("browser", "https://stedin-vms.my.site.com/vms/x")!!.entryCode)
     }
 
-    @Test
-    fun `only grants agents by their key, and only for a password with a website`() {
-        assertThrows<PasswordInvalidInputException> { service.create(bert, form(agents = setOf("Stedin VMS"))) }
-        assertThrows<PasswordInvalidInputException> { service.create(bert, form(url = " ", agents = setOf("browser"))) }
-        assertEquals(setOf("browser"), service.create(bert, form(agents = setOf(" stedin-vms "))).agents)
-    }
-
+    /** The persistence port in memory; it filters like the database does. */
     private class InMemoryPasswords : PasswordPersistencePort {
         private val entries = linkedMapOf<String, PasswordEntry>()
 
@@ -345,7 +340,8 @@ class PasswordServiceTest {
 
         override fun findByCode(code: String): PasswordEntry? = entries[code]
 
-        override fun findAllGrantedTo(agent: String): List<PasswordEntry> = entries.values.filter { agent in it.agents }
+        override fun findAllForHost(host: String): List<PasswordEntry> =
+            entries.values.filter { it.url?.lowercase()?.contains(host.lowercase()) == true }
 
         override fun save(entry: PasswordEntry): PasswordEntry =
             entry.copy(internalId = entry.internalId.takeIf { it != 0L } ?: (entries.size + 1L)).also { entries[it.code] = it }

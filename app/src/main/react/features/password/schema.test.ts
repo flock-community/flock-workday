@@ -23,7 +23,6 @@ const valid = {
   removeOtp: false,
   notes: '',
   shared: false,
-  agents: [],
 };
 
 describe('PASSWORD_FORM_SCHEMA', () => {
@@ -37,7 +36,6 @@ describe('PASSWORD_FORM_SCHEMA', () => {
       removeOtp: false,
       notes: '',
       shared: false,
-      agents: [],
     });
   });
 
@@ -130,7 +128,6 @@ describe('toPasswordRequest', () => {
       removeOtp: false,
       notes: undefined,
       shared: false,
-      agents: [],
     });
   });
 
@@ -161,7 +158,6 @@ describe('toPasswordFormValues', () => {
           hasOtp: true,
           shared: true,
           mine: true,
-          agents: ['browser'],
           updatedAt: '2026-12-10T10:00:00Z',
         },
         { password: 'hunter2', notes: undefined },
@@ -175,24 +171,6 @@ describe('toPasswordFormValues', () => {
       removeOtp: false,
       notes: '',
       shared: true,
-      agents: ['browser'],
     });
-  });
-});
-
-describe('agents', () => {
-  it('sends the agents that may use the login', () => {
-    expect(toPasswordRequest({ ...valid, agents: ['browser'] }).agents).toEqual(
-      ['browser'],
-    );
-  });
-
-  it('only lets an agent use a password that has a website', async () => {
-    await expect(
-      errorsOf({ ...valid, url: ' ', agents: ['browser'] }),
-    ).resolves.toEqual(['agents']);
-    await expect(errorsOf({ ...valid, agents: ['browser'] })).resolves.toEqual(
-      [],
-    );
   });
 });

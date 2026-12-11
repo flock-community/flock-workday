@@ -140,5 +140,5 @@ databaseChangeLog:
       file: db.changelog-047-job-client.yaml
       relativeToChangelogFile: true
   - include:
-      file: db.changelog-048-password-agent.yaml
+      file: db.changelog-048-password-audit-agent.yaml
       relativeToChangelogFile: true
