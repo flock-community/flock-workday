@@ -1,6 +1,7 @@
 import Grid from '@mui/material/Grid';
 import { Field, Form, Formik } from 'formik';
 import { TextField } from 'formik-mui';
+import { ClientSelectorField } from '../../components/fields/ClientSelectorField';
 import { DatePickerField } from '../../components/fields/DatePickerField';
 import { JOB_FORM_SCHEMA, type JobFormValues } from './schema';
 
@@ -36,6 +37,9 @@ export function JobForm({ value, onSubmit }: JobFormProps) {
               fullWidth
               component={TextField}
             />
+          </Grid>
+          <Grid size={{ xs: 12 }}>
+            <ClientSelectorField name="clientCode" label="Client" fullWidth />
           </Grid>
           <Grid size={{ xs: 12 }}>
             <Field

@@ -10,6 +10,7 @@ import java.time.LocalDate
 @ConditionalOnProperty(prefix = "flock.eco.workday", name = ["develop"])
 class LoadJobData(
     private val jobRepository: JobRepository,
+    private val loadClientData: LoadClientData,
     loadData: LoadData,
 ) {
     val data: MutableSet<Job> = mutableSetOf()
@@ -27,12 +28,14 @@ class LoadJobData(
                         .withDayOfMonth(1)
                         .minusDays(1),
                 rate = 105.0,
+                client = "client_a",
             )
             create(
                 title = "React frontend engineer",
                 description = "Rebuild the customer portal of an insurer in React and TypeScript.",
                 startDate = LocalDate.now().plusWeeks(2),
                 rate = 95.0,
+                client = "client_b",
             )
             create(
                 title = "Cloud architect",
@@ -47,7 +50,19 @@ class LoadJobData(
         startDate: LocalDate? = null,
         endDate: LocalDate? = null,
         rate: Double? = null,
+        client: String? = null,
     ) = jobRepository
-        .save(Job(title = title, description = description, startDate = startDate, endDate = endDate, rate = rate))
-        .also { data.add(it) }
+        .save(
+            Job(
+                title = title,
+                description = description,
+                startDate = startDate,
+                endDate = endDate,
+                rate = rate,
+                clientId =
+                    client?.let {
+                        loadClientData.findClientByCode(it).id
+                    },
+            ),
+        ).also { data.add(it) }
 }

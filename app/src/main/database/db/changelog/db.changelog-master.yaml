@@ -136,3 +136,6 @@ databaseChangeLog:
   - include:
       file: db.changelog-046-job.yaml
       relativeToChangelogFile: true
+  - include:
+      file: db.changelog-047-job-client.yaml
+      relativeToChangelogFile: true

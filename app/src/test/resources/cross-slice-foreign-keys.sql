@@ -13,4 +13,5 @@ ALTER TABLE "event_day" ADD CONSTRAINT IF NOT EXISTS "fk_event_day_person" FOREI
 ALTER TABLE "event_rating" ADD CONSTRAINT IF NOT EXISTS "fk_event_rating_person" FOREIGN KEY ("person_id") REFERENCES "person" ("id");
 ALTER TABLE "expense" ADD CONSTRAINT IF NOT EXISTS "fk_expense_person" FOREIGN KEY ("person_id") REFERENCES "person" ("id");
 ALTER TABLE "laptop" ADD CONSTRAINT IF NOT EXISTS "fk_laptop_person" FOREIGN KEY ("person_id") REFERENCES "person" ("id");
+ALTER TABLE "job" ADD CONSTRAINT IF NOT EXISTS "fk_job_client" FOREIGN KEY ("client_id") REFERENCES "client" ("id") ON DELETE SET NULL;
 ALTER TABLE "cv" ADD CONSTRAINT IF NOT EXISTS "fk_cv_person" FOREIGN KEY ("person_id") REFERENCES "person" ("id") ON DELETE CASCADE;

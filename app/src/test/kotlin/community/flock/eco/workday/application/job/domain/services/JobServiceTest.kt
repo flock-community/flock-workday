@@ -1,8 +1,10 @@
 package community.flock.eco.workday.application.job.domain.services
 
 import community.flock.eco.workday.application.job.domain.model.Job
+import community.flock.eco.workday.application.job.domain.model.JobClient
 import community.flock.eco.workday.application.job.domain.model.JobForm
 import community.flock.eco.workday.application.job.domain.model.JobInvalidInputException
+import community.flock.eco.workday.application.job.domain.ports.ClientPort
 import community.flock.eco.workday.application.job.domain.ports.JobPersistencePort
 import io.mockk.every
 import io.mockk.impl.annotations.InjectMockKs
@@ -21,6 +23,9 @@ import kotlin.test.assertNull
 class JobServiceTest {
     @MockK
     lateinit var jobRepository: JobPersistencePort
+
+    @MockK
+    lateinit var clientPort: ClientPort
 
     @InjectMockKs
     lateinit var jobService: JobService
@@ -63,6 +68,41 @@ class JobServiceTest {
         assertNull(job.startDate)
         assertNull(job.endDate)
         assertNull(job.rate)
+        assertNull(job.client)
+    }
+
+    @Test
+    fun `a job is linked to the client with the code in the form`() {
+        val client = JobClient(7, "acme", "Acme")
+        every { clientPort.findByCode("acme") } returns client
+        stubSave()
+
+        val job = jobService.create(JobForm(title = "Architect", description = "For Acme", clientCode = "acme"))
+
+        assertEquals(client, job.client)
+    }
+
+    @Test
+    fun `a job may not be linked to a client that does not exist`() {
+        every { clientPort.findByCode("nope") } returns null
+
+        val error =
+            assertThrows<JobInvalidInputException> {
+                jobService.create(JobForm(title = "Architect", description = "For nobody", clientCode = "nope"))
+            }
+        assertEquals("client nope does not exist", error.message)
+        verify(exactly = 0) { jobRepository.save(any()) }
+    }
+
+    @Test
+    fun `update without a client code unlinks the client`() {
+        val existing = Job(42, "abc", "Old", "Old description", null, null, null, JobClient(7, "acme", "Acme"))
+        every { jobRepository.findByCode("abc") } returns existing
+        stubSave()
+
+        val job = jobService.update("abc", JobForm(title = "Old", description = "Old description"))
+
+        assertNull(job?.client)
     }
 
     @Test

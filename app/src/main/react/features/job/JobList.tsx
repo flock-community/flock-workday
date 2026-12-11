@@ -55,6 +55,7 @@ export function JobList({ refresh, onItemClick, onClickAdd }: JobListProps) {
         <DataTable
           columns={[
             { header: 'Title' },
+            { header: 'Client' },
             { header: 'Start' },
             { header: 'End' },
             { header: 'Rate', align: 'right' },
@@ -78,6 +79,7 @@ export function JobList({ refresh, onItemClick, onClickAdd }: JobListProps) {
                   {it.description}
                 </Typography>
               </TableCell>
+              <TableCell>{it.client ? it.client.name : <Unknown />}</TableCell>
               <TableCell>
                 {it.startDate ? it.startDate.format(DMY_DATE) : <Unknown />}
               </TableCell>

@@ -2,6 +2,7 @@ package community.flock.eco.workday.application.job.adapters.inbound.controllers
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import community.flock.eco.workday.WorkdayIntegrationTest
+import community.flock.eco.workday.application.client.domain.services.ClientService
 import community.flock.eco.workday.application.job.authority.JobAuthority
 import community.flock.eco.workday.application.user.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.helpers.CreateHelper
@@ -26,6 +27,7 @@ class JobControllerTest(
     @Autowired private val mvc: MockMvc,
     @Autowired private val mapper: ObjectMapper,
     @Autowired private val createHelper: CreateHelper,
+    @Autowired private val clientService: ClientService,
 ) : WorkdayIntegrationTest() {
     private val baseUrl: String = "/api/jobs"
 
@@ -38,6 +40,7 @@ class JobControllerTest(
         startDate: String? = null,
         endDate: String? = null,
         rate: Double? = null,
+        clientCode: String? = null,
     ): String =
         mapper.writeValueAsString(
             mapOf(
@@ -46,6 +49,7 @@ class JobControllerTest(
                 "startDate" to startDate,
                 "endDate" to endDate,
                 "rate" to rate,
+                "clientCode" to clientCode,
             ),
         )
 
@@ -90,6 +94,78 @@ class JobControllerTest(
             .andExpect(jsonPath("$.startDate").doesNotExist())
             .andExpect(jsonPath("$.endDate").doesNotExist())
             .andExpect(jsonPath("$.rate").doesNotExist())
+            .andExpect(jsonPath("$.client").doesNotExist())
+    }
+
+    @Test
+    fun `a job is linked to a client, and PUT can move or unlink it`() {
+        val admin = createHelper.createUserEntity(adminAuthorities)
+        val acme = createHelper.createClient("Acme")
+        val globex = createHelper.createClient("Globex")
+
+        val code =
+            mvc
+                .perform(
+                    post(baseUrl)
+                        .with(user(CreateHelper.UserSecurity(admin.toDomain())))
+                        .content(jobJson(clientCode = acme.code))
+                        .contentType(APPLICATION_JSON)
+                        .accept(APPLICATION_JSON),
+                ).asyncDispatch()
+                .andExpect(status().isOk)
+                .andExpect(jsonPath("$.client.code").value(acme.code))
+                .andExpect(jsonPath("$.client.name").value("Acme"))
+                .andReturn()
+                .let { mapper.readTree(it.response.contentAsString)["code"].asText() }
+
+        mvc
+            .perform(
+                get("$baseUrl/$code")
+                    .with(user(CreateHelper.UserSecurity(admin.toDomain())))
+                    .accept(APPLICATION_JSON),
+            ).asyncDispatch()
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.client.code").value(acme.code))
+
+        mvc
+            .perform(
+                put("$baseUrl/$code")
+                    .with(user(CreateHelper.UserSecurity(admin.toDomain())))
+                    .content(jobJson(clientCode = globex.code))
+                    .contentType(APPLICATION_JSON)
+                    .accept(APPLICATION_JSON),
+            ).asyncDispatch()
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.client.name").value("Globex"))
+
+        mvc
+            .perform(
+                put("$baseUrl/$code")
+                    .with(user(CreateHelper.UserSecurity(admin.toDomain())))
+                    .content(jobJson())
+                    .contentType(APPLICATION_JSON)
+                    .accept(APPLICATION_JSON),
+            ).asyncDispatch()
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.client").doesNotExist())
+    }
+
+    @Test
+    fun `deleting a client leaves its jobs without a client`() {
+        val admin = createHelper.createUserEntity(adminAuthorities)
+        val client = createHelper.createClient("Short-lived")
+        val job = createHelper.createJob(clientCode = client.code)
+
+        clientService.delete(client.code)
+
+        mvc
+            .perform(
+                get("$baseUrl/${job.code}")
+                    .with(user(CreateHelper.UserSecurity(admin.toDomain())))
+                    .accept(APPLICATION_JSON),
+            ).asyncDispatch()
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.client").doesNotExist())
     }
 
     @Test
@@ -103,6 +179,7 @@ class JobControllerTest(
             jobJson(endDate = "2027-13-45") to "endDate is not a valid date",
             jobJson(startDate = "2027-02-01", endDate = "2027-01-31") to "endDate may not be before startDate",
             jobJson(rate = -10.0) to "rate may not be negative",
+            jobJson(clientCode = "no-such-client") to "client no-such-client does not exist",
         ).forEach { (body, message) ->
             mvc
                 .perform(

@@ -5,11 +5,13 @@ import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.job.domain.model.Job
 import community.flock.eco.workday.application.job.domain.model.JobForm
 import community.flock.eco.workday.application.job.domain.model.JobInvalidInputException
+import community.flock.eco.workday.application.job.domain.ports.ClientPort
 import community.flock.eco.workday.application.job.domain.ports.JobPersistencePort
 import java.util.UUID
 
 class JobService(
     private val jobRepository: JobPersistencePort,
+    private val clientPort: ClientPort,
 ) {
     fun findAll(pageable: Pageable): Page<Job> = jobRepository.findAll(pageable)
 
@@ -25,8 +27,9 @@ class JobService(
     fun deleteByCode(code: String) = jobRepository.deleteByCode(code)
 
     /**
-     * Builds the job to persist. A job cannot end before it starts and does not pay a
-     * negative rate. Presence and shape of the fields are the contract's concern.
+     * Builds the job to persist. A job cannot end before it starts, does not pay a negative
+     * rate and, when it names a client, that client has to exist. Presence and shape of the
+     * fields are the contract's concern.
      */
     private fun JobForm.internalize(existing: Job? = null): Job {
         if (startDate != null && endDate != null && endDate.isBefore(startDate)) {
@@ -35,6 +38,10 @@ class JobService(
         if (rate != null && rate < 0) {
             throw JobInvalidInputException("rate may not be negative")
         }
+        val client =
+            clientCode?.let { code ->
+                clientPort.findByCode(code) ?: throw JobInvalidInputException("client $code does not exist")
+            }
         return Job(
             internalId = existing?.internalId ?: 0,
             code = existing?.code ?: UUID.randomUUID().toString(),
@@ -43,6 +50,7 @@ class JobService(
             startDate = startDate,
             endDate = endDate,
             rate = rate,
+            client = client,
         )
     }
 }

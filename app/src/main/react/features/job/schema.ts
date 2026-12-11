@@ -15,6 +15,8 @@ export type JobFormValues = {
   endDate: Dayjs | null;
   /** The rate the job pays; null when not known yet. */
   rate: number | null;
+  /** Code of the client that asks for the job; null when not known yet. */
+  clientCode: string | null;
 };
 
 const validDay = (value: unknown) =>
@@ -70,6 +72,7 @@ export const JOB_FORM_SCHEMA = object({
     .nullable()
     .default(null)
     .min(0, 'Rate may not be negative'),
+  clientCode: string().nullable().default(null),
 });
 
 export const toJobFormValues = (job: Job): JobFormValues => ({
@@ -78,6 +81,7 @@ export const toJobFormValues = (job: Job): JobFormValues => ({
   startDate: job.startDate ?? null,
   endDate: job.endDate ?? null,
   rate: job.rate ?? null,
+  clientCode: job.client?.code ?? null,
 });
 
 export const toJobRequest = (values: JobFormValues): JobRequest => ({
@@ -88,4 +92,5 @@ export const toJobRequest = (values: JobFormValues): JobRequest => ({
     : undefined,
   endDate: values.endDate ? values.endDate.format(ISO_8601_DATE) : undefined,
   rate: values.rate ?? undefined,
+  clientCode: values.clientCode || undefined,
 });

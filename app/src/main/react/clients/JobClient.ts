@@ -1,6 +1,7 @@
 import dayjs, { type Dayjs } from 'dayjs';
 import InternalizingClient from '../utils/InternalizingClient';
 import type { JobForm } from '../wirespec/model';
+import type { Client } from './ClientClient';
 import { ISO_8601_DATE } from './util/DateFormats';
 
 // The type we receive from the backend
@@ -12,6 +13,8 @@ type JobRaw = {
   startDate: string | null;
   endDate: string | null;
   rate: number | null;
+  /** The client that asks for the job, if known. */
+  client: Client | null;
 };
 
 // The type we use in the frontend
@@ -35,6 +38,7 @@ const internalize = (raw: JobRaw): Job => ({
   startDate: toDay(raw.startDate),
   endDate: toDay(raw.endDate),
   rate: raw.rate ?? null,
+  client: raw.client ?? null,
 });
 
 export const JobClient = InternalizingClient<JobRequest, JobRaw, Job>(

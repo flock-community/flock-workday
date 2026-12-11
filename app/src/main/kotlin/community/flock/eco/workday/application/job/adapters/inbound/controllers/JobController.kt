@@ -82,6 +82,7 @@ class JobController(
             startDate = startDate?.validated("startDate")?.toLocalDate("startDate"),
             endDate = endDate?.validated("endDate")?.toLocalDate("endDate"),
             rate = rate,
+            clientCode = clientCode?.takeIf { it.isNotBlank() },
         )
 
     /** The pattern fixes the shape, the calendar decides whether 2024-13-45 exists. */

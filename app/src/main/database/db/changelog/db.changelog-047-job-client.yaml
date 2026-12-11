@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: db.changelog-047-job-client-1
+      author: willemveelenturf
+      comment: >-
+        A job can be linked to the client that asks for it. Optional: the jobs that are
+        already there have none, and a job can come in before the client is known. Deleting
+        a client leaves its jobs without a client.
+      changes:
+        - addColumn:
+            tableName: job
+            columns:
+              - column:
+                  name: client_id
+                  type: BIGINT
+        - addForeignKeyConstraint:
+            baseColumnNames: client_id
+            baseTableName: job
+            constraintName: FK_job_client
+            deferrable: false
+            initiallyDeferred: false
+            referencedColumnNames: id
+            referencedTableName: client
+            onDelete: SET NULL
+            validate: true
+        - createIndex:
+            tableName: job
+            indexName: job_client_id_idx
+            columns:
+              - column:
+                  name: client_id

@@ -131,7 +131,8 @@ class CreateHelper(
         startDate: LocalDate? = null,
         endDate: LocalDate? = null,
         rate: Double? = null,
-    ): Job = jobService.create(JobForm(title, description, startDate, endDate, rate))
+        clientCode: String? = null,
+    ): Job = jobService.create(JobForm(title, description, startDate, endDate, rate, clientCode))
 
     fun createCv(
         person: Person,
