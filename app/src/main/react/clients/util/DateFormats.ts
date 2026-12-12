@@ -1,4 +1,5 @@
 const ISO_8601_DATE = 'YYYY-MM-DD';
 const DMY_DATE = 'DD-MM-YYYY';
+const DMY_DATE_TIME = 'DD-MM-YYYY HH:mm';
 
-export { ISO_8601_DATE, DMY_DATE };
+export { ISO_8601_DATE, DMY_DATE, DMY_DATE_TIME };

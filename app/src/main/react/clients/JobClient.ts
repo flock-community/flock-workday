@@ -17,12 +17,15 @@ type JobRaw = {
   client: Client | null;
   /** The reference number the client gives its request, such as SRQ177963, if known. */
   reference: string | null;
+  /** The moment candidates have to be offered by (ISO 8601, with an offset), if known. */
+  deadline: string | null;
 };
 
 // The type we use in the frontend
-export type Job = Omit<JobRaw, 'startDate' | 'endDate'> & {
+export type Job = Omit<JobRaw, 'startDate' | 'endDate' | 'deadline'> & {
   startDate: Dayjs | null;
   endDate: Dayjs | null;
+  deadline: Dayjs | null;
 };
 
 // Request body is the generated wirespec contract; keep the alias for call sites.
@@ -42,6 +45,7 @@ const internalize = (raw: JobRaw): Job => ({
   rate: raw.rate ?? null,
   client: raw.client ?? null,
   reference: raw.reference ?? null,
+  deadline: raw.deadline ? dayjs(raw.deadline) : null,
 });
 
 export const JobClient = InternalizingClient<JobRequest, JobRaw, Job>(

@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: db.changelog-049-job-deadline-1
+      author: willemveelenturf
+      comment: >-
+        A job can have a deadline: the moment candidates have to be offered by, such as the
+        deadline of a request in the Stedin VMS, which can be at a specific time. Stored in
+        UTC (hibernate.jdbc.time_zone). Optional: the jobs that are already there have none,
+        and not every request has one.
+      changes:
+        - addColumn:
+            tableName: job
+            columns:
+              - column:
+                  name: deadline
+                  type: TIMESTAMP

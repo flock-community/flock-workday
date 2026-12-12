@@ -15,6 +15,7 @@ import io.mockk.verify
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.ExtendWith
+import java.time.Instant
 import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -48,6 +49,7 @@ class JobServiceTest {
                     startDate = LocalDate.of(2027, 1, 1),
                     endDate = LocalDate.of(2027, 12, 31),
                     rate = 100.0,
+                    deadline = Instant.parse("2026-12-20T13:30:00Z"),
                 ),
             )
 
@@ -57,6 +59,7 @@ class JobServiceTest {
         assertEquals(LocalDate.of(2027, 1, 1), job.startDate)
         assertEquals(LocalDate.of(2027, 12, 31), job.endDate)
         assertEquals(100.0, job.rate)
+        assertEquals(Instant.parse("2026-12-20T13:30:00Z"), job.deadline)
     }
 
     @Test
@@ -78,6 +81,7 @@ class JobServiceTest {
         assertNull(job.rate)
         assertNull(job.client)
         assertNull(job.reference)
+        assertNull(job.deadline)
     }
 
     @Test

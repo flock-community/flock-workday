@@ -5,6 +5,7 @@ import community.flock.eco.workday.application.common.adapters.outbound.database
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
+import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
@@ -26,6 +27,8 @@ class Job(
     val clientId: Long? = null,
     /** The reference number the client gives its request, such as SRQ177963. */
     val reference: String? = null,
+    /** The moment candidates have to be offered by. */
+    val deadline: Instant? = null,
 ) : AbstractCodeEntity(id, code) {
     override fun toString(): String = "Job(id=$id, code=$code, title='$title')"
 }

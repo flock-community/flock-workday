@@ -4,7 +4,9 @@ import community.flock.eco.workday.application.job.adapters.outbound.database.Jo
 import community.flock.eco.workday.application.job.adapters.outbound.database.model.Job
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 @Component
 @ConditionalOnProperty(prefix = "flock.eco.workday", name = ["develop"])
@@ -30,6 +32,13 @@ class LoadJobData(
                 rate = 105.0,
                 client = "client_a",
                 reference = "REQ-2027-001",
+                deadline =
+                    LocalDate
+                        .now()
+                        .plusWeeks(1)
+                        .atTime(12, 0)
+                        .atZone(ZoneId.of("Europe/Amsterdam"))
+                        .toInstant(),
             )
             create(
                 title = "React frontend engineer",
@@ -53,6 +62,7 @@ class LoadJobData(
         rate: Double? = null,
         client: String? = null,
         reference: String? = null,
+        deadline: Instant? = null,
     ) = jobRepository
         .save(
             Job(
@@ -62,6 +72,7 @@ class LoadJobData(
                 endDate = endDate,
                 rate = rate,
                 reference = reference,
+                deadline = deadline,
                 clientId =
                     client?.let {
                         loadClientData.findClientByCode(it).id

@@ -3,6 +3,7 @@ import { mixed, number, object, string } from 'yup';
 import type { Job, JobRequest } from '../../clients/JobClient';
 import { ISO_8601_DATE } from '../../clients/util/DateFormats';
 import { validateIsoDate } from '../../wirespec/model/IsoDate';
+import { validateIsoDateTime } from '../../wirespec/model/IsoDateTime';
 import { validateJobDescription } from '../../wirespec/model/JobDescription';
 import { validateJobReference } from '../../wirespec/model/JobReference';
 import { validateJobTitle } from '../../wirespec/model/JobTitle';
@@ -20,6 +21,8 @@ export type JobFormValues = {
   clientCode: string | null;
   /** The reference number the client gives its request, such as SRQ177963; empty when there is none. */
   reference: string;
+  /** The moment candidates have to be offered by; null when there is none. */
+  deadline: Dayjs | null;
 };
 
 const validDay = (value: unknown) =>
@@ -84,6 +87,18 @@ export const JOB_FORM_SCHEMA = object({
       'Reference may be at most 255 characters',
       (value) => !value || validateJobReference(value),
     ),
+  deadline: mixed<Dayjs>()
+    .nullable()
+    .default(null)
+    .test(
+      'contract',
+      'Deadline must be a valid date and time',
+      (value) =>
+        value == null ||
+        (dayjs.isDayjs(value) &&
+          value.isValid() &&
+          validateIsoDateTime(value.toISOString())),
+    ),
 });
 
 export const toJobFormValues = (job: Job): JobFormValues => ({
@@ -94,6 +109,7 @@ export const toJobFormValues = (job: Job): JobFormValues => ({
   rate: job.rate ?? null,
   clientCode: job.client?.code ?? null,
   reference: job.reference ?? '',
+  deadline: job.deadline ?? null,
 });
 
 export const toJobRequest = (values: JobFormValues): JobRequest => ({
@@ -106,4 +122,5 @@ export const toJobRequest = (values: JobFormValues): JobRequest => ({
   rate: values.rate ?? undefined,
   clientCode: values.clientCode || undefined,
   reference: values.reference?.trim() || undefined,
+  deadline: values.deadline ? values.deadline.toISOString() : undefined,
 });

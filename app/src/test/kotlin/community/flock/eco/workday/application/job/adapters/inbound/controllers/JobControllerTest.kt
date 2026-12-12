@@ -42,6 +42,7 @@ class JobControllerTest(
         rate: Double? = null,
         clientCode: String? = null,
         reference: String? = null,
+        deadline: String? = null,
     ): String =
         mapper.writeValueAsString(
             mapOf(
@@ -52,6 +53,7 @@ class JobControllerTest(
                 "rate" to rate,
                 "clientCode" to clientCode,
                 "reference" to reference,
+                "deadline" to deadline,
             ),
         )
 
@@ -63,8 +65,15 @@ class JobControllerTest(
             .perform(
                 post(baseUrl)
                     .with(user(CreateHelper.UserSecurity(admin.toDomain())))
-                    .content(jobJson(startDate = "2027-01-01", endDate = "2027-06-30", rate = 97.5, reference = " SRQ177963 "))
-                    .contentType(APPLICATION_JSON)
+                    .content(
+                        jobJson(
+                            startDate = "2027-01-01",
+                            endDate = "2027-06-30",
+                            rate = 97.5,
+                            reference = " SRQ177963 ",
+                            deadline = "2026-12-20T14:30:00+01:00",
+                        ),
+                    ).contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
             .andExpect(status().isOk)
@@ -77,6 +86,7 @@ class JobControllerTest(
             .andExpect(jsonPath("$.endDate").value("2027-06-30"))
             .andExpect(jsonPath("$.rate").value(97.5))
             .andExpect(jsonPath("$.reference").value("SRQ177963"))
+            .andExpect(jsonPath("$.deadline").value("2026-12-20T13:30:00Z"))
     }
 
     @Test
@@ -99,6 +109,7 @@ class JobControllerTest(
             .andExpect(jsonPath("$.rate").doesNotExist())
             .andExpect(jsonPath("$.client").doesNotExist())
             .andExpect(jsonPath("$.reference").doesNotExist())
+            .andExpect(jsonPath("$.deadline").doesNotExist())
     }
 
     @Test
@@ -201,6 +212,9 @@ class JobControllerTest(
             jobJson(rate = -10.0) to "rate may not be negative",
             jobJson(clientCode = "no-such-client") to "client no-such-client does not exist",
             jobJson(reference = "x".repeat(256)) to "reference is invalid",
+            jobJson(deadline = "2026-12-20") to "deadline is invalid",
+            jobJson(deadline = "2026-12-20T14:30") to "deadline is invalid",
+            jobJson(deadline = "2026-02-30T12:00:00Z") to "deadline is not a valid date and time",
         ).forEach { (body, message) ->
             mvc
                 .perform(
