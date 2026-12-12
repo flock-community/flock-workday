@@ -12,6 +12,6 @@ data class LinkToRead(
 @AigenticParameter
 data class LinkContent(
     val url: String,
-    @Description("What the page says, or why it could not be read")
+    @Description("What the page says, or why it could not be read, and whether its full text was kept for the description")
     val content: String,
 )

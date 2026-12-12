@@ -49,6 +49,15 @@ class AigenticJobExtractorAdapter(
                     "Put what matters for finding a candidate in the description: the context, the tasks, the skills, " +
                         "the hours per week, the location, the request number and the deadline to offer candidates",
                 )
+                addInstruction(
+                    "When readLink says the full text of a page was kept, that text becomes the description as it is: then " +
+                        "write a short description of a few sentences, and take the title, the dates, the rate and the client " +
+                        "from what the page says",
+                )
+                addInstruction(
+                    "The reference is the number the client or intermediary gives the request, such as the aanvraagnummer " +
+                        "SRQ177963 of Stedin: copy it as it is, without words around it",
+                )
                 addInstruction("Take only what the email or the pages say: leave a date, the rate or the client out rather than guess it")
                 addInstruction(
                     "The rate is the hourly rate in euro; when the email gives a day rate, divide it by 8, and when it gives a range, take the lowest",

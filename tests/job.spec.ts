@@ -42,6 +42,9 @@ test.describe('Jobs', () => {
   test('shows the seeded jobs', async ({ page }) => {
     await expect(jobRow(page, 'Senior Kotlin developer')).toContainText('105');
     await expect(jobRow(page, 'Senior Kotlin developer')).toContainText(
+      'REQ-2027-001',
+    );
+    await expect(jobRow(page, 'Senior Kotlin developer')).toContainText(
       'Client A',
     );
     await expect(jobRow(page, 'Cloud architect')).toContainText('Unknown');
@@ -57,6 +60,7 @@ test.describe('Jobs', () => {
     await page.getByRole('option', { name: 'Client C' }).click();
     await selectDateInPicker(page, 'Start date', 3, 5, 2027);
     await page.getByRole('dialog').getByLabel('Rate').fill('97.5');
+    await page.getByRole('dialog').getByLabel('Reference').fill('SRQ177963');
     await saveDialog(page);
 
     const row = jobRow(page, title);
@@ -65,6 +69,7 @@ test.describe('Jobs', () => {
     await expect(row).toContainText('03-05-2027');
     await expect(row).toContainText('97.5');
     await expect(row).toContainText('Client C');
+    await expect(row).toContainText('SRQ177963');
 
     // Edit: clear the rate
     await row.click();

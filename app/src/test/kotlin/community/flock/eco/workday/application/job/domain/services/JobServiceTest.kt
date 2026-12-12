@@ -60,6 +60,14 @@ class JobServiceTest {
     }
 
     @Test
+    fun `create trims the reference, and a blank one is none`() {
+        stubSave()
+
+        assertEquals("SRQ177963", jobService.create(JobForm(title = "Analist", description = "IT", reference = " SRQ177963 ")).reference)
+        assertNull(jobService.create(JobForm(title = "Analist", description = "IT", reference = "  ")).reference)
+    }
+
+    @Test
     fun `a job does not need dates or a rate`() {
         stubSave()
 
@@ -69,6 +77,7 @@ class JobServiceTest {
         assertNull(job.endDate)
         assertNull(job.rate)
         assertNull(job.client)
+        assertNull(job.reference)
     }
 
     @Test

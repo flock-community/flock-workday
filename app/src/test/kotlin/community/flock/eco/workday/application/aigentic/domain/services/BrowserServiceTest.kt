@@ -49,14 +49,15 @@ class BrowserServiceTest {
     fun `opens the link and gives what the agent found`() {
         val found = browserService(browser).browse(request, "find the job")
 
-        assertTrue(found.contains("Aanvraag SRQ177960"))
+        assertTrue(found.answer.contains("Aanvraag SRQ177960"))
+        assertEquals(emptyList(), found.keptPages)
         assertEquals(listOf("stedin-vms.my.site.com"), browser.hosts)
     }
 
     @Test
     fun `only browses https links to public websites`() {
         listOf("http://stedin-vms.my.site.com/x", "https://169.254.169.254/latest", "https://metadata.google.internal/x").forEach {
-            assertTrue(browserService(browser).browse(it, "goal").startsWith("Not read"), it)
+            assertTrue(browserService(browser).browse(it, "goal").answer.startsWith("Not read"), it)
         }
         assertEquals(emptyList<String>(), browser.hosts)
     }
@@ -112,6 +113,55 @@ class BrowserServiceTest {
     }
 
     @Test
+    fun `keeps the text of a page word for word, between the words the agent gives`() {
+        val text = "Home Aanvragen\nSupport Analist\nWij zoeken een analist.\nEisen: SQL\nAanbieden Uitloggen"
+        val withSession = "https://stedin-vms.my.site.com/vms/full?sid=00DD0000000lpU3!AQEAQ"
+        val browser = FakeBrowser(mapOf(withSession to page(withSession, text = text)))
+        var answers = emptyList<String>()
+
+        val reading =
+            BrowserService(
+                browser,
+                { _, _, tools ->
+                    answers = listOf(tools.keepPage(null, null), tools.open(withSession), tools.keepPage("support analist", "SQL"))
+                    "found it"
+                },
+                { null },
+            ).browse(withSession, "find the job")
+
+        assertEquals("Open a page first", answers[0])
+        assertTrue(answers[2].startsWith("Kept 50 characters"))
+        assertEquals("found it", reading.answer)
+        val kept = reading.keptPages.single()
+        assertEquals("Support Analist\nWij zoeken een analist.\nEisen: SQL", kept.text)
+        assertFalse(kept.url.contains("00DD0000000lpU3"))
+    }
+
+    @Test
+    fun `keeps the whole page when it does not say the words the agent gives`() {
+        val text = "Support Analist\nWij zoeken een analist."
+        with(BrowserService) {
+            assertEquals(text, text.between("Not on the page", null))
+            assertEquals(text, text.between(null, "Not on the page"))
+            assertEquals("Wij zoeken", text.between("wij", "zoeken"))
+            assertEquals("Wij zoeken een analist.", text.between("Wij", "Support"))
+            assertEquals("Analist\nWij zoeken", text.between("analist wij", "zoeken"))
+        }
+    }
+
+    @Test
+    fun `keeps at most a few pages`() {
+        val reading =
+            BrowserService(browser, { _, _, tools ->
+                tools.open(request)
+                repeat(BrowserService.MAX_KEPT_PAGES + 1) { tools.keepPage(null, null) }
+                "found it"
+            }, { null }).browse(request, "find the job")
+
+        assertEquals(BrowserService.MAX_KEPT_PAGES, reading.keptPages.size)
+    }
+
+    @Test
     fun `stops the agent after a number of actions`() {
         val answers = browse { tools -> (1..BrowserService.MAX_ACTIONS + 1).map { tools.open(request) } }
 
@@ -131,7 +181,7 @@ class BrowserServiceTest {
 
         assertEquals(
             "Could not read $request: The browser failed: Chrome is not installed",
-            BrowserService(broken, { _, _, _ -> "" }, { null }).browse(request, "goal"),
+            BrowserService(broken, { _, _, _ -> "" }, { null }).browse(request, "goal").answer,
         )
     }
 

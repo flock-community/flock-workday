@@ -38,8 +38,17 @@ export function JobForm({ value, onSubmit }: JobFormProps) {
               component={TextField}
             />
           </Grid>
-          <Grid size={{ xs: 12 }}>
+          <Grid size={{ xs: 12, sm: 8 }}>
             <ClientSelectorField name="clientCode" label="Client" fullWidth />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <Field
+              name="reference"
+              type="text"
+              label="Reference"
+              fullWidth
+              component={TextField}
+            />
           </Grid>
           <Grid size={{ xs: 12 }}>
             <Field

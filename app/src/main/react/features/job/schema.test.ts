@@ -18,6 +18,7 @@ const valid = {
   endDate: null,
   rate: null,
   clientCode: null,
+  reference: '',
 };
 
 describe('JOB_FORM_SCHEMA', () => {
@@ -29,6 +30,7 @@ describe('JOB_FORM_SCHEMA', () => {
       endDate: null,
       rate: null,
       clientCode: null,
+      reference: '',
     });
   });
 
@@ -44,6 +46,13 @@ describe('JOB_FORM_SCHEMA', () => {
 
   it('treats an empty rate field as no rate', () => {
     expect(JOB_FORM_SCHEMA.cast({ ...valid, rate: '' }).rate).toBeNull();
+  });
+
+  it('accepts no reference, but not one of more than 255 characters', async () => {
+    await expect(errorsOf({ ...valid, reference: '' })).resolves.toEqual([]);
+    await expect(
+      errorsOf({ ...valid, reference: 'x'.repeat(256) }),
+    ).resolves.toEqual(['reference']);
   });
 
   it('rejects a negative rate', async () => {
@@ -78,6 +87,7 @@ describe('toJobRequest', () => {
         endDate: null,
         rate: 95.5,
         clientCode: null,
+        reference: '  ',
       }),
     ).toEqual({
       title: 'Architect',
@@ -86,6 +96,7 @@ describe('toJobRequest', () => {
       endDate: undefined,
       rate: 95.5,
       clientCode: undefined,
+      reference: undefined,
     });
   });
 
@@ -99,6 +110,7 @@ describe('toJobRequest', () => {
       endDate: dayjs('2027-12-31'),
       rate: 100,
       client: { id: 7, code: 'acme', name: 'Acme' },
+      reference: 'SRQ177963',
     };
     expect(toJobRequest(toJobFormValues(job))).toEqual({
       title: 'Architect',
@@ -107,6 +119,7 @@ describe('toJobRequest', () => {
       endDate: '2027-12-31',
       rate: 100,
       clientCode: 'acme',
+      reference: 'SRQ177963',
     });
   });
 });

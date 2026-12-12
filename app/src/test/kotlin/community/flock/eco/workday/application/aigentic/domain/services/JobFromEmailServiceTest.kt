@@ -47,12 +47,53 @@ class JobFromEmailServiceTest {
             endDate = LocalDate.parse("2027-06-30"),
             rate = 95.0,
             clientCode = "stedin",
+            reference = " SRQ177960 ",
         )
 
     @Test
     fun `creates the job the agent read`() {
         assertEquals("code", service(job).createJob(email))
-        assertEquals(listOf(job.copy(title = "Support Analist", description = "Support voor de IT")), created)
+        assertEquals(
+            listOf(job.copy(title = "Support Analist", description = "Support voor de IT", reference = "SRQ177960")),
+            created,
+        )
+    }
+
+    @Test
+    fun `takes the full text of the request the browser agent kept as the description`() {
+        val link = "https://stedin-vms.my.site.com/vms/a1JQt00000Ft3uHMAR"
+        val fullText = "Support Analist\n\nWij zoeken een support analist voor 36 uur per week.\nEisen: SQL, ITIL"
+        val reading =
+            WebSourceService(
+                browserService(
+                    browser = FakeBrowser(mapOf(link to page(link, text = fullText))),
+                    agent = { url, _, tools ->
+                        tools.open(url)
+                        tools.keepPage(null, null)
+                        "Support Analist"
+                    },
+                ),
+            )
+
+        JobFromEmailService(
+            extractor = { _, _, links ->
+                links.read(link)
+                job
+            },
+            jobs = { "code".also { _ -> created += it } },
+            clients = { listOf(stedin) },
+            webSources = reading,
+        ).createJob(email)
+
+        assertEquals(fullText, created.single().description)
+        assertEquals("Support Analist", created.single().title)
+    }
+
+    @Test
+    fun `cuts a description to what the job can hold`() {
+        service(job.copy(description = "x".repeat(JobFromEmailService.MAX_DESCRIPTION_LENGTH + 10))).createJob(email)
+
+        assertEquals(JobFromEmailService.MAX_DESCRIPTION_LENGTH, created.single().description.length)
     }
 
     @Test
@@ -63,13 +104,16 @@ class JobFromEmailServiceTest {
 
     @Test
     fun `leaves out what the job slice would refuse, instead of failing the email`() {
-        service(job.copy(title = " ", endDate = LocalDate.parse("2026-12-01"), rate = -1.0, clientCode = "eneco")).createJob(email)
+        service(
+            job.copy(title = " ", endDate = LocalDate.parse("2026-12-01"), rate = -1.0, clientCode = "eneco", reference = " "),
+        ).createJob(email)
 
         val stored = created.single()
         assertEquals("Nieuwe aanvraag SRQ177960 Support Analist", stored.title)
         assertNull(stored.endDate)
         assertNull(stored.rate)
         assertNull(stored.clientCode)
+        assertNull(stored.reference)
         assertEquals(job.startDate, stored.startDate)
     }
 

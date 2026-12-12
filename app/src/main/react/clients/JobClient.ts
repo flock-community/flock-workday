@@ -15,6 +15,8 @@ type JobRaw = {
   rate: number | null;
   /** The client that asks for the job, if known. */
   client: Client | null;
+  /** The reference number the client gives its request, such as SRQ177963, if known. */
+  reference: string | null;
 };
 
 // The type we use in the frontend
@@ -39,6 +41,7 @@ const internalize = (raw: JobRaw): Job => ({
   endDate: toDay(raw.endDate),
   rate: raw.rate ?? null,
   client: raw.client ?? null,
+  reference: raw.reference ?? null,
 });
 
 export const JobClient = InternalizingClient<JobRequest, JobRaw, Job>(

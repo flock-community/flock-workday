@@ -29,6 +29,7 @@ class LoadJobData(
                         .minusDays(1),
                 rate = 105.0,
                 client = "client_a",
+                reference = "REQ-2027-001",
             )
             create(
                 title = "React frontend engineer",
@@ -51,6 +52,7 @@ class LoadJobData(
         endDate: LocalDate? = null,
         rate: Double? = null,
         client: String? = null,
+        reference: String? = null,
     ) = jobRepository
         .save(
             Job(
@@ -59,6 +61,7 @@ class LoadJobData(
                 startDate = startDate,
                 endDate = endDate,
                 rate = rate,
+                reference = reference,
                 clientId =
                     client?.let {
                         loadClientData.findClientByCode(it).id

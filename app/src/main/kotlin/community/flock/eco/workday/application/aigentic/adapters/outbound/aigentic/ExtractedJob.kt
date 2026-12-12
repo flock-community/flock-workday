@@ -22,6 +22,11 @@ data class ExtractedJob(
     val rate: Double? = null,
     @Description("The code of the known client that asks for the work; leave out when it is none of them")
     val clientCode: String? = null,
+    @Description(
+        "The reference number the client or intermediary gives the request, such as 'SRQ177963' (aanvraagnummer) in a Stedin " +
+            "email; leave out when the email and the pages do not give one",
+    )
+    val reference: String? = null,
 )
 
 fun ExtractedJob.toEmailJob(): EmailJob? =
@@ -35,5 +40,6 @@ fun ExtractedJob.toEmailJob(): EmailJob? =
             endDate = endDate.toLocalDateOrNull(),
             rate = rate,
             clientCode = clientCode,
+            reference = reference,
         )
     }
