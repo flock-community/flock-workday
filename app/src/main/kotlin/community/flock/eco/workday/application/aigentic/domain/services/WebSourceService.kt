@@ -29,10 +29,11 @@ class WebSourceService(
                         reads++
                         val reading = browser.browse(link, GOAL)
                         keptPages += reading.keptPages
-                        reading.answer.take(MAX_LENGTH) + reading.keptPages.joinToString("") { kept ->
-                            "\n\nThe full text of ${kept.url} (${kept.text.length} characters) was kept word for word: " +
-                                "it becomes the description of the job as it is"
-                        }
+                        reading.answer.take(MAX_LENGTH) +
+                            reading.keptPages.joinToString("") { kept ->
+                                "\n\nThe full text of ${kept.url} (${kept.text.length} characters) was kept word for word: " +
+                                    "it becomes the description of the job as it is"
+                            }
                     }
                 }
             }

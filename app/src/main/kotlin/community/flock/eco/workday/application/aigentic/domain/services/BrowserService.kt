@@ -4,8 +4,8 @@ import community.flock.eco.workday.application.aigentic.domain.model.BrowserTool
 import community.flock.eco.workday.application.aigentic.domain.model.KeptPage
 import community.flock.eco.workday.application.aigentic.domain.model.WebAddress
 import community.flock.eco.workday.application.aigentic.domain.model.WebPage
-import community.flock.eco.workday.application.aigentic.domain.model.WebReading
 import community.flock.eco.workday.application.aigentic.domain.model.WebReadException
+import community.flock.eco.workday.application.aigentic.domain.model.WebReading
 import community.flock.eco.workday.application.aigentic.domain.ports.BrowserAgentPort
 import community.flock.eco.workday.application.aigentic.domain.ports.BrowserPort
 import community.flock.eco.workday.application.aigentic.domain.ports.BrowserSessionPort
