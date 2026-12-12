@@ -17,7 +17,9 @@ import community.flock.wirespec.kotlin.Wirespec
 import org.springframework.data.domain.PageRequest
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.RestController
+import java.time.Instant
 import java.time.LocalDate
+import java.time.OffsetDateTime
 import community.flock.eco.workday.api.model.JobForm as JobFormApi
 
 @RestController
@@ -90,12 +92,17 @@ class JobController(
                     ?.validated("reference")
                     ?.value
                     ?.trim(),
-            deadline = deadline?.validated("deadline")?.toLocalDate("deadline"),
+            deadline = deadline?.validated("deadline")?.toInstant("deadline"),
         )
 
     /** The pattern fixes the shape, the calendar decides whether 2024-13-45 exists. */
     private fun Wirespec.Refined<String>.toLocalDate(field: String): LocalDate =
         runCatching { LocalDate.parse(value) }.getOrElse { throw JobInvalidInputException("$field is not a valid date") }
+
+    /** The pattern fixes the shape (with an offset, so the moment is exact), the calendar decides whether it exists. */
+    private fun Wirespec.Refined<String>.toInstant(field: String): Instant =
+        runCatching { OffsetDateTime.parse(value).toInstant() }
+            .getOrElse { throw JobInvalidInputException("$field is not a valid date and time") }
 
     /** Applies the refined type's pattern from the contract; a violation is a 400 with the field name. */
     private fun <T : Wirespec.Refined<String>> T.validated(field: String): T =

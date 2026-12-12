@@ -57,12 +57,12 @@ describe('JOB_FORM_SCHEMA', () => {
     ).resolves.toEqual(['reference']);
   });
 
-  it('rejects a deadline that is not a valid date', async () => {
+  it('has no deadline by default, and rejects one that is not a valid moment', async () => {
     await expect(
       errorsOf({ ...valid, deadline: dayjs('not a date') }),
     ).resolves.toEqual(['deadline']);
     await expect(
-      errorsOf({ ...valid, deadline: dayjs('2027-01-15') }),
+      errorsOf({ ...valid, deadline: dayjs('2027-01-15T14:30:00Z') }),
     ).resolves.toEqual([]);
   });
 
@@ -124,7 +124,7 @@ describe('toJobRequest', () => {
       rate: 100,
       client: { id: 7, code: 'acme', name: 'Acme' },
       reference: 'SRQ177963',
-      deadline: dayjs('2027-02-15'),
+      deadline: dayjs('2027-02-15T11:00:00Z'),
     };
     expect(toJobRequest(toJobFormValues(job))).toEqual({
       title: 'Architect',
@@ -134,7 +134,7 @@ describe('toJobRequest', () => {
       rate: 100,
       clientCode: 'acme',
       reference: 'SRQ177963',
-      deadline: '2027-02-15',
+      deadline: '2027-02-15T11:00:00.000Z',
     });
   });
 });

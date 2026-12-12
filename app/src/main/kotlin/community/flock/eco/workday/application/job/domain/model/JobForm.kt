@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.job.domain.model
 
+import java.time.Instant
 import java.time.LocalDate
 
 data class JobForm(
@@ -10,5 +11,5 @@ data class JobForm(
     val rate: Double? = null,
     val clientCode: String? = null,
     val reference: String? = null,
-    val deadline: LocalDate? = null,
+    val deadline: Instant? = null,
 )

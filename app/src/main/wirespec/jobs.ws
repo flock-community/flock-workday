@@ -21,6 +21,7 @@ endpoint DeleteJob DELETE /api/jobs/{code: String} -> {
 type JobTitle = String(/^(?!\s*$).{1,255}$/g)
 type JobDescription = String(/^(?!\s*$)[\s\S]{1,32768}$/g)
 type JobReference = String(/^(?!\s*$).{1,255}$/g)
+type IsoDateTime = String(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})$/g)
 
 type JobForm {
   title: JobTitle,
@@ -30,7 +31,7 @@ type JobForm {
   rate: Number?,
   clientCode: String?,
   reference: JobReference?,
-  deadline: IsoDate?
+  deadline: IsoDateTime?
 }
 type Job {
   id: Integer?,

@@ -5,7 +5,11 @@ import community.flock.aigentic.gemini.dsl.geminiModel
 import community.flock.aigentic.gemini.model.GeminiModelIdentifier
 import community.flock.aigentic.platform.dsl.platform
 import community.flock.eco.workday.application.config.properties.InboxProperties
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
 import java.time.format.DateTimeParseException
 
 /** The model the agents of the aigentic slice run on. */
@@ -37,3 +41,19 @@ fun String?.toLocalDateOrNull(): LocalDate? =
             null
         }
     }
+
+/** The zone of the times in the emails and pages the agents read. */
+val DUTCH_TIME: ZoneId = ZoneId.of("Europe/Amsterdam")
+
+/**
+ * A deadline an agent gave in Dutch time: as yyyy-MM-ddTHH:mm, or as yyyy-MM-dd when the request gives
+ * no time, which is then the end of that day. Null when it gave none or something else.
+ */
+fun String?.toDeadlineOrNull(): Instant? {
+    val text = this?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    val local =
+        runCatching { LocalDateTime.parse(text) }.getOrNull()
+            ?: text.toLocalDateOrNull()?.atTime(LocalTime.of(23, 59))
+            ?: return null
+    return local.atZone(DUTCH_TIME).toInstant()
+}

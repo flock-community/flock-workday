@@ -3,6 +3,7 @@ import { Field, Form, Formik } from 'formik';
 import { TextField } from 'formik-mui';
 import { ClientSelectorField } from '../../components/fields/ClientSelectorField';
 import { DatePickerField } from '../../components/fields/DatePickerField';
+import { DateTimePickerField } from '../../components/fields/DateTimePickerField';
 import { JOB_FORM_SCHEMA, type JobFormValues } from './schema';
 
 export const JOB_FORM_ID = 'job-form';
@@ -78,7 +79,7 @@ export function JobForm({ value, onSubmit }: JobFormProps) {
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <DatePickerField name="deadline" label="Deadline" />
+            <DateTimePickerField name="deadline" label="Deadline" />
           </Grid>
         </Grid>
       </Form>

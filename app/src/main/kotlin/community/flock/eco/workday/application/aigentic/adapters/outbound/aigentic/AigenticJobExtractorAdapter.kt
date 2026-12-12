@@ -59,8 +59,9 @@ class AigenticJobExtractorAdapter(
                         "SRQ177963 of Stedin: copy it as it is, without words around it",
                 )
                 addInstruction(
-                    "The deadline is the last day to offer candidates, such as the 'deadline' or 'uiterste aanbiedingsdatum' " +
-                        "of a request; it is not the day the work starts",
+                    "The deadline is the moment candidates have to be offered by, such as the 'deadline' or 'uiterste " +
+                        "aanbiedingsdatum' of a request, with its time when it gives one. Many requests have no deadline: then " +
+                        "leave it out. Never take another date for it, such as the day the work starts or the day of the email",
                 )
                 addInstruction("Take only what the email or the pages say: leave a date, the rate or the client out rather than guess it")
                 addInstruction(

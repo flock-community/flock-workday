@@ -71,7 +71,7 @@ class JobControllerTest(
                             endDate = "2027-06-30",
                             rate = 97.5,
                             reference = " SRQ177963 ",
-                            deadline = "2026-12-20",
+                            deadline = "2026-12-20T14:30:00+01:00",
                         ),
                     ).contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
@@ -86,7 +86,7 @@ class JobControllerTest(
             .andExpect(jsonPath("$.endDate").value("2027-06-30"))
             .andExpect(jsonPath("$.rate").value(97.5))
             .andExpect(jsonPath("$.reference").value("SRQ177963"))
-            .andExpect(jsonPath("$.deadline").value("2026-12-20"))
+            .andExpect(jsonPath("$.deadline").value("2026-12-20T13:30:00Z"))
     }
 
     @Test
@@ -212,8 +212,9 @@ class JobControllerTest(
             jobJson(rate = -10.0) to "rate may not be negative",
             jobJson(clientCode = "no-such-client") to "client no-such-client does not exist",
             jobJson(reference = "x".repeat(256)) to "reference is invalid",
-            jobJson(deadline = "20-12-2026") to "deadline is invalid",
-            jobJson(deadline = "2026-02-30") to "deadline is not a valid date",
+            jobJson(deadline = "2026-12-20") to "deadline is invalid",
+            jobJson(deadline = "2026-12-20T14:30") to "deadline is invalid",
+            jobJson(deadline = "2026-02-30T12:00:00Z") to "deadline is not a valid date and time",
         ).forEach { (body, message) ->
             mvc
                 .perform(

@@ -17,7 +17,7 @@ type JobRaw = {
   client: Client | null;
   /** The reference number the client gives its request, such as SRQ177963, if known. */
   reference: string | null;
-  /** The last day to offer candidates, if known. */
+  /** The moment candidates have to be offered by (ISO 8601, with an offset), if known. */
   deadline: string | null;
 };
 
@@ -45,7 +45,7 @@ const internalize = (raw: JobRaw): Job => ({
   rate: raw.rate ?? null,
   client: raw.client ?? null,
   reference: raw.reference ?? null,
-  deadline: toDay(raw.deadline),
+  deadline: raw.deadline ? dayjs(raw.deadline) : null,
 });
 
 export const JobClient = InternalizingClient<JobRequest, JobRaw, Job>(

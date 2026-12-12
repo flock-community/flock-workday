@@ -27,7 +27,10 @@ data class ExtractedJob(
             "email; leave out when the email and the pages do not give one",
     )
     val reference: String? = null,
-    @Description("The last day to offer candidates, as yyyy-MM-dd; leave out when the email and the pages do not say")
+    @Description(
+        "The deadline to offer candidates, in Dutch time: as yyyy-MM-ddTHH:mm when a time is given, else as yyyy-MM-dd; " +
+            "leave out when the email and the pages give no deadline, which is often the case",
+    )
     val deadline: String? = null,
 )
 
@@ -43,6 +46,6 @@ fun ExtractedJob.toEmailJob(): EmailJob? =
             rate = rate,
             clientCode = clientCode,
             reference = reference,
-            deadline = deadline.toLocalDateOrNull(),
+            deadline = deadline.toDeadlineOrNull(),
         )
     }

@@ -3,7 +3,7 @@ import { Box, Button, TableCell, TableRow, Typography } from '@mui/material';
 import { DataTable } from '@workday-core/components/DataTable';
 import { useEffect, useState } from 'react';
 import { JOB_PAGE_SIZE, type Job, JobClient } from '../../clients/JobClient';
-import { DMY_DATE } from '../../clients/util/DateFormats';
+import { DMY_DATE, DMY_DATE_TIME } from '../../clients/util/DateFormats';
 import { FlockPagination } from '../../components/pagination/FlockPagination';
 import { TableCard } from '../../components/TableCard';
 
@@ -84,7 +84,7 @@ export function JobList({ refresh, onItemClick, onClickAdd }: JobListProps) {
               <TableCell>{it.client ? it.client.name : <Unknown />}</TableCell>
               <TableCell>{it.reference ?? <Unknown />}</TableCell>
               <TableCell>
-                {it.deadline ? it.deadline.format(DMY_DATE) : <Unknown />}
+                {it.deadline ? it.deadline.format(DMY_DATE_TIME) : <Unknown />}
               </TableCell>
               <TableCell>
                 {it.startDate ? it.startDate.format(DMY_DATE) : <Unknown />}
