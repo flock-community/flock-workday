@@ -26,6 +26,8 @@ class Job(
     val clientId: Long? = null,
     /** The reference number the client gives its request, such as SRQ177963. */
     val reference: String? = null,
+    /** The last day to offer candidates for the job. */
+    val deadline: LocalDate? = null,
 ) : AbstractCodeEntity(id, code) {
     override fun toString(): String = "Job(id=$id, code=$code, title='$title')"
 }

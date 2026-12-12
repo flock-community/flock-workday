@@ -90,6 +90,7 @@ class JobController(
                     ?.validated("reference")
                     ?.value
                     ?.trim(),
+            deadline = deadline?.validated("deadline")?.toLocalDate("deadline"),
         )
 
     /** The pattern fixes the shape, the calendar decides whether 2024-13-45 exists. */

@@ -19,6 +19,7 @@ const valid = {
   rate: null,
   clientCode: null,
   reference: '',
+  deadline: null,
 };
 
 describe('JOB_FORM_SCHEMA', () => {
@@ -31,6 +32,7 @@ describe('JOB_FORM_SCHEMA', () => {
       rate: null,
       clientCode: null,
       reference: '',
+      deadline: null,
     });
   });
 
@@ -53,6 +55,15 @@ describe('JOB_FORM_SCHEMA', () => {
     await expect(
       errorsOf({ ...valid, reference: 'x'.repeat(256) }),
     ).resolves.toEqual(['reference']);
+  });
+
+  it('rejects a deadline that is not a valid date', async () => {
+    await expect(
+      errorsOf({ ...valid, deadline: dayjs('not a date') }),
+    ).resolves.toEqual(['deadline']);
+    await expect(
+      errorsOf({ ...valid, deadline: dayjs('2027-01-15') }),
+    ).resolves.toEqual([]);
   });
 
   it('rejects a negative rate', async () => {
@@ -88,6 +99,7 @@ describe('toJobRequest', () => {
         rate: 95.5,
         clientCode: null,
         reference: '  ',
+        deadline: null,
       }),
     ).toEqual({
       title: 'Architect',
@@ -97,6 +109,7 @@ describe('toJobRequest', () => {
       rate: 95.5,
       clientCode: undefined,
       reference: undefined,
+      deadline: undefined,
     });
   });
 
@@ -111,6 +124,7 @@ describe('toJobRequest', () => {
       rate: 100,
       client: { id: 7, code: 'acme', name: 'Acme' },
       reference: 'SRQ177963',
+      deadline: dayjs('2027-02-15'),
     };
     expect(toJobRequest(toJobFormValues(job))).toEqual({
       title: 'Architect',
@@ -120,6 +134,7 @@ describe('toJobRequest', () => {
       rate: 100,
       clientCode: 'acme',
       reference: 'SRQ177963',
+      deadline: '2027-02-15',
     });
   });
 });

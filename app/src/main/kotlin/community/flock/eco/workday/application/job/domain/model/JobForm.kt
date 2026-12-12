@@ -10,4 +10,5 @@ data class JobForm(
     val rate: Double? = null,
     val clientCode: String? = null,
     val reference: String? = null,
+    val deadline: LocalDate? = null,
 )

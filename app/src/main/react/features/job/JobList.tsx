@@ -57,6 +57,7 @@ export function JobList({ refresh, onItemClick, onClickAdd }: JobListProps) {
             { header: 'Title' },
             { header: 'Client' },
             { header: 'Reference' },
+            { header: 'Deadline' },
             { header: 'Start' },
             { header: 'End' },
             { header: 'Rate', align: 'right' },
@@ -82,6 +83,9 @@ export function JobList({ refresh, onItemClick, onClickAdd }: JobListProps) {
               </TableCell>
               <TableCell>{it.client ? it.client.name : <Unknown />}</TableCell>
               <TableCell>{it.reference ?? <Unknown />}</TableCell>
+              <TableCell>
+                {it.deadline ? it.deadline.format(DMY_DATE) : <Unknown />}
+              </TableCell>
               <TableCell>
                 {it.startDate ? it.startDate.format(DMY_DATE) : <Unknown />}
               </TableCell>

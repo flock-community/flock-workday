@@ -52,6 +52,7 @@ class JobService(
             rate = rate,
             client = client,
             reference = reference?.trim()?.takeIf { it.isNotEmpty() },
+            deadline = deadline,
         )
     }
 }

@@ -20,6 +20,8 @@ export type JobFormValues = {
   clientCode: string | null;
   /** The reference number the client gives its request, such as SRQ177963; empty when there is none. */
   reference: string;
+  /** The last day to offer candidates; null when not known. */
+  deadline: Dayjs | null;
 };
 
 const validDay = (value: unknown) =>
@@ -84,6 +86,10 @@ export const JOB_FORM_SCHEMA = object({
       'Reference may be at most 255 characters',
       (value) => !value || validateJobReference(value),
     ),
+  deadline: mixed<Dayjs>()
+    .nullable()
+    .default(null)
+    .test('contract', 'Deadline must be a valid date', validDay),
 });
 
 export const toJobFormValues = (job: Job): JobFormValues => ({
@@ -94,6 +100,7 @@ export const toJobFormValues = (job: Job): JobFormValues => ({
   rate: job.rate ?? null,
   clientCode: job.client?.code ?? null,
   reference: job.reference ?? '',
+  deadline: job.deadline ?? null,
 });
 
 export const toJobRequest = (values: JobFormValues): JobRequest => ({
@@ -106,4 +113,5 @@ export const toJobRequest = (values: JobFormValues): JobRequest => ({
   rate: values.rate ?? undefined,
   clientCode: values.clientCode || undefined,
   reference: values.reference?.trim() || undefined,
+  deadline: values.deadline ? values.deadline.format(ISO_8601_DATE) : undefined,
 });

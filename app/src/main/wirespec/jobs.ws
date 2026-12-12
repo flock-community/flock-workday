@@ -29,7 +29,8 @@ type JobForm {
   endDate: IsoDate?,
   rate: Number?,
   clientCode: String?,
-  reference: JobReference?
+  reference: JobReference?,
+  deadline: IsoDate?
 }
 type Job {
   id: Integer?,
@@ -40,5 +41,6 @@ type Job {
   endDate: String?,
   rate: Number?,
   client: Client?,
-  reference: String?
+  reference: String?,
+  deadline: String?
 }

@@ -48,6 +48,7 @@ class JobServiceTest {
                     startDate = LocalDate.of(2027, 1, 1),
                     endDate = LocalDate.of(2027, 12, 31),
                     rate = 100.0,
+                    deadline = LocalDate.of(2026, 12, 20),
                 ),
             )
 
@@ -57,6 +58,7 @@ class JobServiceTest {
         assertEquals(LocalDate.of(2027, 1, 1), job.startDate)
         assertEquals(LocalDate.of(2027, 12, 31), job.endDate)
         assertEquals(100.0, job.rate)
+        assertEquals(LocalDate.of(2026, 12, 20), job.deadline)
     }
 
     @Test
@@ -78,6 +80,7 @@ class JobServiceTest {
         assertNull(job.rate)
         assertNull(job.client)
         assertNull(job.reference)
+        assertNull(job.deadline)
     }
 
     @Test

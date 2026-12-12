@@ -48,6 +48,7 @@ class JobFromEmailServiceTest {
             rate = 95.0,
             clientCode = "stedin",
             reference = " SRQ177960 ",
+            deadline = LocalDate.parse("2026-12-18"),
         )
 
     @Test

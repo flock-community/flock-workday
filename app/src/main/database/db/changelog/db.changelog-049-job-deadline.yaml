@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: db.changelog-049-job-deadline-1
+      author: willemveelenturf
+      comment: >-
+        A job can have a deadline: the last day to offer candidates for it, such as the
+        deadline of a request in the Stedin VMS. Optional: the jobs that are already there
+        have none, and not every request has one.
+      changes:
+        - addColumn:
+            tableName: job
+            columns:
+              - column:
+                  name: deadline
+                  type: DATE

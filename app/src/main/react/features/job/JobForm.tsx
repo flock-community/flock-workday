@@ -67,7 +67,7 @@ export function JobForm({ value, onSubmit }: JobFormProps) {
           <Grid size={{ xs: 12, sm: 6 }}>
             <DatePickerField name="endDate" label="End date" />
           </Grid>
-          <Grid size={{ xs: 12 }}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <Field
               name="rate"
               type="number"
@@ -76,6 +76,9 @@ export function JobForm({ value, onSubmit }: JobFormProps) {
               inputProps={{ min: 0, step: 'any' }}
               component={TextField}
             />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <DatePickerField name="deadline" label="Deadline" />
           </Grid>
         </Grid>
       </Form>

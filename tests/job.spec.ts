@@ -61,6 +61,7 @@ test.describe('Jobs', () => {
     await selectDateInPicker(page, 'Start date', 3, 5, 2027);
     await page.getByRole('dialog').getByLabel('Rate').fill('97.5');
     await page.getByRole('dialog').getByLabel('Reference').fill('SRQ177963');
+    await selectDateInPicker(page, 'Deadline', 20, 4, 2027);
     await saveDialog(page);
 
     const row = jobRow(page, title);
@@ -70,6 +71,7 @@ test.describe('Jobs', () => {
     await expect(row).toContainText('97.5');
     await expect(row).toContainText('Client C');
     await expect(row).toContainText('SRQ177963');
+    await expect(row).toContainText('20-04-2027');
 
     // Edit: clear the rate
     await row.click();
