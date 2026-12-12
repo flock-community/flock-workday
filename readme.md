@@ -331,6 +331,7 @@ The `aigentic` slice (`application/aigentic`) holds the agents, built with [aige
 - Only `https` links to public hosts are opened (no IP addresses, internal hosts or Cloud Run), at most five per email.
 - It only looks: what could offer, send, accept, confirm, save, delete, register or log out is not clicked (such as `Aanbieden` in the Stedin VMS), it types only in text fields, and it stops after 15 actions.
 - It never sees a password: `logIn` has the browser fill in the login form with the login of the password manager for the website.
+- It reads the text of a page also inside shadow DOM and same-origin frames, where a Salesforce (Lightning) site such as the Stedin VMS renders its content, and it clicks what shows more, such as `See more details`. A link that would open a new tab opens in the same tab.
 
 The scripts it runs in the page are in `app/src/main/resources/aigentic/browser`.
 

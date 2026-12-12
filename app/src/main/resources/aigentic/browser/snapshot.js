@@ -35,7 +35,7 @@
   const elements = [];
   for (const element of everything) {
     if (
-      elements.length >= 150 ||
+      elements.length >= 300 ||
       !element.matches(selector) ||
       !visible(element)
     )
@@ -67,22 +67,73 @@
             : 'button';
     elements.push({ number, kind, label: clean(label) });
   }
-  const frames = everything
-    .filter((element) => element.tagName === 'IFRAME')
-    .map((frame) => {
+  // The text as shown, like innerText, but also inside shadow roots and same-origin frames: innerText
+  // skips shadow DOM, where Lightning renders most of a page. Input values are never read.
+  const SKIP = new Set([
+    'SCRIPT',
+    'STYLE',
+    'NOSCRIPT',
+    'TEMPLATE',
+    'INPUT',
+    'TEXTAREA',
+    'SELECT',
+    'OPTION',
+  ]);
+  const parts = [];
+  const write = (node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const parent = node.parentElement;
+      const style = parent && getComputedStyle(parent);
+      if (style && style.visibility !== 'visible') return;
+      parts.push(
+        style?.whiteSpace.startsWith('pre')
+          ? node.data
+          : node.data.replace(/\s+/g, ' '),
+      );
+      return;
+    }
+    if (node.nodeType === Node.DOCUMENT_FRAGMENT_NODE) {
+      for (const child of node.childNodes) write(child);
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE || SKIP.has(node.tagName)) return;
+    const style = getComputedStyle(node);
+    if (style.display === 'none') return;
+    if (node.tagName === 'BR') {
+      parts.push('\n');
+      return;
+    }
+    const block =
+      !style.display.startsWith('inline') && style.display !== 'contents';
+    const cell = style.display === 'table-cell';
+    if (block && !cell) parts.push('\n');
+    if (node.tagName === 'IFRAME') {
       try {
-        return frame.contentDocument?.body?.innerText || '';
-      } catch {
-        return '';
-      }
-    })
-    .filter((text) => text.trim())
-    .join('\n');
-  const body = document.body ? document.body.innerText : '';
+        if (node.contentDocument?.body) write(node.contentDocument.body);
+      } catch {}
+    } else if (node.shadowRoot) {
+      write(node.shadowRoot);
+    } else if (node.tagName === 'SLOT') {
+      const assigned = node.assignedNodes();
+      for (const child of assigned.length ? assigned : node.childNodes)
+        write(child);
+    } else {
+      for (const child of node.childNodes) write(child);
+    }
+    if (cell) parts.push('\t');
+    else if (block) parts.push('\n');
+  };
+  if (document.body) write(document.body);
+  const text = parts
+    .join('')
+    .replace(/[ \t]*\n[ \t]*/g, '\n')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
   return JSON.stringify({
     url: location.href,
     title: document.title,
-    text: frames ? `${body}\n${frames}` : body,
+    text,
     elements,
     hasLoginForm: everything.some(
       (element) => element.matches('input[type=password]') && visible(element),
