@@ -48,10 +48,14 @@ class JobFromEmailService(
         endDate = endDate?.takeUnless { startDate != null && it.isBefore(startDate) },
         rate = rate?.takeUnless { it < 0 },
         clientCode = clientCode?.takeIf { it in knownClientCodes },
+        reference = reference?.trim()?.takeIf { it.isNotEmpty() }?.take(MAX_REFERENCE_LENGTH),
     )
 
     companion object {
         /** The description column of a job holds this many characters. */
         const val MAX_DESCRIPTION_LENGTH = 32_768
+
+        /** The reference column of a job holds this many characters. */
+        const val MAX_REFERENCE_LENGTH = 255
     }
 }

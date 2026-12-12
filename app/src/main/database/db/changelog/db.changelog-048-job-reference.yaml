@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: db.changelog-048-job-reference-1
+      author: willemveelenturf
+      comment: >-
+        A job can have the reference number the client gives its request, such as
+        SRQ177963 in the Stedin VMS. Optional: the jobs that are already there have none,
+        and not every request has one.
+      changes:
+        - addColumn:
+            tableName: job
+            columns:
+              - column:
+                  name: reference
+                  type: VARCHAR(255)

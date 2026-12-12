@@ -4,6 +4,7 @@ import type { Job, JobRequest } from '../../clients/JobClient';
 import { ISO_8601_DATE } from '../../clients/util/DateFormats';
 import { validateIsoDate } from '../../wirespec/model/IsoDate';
 import { validateJobDescription } from '../../wirespec/model/JobDescription';
+import { validateJobReference } from '../../wirespec/model/JobReference';
 import { validateJobTitle } from '../../wirespec/model/JobTitle';
 
 export type JobFormValues = {
@@ -17,6 +18,8 @@ export type JobFormValues = {
   rate: number | null;
   /** Code of the client that asks for the job; null when not known yet. */
   clientCode: string | null;
+  /** The reference number the client gives its request, such as SRQ177963; empty when there is none. */
+  reference: string;
 };
 
 const validDay = (value: unknown) =>
@@ -73,6 +76,14 @@ export const JOB_FORM_SCHEMA = object({
     .default(null)
     .min(0, 'Rate may not be negative'),
   clientCode: string().nullable().default(null),
+  reference: string()
+    .trim()
+    .default('')
+    .test(
+      'contract',
+      'Reference may be at most 255 characters',
+      (value) => !value || validateJobReference(value),
+    ),
 });
 
 export const toJobFormValues = (job: Job): JobFormValues => ({
@@ -82,6 +93,7 @@ export const toJobFormValues = (job: Job): JobFormValues => ({
   endDate: job.endDate ?? null,
   rate: job.rate ?? null,
   clientCode: job.client?.code ?? null,
+  reference: job.reference ?? '',
 });
 
 export const toJobRequest = (values: JobFormValues): JobRequest => ({
@@ -93,4 +105,5 @@ export const toJobRequest = (values: JobFormValues): JobRequest => ({
   endDate: values.endDate ? values.endDate.format(ISO_8601_DATE) : undefined,
   rate: values.rate ?? undefined,
   clientCode: values.clientCode || undefined,
+  reference: values.reference?.trim() || undefined,
 });

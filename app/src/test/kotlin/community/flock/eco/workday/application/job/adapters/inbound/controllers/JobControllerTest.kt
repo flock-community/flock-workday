@@ -41,6 +41,7 @@ class JobControllerTest(
         endDate: String? = null,
         rate: Double? = null,
         clientCode: String? = null,
+        reference: String? = null,
     ): String =
         mapper.writeValueAsString(
             mapOf(
@@ -50,6 +51,7 @@ class JobControllerTest(
                 "endDate" to endDate,
                 "rate" to rate,
                 "clientCode" to clientCode,
+                "reference" to reference,
             ),
         )
 
@@ -61,7 +63,7 @@ class JobControllerTest(
             .perform(
                 post(baseUrl)
                     .with(user(CreateHelper.UserSecurity(admin.toDomain())))
-                    .content(jobJson(startDate = "2027-01-01", endDate = "2027-06-30", rate = 97.5))
+                    .content(jobJson(startDate = "2027-01-01", endDate = "2027-06-30", rate = 97.5, reference = " SRQ177963 "))
                     .contentType(APPLICATION_JSON)
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
@@ -74,6 +76,7 @@ class JobControllerTest(
             .andExpect(jsonPath("$.startDate").value("2027-01-01"))
             .andExpect(jsonPath("$.endDate").value("2027-06-30"))
             .andExpect(jsonPath("$.rate").value(97.5))
+            .andExpect(jsonPath("$.reference").value("SRQ177963"))
     }
 
     @Test
@@ -95,6 +98,23 @@ class JobControllerTest(
             .andExpect(jsonPath("$.endDate").doesNotExist())
             .andExpect(jsonPath("$.rate").doesNotExist())
             .andExpect(jsonPath("$.client").doesNotExist())
+            .andExpect(jsonPath("$.reference").doesNotExist())
+    }
+
+    @Test
+    fun `a blank reference is no reference`() {
+        val admin = createHelper.createUserEntity(adminAuthorities)
+
+        mvc
+            .perform(
+                post(baseUrl)
+                    .with(user(CreateHelper.UserSecurity(admin.toDomain())))
+                    .content(jobJson(reference = "  "))
+                    .contentType(APPLICATION_JSON)
+                    .accept(APPLICATION_JSON),
+            ).asyncDispatch()
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.reference").doesNotExist())
     }
 
     @Test
@@ -180,6 +200,7 @@ class JobControllerTest(
             jobJson(startDate = "2027-02-01", endDate = "2027-01-31") to "endDate may not be before startDate",
             jobJson(rate = -10.0) to "rate may not be negative",
             jobJson(clientCode = "no-such-client") to "client no-such-client does not exist",
+            jobJson(reference = "x".repeat(256)) to "reference is invalid",
         ).forEach { (body, message) ->
             mvc
                 .perform(

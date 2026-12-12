@@ -56,6 +56,7 @@ export function JobList({ refresh, onItemClick, onClickAdd }: JobListProps) {
           columns={[
             { header: 'Title' },
             { header: 'Client' },
+            { header: 'Reference' },
             { header: 'Start' },
             { header: 'End' },
             { header: 'Rate', align: 'right' },
@@ -80,6 +81,7 @@ export function JobList({ refresh, onItemClick, onClickAdd }: JobListProps) {
                 </Typography>
               </TableCell>
               <TableCell>{it.client ? it.client.name : <Unknown />}</TableCell>
+              <TableCell>{it.reference ?? <Unknown />}</TableCell>
               <TableCell>
                 {it.startDate ? it.startDate.format(DMY_DATE) : <Unknown />}
               </TableCell>

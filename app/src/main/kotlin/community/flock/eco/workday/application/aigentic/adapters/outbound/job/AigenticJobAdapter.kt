@@ -21,6 +21,7 @@ class AigenticJobAdapter(
                     endDate = job.endDate,
                     rate = job.rate,
                     clientCode = job.clientCode,
+                    reference = job.reference,
                 ),
             ).code
 }

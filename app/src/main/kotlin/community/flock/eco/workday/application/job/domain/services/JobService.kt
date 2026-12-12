@@ -51,6 +51,7 @@ class JobService(
             endDate = endDate,
             rate = rate,
             client = client,
+            reference = reference?.trim()?.takeIf { it.isNotEmpty() },
         )
     }
 }

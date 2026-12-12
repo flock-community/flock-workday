@@ -47,12 +47,16 @@ class JobFromEmailServiceTest {
             endDate = LocalDate.parse("2027-06-30"),
             rate = 95.0,
             clientCode = "stedin",
+            reference = " SRQ177960 ",
         )
 
     @Test
     fun `creates the job the agent read`() {
         assertEquals("code", service(job).createJob(email))
-        assertEquals(listOf(job.copy(title = "Support Analist", description = "Support voor de IT")), created)
+        assertEquals(
+            listOf(job.copy(title = "Support Analist", description = "Support voor de IT", reference = "SRQ177960")),
+            created,
+        )
     }
 
     @Test
@@ -100,13 +104,16 @@ class JobFromEmailServiceTest {
 
     @Test
     fun `leaves out what the job slice would refuse, instead of failing the email`() {
-        service(job.copy(title = " ", endDate = LocalDate.parse("2026-12-01"), rate = -1.0, clientCode = "eneco")).createJob(email)
+        service(
+            job.copy(title = " ", endDate = LocalDate.parse("2026-12-01"), rate = -1.0, clientCode = "eneco", reference = " "),
+        ).createJob(email)
 
         val stored = created.single()
         assertEquals("Nieuwe aanvraag SRQ177960 Support Analist", stored.title)
         assertNull(stored.endDate)
         assertNull(stored.rate)
         assertNull(stored.clientCode)
+        assertNull(stored.reference)
         assertEquals(job.startDate, stored.startDate)
     }
 
