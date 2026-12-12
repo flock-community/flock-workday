@@ -20,6 +20,28 @@ class WebSourceServiceTest {
     }
 
     @Test
+    fun `keeps the pages the browser agent kept, and tells the agent`() {
+        val link = "https://stedin-vms.my.site.com/vms/a1JQt00000Ft3uHMAR"
+        val reader =
+            WebSourceService(
+                browserService(
+                    browser = FakeBrowser(mapOf(link to page(link, text = "Support Analist\nDe volledige omschrijving"))),
+                    agent = { url, _, tools ->
+                        tools.open(url)
+                        tools.keepPage(null, null)
+                        "Support Analist, 36 uur"
+                    },
+                ),
+            ).reader()
+
+        val answer = reader.read(link)
+
+        assertTrue(answer.startsWith("Support Analist, 36 uur"))
+        assertTrue(answer.contains("full text of $link (41 characters) was kept"))
+        assertEquals(listOf("Support Analist\nDe volledige omschrijving"), reader.keptPages.map { it.text })
+    }
+
+    @Test
     fun `only opens https links to public hosts`() {
         val reader = service.reader()
         listOf(

@@ -56,6 +56,43 @@ class JobFromEmailServiceTest {
     }
 
     @Test
+    fun `takes the full text of the request the browser agent kept as the description`() {
+        val link = "https://stedin-vms.my.site.com/vms/a1JQt00000Ft3uHMAR"
+        val fullText = "Support Analist\n\nWij zoeken een support analist voor 36 uur per week.\nEisen: SQL, ITIL"
+        val reading =
+            WebSourceService(
+                browserService(
+                    browser = FakeBrowser(mapOf(link to page(link, text = fullText))),
+                    agent = { url, _, tools ->
+                        tools.open(url)
+                        tools.keepPage(null, null)
+                        "Support Analist"
+                    },
+                ),
+            )
+
+        JobFromEmailService(
+            extractor = { _, _, links ->
+                links.read(link)
+                job
+            },
+            jobs = { "code".also { _ -> created += it } },
+            clients = { listOf(stedin) },
+            webSources = reading,
+        ).createJob(email)
+
+        assertEquals(fullText, created.single().description)
+        assertEquals("Support Analist", created.single().title)
+    }
+
+    @Test
+    fun `cuts a description to what the job can hold`() {
+        service(job.copy(description = "x".repeat(JobFromEmailService.MAX_DESCRIPTION_LENGTH + 10))).createJob(email)
+
+        assertEquals(JobFromEmailService.MAX_DESCRIPTION_LENGTH, created.single().description.length)
+    }
+
+    @Test
     fun `creates no job when the email asks for no work`() {
         assertNull(service(null).createJob(email))
         assertEquals(emptyList(), created)

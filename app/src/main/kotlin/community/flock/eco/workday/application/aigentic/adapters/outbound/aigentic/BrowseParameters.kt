@@ -43,6 +43,14 @@ data class LogInOnPage(
 )
 
 @AigenticParameter
+data class PartToKeep(
+    @Description("The first words of the part of the page to keep, exactly as on the page; leave out to keep from the start")
+    val from: String? = null,
+    @Description("The last words of the part of the page to keep, exactly as on the page; leave out to keep to the end")
+    val to: String? = null,
+)
+
+@AigenticParameter
 data class PageView(
     @Description("The page: its address, its text and the elements you can click or type in, or why the action was not done")
     val page: String,

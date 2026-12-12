@@ -1,6 +1,10 @@
 package community.flock.eco.workday.application.aigentic.domain.model
 
-/** Reads a link of an email for an agent: what the page says, or why it could not be read. */
-fun interface LinkReader {
+/** Reads the links of one email for an agent. */
+interface LinkReader {
+    /** What the page at [url] says, or why it could not be read. */
     fun read(url: String): String
+
+    /** The pages kept word for word while reading the links, in the order they were kept. */
+    val keptPages: List<KeptPage>
 }
