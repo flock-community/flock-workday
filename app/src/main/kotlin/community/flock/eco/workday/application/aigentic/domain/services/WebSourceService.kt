@@ -34,6 +34,7 @@ class WebSourceService(
         const val GOAL =
             "Find the details of the assignment, request or vacancy: the description of the work and of the person asked for, " +
                 "the requirements, the dates, the hours per week, the rate or salary scale, the location, the request number " +
-                "and the deadline to offer candidates. Open the full description when there is a link or button that shows it."
+                "and the deadline to offer candidates. Open the full description when there is a link or button that shows it, " +
+                "such as 'Meer details', 'See more details' or 'Volledig document tonen'."
     }
 }

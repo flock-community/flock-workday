@@ -28,8 +28,8 @@ import java.nio.file.Paths
  * Chrome, driven by Playwright. The container image has Google Chrome (docker/base/Dockerfile); elsewhere
  * flock.eco.workday.inbox.browser-executable can name another Chrome or Chromium. Every session gets a
  * browser of its own, without cookies of an earlier one, and closes it afterwards. The main frame is
- * kept on the allowed host: the browser does not navigate to another one. What the page shows is read
- * with the scripts in resources/aigentic/browser.
+ * kept on the allowed host: the browser does not navigate to another one. A link that would open a new
+ * tab opens in the same one. What the page shows is read with the scripts in resources/aigentic/browser.
  */
 class PlaywrightBrowserAdapter(
     private val properties: InboxProperties,
@@ -54,8 +54,10 @@ class PlaywrightBrowserAdapter(
                                 route.resume()
                             }
                         }
+                        // A link or script that opens a new tab opens in the same tab: the agent reads one tab
+                        context.addInitScript(SCRIPTS.getValue("same-tab.js"))
                         val page = context.newPage()
-                        // The agent reads one page: a popup or new tab is closed
+                        // The agent reads one page: a popup or new tab that opens anyway is closed
                         context.onPage { opened -> if (opened != page) opened.close() }
                         block(PlaywrightSession(page, allowedHost))
                     }
@@ -193,7 +195,7 @@ class PlaywrightBrowserAdapter(
 
         /** The scripts, called as a function: without their comment and the semicolon the formatter adds. */
         private val SCRIPTS =
-            listOf("snapshot.js", "login-form.js").associateWith { name ->
+            listOf("snapshot.js", "login-form.js", "same-tab.js").associateWith { name ->
                 val source =
                     checkNotNull(PlaywrightBrowserAdapter::class.java.getResource("/aigentic/browser/$name")) { "No browser script $name" }
                         .readText()
