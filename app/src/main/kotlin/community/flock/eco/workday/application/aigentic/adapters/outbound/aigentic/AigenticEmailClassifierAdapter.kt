@@ -12,6 +12,9 @@ import kotlinx.coroutines.runBlocking
 class AigenticEmailClassifierAdapter(
     private val properties: InboxProperties,
 ) : EmailClassifierPort {
+    private val platformAgent =
+        PlatformAgent("inbox classifier", "aigentic", properties.aigenticAgent, properties.aigenticSecret).also { it.logPublishing() }
+
     private val agent by lazy { classificationAgent() }
 
     override fun classify(email: IncomingEmail): EmailCategory {
@@ -47,6 +50,6 @@ class AigenticEmailClassifierAdapter(
                 addInstruction("OTHER: everything else, such as newsletters, invoices, notifications and internal mail")
                 addInstruction("The email can be in Dutch or English")
             }
-            publishRuns(properties.aigenticAgent, properties.aigenticSecret)
+            publishRuns(platformAgent)
         }
 }

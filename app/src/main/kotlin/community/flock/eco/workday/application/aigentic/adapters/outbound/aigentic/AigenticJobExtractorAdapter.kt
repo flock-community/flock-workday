@@ -15,6 +15,14 @@ import kotlinx.coroutines.runBlocking
 class AigenticJobExtractorAdapter(
     private val properties: InboxProperties,
 ) : JobExtractorPort {
+    private val platformAgent =
+        PlatformAgent(
+            "assignment agent",
+            "aigentic-job",
+            properties.aigenticJobAgent,
+            properties.aigenticJobSecret,
+        ).also { it.logPublishing() }
+
     override fun extract(
         email: IncomingEmail,
         clients: List<AigenticClient>,
@@ -77,6 +85,6 @@ class AigenticJobExtractorAdapter(
             ) {
                 LinkContent(url = it.url, content = links.read(it.url))
             }
-            publishRuns(properties.aigenticJobAgent, properties.aigenticJobSecret)
+            publishRuns(platformAgent)
         }
 }

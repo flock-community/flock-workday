@@ -343,8 +343,11 @@ The scripts it runs in the page are in `app/src/main/resources/aigentic/browser`
 | Environment variable | Setting | |
 |---|---|---|
 | `FLOCK_ECO_WORKDAY_INBOX_BROWSER_EXECUTABLE` | `browser-executable` | The Chrome to drive; empty is Google Chrome where it is installed |
-| `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_JOB_AGENT`, `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_JOB_SECRET` | `aigentic-job-agent`, `aigentic-job-secret` | Publishes the runs of the assignment agent to the aigentic platform |
-| `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_BROWSER_AGENT`, `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_BROWSER_SECRET` | `aigentic-browser-agent`, `aigentic-browser-secret` | The same for the browser agent |
+| `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_AGENT`, `AIGENTIC_PLATFORM_SECRET` | `aigentic-agent`, `aigentic-secret` | Publishes the runs of the inbox classifier to the aigentic platform |
+| `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_JOB_AGENT`, `AIGENTIC_PLATFORM_JOB_SECRET` | `aigentic-job-agent`, `aigentic-job-secret` | The same for the assignment agent |
+| `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_BROWSER_AGENT`, `AIGENTIC_PLATFORM_BROWSER_SECRET` | `aigentic-browser-agent`, `aigentic-browser-secret` | The same for the browser agent |
+
+**Runs on the aigentic platform.** Every agent is an agent of its own on the aigentic platform, with a name and a secret of its own: one secret does not publish the runs of another agent. To see the runs of an agent, create it on the platform (the platform shows its secret once), then set its name and secret on the Cloud Run service, the secret from Secret Manager. An agent publishes only when it has both. At startup the app logs for each agent whether it publishes its runs, and which setting is missing when it does not.
 
 ## Technology Stack
 

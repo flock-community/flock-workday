@@ -12,6 +12,11 @@ import kotlinx.coroutines.runBlocking
 class AigenticBrowserAgentAdapter(
     private val properties: InboxProperties,
 ) : BrowserAgentPort {
+    private val platformAgent =
+        PlatformAgent("browser agent", "aigentic-browser", properties.aigenticBrowserAgent, properties.aigenticBrowserSecret).also {
+            it.logPublishing()
+        }
+
     override fun browse(
         url: String,
         goal: String,
@@ -76,6 +81,6 @@ class AigenticBrowserAgentAdapter(
             ) {
                 PageView(tools.keepPage(it.from, it.to))
             }
-            publishRuns(properties.aigenticBrowserAgent, properties.aigenticBrowserSecret)
+            publishRuns(platformAgent)
         }
 }
