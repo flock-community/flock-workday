@@ -22,35 +22,35 @@ fun <I : Any, O : Any> AgentConfig<I, O>.flockGemini(properties: InboxProperties
     }
 
 /**
- * The name and secret an agent publishes its runs to the aigentic platform with. Every agent is an
- * agent of its own on the platform, with a secret of its own: [setting] is the start of the names of
- * its settings, such as aigentic-job for aigentic-job-agent and aigentic-job-secret.
+ * The agent on the aigentic platform that every agent of the slice publishes its runs to, with one name
+ * and one secret: the inbox classifier, the assignment agent and the browser agent. Their runs tell
+ * them apart, and refer to each other, by the trace in their input ([RunTrace]).
  */
 data class PlatformAgent(
-    val description: String,
-    val setting: String,
     val name: String,
     val secret: String,
 ) {
     val publishes: Boolean get() = name.isNotBlank() && secret.isNotBlank()
 
-    /** Tells in the log whether the runs of the agent are published, so that a missing setting is noticed. */
+    /** Tells in the log whether the runs are published, so that a missing setting is noticed. */
     fun logPublishing() {
-        val properties = "flock.eco.workday.inbox.$setting-agent and flock.eco.workday.inbox.$setting-secret"
+        val properties = "flock.eco.workday.inbox.aigentic-agent and flock.eco.workday.inbox.aigentic-secret"
         when {
-            publishes -> logger.info("The $description publishes its runs to the aigentic platform as agent '$name'")
+            publishes -> logger.info("The agents publish their runs to the aigentic platform as agent '$name'")
             name.isBlank() && secret.isBlank() ->
-                logger.warn("The $description does not publish its runs to the aigentic platform: $properties are not set")
+                logger.warn("The agents do not publish their runs to the aigentic platform: $properties are not set")
             else ->
                 logger.warn(
-                    "The $description does not publish its runs to the aigentic platform: " +
-                        "${if (name.isBlank()) "$setting-agent" else "$setting-secret"} is not set ($properties)",
+                    "The agents do not publish their runs to the aigentic platform: " +
+                        "${if (name.isBlank()) "aigentic-agent" else "aigentic-secret"} is not set ($properties)",
                 )
         }
     }
 
-    private companion object {
-        val logger: Logger = LoggerFactory.getLogger(PlatformAgent::class.java)
+    companion object {
+        private val logger: Logger = LoggerFactory.getLogger(PlatformAgent::class.java)
+
+        fun of(properties: InboxProperties) = PlatformAgent(properties.aigenticAgent, properties.aigenticSecret)
     }
 }
 

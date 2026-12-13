@@ -2,6 +2,7 @@ package community.flock.eco.workday.application.aigentic.adapters.outbound.aigen
 
 import community.flock.aigentic.core.annotations.AigenticParameter
 import community.flock.aigentic.core.annotations.Description
+import community.flock.eco.workday.application.aigentic.domain.model.AgentTrace
 import community.flock.eco.workday.application.aigentic.domain.model.AigenticClient
 import community.flock.eco.workday.application.aigentic.domain.model.IncomingEmail
 import java.time.ZoneId
@@ -16,6 +17,8 @@ data class AssignmentEmail(
     val attachmentNames: List<String>,
     @Description("The clients Flock knows; the email can be from one of them or from an intermediary on behalf of one of them")
     val clients: List<KnownClient>,
+    @Description(TRACE_DESCRIPTION)
+    val trace: RunTrace,
 )
 
 @AigenticParameter
@@ -24,12 +27,15 @@ data class KnownClient(
     val name: String,
 )
 
-fun IncomingEmail.toAssignmentEmail(clients: List<AigenticClient>) =
-    AssignmentEmail(
-        from = from,
-        subject = subject,
-        receivedOn = receivedAt.atZone(ZoneId.of("Europe/Amsterdam")).toLocalDate().toString(),
-        body = body,
-        attachmentNames = attachmentNames,
-        clients = clients.map { KnownClient(code = it.code, name = it.name) },
-    )
+fun IncomingEmail.toAssignmentEmail(
+    clients: List<AigenticClient>,
+    trace: AgentTrace,
+) = AssignmentEmail(
+    from = from,
+    subject = subject,
+    receivedOn = receivedAt.atZone(ZoneId.of("Europe/Amsterdam")).toLocalDate().toString(),
+    body = body,
+    attachmentNames = attachmentNames,
+    clients = clients.map { KnownClient(code = it.code, name = it.name) },
+    trace = trace.toRunTrace(),
+)

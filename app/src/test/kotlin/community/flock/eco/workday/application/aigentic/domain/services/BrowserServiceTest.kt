@@ -41,13 +41,18 @@ class BrowserServiceTest {
         steps: (BrowserTools) -> List<String>,
     ): List<String> {
         var answers = emptyList<String>()
-        BrowserService(browser, { _, _, tools -> steps(tools).also { answers = it }.last() }, passwords).browse(url, "find the job")
+        BrowserService(browser, { _, _, tools, _ ->
+            steps(tools)
+                .also {
+                    answers = it
+                }.last()
+        }, passwords).browse(url, "find the job", assignmentRun)
         return answers
     }
 
     @Test
     fun `opens the link and gives what the agent found`() {
-        val found = browserService(browser).browse(request, "find the job")
+        val found = browserService(browser).browse(request, "find the job", assignmentRun)
 
         assertTrue(found.answer.contains("Aanvraag SRQ177960"))
         assertEquals(emptyList(), found.keptPages)
@@ -57,7 +62,7 @@ class BrowserServiceTest {
     @Test
     fun `only browses https links to public websites`() {
         listOf("http://stedin-vms.my.site.com/x", "https://169.254.169.254/latest", "https://metadata.google.internal/x").forEach {
-            assertTrue(browserService(browser).browse(it, "goal").answer.startsWith("Not read"), it)
+            assertTrue(browserService(browser).browse(it, "goal", assignmentRun).answer.startsWith("Not read"), it)
         }
         assertEquals(emptyList<String>(), browser.hosts)
     }
@@ -122,12 +127,12 @@ class BrowserServiceTest {
         val reading =
             BrowserService(
                 browser,
-                { _, _, tools ->
+                { _, _, tools, _ ->
                     answers = listOf(tools.keepPage(null, null), tools.open(withSession), tools.keepPage("support analist", "SQL"))
                     "found it"
                 },
                 { null },
-            ).browse(withSession, "find the job")
+            ).browse(withSession, "find the job", assignmentRun)
 
         assertEquals("Open a page first", answers[0])
         assertTrue(answers[2].startsWith("Kept 50 characters"))
@@ -152,11 +157,11 @@ class BrowserServiceTest {
     @Test
     fun `keeps at most a few pages`() {
         val reading =
-            BrowserService(browser, { _, _, tools ->
+            BrowserService(browser, { _, _, tools, _ ->
                 tools.open(request)
                 repeat(BrowserService.MAX_KEPT_PAGES + 1) { tools.keepPage(null, null) }
                 "found it"
-            }, { null }).browse(request, "find the job")
+            }, { null }).browse(request, "find the job", assignmentRun)
 
         assertEquals(BrowserService.MAX_KEPT_PAGES, reading.keptPages.size)
     }
@@ -181,7 +186,7 @@ class BrowserServiceTest {
 
         assertEquals(
             "Could not read $request: The browser failed: Chrome is not installed",
-            BrowserService(broken, { _, _, _ -> "" }, { null }).browse(request, "goal").answer,
+            BrowserService(broken, { _, _, _, _ -> "" }, { null }).browse(request, "goal", assignmentRun).answer,
         )
     }
 

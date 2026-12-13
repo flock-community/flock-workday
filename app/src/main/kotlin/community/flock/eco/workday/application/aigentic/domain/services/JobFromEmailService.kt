@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.aigentic.domain.services
 
+import community.flock.eco.workday.application.aigentic.domain.model.AgentTrace
 import community.flock.eco.workday.application.aigentic.domain.model.EmailJob
 import community.flock.eco.workday.application.aigentic.domain.model.IncomingEmail
 import community.flock.eco.workday.application.aigentic.domain.model.KeptPage
@@ -19,11 +20,17 @@ class JobFromEmailService(
     private val clients: ClientPort,
     private val webSources: WebSourceService,
 ) {
-    /** Creates the job [email] asks for and gives its code, or null when the email asks for no concrete work. */
-    fun createJob(email: IncomingEmail): String? {
+    /**
+     * Creates the job [email] asks for and gives its code, or null when the email asks for no concrete work.
+     * The assignment agent reads it in a run with [trace].
+     */
+    fun createJob(
+        email: IncomingEmail,
+        trace: AgentTrace = AgentTrace.forEmail(email.messageId).child(AgentTrace.ASSIGNMENT_AGENT),
+    ): String? {
         val known = clients.findAll()
         val links = webSources.reader()
-        val job = extractor.extract(email, known, links) ?: return null
+        val job = extractor.extract(email, known, links, trace) ?: return null
         return jobs.create(job.withKeptPages(links.keptPages).sanitized(email, known.map { it.code }.toSet()))
     }
 

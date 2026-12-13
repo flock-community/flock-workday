@@ -3,6 +3,7 @@ package community.flock.eco.workday.application.aigentic.adapters.outbound.aigen
 import community.flock.aigentic.core.agent.start
 import community.flock.aigentic.core.agent.tool.Outcome
 import community.flock.aigentic.core.dsl.agent
+import community.flock.eco.workday.application.aigentic.domain.model.AgentTrace
 import community.flock.eco.workday.application.aigentic.domain.model.EmailCategory
 import community.flock.eco.workday.application.aigentic.domain.model.IncomingEmail
 import community.flock.eco.workday.application.aigentic.domain.ports.EmailClassifierPort
@@ -11,14 +12,15 @@ import kotlinx.coroutines.runBlocking
 
 class AigenticEmailClassifierAdapter(
     private val properties: InboxProperties,
+    private val platformAgent: PlatformAgent,
 ) : EmailClassifierPort {
-    private val platformAgent =
-        PlatformAgent("inbox classifier", "aigentic", properties.aigenticAgent, properties.aigenticSecret).also { it.logPublishing() }
-
     private val agent by lazy { classificationAgent() }
 
-    override fun classify(email: IncomingEmail): EmailCategory {
-        val run = runBlocking { agent.start(email.toEmailToClassify()) }
+    override fun classify(
+        email: IncomingEmail,
+        trace: AgentTrace,
+    ): EmailCategory {
+        val run = runBlocking { agent.start(email.toEmailToClassify(trace)) }.also { it.logPublished(trace) }
         return when (val outcome = run.outcome) {
             is Outcome.Finished -> checkNotNull(outcome.response) { "Classifying email ${email.messageId} gave no category" }.category
             is Outcome.Stuck -> error("Classifying email ${email.messageId} got stuck: ${outcome.reason}")

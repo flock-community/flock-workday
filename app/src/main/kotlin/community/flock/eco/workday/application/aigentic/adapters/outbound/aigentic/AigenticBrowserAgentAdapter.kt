@@ -3,6 +3,7 @@ package community.flock.eco.workday.application.aigentic.adapters.outbound.aigen
 import community.flock.aigentic.core.agent.start
 import community.flock.aigentic.core.agent.tool.Outcome
 import community.flock.aigentic.core.dsl.agent
+import community.flock.eco.workday.application.aigentic.domain.model.AgentTrace
 import community.flock.eco.workday.application.aigentic.domain.model.BrowserTools
 import community.flock.eco.workday.application.aigentic.domain.ports.BrowserAgentPort
 import community.flock.eco.workday.application.config.properties.InboxProperties
@@ -11,19 +12,17 @@ import kotlinx.coroutines.runBlocking
 /** The browser agent: browses a website with the tools the browser service gives it, until it has what it was asked. */
 class AigenticBrowserAgentAdapter(
     private val properties: InboxProperties,
+    private val platformAgent: PlatformAgent,
 ) : BrowserAgentPort {
-    private val platformAgent =
-        PlatformAgent("browser agent", "aigentic-browser", properties.aigenticBrowserAgent, properties.aigenticBrowserSecret).also {
-            it.logPublishing()
-        }
-
     override fun browse(
         url: String,
         goal: String,
         tools: BrowserTools,
+        trace: AgentTrace,
     ): String {
         // A new agent per browse: its tools work in the browser of this browse
-        val run = runBlocking { browserAgent(tools).start(BrowseTask(url = url, goal = goal)) }
+        val run = runBlocking { browserAgent(tools).start(BrowseTask(url = url, goal = goal, trace = trace.toRunTrace())) }
+        run.logPublished(trace)
         return when (val outcome = run.outcome) {
             is Outcome.Finished -> checkNotNull(outcome.response) { "Browsing $url gave nothing" }.content
             is Outcome.Stuck -> "Could not read $url: ${outcome.reason}"

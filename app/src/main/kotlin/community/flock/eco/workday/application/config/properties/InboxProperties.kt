@@ -4,8 +4,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties
 
 /**
  * The agents of the aigentic slice. The prefix is still that of the inbox, the first agent, so
- * that the settings of the deployment keep working. Each agent publishes its runs to the
- * aigentic platform under its own name and secret, when it has them. The browser agent drives
+ * that the settings of the deployment keep working. All agents publish their runs to the
+ * aigentic platform as one agent there, [aigenticAgent] with [aigenticSecret], when they are set. The browser agent drives
  * the Google Chrome of the container image; [browserExecutable] can name another Chrome or
  * Chromium, such as for local development.
  */
@@ -19,14 +19,10 @@ data class InboxProperties(
     val serviceAccountKey: String = "",
     val aigenticAgent: String = "",
     val aigenticSecret: String = "",
-    val aigenticJobAgent: String = "",
-    val aigenticJobSecret: String = "",
-    val aigenticBrowserAgent: String = "",
-    val aigenticBrowserSecret: String = "",
     val geminiApiKey: String = "",
     val browserExecutable: String = "",
 ) {
     override fun toString() =
         "InboxProperties(enabled=$enabled, mailbox=$mailbox, query=$query, maxMessages=$maxMessages, aigenticAgent=$aigenticAgent, " +
-            "aigenticJobAgent=$aigenticJobAgent, aigenticBrowserAgent=$aigenticBrowserAgent, browserExecutable=$browserExecutable)"
+            "browserExecutable=$browserExecutable)"
 }

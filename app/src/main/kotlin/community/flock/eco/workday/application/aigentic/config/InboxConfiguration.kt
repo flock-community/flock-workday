@@ -3,6 +3,7 @@ package community.flock.eco.workday.application.aigentic.config
 import community.flock.eco.workday.application.aigentic.adapters.outbound.aigentic.AigenticBrowserAgentAdapter
 import community.flock.eco.workday.application.aigentic.adapters.outbound.aigentic.AigenticEmailClassifierAdapter
 import community.flock.eco.workday.application.aigentic.adapters.outbound.aigentic.AigenticJobExtractorAdapter
+import community.flock.eco.workday.application.aigentic.adapters.outbound.aigentic.PlatformAgent
 import community.flock.eco.workday.application.aigentic.adapters.outbound.browser.PlaywrightBrowserAdapter
 import community.flock.eco.workday.application.aigentic.adapters.outbound.client.AigenticClientAdapter
 import community.flock.eco.workday.application.aigentic.adapters.outbound.database.ProcessedEmailPersistenceAdapter
@@ -22,13 +23,18 @@ import org.springframework.context.annotation.Configuration
 @Configuration
 @ConditionalOnProperty(prefix = "flock.eco.workday.inbox", name = ["enabled"], havingValue = "true")
 class InboxConfiguration {
+    /** The one agent on the aigentic platform that all agents publish their runs to. */
+    @Bean
+    fun aigenticPlatformAgent(properties: InboxProperties) = PlatformAgent.of(properties).also { it.logPublishing() }
+
     @Bean
     fun browserService(
         properties: InboxProperties,
         aigenticPasswordAdapter: AigenticPasswordAdapter,
+        aigenticPlatformAgent: PlatformAgent,
     ) = BrowserService(
         browser = PlaywrightBrowserAdapter(properties),
-        agent = AigenticBrowserAgentAdapter(properties),
+        agent = AigenticBrowserAgentAdapter(properties, aigenticPlatformAgent),
         passwords = aigenticPasswordAdapter,
     )
 
@@ -38,8 +44,9 @@ class InboxConfiguration {
         browserService: BrowserService,
         aigenticJobAdapter: AigenticJobAdapter,
         aigenticClientAdapter: AigenticClientAdapter,
+        aigenticPlatformAgent: PlatformAgent,
     ) = JobFromEmailService(
-        extractor = AigenticJobExtractorAdapter(properties),
+        extractor = AigenticJobExtractorAdapter(properties, aigenticPlatformAgent),
         jobs = aigenticJobAdapter,
         clients = aigenticClientAdapter,
         webSources = WebSourceService(browserService),
@@ -50,10 +57,11 @@ class InboxConfiguration {
         properties: InboxProperties,
         processedEmailPersistenceAdapter: ProcessedEmailPersistenceAdapter,
         jobFromEmailService: JobFromEmailService,
+        aigenticPlatformAgent: PlatformAgent,
     ) = InboxService(
         mailbox = GmailMailboxAdapter(properties),
         processedEmails = processedEmailPersistenceAdapter,
-        classifier = AigenticEmailClassifierAdapter(properties),
+        classifier = AigenticEmailClassifierAdapter(properties, aigenticPlatformAgent),
         handler = LoggingIncomingEmailHandler(),
         jobs = jobFromEmailService,
     )
