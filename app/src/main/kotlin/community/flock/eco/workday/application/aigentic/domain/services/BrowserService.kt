@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.aigentic.domain.services
 
+import community.flock.eco.workday.application.aigentic.domain.model.AgentTrace
 import community.flock.eco.workday.application.aigentic.domain.model.BrowserTools
 import community.flock.eco.workday.application.aigentic.domain.model.KeptPage
 import community.flock.eco.workday.application.aigentic.domain.model.WebAddress
@@ -24,17 +25,18 @@ class BrowserService(
     private val agent: BrowserAgentPort,
     private val passwords: PasswordPort,
 ) {
-    /** What the agent found at [url] for [goal] and the pages it kept, or why it could not read it. */
+    /** What the agent found at [url] for [goal] in a run with [trace], and the pages it kept, or why it could not read it. */
     fun browse(
         url: String,
         goal: String,
+        trace: AgentTrace,
     ): WebReading {
         val host = WebAddress.hostOf(url)
         if (host == null || !WebAddress.isPublicHttps(url)) return WebReading("Not read: only https links to public websites are opened")
         return try {
             browser.session(host) { session ->
                 val tools = HostBoundTools(session, host)
-                WebReading(agent.browse(url, goal, tools), tools.kept.toList())
+                WebReading(agent.browse(url, goal, tools, trace), tools.kept.toList())
             }
         } catch (e: WebReadException) {
             WebReading("Could not read $url: ${e.message}")

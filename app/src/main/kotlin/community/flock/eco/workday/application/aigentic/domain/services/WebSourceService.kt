@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.aigentic.domain.services
 
+import community.flock.eco.workday.application.aigentic.domain.model.AgentTrace
 import community.flock.eco.workday.application.aigentic.domain.model.KeptPage
 import community.flock.eco.workday.application.aigentic.domain.model.LinkReader
 import community.flock.eco.workday.application.aigentic.domain.model.WebAddress
@@ -20,20 +21,24 @@ class WebSourceService(
             private var reads = 0
             override val keptPages = mutableListOf<KeptPage>()
 
-            override fun read(url: String): String {
+            override fun read(
+                url: String,
+                caller: AgentTrace,
+            ): String {
                 val link = url.trim()
                 return when {
                     !WebAddress.isPublicHttps(link) -> "Not read: only https links to public websites are opened"
                     reads >= MAX_READS -> "Not read: at most $MAX_READS links are opened for one email"
                     else -> {
                         reads++
-                        val reading = browser.browse(link, GOAL)
+                        val run = caller.child(AgentTrace.BROWSER_AGENT)
+                        val reading = browser.browse(link, GOAL, run)
                         keptPages += reading.keptPages
                         reading.answer.take(MAX_LENGTH) +
                             reading.keptPages.joinToString("") { kept ->
                                 "\n\nThe full text of ${kept.url} (${kept.text.length} characters) was kept word for word: " +
                                     "it becomes the description of the job as it is"
-                            }
+                            } + "\n\n(Read by ${run.agent} run ${run.runId})"
                     }
                 }
             }

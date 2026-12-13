@@ -9,6 +9,8 @@ data class BrowseTask(
     val url: String,
     @Description("What to find")
     val goal: String,
+    @Description(TRACE_DESCRIPTION)
+    val trace: RunTrace,
 )
 
 @AigenticParameter

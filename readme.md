@@ -343,8 +343,20 @@ The scripts it runs in the page are in `app/src/main/resources/aigentic/browser`
 | Environment variable | Setting | |
 |---|---|---|
 | `FLOCK_ECO_WORKDAY_INBOX_BROWSER_EXECUTABLE` | `browser-executable` | The Chrome to drive; empty is Google Chrome where it is installed |
-| `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_JOB_AGENT`, `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_JOB_SECRET` | `aigentic-job-agent`, `aigentic-job-secret` | Publishes the runs of the assignment agent to the aigentic platform |
-| `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_BROWSER_AGENT`, `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_BROWSER_SECRET` | `aigentic-browser-agent`, `aigentic-browser-secret` | The same for the browser agent |
+| `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_AGENT`, `AIGENTIC_PLATFORM_SECRET` | `aigentic-agent`, `aigentic-secret` | Publishes the runs of all agents to the aigentic platform |
+
+**Runs on the aigentic platform.** All agents publish their runs to one agent on the aigentic platform, with one name and one secret: the inbox classifier, the assignment agent and the browser agent. At startup the app logs whether they publish, and which setting is missing when they do not.
+
+Every run has a `trace` in its input (`AgentTrace`), by which the runs for one email refer to each other and can be shown as a tree:
+
+```
+inbox-sync                  the sync that handles the email (the root, not an agent itself)
+├── inbox-classifier        sorts the email
+└── assignment-agent        turns a job email into a job
+    └── browser-agent       reads a link of the email, once per link
+```
+
+The trace has the email (`traceId`, `email:<Gmail message id>`), the agent and the id of the run, and the agent and the run that started it (`parentAgent`, `parentRunId`). The answer of `readLink` in the assignment agent's run also names the browser agent run that read the link. The ids are those of the trace, not of the platform: the log has a line for every run with its trace and the id the platform gave it.
 
 ## Technology Stack
 

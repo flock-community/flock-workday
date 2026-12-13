@@ -9,6 +9,7 @@ import java.time.Instant
 import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class JobFromEmailServiceTest {
     private data class TestId(
@@ -33,7 +34,7 @@ class JobFromEmailServiceTest {
 
     private fun service(job: EmailJob?) =
         JobFromEmailService(
-            extractor = { _, _, _ -> job },
+            extractor = { _, _, _, _ -> job },
             jobs = { "code".also { _ -> created += it } },
             clients = { listOf(stedin) },
             webSources = webSources,
@@ -68,7 +69,7 @@ class JobFromEmailServiceTest {
             WebSourceService(
                 browserService(
                     browser = FakeBrowser(mapOf(link to page(link, text = fullText))),
-                    agent = { url, _, tools ->
+                    agent = { url, _, tools, _ ->
                         tools.open(url)
                         tools.keepPage(null, null)
                         "Support Analist"
@@ -77,8 +78,8 @@ class JobFromEmailServiceTest {
             )
 
         JobFromEmailService(
-            extractor = { _, _, links ->
-                links.read(link)
+            extractor = { _, _, links, trace ->
+                links.read(link, trace)
                 job
             },
             jobs = { "code".also { _ -> created += it } },
@@ -123,17 +124,17 @@ class JobFromEmailServiceTest {
         var clients: List<AigenticClient>? = null
         var page: String? = null
         JobFromEmailService(
-            extractor = { _, known, links ->
+            extractor = { _, known, links, trace ->
                 clients = known
-                page = links.read("https://www.stedin.net/werken-bij")
+                page = links.read("https://www.stedin.net/werken-bij", trace)
                 null
             },
             jobs = { error("no job") },
             clients = { listOf(stedin) },
-            webSources = WebSourceService(browserService(agent = { url, _, _ -> "page of $url" })),
+            webSources = WebSourceService(browserService(agent = { url, _, _, _ -> "page of $url" })),
         ).createJob(email)
 
         assertEquals(listOf(stedin), clients)
-        assertEquals("page of https://www.stedin.net/werken-bij", page)
+        assertTrue(page!!.startsWith("page of https://www.stedin.net/werken-bij"))
     }
 }
