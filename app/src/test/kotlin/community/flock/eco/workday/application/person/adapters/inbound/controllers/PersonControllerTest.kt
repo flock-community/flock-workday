@@ -592,65 +592,74 @@ class PersonControllerTest : WorkdayIntegrationTest() {
             ),
         )
 
+    /** The rights of users who are no person admin: none, those of other features, and person read or write. */
+    private val notPersonAdminRights =
+        listOf(
+            arrayOf<String>(),
+            arrayOf("CvAuthority.READ", "CvAuthority.WRITE"),
+            arrayOf("PersonAuthority.READ"),
+            arrayOf("PersonAuthority.WRITE"),
+            arrayOf("PersonAuthority.READ", "PersonAuthority.WRITE"),
+        )
+
     @Test
-    fun `a person with person read and write rights may edit only their own personal details`() {
-        val (user, uuid) = createLinkedUser("PersonAuthority.READ", "PersonAuthority.WRITE")
+    fun `everybody may edit the personal details of their own person, whatever their person rights`() {
+        notPersonAdminRights.forEach { authorities ->
+            val (user, uuid) = createLinkedUser(*authorities)
 
-        mvc
-            .perform(get("$baseUrl/$uuid").with(user).accept(APPLICATION_JSON))
-            .asyncDispatch()
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("\$.firstname").value("Roy"))
+            mvc
+                .perform(get("$baseUrl/me").with(user).accept(APPLICATION_JSON))
+                .asyncDispatch()
+                .andExpect(status().isOk)
+                .andExpect(jsonPath("\$.uuid").value(uuid.toString()))
+                .andExpect(jsonPath("\$.firstname").value("Roy"))
 
-        mvc
-            .perform(put("$baseUrl/$uuid").with(user).json(ownDetailsJson(photo = aPngDataUrl)))
-            .asyncDispatch()
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("\$.firstname").value("Maurice"))
-            .andExpect(jsonPath("\$.lastname").value("Moss"))
-            .andExpect(jsonPath("\$.email").value("moss@it.com"))
-            .andExpect(jsonPath("\$.birthdate").value("1980-01-02"))
-            .andExpect(jsonPath("\$.shoeSize").value("44"))
-            .andExpect(jsonPath("\$.receiveEmail").value(false))
-            .andExpect(jsonPath("\$.address.city").value("London"))
-            .andExpect(jsonPath("\$.photo").value(aPngDataUrl))
-            .andExpect(jsonPath("\$.position").value("Support"))
-            .andExpect(jsonPath("\$.number").value("42"))
-            .andExpect(jsonPath("\$.joinDate").doesNotExist())
-            .andExpect(jsonPath("\$.active").value(true))
-            .andExpect(jsonPath("\$.googleDriveId").value("drive"))
-            .andExpect(jsonPath("\$.user").exists())
+            mvc
+                .perform(put("$baseUrl/$uuid").with(user).json(ownDetailsJson(photo = aPngDataUrl)))
+                .asyncDispatch()
+                .andExpect(status().isOk)
+                .andExpect(jsonPath("\$.firstname").value("Maurice"))
+                .andExpect(jsonPath("\$.lastname").value("Moss"))
+                .andExpect(jsonPath("\$.email").value("moss@it.com"))
+                .andExpect(jsonPath("\$.birthdate").value("1980-01-02"))
+                .andExpect(jsonPath("\$.shoeSize").value("44"))
+                .andExpect(jsonPath("\$.receiveEmail").value(false))
+                .andExpect(jsonPath("\$.address.city").value("London"))
+                .andExpect(jsonPath("\$.photo").value(aPngDataUrl))
+                .andExpect(jsonPath("\$.position").value("Support"))
+                .andExpect(jsonPath("\$.number").value("42"))
+                .andExpect(jsonPath("\$.joinDate").doesNotExist())
+                .andExpect(jsonPath("\$.active").value(true))
+                .andExpect(jsonPath("\$.googleDriveId").value("drive"))
+                .andExpect(jsonPath("\$.user").exists())
+        }
     }
 
     @Test
-    fun `a person with person read and write rights may not edit somebody else`() {
-        val (user, _) = createLinkedUser("PersonAuthority.READ", "PersonAuthority.WRITE")
+    fun `nobody but an admin may edit somebody else`() {
         val (_, other) = createLinkedUser()
+        val unlinked = personService.create(aPersonForm()).uuid
 
-        mvc
-            .perform(put("$baseUrl/$other").with(user).json(ownDetailsJson()))
-            .asyncDispatch()
-            .andExpect(status().isForbidden)
-    }
+        notPersonAdminRights.forEach { authorities ->
+            val (user, _) = createLinkedUser(*authorities)
 
-    @Test
-    fun `a person without both person read and write rights may not read or edit their own details`() {
-        listOf(arrayOf("CvAuthority.READ", "CvAuthority.WRITE"), arrayOf("PersonAuthority.READ"), arrayOf("PersonAuthority.WRITE"))
-            .forEach { authorities ->
-                val (user, uuid) = createLinkedUser(*authorities)
-
+            listOf(other, unlinked).forEach { uuid ->
                 mvc
                     .perform(put("$baseUrl/$uuid").with(user).json(ownDetailsJson()))
                     .asyncDispatch()
                     .andExpect(status().isForbidden)
-
-                if ("PersonAuthority.READ" !in authorities) {
-                    mvc
-                        .perform(get("$baseUrl/$uuid").with(user).accept(APPLICATION_JSON))
-                        .asyncDispatch()
-                        .andExpect(status().isForbidden)
-                }
             }
+        }
+    }
+
+    @Test
+    fun `reading a person by id still needs person read rights`() {
+        val (user, uuid) = createLinkedUser("CvAuthority.READ", "CvAuthority.WRITE")
+
+        mvc
+            .perform(get("$baseUrl/$uuid").with(user).accept(APPLICATION_JSON))
+            .asyncDispatch()
+            .andExpect(status().isForbidden)
     }
 
     @Test

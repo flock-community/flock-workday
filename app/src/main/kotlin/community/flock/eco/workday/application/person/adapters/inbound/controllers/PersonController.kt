@@ -132,12 +132,11 @@ class PersonController(
     }
 
     /**
-     * Admins save the whole form of anybody. Who may read and write persons without being an
-     * admin edits only their own personal details: the fields only an admin sets are kept.
+     * Admins save the whole form of anybody. Everybody else, whatever their rights on persons,
+     * edits only the personal details of the person linked to their own user: the fields only
+     * an admin sets are kept.
      */
-    @PreAuthorize(
-        "hasAuthority('PersonAuthority.ADMIN') or (hasAuthority('PersonAuthority.READ') and hasAuthority('PersonAuthority.WRITE'))",
-    )
+    @PreAuthorize("isAuthenticated()")
     override suspend fun putPerson(request: PutPerson.Request): PutPerson.Response<*> {
         val user = currentUser() ?: throw ResponseStatusException(HttpStatus.UNAUTHORIZED)
         val form = request.body.internalize()
