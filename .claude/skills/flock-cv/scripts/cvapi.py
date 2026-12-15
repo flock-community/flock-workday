@@ -73,7 +73,8 @@ def get_token():
         return None
 
 
-def call(method, path, body=None):
+def call(method, path, body=None, none_on=()):
+    """The JSON answer of the API; an HTTP error exits, unless its status is in none_on: then None."""
     global BASE
     token = get_token()
     if not token:
@@ -90,6 +91,8 @@ def call(method, path, body=None):
     try:
         return attempt(BASE)
     except urllib.error.HTTPError as e:
+        if e.code in none_on:
+            return None
         sys.exit(f"{method} {path} -> {e.code}: {e.read().decode(errors='replace')}")
     except urllib.error.URLError as e:
         # Not an HTTP error response - the request never reached a server (DNS failure,
@@ -101,6 +104,8 @@ def call(method, path, body=None):
         try:
             return attempt(BASE)
         except urllib.error.HTTPError as e2:
+            if e2.code in none_on:
+                return None
             sys.exit(f"{method} {path} -> {e2.code}: {e2.read().decode(errors='replace')}")
         except urllib.error.URLError as e2:
             sys.exit(f"{method} {path} -> could not connect to {BASE} either: {e2.reason}")
@@ -153,10 +158,13 @@ def set_person_photo(person_uuid, photo_value):
     PUT /api/persons/{uuid} is a full replacement of the person (see PersonService.render),
     so every other field is round-tripped from a fresh GET first - including userCode, taken
     from the nested user's `id` (which is the backing User.code, not the display name), so
-    the login user stays linked to this person. Without being a person admin this needs person
-    read and write rights and works on your own person only, keeping the admin-only fields.
+    the login user stays linked to this person. Admins may do this to anybody; everybody else
+    only to their own person, and then the admin-only fields keep what an admin set. Your own
+    person is read through /api/persons/me, which needs no rights on persons; somebody else's
+    by uuid, which needs person read rights.
     """
-    person = call("GET", f"/api/persons/{person_uuid}")
+    me = call("GET", "/api/persons/me", none_on=(404,))
+    person = me if me and me.get("uuid") == person_uuid else call("GET", f"/api/persons/{person_uuid}")
     user = person.get("user")
     form = {
         "firstname": person.get("firstname"),

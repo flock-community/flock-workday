@@ -55,11 +55,8 @@ export function ProfileFeature() {
   const [revokeKey, setRevokeKey] = useState<ApiKeyAccount | null>(null);
   const [copied, setCopied] = useState(false);
   const status = useLoginStatus();
-  // Admins, and who may read and write persons, see and edit their own personal details
-  const mayEditOwnDetails =
-    status?.authorities?.includes('PersonAuthority.ADMIN') ||
-    (status?.authorities?.includes('PersonAuthority.READ') &&
-      status?.authorities?.includes('PersonAuthority.WRITE'));
+  // Everybody sees and edits the personal details of the person linked to their user
+  const loggedIn = status?.loggedIn ?? false;
   const [person, setPerson] = useState<Person | null>(null);
   const [personOpen, setPersonOpen] = useState(false);
 
@@ -68,12 +65,12 @@ export function ProfileFeature() {
   }, [refresh]);
 
   useEffect(() => {
-    if (mayEditOwnDetails && !personOpen) {
+    if (loggedIn && !personOpen) {
       PersonClient.me()
         .then(setPerson)
         .catch(() => setPerson(null));
     }
-  }, [mayEditOwnDetails, personOpen]);
+  }, [loggedIn, personOpen]);
 
   const handleGenerate = () => {
     ApiKeyClient.generateKey(label).then((key) => {
@@ -131,7 +128,7 @@ export function ProfileFeature() {
         </CardContent>
       </Card>
 
-      {mayEditOwnDetails && person && (
+      {person && (
         <PersonWidget
           person={person}
           handleEditDialog={() => setPersonOpen(true)}
@@ -207,7 +204,7 @@ export function ProfileFeature() {
         </CardContent>
       </Card>
 
-      {mayEditOwnDetails && person && (
+      {person && (
         <PersonDialog
           open={personOpen}
           onClose={() => setPersonOpen(false)}
