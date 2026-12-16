@@ -1,3 +1,4 @@
+import { readJson } from '@workday-core/clients/utils';
 import type { User } from '@workday-user/user/response/user';
 
 function internalize<T>(res): Promise<T> {
@@ -5,7 +6,7 @@ function internalize<T>(res): Promise<T> {
     if (res.status === 204) {
       return null;
     } else {
-      return res.json();
+      return readJson<T>(res);
     }
   } else {
     return res.text().then((text) => {

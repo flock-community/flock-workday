@@ -4,6 +4,10 @@ export type ValidResponse<T> = {
   body: T;
 };
 
+// A response without content (a Unit response of wirespec) has an empty body, also when it is a 200
+export const readJson = <T>(res: Response): Promise<T> =>
+  res.text().then((text) => (text ? JSON.parse(text) : undefined));
+
 export const validateResponse = <T>(
   res: Response,
 ): Promise<ValidResponse<T> | undefined> => {
@@ -11,7 +15,7 @@ export const validateResponse = <T>(
     if (res.status === 204) {
       return Promise.resolve(undefined);
     }
-    return res.json().then((body) => ({
+    return readJson<T>(res).then((body) => ({
       status: res.status,
       headers: res.headers,
       body,
