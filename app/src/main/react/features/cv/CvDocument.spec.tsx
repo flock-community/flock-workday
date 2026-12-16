@@ -64,6 +64,7 @@ describe('CvDocument', () => {
         status: 200,
         headers: new Map(),
         json: () => Promise.resolve(logos),
+        text: () => Promise.resolve(JSON.stringify(logos)),
       }),
     ) as jest.Mock;
   });
