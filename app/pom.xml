@@ -349,9 +349,7 @@
                             <input>${project.basedir}/src/main/wirespec</input>
                             <output>${project.build.directory}/generated-sources</output>
                             <packageName>community.flock.eco.workday.api</packageName>
-                            <languages>
-                                <language>Kotlin</language>
-                            </languages>
+                            <language>Kotlin</language>
                             <extensionClasses>
                                 <extensionClass>community.flock.wirespec.integration.spring.extension.SpringMappingAnnotationsExtension</extensionClass>
                                 <extensionClass>community.flock.wirespec.integration.spring.extension.SpringNativeHintsExtension</extensionClass>
