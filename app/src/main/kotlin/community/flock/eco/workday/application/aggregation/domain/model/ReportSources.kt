@@ -161,6 +161,15 @@ data class SickDay(
     val person: Person?,
 )
 
+/** Hours of [person] that went to no assignment and are no leave, sickness or event either. */
+data class UnassignedDay(
+    val from: LocalDate,
+    val to: LocalDate,
+    val hours: Double,
+    val days: List<Double>?,
+    val person: Person,
+)
+
 /** The yearly budget an event attendance counts against. */
 enum class BudgetCategory {
     HACK,

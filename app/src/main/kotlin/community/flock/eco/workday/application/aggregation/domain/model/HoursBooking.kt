@@ -8,7 +8,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 /**
- * The hours of a work day, leave day, sick day or attendance of an event: [hours] in total from [from]
+ * The hours of a work day, leave day, sick day, unassigned days or attendance of an event: [hours] in total from [from]
  * up to and including [to], with the hours of each day in [days] when they were filled in.
  *
  * The reports spread hours without [days] in two ways, and which report uses which is kept as it was:
@@ -46,6 +46,8 @@ data class HoursBooking(
 fun WorkDay.booking() = HoursBooking(from, to, hours, days)
 
 fun LeaveDay.booking() = HoursBooking(from, to, hours, days)
+
+fun UnassignedDay.booking() = HoursBooking(from, to, hours, days)
 
 fun EventDay.booking() = HoursBooking(from, to, hours, days)
 

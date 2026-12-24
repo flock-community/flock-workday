@@ -1,6 +1,7 @@
 import { ChildCare, MoreHoriz, Timeline } from '@mui/icons-material';
 import EventIcon from '@mui/icons-material/CalendarToday';
 import HealingIcon from '@mui/icons-material/Healing';
+import UnassignedDayIcon from '@mui/icons-material/HourglassEmpty';
 import HolidayIcon from '@mui/icons-material/WbSunny';
 import WorkdayIcon from '@mui/icons-material/Work';
 import { Box, Dialog, Divider } from '@mui/material';
@@ -121,6 +122,12 @@ export function MissingHoursDetailDialog({
                 ></div>
                 <div
                   style={{
+                    flexGrow: state?.unassignedHours,
+                    backgroundColor: colors.unassigned,
+                  }}
+                ></div>
+                <div
+                  style={{
                     flexGrow: state?.missing,
                     backgroundColor: colors.missing,
                   }}
@@ -180,6 +187,15 @@ export function MissingHoursDetailDialog({
                   <ListItemText primary={'Event hours'} />
                   <ListItemSecondaryAction>
                     {state?.event}
+                  </ListItemSecondaryAction>
+                </ListItem>
+                <ListItem>
+                  <ListItemIcon style={{ color: colors.unassigned }}>
+                    <UnassignedDayIcon />
+                  </ListItemIcon>
+                  <ListItemText primary={'Unassigned'} />
+                  <ListItemSecondaryAction>
+                    {state?.unassignedHours}
                   </ListItemSecondaryAction>
                 </ListItem>
                 <ListItem>

@@ -22,6 +22,7 @@ import {
 } from 'recharts';
 import { AggregationClient } from '../../clients/AggregationClient';
 import { useChartColors } from '../../theme/chartColors';
+import { missingHours } from '../../utils/submittedHours';
 
 export function MonthFeature() {
   const [date, setDate] = useState(dayjs().startOf('month'));
@@ -61,20 +62,11 @@ export function MonthFeature() {
     return <AlignedLoader />;
 
   const totalPerPersonData = totalPerPersonState
-    .filter((it) => it.assignment > 0)
+    // Someone between two jobs has no assignment, but may have unassigned
+    .filter((it) => it.assignment > 0 || it.unassignedHours > 0)
     .map((it) => ({
       ...it,
-      missing: Math.max(
-        it.total -
-          (it.workDays +
-            it.leaveDayUsed +
-            it.paidLeaveHours +
-            it.sickDays +
-            it.event +
-            it.paidParentalLeaveUsed +
-            it.unpaidParentalLeaveUsed),
-        0,
-      ),
+      missing: missingHours(it),
     }));
 
   const totalHours = totalPerPersonData.reduce(
@@ -140,6 +132,12 @@ export function MonthFeature() {
             dataKey="event"
             name="event hours"
             fill={colors.event}
+          />
+          <Bar
+            stackId="days"
+            dataKey="unassignedHours"
+            name="unassigned"
+            fill={colors.unassigned}
           />
           <Bar
             stackId="days"

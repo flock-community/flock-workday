@@ -8,6 +8,7 @@ import community.flock.eco.workday.application.sickday.authority.SickdayAuthorit
 import community.flock.eco.workday.application.todo.adapters.inbound.mappers.produce
 import community.flock.eco.workday.application.todo.domain.model.TodoSource
 import community.flock.eco.workday.application.todo.domain.services.TodoService
+import community.flock.eco.workday.application.unassignedday.authority.UnassignedDayAuthority
 import community.flock.eco.workday.application.workday.authority.WorkDayAuthority
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.Authentication
@@ -27,6 +28,7 @@ class TodoController(
                 SickdayAuthority.READ to TodoSource.SICK_DAY,
                 WorkDayAuthority.READ to TodoSource.WORK_DAY,
                 ExpenseAuthority.READ to TodoSource.EXPENSE,
+                UnassignedDayAuthority.READ to TodoSource.UNASSIGNED_DAY,
             ).filter { authentication.hasAuthority(it.key) }
                 .values
                 .toSet()

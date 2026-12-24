@@ -160,7 +160,7 @@ class McpServlet(
         private val INSTRUCTIONS =
             """
             Flock Workday: people, contracts, assignments, clients, projects, work days, leave days, sick days,
-            events, expenses, CVs, jobs, laptops, todos and reports. There is a tool for every endpoint of its API.
+            unassigned days, events, expenses, CVs, jobs, laptops, todos and reports. There is a tool for every endpoint of its API.
 
             - The tools act as the signed-in user and are limited to what that user may see and do. HTTP 403 means
               the user lacks the authority; do not try to work around it.

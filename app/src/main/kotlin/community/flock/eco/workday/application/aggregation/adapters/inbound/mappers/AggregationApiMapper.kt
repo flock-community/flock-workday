@@ -140,6 +140,7 @@ fun NonProductiveHours.produce() =
         paidParentalLeaveHours = paidParentalLeaveHours,
         unpaidParentalLeaveHours = unpaidParentalLeaveHours,
         paidLeaveHours = paidLeaveHours,
+        unassignedHours = unassignedHours,
     )
 
 fun AggregationClientPersonAssignmentOverview.produce() =
@@ -172,6 +173,7 @@ fun AggregationPerson.produce() =
         paidLeaveHours = paidLeaveHours.produce(),
         paidParentalLeaveUsed = paidParentalLeaveUsed.produce(),
         unpaidParentalLeaveUsed = unpaidParentalLeaveUsed.produce(),
+        unassignedHours = unassignedHours.produce(),
         revenue =
             revenue?.let {
                 AggregationPersonClientRevenueOverviewApi(

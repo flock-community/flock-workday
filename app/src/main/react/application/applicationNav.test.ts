@@ -14,6 +14,13 @@ describe('visibleSections', () => {
     expect(visibleUrls([])).not.toContain('/cvs');
   });
 
+  it('shows unassigned to anybody who may read their own', () => {
+    expect(visibleUrls(['UnassignedDayAuthority.READ'])).toContain(
+      '/unassigned',
+    );
+    expect(visibleUrls([])).not.toContain('/unassigned');
+  });
+
   it('shows the jobs to anybody who may read them', () => {
     expect(visibleUrls(['JobAuthority.READ'])).toContain('/jobs');
     expect(visibleUrls([])).not.toContain('/jobs');

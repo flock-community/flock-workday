@@ -25,6 +25,7 @@ import AssignmentOverview from '../features/report/AssignmentOverview/Assignment
 import ContractOverview from '../features/report/ContractOverview/ContractOverview';
 import SickDayPage from '../features/sickday/SickDayPage';
 import { TodoFeature } from '../features/todo/TodoFeature';
+import UnassignedDayPage from '../features/unassignedday/UnassignedDayPage';
 import WorkDayPage from '../features/workday/WorkDayPage';
 import { ApplicationDrawer } from './ApplicationDrawer';
 import { ApplicationLayout } from './ApplicationLayout';
@@ -70,6 +71,7 @@ export const AuthenticatedApplication = () => {
         <Route path="/workdays" exact component={WorkDayPage} />
         <Route path="/leave-days" exact component={LeaveDayPage} />
         <Route path="/sickdays" component={SickDayPage} />
+        <Route path="/unassigned" exact component={UnassignedDayPage} />
         <Route path="/expenses" component={ExpensePage} />
         <Route path="/users" exact component={UserFeature} />
         <Route path="/person" component={PersonFeature} />

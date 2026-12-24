@@ -14,6 +14,10 @@ import type { Todo } from '../../wirespec/model';
 
 const TODO_PAGE_SIZE = 15;
 
+// On screen an unassigned day is just called unassigned
+const typeToLabel = (type: TypeProp) =>
+  type === 'UNASSIGNED_DAY' ? 'UNASSIGNED' : type.replaceAll('_', ' ');
+
 const typeToPath = (type: TypeProp) => {
   switch (type) {
     case 'WORKDAY':
@@ -32,6 +36,8 @@ const typeToPath = (type: TypeProp) => {
       return 'leave-days';
     case 'EXPENSE':
       return 'expenses';
+    case 'UNASSIGNED_DAY':
+      return 'unassigned';
     default:
       throw new Error(`Cannot map todo type to path: ${type}`);
   }
@@ -112,10 +118,7 @@ export function TodoList({ onItemClick, refresh }: TodoListProps) {
           sx={{ mb: 1 }}
         >
           {list.map((group) => (
-            <Tab
-              key={group.todoType}
-              label={group.todoType.replaceAll('_', ' ')}
-            />
+            <Tab key={group.todoType} label={typeToLabel(group.todoType)} />
           ))}
         </Tabs>
         <DataTable

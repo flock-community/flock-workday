@@ -25,4 +25,5 @@ private fun TodoType.produce(): TodoTypeApi =
         TodoType.EXPENSE -> TodoTypeApi.EXPENSE
         TodoType.PLUSDAY -> TodoTypeApi.PLUSDAY
         TodoType.PAID_LEAVE -> TodoTypeApi.PAID_LEAVE
+        TodoType.UNASSIGNED_DAY -> TodoTypeApi.UNASSIGNED_DAY
     }

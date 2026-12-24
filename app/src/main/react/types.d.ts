@@ -9,7 +9,8 @@ export type TypeProp =
   | 'UNPAID_PARENTAL_LEAVE'
   | 'PLUSDAY'
   | 'EXPENSE'
-  | 'PAID_LEAVE';
+  | 'PAID_LEAVE'
+  | 'UNASSIGNED_DAY';
 
 export type DayProps = {
   type: TypeProp;

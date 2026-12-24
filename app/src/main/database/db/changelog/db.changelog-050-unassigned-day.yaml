@@ -1,0 +1,84 @@
+databaseChangeLog:
+  - changeSet:
+      id: db.changelog-050-unassigned-day-1
+      author: willemveelenturf
+      comment: >-
+        Unassigned days: hours that went to no assignment and are no leave, sickness or
+        event either. A joined child of the `day` hierarchy, so it reuses `day_seq` and the
+        shared `day_days` collection table (see db.changelog-030).
+      changes:
+        - createTable:
+            tableName: unassigned_day
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: unassigned_dayPK
+              - column:
+                  name: description
+                  type: VARCHAR(255)
+              - column:
+                  name: status
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: person_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseColumnNames: id
+            baseTableName: unassigned_day
+            constraintName: FK_unassigned_day_day
+            referencedColumnNames: id
+            referencedTableName: day
+        - addForeignKeyConstraint:
+            baseColumnNames: person_id
+            baseTableName: unassigned_day
+            constraintName: FK_unassigned_day_person
+            referencedColumnNames: id
+            referencedTableName: person
+        - createIndex:
+            indexName: person_id_unassigned_day_index
+            tableName: unassigned_day
+            columns:
+              - column:
+                  name: person_id
+  - changeSet:
+      id: db.changelog-050-unassigned-day-2
+      author: willemveelenturf
+      comment: >-
+        Off by default: only those who manage all persons (PersonAuthority.ADMIN) get the
+        authorities for unassigned days. Others can be given them per user.
+        Idempotent: users that already have an authority are skipped.
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO user_authorities (user_id, authorities)
+              SELECT DISTINCT ua.user_id, 'UnassignedDayAuthority.READ'
+              FROM user_authorities ua
+              WHERE ua.authorities = 'PersonAuthority.ADMIN'
+                AND NOT EXISTS (
+                  SELECT 1 FROM user_authorities x
+                  WHERE x.user_id = ua.user_id AND x.authorities = 'UnassignedDayAuthority.READ'
+                );
+              INSERT INTO user_authorities (user_id, authorities)
+              SELECT DISTINCT ua.user_id, 'UnassignedDayAuthority.WRITE'
+              FROM user_authorities ua
+              WHERE ua.authorities = 'PersonAuthority.ADMIN'
+                AND NOT EXISTS (
+                  SELECT 1 FROM user_authorities x
+                  WHERE x.user_id = ua.user_id AND x.authorities = 'UnassignedDayAuthority.WRITE'
+                );
+              INSERT INTO user_authorities (user_id, authorities)
+              SELECT DISTINCT ua.user_id, 'UnassignedDayAuthority.ADMIN'
+              FROM user_authorities ua
+              WHERE ua.authorities = 'PersonAuthority.ADMIN'
+                AND NOT EXISTS (
+                  SELECT 1 FROM user_authorities x
+                  WHERE x.user_id = ua.user_id AND x.authorities = 'UnassignedDayAuthority.ADMIN'
+                );
