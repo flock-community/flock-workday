@@ -300,8 +300,9 @@ byterails {
         }
         // The audit slice writes the domain objects of the other slices as JSON
         pkg("adapters.outbound.json") { allow("com.fasterxml.jackson") }
-        // The audit slice asks which request the application is working on, and who is logged in
+        // The audit slice asks which request the application is working on, how it came in and who is logged in
         pkg("adapters.outbound.request") {
+            allow("jakarta.servlet.http")
             allow("org.springframework.security.authentication")
             allow("org.springframework.security.core")
             allow("org.springframework.web.context.request")

@@ -9,6 +9,7 @@ fun AuditLine.toEntity() =
         actorCode = actor?.code,
         actorName = actor?.name,
         route = route.name,
+        clientId = clientId,
         action = action.name,
         itemType = itemType,
         itemId = itemId,

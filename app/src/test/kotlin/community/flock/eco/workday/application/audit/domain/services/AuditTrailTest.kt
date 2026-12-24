@@ -105,7 +105,7 @@ class AuditTrailTest(
             assertEquals(person.uuid.toString(), it.personUuid)
             assertEquals(user.code, it.actorCode)
             assertEquals("Ann Admin", it.actorName)
-            assertEquals("UNKNOWN", it.route)
+            assertEquals("SYSTEM", it.route)
         }
         assertContains(created.item, """"monthlyFee":1000.0""")
         assertNull(created.changes)

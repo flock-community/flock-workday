@@ -3,7 +3,6 @@ package community.flock.eco.workday.application.audit.domain.services
 import community.flock.eco.workday.application.audit.domain.model.AuditAction
 import community.flock.eco.workday.application.audit.domain.model.AuditActor
 import community.flock.eco.workday.application.audit.domain.model.AuditLine
-import community.flock.eco.workday.application.audit.domain.model.AuditRoute
 import community.flock.eco.workday.application.audit.domain.ports.AuditContentPort
 import community.flock.eco.workday.application.audit.domain.ports.AuditLinePersistencePort
 import community.flock.eco.workday.application.audit.domain.ports.CurrentRequestPort
@@ -44,7 +43,8 @@ class AuditService(
             AuditLine(
                 occurredAt = Instant.now(),
                 actor = currentRequest.userCode()?.let { AuditActor(code = it, name = userPort.findNameByCode(it)) },
-                route = AuditRoute.UNKNOWN,
+                route = currentRequest.route(),
+                clientId = currentRequest.clientId(),
                 action = action,
                 itemType = type,
                 itemId = id,
