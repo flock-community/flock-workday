@@ -10,5 +10,12 @@ fun ClientEntity.toDomain(): Client =
         internalId = it.id
     }
 
-/** A new entity for [this] form; pass the [id] of the row it replaces when updating. */
-fun ClientForm.toEntity(id: Long = 0): ClientEntity = mapper { this.id = id }
+/** A new entity for [this] form, with a code of its own. */
+fun ClientForm.toEntity(): ClientEntity = mapper { }
+
+/** [this] form as the new content of [existing], which keeps its id and its code. */
+fun ClientForm.toEntity(existing: ClientEntity): ClientEntity =
+    mapper {
+        id = existing.id
+        code = existing.code
+    }

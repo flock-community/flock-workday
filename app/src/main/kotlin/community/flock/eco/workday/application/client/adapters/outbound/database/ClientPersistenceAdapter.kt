@@ -47,7 +47,7 @@ class ClientPersistenceAdapter(
         clientRepository
             .findByCode(code)
             .toNullable()
-            ?.let { clientRepository.save(form.toEntity(it.id)) }
+            ?.let { clientRepository.save(form.toEntity(it)) }
             ?.toDomain()
 
     @Transactional

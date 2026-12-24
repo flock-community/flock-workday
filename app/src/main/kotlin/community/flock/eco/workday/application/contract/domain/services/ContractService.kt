@@ -21,8 +21,8 @@ import java.util.UUID
 /**
  * Contracts of the four kinds. An update only applies to a contract of the kind of the form:
  * for a contract of another kind, or an unknown code, it returns null. A contract stays with
- * its person: the person of the form only counts for a new contract. Every save gives the
- * contract a new code, also an update, as it always has.
+ * its person: the person of the form only counts for a new contract. It keeps its code as well,
+ * for as long as it exists.
  */
 class ContractService(
     private val contractRepository: ContractPersistencePort,
@@ -93,7 +93,7 @@ class ContractService(
     private fun ExternalContractForm.internalize(existing: ExternalContract? = null) =
         ExternalContract(
             internalId = existing?.internalId ?: 0,
-            code = newCode(),
+            code = existing?.code ?: newCode(),
             from = from,
             to = to,
             person = existing?.person ?: findPerson(personId),
@@ -105,7 +105,7 @@ class ContractService(
     private fun InternalContractForm.internalize(existing: InternalContract? = null) =
         InternalContract(
             internalId = existing?.internalId ?: 0,
-            code = newCode(),
+            code = existing?.code ?: newCode(),
             from = from,
             to = to,
             person = existing?.person ?: findPerson(personId),
@@ -121,7 +121,7 @@ class ContractService(
     private fun ManagementContractForm.internalize(existing: ManagementContract? = null) =
         ManagementContract(
             internalId = existing?.internalId ?: 0,
-            code = newCode(),
+            code = existing?.code ?: newCode(),
             from = from,
             to = to,
             person = existing?.person ?: findPerson(personId),
@@ -131,7 +131,7 @@ class ContractService(
     private fun ServiceContractForm.internalize(existing: ServiceContract? = null) =
         ServiceContract(
             internalId = existing?.internalId ?: 0,
-            code = newCode(),
+            code = existing?.code ?: newCode(),
             from = from,
             to = to,
             monthlyCosts = monthlyCosts,
