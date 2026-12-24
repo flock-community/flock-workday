@@ -194,6 +194,8 @@ byterails {
         pkg("adapters.inbound.listeners") { allow("org.springframework.context.event") }
         // Logging in: the principals, the API key filter and the login methods the security configuration picks from
         pkg("adapters.inbound.security") {
+            // Spring Security publishes a login on the website as an event
+            allow("org.springframework.context.event")
             allow("jakarta.servlet")
             allow("org.springframework.security")
             allow("org.springframework.web.filter")

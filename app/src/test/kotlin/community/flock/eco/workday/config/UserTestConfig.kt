@@ -10,8 +10,10 @@ import community.flock.eco.workday.application.audit.config.AuditConfiguration
 import community.flock.eco.workday.application.common.adapters.outbound.database.TransactionAdapter
 import community.flock.eco.workday.application.config.ApplicationEventPublisherConfiguration
 import community.flock.eco.workday.application.user.adapters.inbound.controllers.UserControllerAdvice
+import community.flock.eco.workday.application.user.adapters.inbound.security.ApiLoginFilter
 import community.flock.eco.workday.application.user.adapters.inbound.security.UserKeyTokenFilter
 import community.flock.eco.workday.application.user.adapters.inbound.security.UserLoginConfigurer
+import community.flock.eco.workday.application.user.adapters.inbound.security.UserLoginListener
 import community.flock.eco.workday.application.user.adapters.outbound.audit.UserAuditAdapter
 import community.flock.eco.workday.application.user.adapters.outbound.authority.ReflectionAuthorityAdapter
 import community.flock.eco.workday.application.user.adapters.outbound.database.UserAccountPersistenceAdapter
@@ -50,5 +52,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories
     ReflectionAuthorityAdapter::class,
     UserLoginConfigurer::class,
     UserKeyTokenFilter::class,
+    ApiLoginFilter::class,
+    UserLoginListener::class,
 )
 class UserTestConfig

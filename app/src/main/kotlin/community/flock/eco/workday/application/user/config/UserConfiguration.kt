@@ -11,6 +11,7 @@ import community.flock.eco.workday.application.user.adapters.outbound.security.P
 import community.flock.eco.workday.application.user.domain.services.UserAccountService
 import community.flock.eco.workday.application.user.domain.services.UserAuthorityService
 import community.flock.eco.workday.application.user.domain.services.UserGroupService
+import community.flock.eco.workday.application.user.domain.services.UserLoginService
 import community.flock.eco.workday.application.user.domain.services.UserService
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
@@ -67,6 +68,17 @@ class UserConfiguration {
         transactionAdapter: TransactionPort,
     ) = UserGroupService(
         userGroupRepository = userGroupPersistenceAdapter,
+        audit = userAuditAdapter,
+        transaction = transactionAdapter,
+    )
+
+    @Bean
+    fun userLoginService(
+        userPersistenceAdapter: UserPersistenceAdapter,
+        userAuditAdapter: UserAuditAdapter,
+        transactionAdapter: TransactionPort,
+    ) = UserLoginService(
+        userRepository = userPersistenceAdapter,
         audit = userAuditAdapter,
         transaction = transactionAdapter,
     )

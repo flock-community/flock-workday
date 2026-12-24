@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: db.changelog-054-audit-log-login-1
+      author: willemveelenturf
+      comment: >-
+        Logging in is in the audit trail too. A program logs in with every request, of which
+        only the first of a day is recorded: this index finds out whether there was one. It
+        starts with actor_code, so it takes the place of the index on that column alone.
+      changes:
+        - createIndex:
+            indexName: audit_log_actor_index
+            tableName: audit_log
+            columns:
+              - column:
+                  name: actor_code
+              - column:
+                  name: action
+              - column:
+                  name: occurred_at
+        - dropIndex:
+            indexName: audit_log_actor_code_index
+            tableName: audit_log

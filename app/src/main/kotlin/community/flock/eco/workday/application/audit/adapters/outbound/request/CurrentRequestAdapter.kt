@@ -29,7 +29,7 @@ class CurrentRequestAdapter : CurrentRequestPort {
     override fun route(): AuditRoute {
         val request = (RequestContextHolder.getRequestAttributes() as? ServletRequestAttributes)?.request ?: return AuditRoute.SYSTEM
         return when {
-            McpCall.isMarkedBy(request.getHeader(McpCall.HEADER)) -> AuditRoute.MCP
+            request.requestURI == "/mcp" || McpCall.isMarkedBy(request.getHeader(McpCall.HEADER)) -> AuditRoute.MCP
             authentication() == null -> request.routeBeforeLogin()
             else ->
                 when (apiLogin()?.method) {
@@ -49,7 +49,6 @@ class CurrentRequestAdapter : CurrentRequestPort {
     private fun HttpServletRequest.routeBeforeLogin() =
         when {
             requestURI.startsWith("/tasks/") -> AuditRoute.SYSTEM
-            requestURI == "/mcp" -> AuditRoute.MCP
             getHeader("Authorization")?.startsWith("Bearer ", ignoreCase = true) == true -> AuditRoute.ACCESS_TOKEN
             else -> AuditRoute.WEBSITE
         }

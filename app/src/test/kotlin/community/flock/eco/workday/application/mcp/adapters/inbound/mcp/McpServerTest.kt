@@ -42,6 +42,7 @@ import java.net.http.HttpResponse
 import java.time.Instant
 import java.util.Base64
 import java.util.UUID
+import java.util.concurrent.CompletableFuture
 
 /** The MCP server over real HTTP, as a tool calls the API on the port of the application. */
 @ActiveProfiles("test")
@@ -115,15 +116,7 @@ class McpServerTest(
 
     @Test
     fun `the session of a logged-in browser does not give access`() {
-        val login =
-            http.send(
-                HttpRequest
-                    .newBuilder(uri("/login"))
-                    .header("Content-Type", "application/x-www-form-urlencoded")
-                    .POST(HttpRequest.BodyPublishers.ofString("username=mcp@flock.community&password=mcp@flock.community"))
-                    .build(),
-                HttpResponse.BodyHandlers.ofString(),
-            )
+        val login = logIn("mcp@flock.community")
         val cookie =
             login
                 .headers()
@@ -273,6 +266,53 @@ class McpServerTest(
         assertEquals(1, lines.take(3).distinctBy { it.actorCode }.size)
         assertEquals(user.code, lines.last().actorCode)
     }
+
+    @Test
+    fun `every login on the website is recorded, and the first of the day of a program`() {
+        val token = tokenWith(JobAuthority.READ)
+        val key = userAccountService.generateKeyForUserCode(createHelper.createUser(emptySet()).code, "script")!!.plainKey
+
+        repeat(2) {
+            assertEquals(302, logIn("web@flock.community").statusCode())
+            call(token, "GetJobAll", "{}")
+            assertEquals(200, get("/api/users/me", "Authorization" to token).statusCode())
+            assertEquals(200, get("/api/users/me", "Authorization" to "TOKEN $key").statusCode())
+        }
+        get("/api/users/me", "Authorization" to "TOKEN nope")
+
+        val lines = auditLogRepository.findAll().filter { it.action == "LOGGED_IN" }.sortedBy { it.id }
+        assertEquals(
+            listOf("WEBSITE" to null, "MCP" to CLIENT, "ACCESS_TOKEN" to CLIENT, "API_KEY" to null, "WEBSITE" to null),
+            lines.map { it.route to it.clientId },
+        )
+        val web = userAccountService.findUserAccountPasswordByUserEmail("web@flock.community")!!.user
+        assertEquals(
+            listOf("USER", web.internalId.toString(), web.code, web.code),
+            lines[0].run { listOf(itemType, itemId, itemCode, actorCode) },
+        )
+        assertTrue(lines[0].item.contains("web@flock.community"))
+    }
+
+    @Test
+    fun `requests of a program at the same time are one login`() {
+        val token = tokenWith()
+
+        (1..8)
+            .map { CompletableFuture.supplyAsync { get("/api/users/me", "Authorization" to token).statusCode() } }
+            .forEach { assertEquals(200, it.join()) }
+
+        assertEquals(1, auditLogRepository.findAll().count { it.action == "LOGGED_IN" })
+    }
+
+    private fun logIn(email: String): HttpResponse<String> =
+        http.send(
+            HttpRequest
+                .newBuilder(uri("/login"))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString("username=$email&password=$email"))
+                .build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
 
     private fun postJob(
         job: String,
