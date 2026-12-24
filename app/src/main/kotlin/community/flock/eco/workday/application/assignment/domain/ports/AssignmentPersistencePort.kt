@@ -9,6 +9,9 @@ import java.util.UUID
 interface AssignmentPersistencePort {
     fun findByCode(code: String): Assignment?
 
+    /** As [findByCode], locked until the end of the unit of work: what the audit trail compares a change with. */
+    fun findByCodeForUpdate(code: String): Assignment?
+
     fun findAllByInternalIds(ids: Set<Long>): List<Assignment>
 
     fun findAllByPersonUuid(

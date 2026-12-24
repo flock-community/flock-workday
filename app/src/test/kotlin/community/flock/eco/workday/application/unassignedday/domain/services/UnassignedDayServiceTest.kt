@@ -7,6 +7,7 @@ import community.flock.eco.workday.application.unassignedday.domain.model.Unassi
 import community.flock.eco.workday.application.unassignedday.domain.ports.PersonPort
 import community.flock.eco.workday.application.unassignedday.domain.ports.UnassignedDayMailPort
 import community.flock.eco.workday.application.unassignedday.domain.ports.UnassignedDayPersistencePort
+import community.flock.eco.workday.helpers.DirectTransaction
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -20,7 +21,7 @@ class UnassignedDayServiceTest {
     private val repository = mockk<UnassignedDayPersistencePort>()
     private val personPort = mockk<PersonPort>()
     private val mail = mockk<UnassignedDayMailPort>(relaxed = true)
-    private val service = UnassignedDayService(repository, personPort, mail)
+    private val service = UnassignedDayService(repository, personPort, mail, audit = mockk(relaxed = true), transaction = DirectTransaction)
     private val monday = LocalDate.of(2024, 6, 3)
     private val form = UnassignedDayForm(monday, monday, 8.0, null, null, ApprovalStatus.APPROVED, person.uuid)
 
@@ -40,7 +41,7 @@ class UnassignedDayServiceTest {
     @Test
     fun `the person is told of an update, unless they did it`() {
         val existing = UnassignedDay(1, "code", monday, monday, 8.0, null, null, ApprovalStatus.REQUESTED, person)
-        every { repository.findByCode("code") } returns existing
+        every { repository.findByCodeForUpdate("code") } returns existing
 
         service.update("code", form, isUpdatedByOwner = true)
         verify(exactly = 0) { mail.sendUpdate(any()) }

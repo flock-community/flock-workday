@@ -1,18 +1,22 @@
 package community.flock.eco.workday.application.laptop.domain.services
 
+import community.flock.eco.workday.application.common.domain.ports.TransactionPort
 import community.flock.eco.workday.application.laptop.adapters.outbound.person.toLaptopPerson
 import community.flock.eco.workday.application.laptop.domain.model.Laptop
 import community.flock.eco.workday.application.laptop.domain.model.LaptopForm
 import community.flock.eco.workday.application.laptop.domain.model.LaptopPerson
 import community.flock.eco.workday.application.laptop.domain.model.LaptopPersonNotFoundException
 import community.flock.eco.workday.application.laptop.domain.model.LaptopSerialNumberInUseException
+import community.flock.eco.workday.application.laptop.domain.ports.AuditPort
 import community.flock.eco.workday.application.laptop.domain.ports.LaptopPersistencePort
 import community.flock.eco.workday.application.laptop.domain.ports.PersonPort
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.person.domain.model.aPerson
+import community.flock.eco.workday.helpers.DirectTransaction
 import io.mockk.every
 import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK
+import io.mockk.impl.annotations.RelaxedMockK
 import io.mockk.junit5.MockKExtension
 import io.mockk.slot
 import io.mockk.verify
@@ -32,6 +36,11 @@ class LaptopServiceTest {
 
     @MockK
     lateinit var personPort: PersonPort
+
+    @RelaxedMockK
+    lateinit var audit: AuditPort
+
+    private val transaction: TransactionPort = DirectTransaction
 
     @InjectMockKs
     lateinit var laptopService: LaptopService
@@ -136,7 +145,7 @@ class LaptopServiceTest {
                 serialNumber = "C02XK1",
                 person = aPerson().toLaptopPerson(),
             )
-        every { laptopRepository.findByCode("the-code") } returns existing
+        every { laptopRepository.findByCodeForUpdate("the-code") } returns existing
         every { laptopRepository.findBySerialNumberIgnoreCase("C02XK1") } returns existing
         stubSave()
 
@@ -152,7 +161,7 @@ class LaptopServiceTest {
     @Test
     fun `update rejects the serial number of another laptop`() {
         val existing = aLaptop(internalId = 7, code = "the-code", name = "Mine", serialNumber = "MINE")
-        every { laptopRepository.findByCode("the-code") } returns existing
+        every { laptopRepository.findByCodeForUpdate("the-code") } returns existing
         every { laptopRepository.findBySerialNumberIgnoreCase("THEIRS") } returns
             aLaptop(internalId = 8, name = "Theirs", serialNumber = "THEIRS")
 
@@ -162,7 +171,7 @@ class LaptopServiceTest {
 
     @Test
     fun `update of an unknown code returns null`() {
-        every { laptopRepository.findByCode("unknown") } returns null
+        every { laptopRepository.findByCodeForUpdate("unknown") } returns null
 
         assertNull(laptopService.update("unknown", form()))
         verify(exactly = 0) { laptopRepository.save(any()) }

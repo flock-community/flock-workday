@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.job.adapters.outbound.database
 
+import community.flock.eco.workday.application.common.adapters.outbound.database.locked
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPageOf
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.common.domain.model.Page
@@ -9,6 +10,7 @@ import community.flock.eco.workday.application.job.adapters.outbound.database.ma
 import community.flock.eco.workday.application.job.domain.model.Job
 import community.flock.eco.workday.application.job.domain.ports.ClientPort
 import community.flock.eco.workday.application.job.domain.ports.JobPersistencePort
+import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import community.flock.eco.workday.application.job.adapters.outbound.database.model.Job as JobEntity
@@ -20,6 +22,7 @@ import community.flock.eco.workday.application.job.adapters.outbound.database.mo
 class JobPersistenceAdapter(
     private val jobRepository: JobRepository,
     private val clientPort: ClientPort,
+    private val entityManager: EntityManager,
 ) : JobPersistencePort {
     override fun findAll(pageable: Pageable): Page<Job> =
         jobRepository
@@ -27,6 +30,11 @@ class JobPersistenceAdapter(
             .toDomainPageOf { it.toDomain() }
 
     override fun findByCode(code: String): Job? = jobRepository.findByCode(code)?.let { listOf(it).toDomain().single() }
+
+    override fun findByCodeForUpdate(code: String): Job? =
+        jobRepository.findByCode(code)?.let(entityManager::locked)?.let {
+            listOf(it).toDomain().single()
+        }
 
     override fun save(job: Job): Job = jobRepository.save(job.toEntity()).toDomain(job.client)
 

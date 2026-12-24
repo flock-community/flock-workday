@@ -2,9 +2,12 @@ package community.flock.eco.workday.config
 
 import com.google.api.gax.core.CredentialsProvider
 import com.google.auth.Credentials
+import community.flock.eco.workday.application.audit.AuditGuard
 import community.flock.eco.workday.utils.CleanupDbService
 import io.mockk.every
 import io.mockk.mockk
+import jakarta.persistence.EntityManager
+import jakarta.persistence.EntityManagerFactory
 import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
@@ -25,4 +28,10 @@ class AppTestConfig {
     @Bean
     @DependsOnDatabaseInitialization
     fun cleanupDbService(dataSource: DataSource) = CleanupDbService(dataSource)
+
+    @Bean
+    fun auditGuard(
+        entityManagerFactory: EntityManagerFactory,
+        entityManager: EntityManager,
+    ) = AuditGuard(entityManagerFactory, entityManager)
 }

@@ -3,6 +3,9 @@ package community.flock.eco.workday.application.person.domain.services
 import community.flock.eco.workday.application.common.domain.model.ImageContentType
 import community.flock.eco.workday.application.common.domain.model.Page
 import community.flock.eco.workday.application.common.domain.model.Pageable
+import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
+import community.flock.eco.workday.application.common.domain.ports.TransactionPort
+import community.flock.eco.workday.application.person.domain.model.DeletePersonEvent
 import community.flock.eco.workday.application.person.domain.model.Person
 import community.flock.eco.workday.application.person.domain.model.PersonEvent
 import community.flock.eco.workday.application.person.domain.model.PersonForm
@@ -12,6 +15,7 @@ import community.flock.eco.workday.application.person.domain.model.PersonPhotoIn
 import community.flock.eco.workday.application.person.domain.model.PersonPhotoUpdate
 import community.flock.eco.workday.application.person.domain.model.PhotoChange
 import community.flock.eco.workday.application.person.domain.model.isBetweenIgnoreYear
+import community.flock.eco.workday.application.person.domain.ports.AuditPort
 import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
 import community.flock.eco.workday.application.person.domain.ports.UserPort
 import java.time.Instant
@@ -21,6 +25,9 @@ import java.util.UUID
 class PersonService(
     private val personRepository: PersonPersistencePort,
     private val userPort: UserPort,
+    private val applicationEventPublisher: ApplicationEventPublisherPort,
+    private val audit: AuditPort,
+    private val transaction: TransactionPort,
 ) {
     fun findAll(pageable: Pageable): Page<Person> = personRepository.findAll(pageable)
 
@@ -82,12 +89,15 @@ class PersonService(
             googleDriveId = form.googleDriveId,
             address = form.address,
             user = form.userCode?.let(userPort::findByCode),
-        ).save(form.photo)
+        ).save(existing = null, photo = form.photo)
 
     fun update(
         code: UUID,
         form: PersonForm,
-    ): Person? = findByUuid(code)?.render(form)?.save(form.photo)
+    ): Person? =
+        transaction.inTransaction {
+            personRepository.findByUuidForUpdate(code)?.let { it.render(form).save(existing = it, photo = form.photo) }
+        }
 
     fun findPhoto(person: Person): PersonPhoto? = findPhotoById(person.internalId)
 
@@ -98,7 +108,18 @@ class PersonService(
     fun findPhotos(persons: Iterable<Person>): Map<Long, PersonPhoto> =
         personRepository.findPhotos(persons.map { it.internalId }.toSet()).associateBy { it.personId }
 
-    fun deleteByUuid(uuid: UUID) = personRepository.deleteByUuid(uuid)
+    /** Deletes the person, with the photo; other slices delete what goes along with a person on [DeletePersonEvent]. */
+    fun deleteByUuid(uuid: UUID) {
+        transaction.inTransaction {
+            personRepository.findByUuidForUpdate(uuid)?.let { existing ->
+                val photo = findPhoto(existing)
+                applicationEventPublisher.publishEvent(DeletePersonEvent(existing))
+                personRepository.deleteByUuid(uuid)
+                audit.recordPhoto(old = photo, new = null)
+                audit.record(old = existing, new = null)
+            }
+        }
+    }
 
     private fun Person.render(form: PersonForm): Person =
         Person(
@@ -122,7 +143,19 @@ class PersonService(
             user = form.userCode?.let(userPort::findByCode),
         )
 
-    private fun Person.save(photo: PhotoChange): Person = personRepository.save(this, photo.checked())
+    private fun Person.save(
+        existing: Person?,
+        photo: PhotoChange,
+    ): Person {
+        val photoUpdate = photo.checked()
+        return transaction.inTransaction {
+            val existingPhoto = existing?.let(::findPhoto)
+            personRepository.save(this, photoUpdate).also {
+                audit.record(old = existing, new = it)
+                audit.recordPhoto(old = existingPhoto, new = findPhoto(it))
+            }
+        }
+    }
 
     private fun PhotoChange.checked(): PersonPhotoUpdate =
         when (this) {

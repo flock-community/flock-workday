@@ -13,6 +13,9 @@ interface EventPersistencePort {
 
     fun findByCode(code: String): Event?
 
+    /** As [findByCode], locked until the end of the unit of work: what the audit trail compares a change with. */
+    fun findByCodeForUpdate(code: String): Event?
+
     /** The events that start between [from] and [to], both included. */
     fun findAllByFromBetween(
         from: LocalDate,

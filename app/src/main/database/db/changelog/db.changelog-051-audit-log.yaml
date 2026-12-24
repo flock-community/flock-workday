@@ -1,0 +1,125 @@
+databaseChangeLog:
+  - changeSet:
+      id: db.changelog-051-audit-log-1
+      author: willemveelenturf
+      comment: >-
+        The audit trail of the application: who created, updated or deleted what, and when.
+        item is the full item as JSON, as it was before the change (or as it was created),
+        and changes is what the change did to it. The ids and codes have no foreign key, so
+        a line stays when the item, the person or the user is deleted. Rows are only added.
+      changes:
+        - createTable:
+            tableName: audit_log
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: audit_logPK
+              - column:
+                  name: occurred_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: actor_code
+                  type: VARCHAR(255)
+              - column:
+                  name: actor_name
+                  type: VARCHAR(255)
+              - column:
+                  name: route
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: action
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: item_type
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: item_id
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: item_code
+                  type: VARCHAR(255)
+              - column:
+                  name: person_uuid
+                  type: VARCHAR(255)
+              - column:
+                  name: item
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: changes
+                  type: TEXT
+              - column:
+                  name: request_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+        - createIndex:
+            indexName: audit_log_occurred_at_index
+            tableName: audit_log
+            columns:
+              - column:
+                  name: occurred_at
+        - createIndex:
+            indexName: audit_log_item_index
+            tableName: audit_log
+            columns:
+              - column:
+                  name: item_type
+              - column:
+                  name: item_id
+        - createIndex:
+            indexName: audit_log_person_uuid_index
+            tableName: audit_log
+            columns:
+              - column:
+                  name: person_uuid
+        - createIndex:
+            indexName: audit_log_actor_code_index
+            tableName: audit_log
+            columns:
+              - column:
+                  name: actor_code
+        - createSequence:
+            sequenceName: audit_log_seq
+            startValue: 1
+            incrementBy: 50
+  - changeSet:
+      id: db.changelog-051-audit-log-2
+      author: willemveelenturf
+      dbms: postgresql
+      comment: >-
+        Refuses every change to a line of the audit trail, whoever asks for it. The
+        application has no function for it either; this also stops a query by hand.
+      changes:
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE FUNCTION audit_log_refuse_change() RETURNS trigger AS $$
+              BEGIN
+                RAISE EXCEPTION 'The audit trail cannot be changed (% on %)', TG_OP, TG_TABLE_NAME;
+              END;
+              $$ LANGUAGE plpgsql;
+              CREATE TRIGGER audit_log_immutable
+                BEFORE UPDATE OR DELETE OR TRUNCATE ON audit_log
+                FOR EACH STATEMENT EXECUTE PROCEDURE audit_log_refuse_change();
+      rollback:
+        - sql:
+            splitStatements: false
+            sql: |
+              DROP TRIGGER audit_log_immutable ON audit_log;
+              DROP FUNCTION audit_log_refuse_change();

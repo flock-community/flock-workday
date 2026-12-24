@@ -1,12 +1,17 @@
 package community.flock.eco.workday.application.person.domain.services
 
+import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
+import community.flock.eco.workday.application.common.domain.ports.TransactionPort
 import community.flock.eco.workday.application.person.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.person.adapters.outbound.database.model.Person
+import community.flock.eco.workday.application.person.domain.ports.AuditPort
 import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
 import community.flock.eco.workday.application.person.domain.ports.UserPort
+import community.flock.eco.workday.helpers.DirectTransaction
 import io.mockk.every
 import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK
+import io.mockk.impl.annotations.RelaxedMockK
 import io.mockk.junit5.MockKExtension
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -21,6 +26,14 @@ class PersonServiceTest {
 
     @MockK
     lateinit var userPort: UserPort
+
+    @RelaxedMockK
+    lateinit var audit: AuditPort
+
+    private val transaction: TransactionPort = DirectTransaction
+
+    @RelaxedMockK
+    lateinit var applicationEventPublisher: ApplicationEventPublisherPort
 
     @InjectMockKs
     lateinit var personService: PersonService

@@ -13,8 +13,7 @@ class UnassignedDayPersonAdapter(
 ) : PersonPort {
     override fun findByUuid(uuid: UUID): UnassignedDayPerson? = personService.findByUuid(uuid)?.toUnassignedDayPerson()
 
-    override fun findByUserCode(userCode: String): UnassignedDayPerson? =
-        personService.findByUserCode(userCode)?.toUnassignedDayPerson()
+    override fun findByUserCode(userCode: String): UnassignedDayPerson? = personService.findByUserCode(userCode)?.toUnassignedDayPerson()
 
     override fun findAllByInternalIds(ids: Set<Long>): List<UnassignedDayPerson> =
         personService.findAllByInternalIds(ids).map { it.toUnassignedDayPerson() }

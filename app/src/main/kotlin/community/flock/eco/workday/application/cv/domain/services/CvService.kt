@@ -19,6 +19,7 @@ import community.flock.eco.workday.application.cv.domain.model.CvSkill
 import community.flock.eco.workday.application.cv.domain.model.CvSkillForm
 import community.flock.eco.workday.application.cv.domain.model.CvSnapshot
 import community.flock.eco.workday.application.cv.domain.model.CvSyncAction
+import community.flock.eco.workday.application.cv.domain.ports.AuditPort
 import community.flock.eco.workday.application.cv.domain.ports.CvPersistencePort
 import community.flock.eco.workday.application.cv.domain.ports.CvRevisionPersistencePort
 import community.flock.eco.workday.application.cv.domain.ports.CvTransactionPort
@@ -39,6 +40,7 @@ class CvService(
     private val personPort: PersonPort,
     private val logoPort: LogoPort,
     private val transaction: CvTransactionPort,
+    private val audit: AuditPort,
 ) {
     fun findAll(pageable: Pageable): Page<Cv> = cvRepository.findAll(pageable)
 
@@ -66,7 +68,7 @@ class CvService(
         transaction.inTransaction {
             val person = findPerson(form.personId)
             val link = form.basedOn?.let { copyOf(it, person, form.language) } ?: placeIn(person, form.language)
-            form.internalize(person = person, link = link).save()
+            form.internalize(person = person, link = link).save().also { audit.record(old = null, new = it) }
         }
 
     /**
@@ -78,7 +80,7 @@ class CvService(
         form: CvForm,
     ): Cv? =
         transaction.inTransaction {
-            findByCode(code)?.let { existing ->
+            cvRepository.findByCodeForUpdate(code)?.let { existing ->
                 existing.saveOver(form.internalize(existing, link = existing.linkFor(form.language)))
             }
         }
@@ -105,8 +107,10 @@ class CvService(
         action: CvSyncAction,
     ): Cv? =
         transaction.inTransaction {
-            findByCode(code)?.let { copy ->
-                val base = copy.basedOn ?: throw CvInvalidInputException("'${copy.name}' is not a copy of a base CV")
+            cvRepository.findByCodeForUpdate(code)?.let { copy ->
+                val base =
+                    copy.basedOn?.let { cvRepository.findByCodeForUpdate(it.code) }
+                        ?: throw CvInvalidInputException("'${copy.name}' is not a copy of a base CV")
                 val c = copy.snapshot()
                 val n = base.snapshot()
                 val r = copy.baseSnapshot ?: n
@@ -160,36 +164,51 @@ class CvService(
      */
     fun makeBase(code: String): Cv? =
         transaction.inTransaction {
-            findByCode(code)?.let { cv ->
+            cvRepository.findByCodeForUpdate(code)?.let { cv ->
                 if (!cv.base) {
                     val base = cv.snapshot()
                     // Others first: two bases in a language would break the unique constraint.
                     // Their assignments and skills take the ids of the same ones in the base, and
                     // what they share with the base from now on follows it.
                     cvRepository
-                        .findAllByPersonUuidAndLanguage(cv.person.uuid, cv.language)
+                        .findAllByPersonUuidAndLanguageForUpdate(cv.person.uuid, cv.language)
                         .filter { it.internalId != cv.internalId }
                         .forEach { other ->
                             val link = CvLink(basedOn = cv, baseSnapshot = base)
                             val aligned = other.snapshot().alignedTo(base)
-                            cvRepository.saveAndFlush(
-                                aligned.toForm(other.person.uuid).internalize(other, check = false, person = other.person, link = link),
-                            )
+                            cvRepository
+                                .saveAndFlush(
+                                    aligned.toForm(other.person.uuid).internalize(other, check = false, person = other.person, link = link),
+                                ).also { audit.record(old = other, new = it) }
                         }
                     cvRepository.makeBase(cv.internalId)
                 }
-                findByCode(code)
+                findByCode(code).also { audit.record(old = cv, new = it) }
             }
         }
 
     /** A base cannot be deleted while there are copies of it; make another CV the base first. */
     fun deleteByCode(code: String) =
         transaction.inTransaction {
-            findByCode(code)
-                ?.takeIf { it.base && cvRepository.existsByBasedOn(it) }
-                ?.let { throw CvBaseHasCopiesException(it, "deleting it") }
-            cvRepository.deleteByCode(code)
+            cvRepository.findByCodeForUpdate(code)?.let { existing ->
+                if (existing.base && cvRepository.existsByBasedOn(existing)) throw CvBaseHasCopiesException(existing, "deleting it")
+                existing.delete()
+            }
         }
+
+    /** Deletes the CVs of a person who is about to be deleted: the copies first, then the bases they were made of. */
+    fun deleteAllByPerson(personUuid: UUID) =
+        transaction.inTransaction {
+            cvRepository
+                .findAllByPersonUuidForUpdate(personUuid)
+                .sortedBy { it.basedOn == null }
+                .forEach { it.delete() }
+        }
+
+    private fun Cv.delete() {
+        cvRepository.deleteByCode(code)
+        audit.record(old = this, new = null)
+    }
 
     /** A copy of the base with [code], as it was saved last: always of the base, never of a copy. */
     private fun copyOf(
@@ -246,7 +265,10 @@ class CvService(
         if (before != updated.snapshot()) {
             cvRevisionRepository.save(CvRevision(cv = this, savedAt = updatedAt, content = before))
         }
-        return updated.save().also { if (it.base) it.bringCopiesAlong() }
+        return updated.save().also {
+            audit.record(old = this, new = it)
+            if (it.base) it.bringCopiesAlong()
+        }
     }
 
     /** Saves [content] over this CV; for a copy [agreed] is what it agrees with the base from now on. */
@@ -261,7 +283,7 @@ class CvService(
     /** The copies of this base take over the facts it changed (see [CvSyncService.reconcile]). */
     private fun Cv.bringCopiesAlong() {
         val now = snapshot()
-        cvRepository.findAllByBasedOn(this).forEach { copy ->
+        cvRepository.findAllByBasedOnForUpdate(this).forEach { copy ->
             val result = CvSyncService.reconcile(copy.snapshot(), copy.baseSnapshot ?: now, now)
             copy.store(result.copy, result.agreed)
         }

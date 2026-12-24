@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.expense.adapters.outbound.database
 
+import community.flock.eco.workday.application.common.adapters.outbound.database.locked
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPageOf
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.common.domain.model.Page
@@ -10,6 +11,7 @@ import community.flock.eco.workday.application.expense.domain.model.Expense
 import community.flock.eco.workday.application.expense.domain.model.ExpensePerson
 import community.flock.eco.workday.application.expense.domain.ports.ExpensePersistencePort
 import community.flock.eco.workday.application.expense.domain.ports.PersonPort
+import jakarta.persistence.EntityManager
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
@@ -24,6 +26,7 @@ import community.flock.eco.workday.application.expense.adapters.outbound.databas
 class ExpensePersistenceAdapter(
     private val expenseRepository: ExpenseRepository,
     private val personPort: PersonPort,
+    private val entityManager: EntityManager,
 ) : ExpensePersistencePort {
     override fun findAll(pageable: Pageable): Page<Expense<*>> =
         expenseRepository
@@ -67,6 +70,7 @@ class ExpensePersistenceAdapter(
     override fun delete(id: UUID): Expense<*>? =
         expenseRepository
             .findByIdOrNull(id)
+            ?.let(entityManager::locked)
             ?.run {
                 val expense = listOf(this).toExpenseDomain(personPort).single()
                 expenseRepository.delete(this)

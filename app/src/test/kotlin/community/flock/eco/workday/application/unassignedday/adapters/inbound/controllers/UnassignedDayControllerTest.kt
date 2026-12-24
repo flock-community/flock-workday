@@ -55,7 +55,8 @@ class UnassignedDayControllerTest(
         personId: UUID,
         description: String = "Between two jobs",
         status: String = "REQUESTED",
-    ) = """{"from":"2024-06-03","to":"2024-06-04","hours":12.0,"days":[8.0,4.0],"description":"$description","status":"$status","personId":"$personId"}"""
+    ) =
+        """{"from":"2024-06-03","to":"2024-06-04","hours":12.0,"days":[8.0,4.0],"description":"$description","status":"$status","personId":"$personId"}"""
 
     @Test
     fun `an admin registers, changes and removes the unassigned days of someone`() {

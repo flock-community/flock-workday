@@ -1,6 +1,8 @@
 package community.flock.eco.workday.application.expense.config
 
 import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
+import community.flock.eco.workday.application.common.domain.ports.TransactionPort
+import community.flock.eco.workday.application.expense.adapters.outbound.audit.ExpenseAuditAdapter
 import community.flock.eco.workday.application.expense.adapters.outbound.database.CostExpensePersistenceAdapter
 import community.flock.eco.workday.application.expense.adapters.outbound.database.ExpensePersistenceAdapter
 import community.flock.eco.workday.application.expense.adapters.outbound.database.TravelExpensePersistenceAdapter
@@ -20,10 +22,14 @@ class ExpenseConfiguration {
         expenseRepository: ExpensePersistenceAdapter,
         applicationEventPublisher: ApplicationEventPublisherPort,
         expensePersonAdapter: ExpensePersonAdapter,
+        expenseAuditAdapter: ExpenseAuditAdapter,
+        transactionAdapter: TransactionPort,
     ) = ExpenseService(
         expenseRepository = expenseRepository,
         applicationEventPublisher = applicationEventPublisher,
         personPort = expensePersonAdapter,
+        audit = expenseAuditAdapter,
+        transaction = transactionAdapter,
     )
 
     @Bean
@@ -31,10 +37,14 @@ class ExpenseConfiguration {
         costExpensePersistenceAdapter: CostExpensePersistenceAdapter,
         applicationEventPublisher: ApplicationEventPublisherPort,
         costExpenseMailService: CostExpenseMailService,
+        expenseAuditAdapter: ExpenseAuditAdapter,
+        transactionAdapter: TransactionPort,
     ) = CostExpenseService(
         costExpenseRepository = costExpensePersistenceAdapter,
         applicationEventPublisher = applicationEventPublisher,
         costExpenseMailService = costExpenseMailService,
+        audit = expenseAuditAdapter,
+        transaction = transactionAdapter,
     )
 
     @Bean
@@ -42,9 +52,13 @@ class ExpenseConfiguration {
         travelExpensePersistenceAdapter: TravelExpensePersistenceAdapter,
         applicationEventPublisher: ApplicationEventPublisherPort,
         travelExpenseMailService: TravelExpenseMailService,
+        expenseAuditAdapter: ExpenseAuditAdapter,
+        transactionAdapter: TransactionPort,
     ) = TravelExpenseService(
         travelExpenseRepository = travelExpensePersistenceAdapter,
         applicationEventPublisher = applicationEventPublisher,
         travelExpenseMailService = travelExpenseMailService,
+        audit = expenseAuditAdapter,
+        transaction = transactionAdapter,
     )
 }

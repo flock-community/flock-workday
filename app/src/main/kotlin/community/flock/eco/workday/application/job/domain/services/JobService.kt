@@ -2,9 +2,11 @@ package community.flock.eco.workday.application.job.domain.services
 
 import community.flock.eco.workday.application.common.domain.model.Page
 import community.flock.eco.workday.application.common.domain.model.Pageable
+import community.flock.eco.workday.application.common.domain.ports.TransactionPort
 import community.flock.eco.workday.application.job.domain.model.Job
 import community.flock.eco.workday.application.job.domain.model.JobForm
 import community.flock.eco.workday.application.job.domain.model.JobInvalidInputException
+import community.flock.eco.workday.application.job.domain.ports.AuditPort
 import community.flock.eco.workday.application.job.domain.ports.ClientPort
 import community.flock.eco.workday.application.job.domain.ports.JobPersistencePort
 import java.util.UUID
@@ -12,19 +14,36 @@ import java.util.UUID
 class JobService(
     private val jobRepository: JobPersistencePort,
     private val clientPort: ClientPort,
+    private val audit: AuditPort,
+    private val transaction: TransactionPort,
 ) {
     fun findAll(pageable: Pageable): Page<Job> = jobRepository.findAll(pageable)
 
     fun findByCode(code: String): Job? = jobRepository.findByCode(code)
 
-    fun create(form: JobForm): Job = jobRepository.save(form.internalize())
+    fun create(form: JobForm): Job =
+        transaction.inTransaction {
+            jobRepository.save(form.internalize()).also { audit.record(old = null, new = it) }
+        }
 
     fun update(
         code: String,
         form: JobForm,
-    ): Job? = findByCode(code)?.let { jobRepository.save(form.internalize(it)) }
+    ): Job? =
+        transaction.inTransaction {
+            jobRepository.findByCodeForUpdate(code)?.let { existing ->
+                jobRepository.save(form.internalize(existing)).also { audit.record(old = existing, new = it) }
+            }
+        }
 
-    fun deleteByCode(code: String) = jobRepository.deleteByCode(code)
+    fun deleteByCode(code: String) {
+        transaction.inTransaction {
+            jobRepository.findByCodeForUpdate(code)?.let { existing ->
+                jobRepository.deleteByCode(code)
+                audit.record(old = existing, new = null)
+            }
+        }
+    }
 
     /**
      * Builds the job to persist. A job cannot end before it starts, does not pay a negative

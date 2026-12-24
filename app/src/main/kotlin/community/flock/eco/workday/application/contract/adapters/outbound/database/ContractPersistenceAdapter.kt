@@ -1,6 +1,7 @@
 package community.flock.eco.workday.application.contract.adapters.outbound.database
 
 import community.flock.eco.workday.application.common.adapters.outbound.database.UnsortablePropertyException
+import community.flock.eco.workday.application.common.adapters.outbound.database.locked
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPageOf
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.common.adapters.outbound.database.page
@@ -19,6 +20,7 @@ import community.flock.eco.workday.application.contract.domain.model.ManagementC
 import community.flock.eco.workday.application.contract.domain.model.ServiceContract
 import community.flock.eco.workday.application.contract.domain.ports.ContractPersistencePort
 import community.flock.eco.workday.application.contract.domain.ports.PersonPort
+import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
@@ -33,6 +35,7 @@ import org.springframework.data.domain.Pageable as SpringPageable
 class ContractPersistenceAdapter(
     private val contractRepository: ContractRepository,
     private val personPort: PersonPort,
+    private val entityManager: EntityManager,
 ) : ContractPersistencePort {
     override fun findAll(pageable: Pageable): Page<Contract> =
         if (pageable.sort.refersToOtherSlice()) {
@@ -47,6 +50,13 @@ class ContractPersistenceAdapter(
         contractRepository
             .findByCode(code)
             .toNullable()
+            ?.let { listOf(it).toDomain().single() }
+
+    override fun findByCodeForUpdate(code: String): Contract? =
+        contractRepository
+            .findByCode(code)
+            .toNullable()
+            ?.let(entityManager::locked)
             ?.let { listOf(it).toDomain().single() }
 
     override fun findAllByPersonUuid(

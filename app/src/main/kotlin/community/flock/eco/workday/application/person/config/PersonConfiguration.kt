@@ -1,5 +1,8 @@
 package community.flock.eco.workday.application.person.config
 
+import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
+import community.flock.eco.workday.application.common.domain.ports.TransactionPort
+import community.flock.eco.workday.application.person.adapters.outbound.audit.PersonAuditAdapter
 import community.flock.eco.workday.application.person.adapters.outbound.contract.PersonContractAdapter
 import community.flock.eco.workday.application.person.adapters.outbound.database.PersonPersistenceAdapter
 import community.flock.eco.workday.application.person.adapters.outbound.event.PersonEventAdapter
@@ -18,9 +21,15 @@ class PersonConfiguration {
     fun personService(
         personPersistenceAdapter: PersonPersistenceAdapter,
         personUserAdapter: PersonUserAdapter,
+        applicationEventPublisher: ApplicationEventPublisherPort,
+        personAuditAdapter: PersonAuditAdapter,
+        transactionAdapter: TransactionPort,
     ) = PersonService(
         personRepository = personPersistenceAdapter,
         userPort = personUserAdapter,
+        applicationEventPublisher = applicationEventPublisher,
+        audit = personAuditAdapter,
+        transaction = transactionAdapter,
     )
 
     @Bean

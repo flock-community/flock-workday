@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.cv.config
 
+import community.flock.eco.workday.application.cv.adapters.outbound.audit.CvAuditAdapter
 import community.flock.eco.workday.application.cv.adapters.outbound.database.CvPersistenceAdapter
 import community.flock.eco.workday.application.cv.adapters.outbound.database.CvRevisionPersistenceAdapter
 import community.flock.eco.workday.application.cv.adapters.outbound.database.CvTransactionAdapter
@@ -22,12 +23,14 @@ class CvConfiguration {
         cvPersonAdapter: CvPersonAdapter,
         cvLogoAdapter: CvLogoAdapter,
         cvTransactionAdapter: CvTransactionAdapter,
+        cvAuditAdapter: CvAuditAdapter,
     ) = CvService(
         cvPersistenceAdapter,
         cvRevisionPersistenceAdapter,
         cvPersonAdapter,
         cvLogoAdapter,
         cvTransactionAdapter,
+        cvAuditAdapter,
     )
 
     @Bean
