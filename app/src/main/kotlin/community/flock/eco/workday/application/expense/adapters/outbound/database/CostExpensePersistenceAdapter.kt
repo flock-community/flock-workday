@@ -1,10 +1,12 @@
 package community.flock.eco.workday.application.expense.adapters.outbound.database
 
+import community.flock.eco.workday.application.common.adapters.outbound.database.locked
 import community.flock.eco.workday.application.expense.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.expense.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.expense.domain.model.CostExpense
 import community.flock.eco.workday.application.expense.domain.ports.CostExpensePersistencePort
 import community.flock.eco.workday.application.expense.domain.ports.PersonPort
+import jakarta.persistence.EntityManager
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
@@ -16,6 +18,7 @@ import java.util.UUID
 class CostExpensePersistenceAdapter(
     private val costExpenseRepository: CostExpenseRepository,
     private val personPort: PersonPort,
+    private val entityManager: EntityManager,
 ) : CostExpensePersistencePort {
     override fun create(costExpense: CostExpense<*>): CostExpense<*> =
         costExpenseRepository
@@ -25,6 +28,12 @@ class CostExpensePersistenceAdapter(
     override fun findById(id: UUID): CostExpense<*>? =
         costExpenseRepository
             .findByIdOrNull(id)
+            ?.let { it.toDomain(personPort.findAllByInternalIds(setOf(it.personId)).single()) }
+
+    override fun findByIdForUpdate(id: UUID): CostExpense<*>? =
+        costExpenseRepository
+            .findByIdOrNull(id)
+            ?.let(entityManager::locked)
             ?.let { it.toDomain(personPort.findAllByInternalIds(setOf(it.personId)).single()) }
 
     override fun updateIfExists(

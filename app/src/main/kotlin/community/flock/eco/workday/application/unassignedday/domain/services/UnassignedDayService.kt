@@ -3,9 +3,11 @@ package community.flock.eco.workday.application.unassignedday.domain.services
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.model.Page
 import community.flock.eco.workday.application.common.domain.model.Pageable
+import community.flock.eco.workday.application.common.domain.ports.TransactionPort
 import community.flock.eco.workday.application.unassignedday.domain.model.UnassignedDay
 import community.flock.eco.workday.application.unassignedday.domain.model.UnassignedDayForm
 import community.flock.eco.workday.application.unassignedday.domain.model.UnassignedDayPersonNotFoundException
+import community.flock.eco.workday.application.unassignedday.domain.ports.AuditPort
 import community.flock.eco.workday.application.unassignedday.domain.ports.PersonPort
 import community.flock.eco.workday.application.unassignedday.domain.ports.UnassignedDayMailPort
 import community.flock.eco.workday.application.unassignedday.domain.ports.UnassignedDayPersistencePort
@@ -17,6 +19,8 @@ class UnassignedDayService(
     private val unassignedDayRepository: UnassignedDayPersistencePort,
     private val personPort: PersonPort,
     private val unassignedDayMailService: UnassignedDayMailPort,
+    private val audit: AuditPort,
+    private val transaction: TransactionPort,
 ) {
     fun findAll(pageable: Pageable): Page<UnassignedDay> = unassignedDayRepository.findAll(pageable)
 
@@ -50,7 +54,7 @@ class UnassignedDayService(
     fun create(form: UnassignedDayForm): UnassignedDay =
         form
             .copy(status = ApprovalStatus.REQUESTED)
-            .save(internalId = 0, code = UUID.randomUUID().toString())
+            .save(existing = null)
             .also { unassignedDayMailService.sendNotification(it) }
 
     /** Replaces the unassigned days with [code] by [form]; null when there are none with that code. Tells the person, unless they did it. */
@@ -59,30 +63,36 @@ class UnassignedDayService(
         form: UnassignedDayForm,
         isUpdatedByOwner: Boolean,
     ): UnassignedDay? =
-        unassignedDayRepository
-            .findByCode(code)
-            ?.let { form.save(internalId = it.internalId, code = it.code) }
+        transaction
+            .inTransaction { unassignedDayRepository.findByCodeForUpdate(code)?.let { form.save(existing = it) } }
             ?.also { if (!isUpdatedByOwner) unassignedDayMailService.sendUpdate(it) }
 
-    fun deleteByCode(code: String) = unassignedDayRepository.deleteByCode(code)
+    fun deleteByCode(code: String) {
+        transaction.inTransaction {
+            unassignedDayRepository.findByCodeForUpdate(code)?.let { existing ->
+                unassignedDayRepository.deleteByCode(code)
+                audit.record(old = existing, new = null)
+            }
+        }
+    }
 
-    private fun UnassignedDayForm.save(
-        internalId: Long,
-        code: String,
-    ): UnassignedDay {
+    private fun UnassignedDayForm.save(existing: UnassignedDay?): UnassignedDay {
         validate()
-        return unassignedDayRepository.save(
-            UnassignedDay(
-                internalId = internalId,
-                code = code,
-                from = from,
-                to = to,
-                hours = hours,
-                days = days,
-                description = description,
-                status = status,
-                person = personPort.findByUuid(personId) ?: throw UnassignedDayPersonNotFoundException(personId),
-            ),
-        )
+        return transaction.inTransaction {
+            unassignedDayRepository
+                .save(
+                    UnassignedDay(
+                        internalId = existing?.internalId ?: 0,
+                        code = existing?.code ?: UUID.randomUUID().toString(),
+                        from = from,
+                        to = to,
+                        hours = hours,
+                        days = days,
+                        description = description,
+                        status = status,
+                        person = personPort.findByUuid(personId) ?: throw UnassignedDayPersonNotFoundException(personId),
+                    ),
+                ).also { audit.record(old = existing, new = it) }
+        }
     }
 }

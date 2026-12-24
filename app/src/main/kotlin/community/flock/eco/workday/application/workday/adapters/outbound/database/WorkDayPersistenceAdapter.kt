@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.workday.adapters.outbound.database
 
+import community.flock.eco.workday.application.common.adapters.outbound.database.locked
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPageOf
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.common.adapters.outbound.database.toNullable
@@ -12,6 +13,7 @@ import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import community.flock.eco.workday.application.workday.domain.model.WorkDayAssignment
 import community.flock.eco.workday.application.workday.domain.ports.AssignmentPort
 import community.flock.eco.workday.application.workday.domain.ports.WorkDayPersistencePort
+import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
@@ -26,11 +28,19 @@ import community.flock.eco.workday.application.workday.adapters.outbound.databas
 class WorkDayPersistenceAdapter(
     private val workDayRepository: WorkDayRepository,
     private val assignmentPort: AssignmentPort,
+    private val entityManager: EntityManager,
 ) : WorkDayPersistencePort {
     override fun findByCode(code: String): WorkDay? =
         workDayRepository
             .findByCode(code)
             .toNullable()
+            ?.let { listOf(it).toDomain().single() }
+
+    override fun findByCodeForUpdate(code: String): WorkDay? =
+        workDayRepository
+            .findByCode(code)
+            .toNullable()
+            ?.let(entityManager::locked)
             ?.let { listOf(it).toDomain().single() }
 
     override fun findAllByPersonUuid(

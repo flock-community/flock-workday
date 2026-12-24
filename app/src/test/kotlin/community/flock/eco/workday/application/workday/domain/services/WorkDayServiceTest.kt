@@ -11,6 +11,7 @@ import community.flock.eco.workday.application.workday.domain.model.aWorkDayForm
 import community.flock.eco.workday.application.workday.domain.ports.AssignmentPort
 import community.flock.eco.workday.application.workday.domain.ports.WorkDayMailPort
 import community.flock.eco.workday.application.workday.domain.ports.WorkDayPersistencePort
+import community.flock.eco.workday.helpers.DirectTransaction
 import io.mockk.Called
 import io.mockk.every
 import io.mockk.mockk
@@ -29,6 +30,8 @@ class WorkDayServiceTest {
             workDayRepository,
             assignmentPort,
             workDayMailService,
+            audit = mockk(relaxed = true),
+            transaction = DirectTransaction,
         )
 
     @Nested
@@ -40,7 +43,7 @@ class WorkDayServiceTest {
 
         @BeforeEach
         fun beforeEach() {
-            every { workDayRepository.findByCode(workDayCode) } returns workDay
+            every { workDayRepository.findByCodeForUpdate(workDayCode) } returns workDay
             every { assignmentPort.findByCode(form.assignmentCode) } returns assignment
             // The work day that is saved is the existing one with the values of the form
             every {

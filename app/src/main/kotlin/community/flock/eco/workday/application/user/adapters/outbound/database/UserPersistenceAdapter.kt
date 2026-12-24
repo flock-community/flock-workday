@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.user.adapters.outbound.database
 
+import community.flock.eco.workday.application.common.adapters.outbound.database.locked
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPage
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.common.adapters.outbound.database.toNullable
@@ -10,6 +11,7 @@ import community.flock.eco.workday.application.user.adapters.outbound.database.m
 import community.flock.eco.workday.application.user.domain.model.User
 import community.flock.eco.workday.application.user.domain.model.UserForm
 import community.flock.eco.workday.application.user.domain.ports.UserPersistencePort
+import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
@@ -18,6 +20,7 @@ class UserPersistenceAdapter(
     private val userRepository: UserRepository,
     private val userGroupRepository: UserGroupRepository,
     private val userAccountRepository: UserAccountRepository,
+    private val entityManager: EntityManager,
 ) : UserPersistencePort {
     override fun findAll(): List<User> = userRepository.findAll().map { it.toDomain() }
 
@@ -39,6 +42,15 @@ class UserPersistenceAdapter(
         userRepository
             .findByCode(code)
             .toNullable()
+            ?.toDomain()
+
+    // It joins the transaction of the caller; without one there is nothing to hold the lock
+    @Transactional
+    override fun findByCodeForUpdate(code: String): User? =
+        userRepository
+            .findByCode(code)
+            .toNullable()
+            ?.let(entityManager::locked)
             ?.toDomain()
 
     override fun findByEmail(email: String): User? =

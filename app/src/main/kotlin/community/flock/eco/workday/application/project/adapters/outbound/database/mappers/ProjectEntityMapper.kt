@@ -10,5 +10,12 @@ fun ProjectEntity.toDomain(): Project =
         internalId = it.id
     }
 
-/** A new entity for [this] form; pass the [id] of the row it replaces when updating. */
-fun ProjectForm.toEntity(id: Long = 0): ProjectEntity = mapper { this.id = id }
+/** A new entity for [this] form, with a code of its own. */
+fun ProjectForm.toEntity(): ProjectEntity = mapper { }
+
+/** [this] form as the new content of [existing], which keeps its id and its code. */
+fun ProjectForm.toEntity(existing: ProjectEntity): ProjectEntity =
+    mapper {
+        id = existing.id
+        code = existing.code
+    }

@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.cv.adapters.outbound.database
 
+import community.flock.eco.workday.application.common.adapters.outbound.database.locked
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPageOf
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.common.domain.model.Page
@@ -39,6 +40,15 @@ class CvPersistenceAdapter(
 
     override fun findByCode(code: String): Cv? = cvRepository.findByCode(code)?.toDomain()
 
+    override fun findByCodeForUpdate(code: String): Cv? = cvRepository.findByCode(code)?.let(entityManager::locked)?.toDomain()
+
+    override fun findAllByPersonUuidForUpdate(personUuid: UUID): List<Cv> =
+        personId(personUuid)
+            ?.let(cvRepository::findAllByPersonId)
+            .orEmpty()
+            .locked()
+            .toDomain()
+
     override fun findByPersonUuidAndNameIgnoreCase(
         personUuid: UUID,
         name: String,
@@ -63,14 +73,19 @@ class CvPersistenceAdapter(
         language: CvLanguage,
     ): Boolean = personId(personUuid)?.let { cvRepository.existsByPersonIdAndLanguage(it, language) } ?: false
 
-    override fun findAllByPersonUuidAndLanguage(
+    override fun findAllByPersonUuidAndLanguageForUpdate(
         personUuid: UUID,
         language: CvLanguage,
-    ): List<Cv> = personId(personUuid)?.let { cvRepository.findAllByPersonIdAndLanguage(it, language) }.orEmpty().toDomain()
+    ): List<Cv> =
+        personId(personUuid)
+            ?.let { cvRepository.findAllByPersonIdAndLanguage(it, language) }
+            .orEmpty()
+            .locked()
+            .toDomain()
 
     override fun existsByBasedOn(base: Cv): Boolean = cvRepository.existsByBasedOn(base.reference())
 
-    override fun findAllByBasedOn(base: Cv): List<Cv> = cvRepository.findAllByBasedOn(base.reference()).toDomain()
+    override fun findAllByBasedOnForUpdate(base: Cv): List<Cv> = cvRepository.findAllByBasedOn(base.reference()).locked().toDomain()
 
     override fun save(cv: Cv): Cv = cvRepository.save(cv.toEntity(cv.basedOn?.reference())).toDomain()
 
@@ -81,6 +96,8 @@ class CvPersistenceAdapter(
     override fun deleteByCode(code: String) = cvRepository.deleteByCode(code)
 
     private fun personId(personUuid: UUID): Long? = personPort.findByUuid(personUuid)?.internalId
+
+    private fun List<CvEntity>.locked(): List<CvEntity> = onEach(entityManager::locked)
 
     private fun Cv.reference(): CvEntity = entityManager.getReference(CvEntity::class.java, internalId)
 

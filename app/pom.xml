@@ -265,6 +265,7 @@
                         <slice>application.aggregation</slice>
                         <slice>application.aigentic</slice>
                         <slice>application.assignment</slice>
+                        <slice>application.audit</slice>
                         <slice>application.budget</slice>
                         <slice>application.calendar</slice>
                         <slice>application.client</slice>

@@ -1,14 +1,18 @@
 package community.flock.eco.workday.application.job.domain.services
 
+import community.flock.eco.workday.application.common.domain.ports.TransactionPort
 import community.flock.eco.workday.application.job.domain.model.Job
 import community.flock.eco.workday.application.job.domain.model.JobClient
 import community.flock.eco.workday.application.job.domain.model.JobForm
 import community.flock.eco.workday.application.job.domain.model.JobInvalidInputException
+import community.flock.eco.workday.application.job.domain.ports.AuditPort
 import community.flock.eco.workday.application.job.domain.ports.ClientPort
 import community.flock.eco.workday.application.job.domain.ports.JobPersistencePort
+import community.flock.eco.workday.helpers.DirectTransaction
 import io.mockk.every
 import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK
+import io.mockk.impl.annotations.RelaxedMockK
 import io.mockk.junit5.MockKExtension
 import io.mockk.slot
 import io.mockk.verify
@@ -27,6 +31,11 @@ class JobServiceTest {
 
     @MockK
     lateinit var clientPort: ClientPort
+
+    @RelaxedMockK
+    lateinit var audit: AuditPort
+
+    private val transaction: TransactionPort = DirectTransaction
 
     @InjectMockKs
     lateinit var jobService: JobService
@@ -110,7 +119,7 @@ class JobServiceTest {
     @Test
     fun `update without a client code unlinks the client`() {
         val existing = Job(42, "abc", "Old", "Old description", null, null, null, JobClient(7, "acme", "Acme"))
-        every { jobRepository.findByCode("abc") } returns existing
+        every { jobRepository.findByCodeForUpdate("abc") } returns existing
         stubSave()
 
         val job = jobService.update("abc", JobForm(title = "Old", description = "Old description"))
@@ -143,7 +152,7 @@ class JobServiceTest {
     @Test
     fun `update keeps the id and code of the existing job`() {
         val existing = Job(42, "abc", "Old", "Old description", null, null, null)
-        every { jobRepository.findByCode("abc") } returns existing
+        every { jobRepository.findByCodeForUpdate("abc") } returns existing
         stubSave()
 
         val job = jobService.update("abc", JobForm(title = "New", description = "New description", rate = 80.0))
@@ -156,7 +165,7 @@ class JobServiceTest {
 
     @Test
     fun `update of an unknown job is null`() {
-        every { jobRepository.findByCode("nope") } returns null
+        every { jobRepository.findByCodeForUpdate("nope") } returns null
 
         assertNull(jobService.update("nope", JobForm(title = "New", description = "New")))
     }

@@ -3,11 +3,13 @@ package community.flock.eco.workday.application.workday.domain.services
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.model.Page
 import community.flock.eco.workday.application.common.domain.model.Pageable
+import community.flock.eco.workday.application.common.domain.ports.TransactionPort
 import community.flock.eco.workday.application.workday.domain.model.WorkDay
 import community.flock.eco.workday.application.workday.domain.model.WorkDayAssignmentNotFoundException
 import community.flock.eco.workday.application.workday.domain.model.WorkDayForm
 import community.flock.eco.workday.application.workday.domain.model.WorkDaySheet
 import community.flock.eco.workday.application.workday.domain.ports.AssignmentPort
+import community.flock.eco.workday.application.workday.domain.ports.AuditPort
 import community.flock.eco.workday.application.workday.domain.ports.WorkDayMailPort
 import community.flock.eco.workday.application.workday.domain.ports.WorkDayPersistencePort
 import java.time.LocalDate
@@ -21,6 +23,8 @@ class WorkDayService(
     private val workDayRepository: WorkDayPersistencePort,
     private val assignmentPort: AssignmentPort,
     private val workDayMailService: WorkDayMailPort,
+    private val audit: AuditPort,
+    private val transaction: TransactionPort,
 ) {
     fun findByCode(code: String): WorkDay? = workDayRepository.findByCode(code)
 
@@ -36,31 +40,43 @@ class WorkDayService(
 
     // The form is checked before the assignment is looked up, as it always was
     fun create(form: WorkDayForm): WorkDay =
-        form
-            .copy(status = ApprovalStatus.REQUESTED)
-            .validate()
-            .internalize()
-            .let(workDayRepository::save)
-            .also { workDayMailService.sendNotification(it) }
+        transaction
+            .inTransaction {
+                form
+                    .copy(status = ApprovalStatus.REQUESTED)
+                    .validate()
+                    .internalize()
+                    .let(workDayRepository::save)
+                    .also { audit.record(old = null, new = it) }
+            }.also { workDayMailService.sendNotification(it) }
 
     fun update(
         workDayCode: String,
         form: WorkDayForm,
         isUpdatedByOwner: Boolean,
-    ): WorkDay {
-        val existing = workDayRepository.findByCode(workDayCode)
-        return form
-            .validate()
-            .internalize(existing)
-            .let(workDayRepository::save)
-            .also {
+    ): WorkDay =
+        transaction
+            .inTransaction {
+                val existing = workDayRepository.findByCodeForUpdate(workDayCode)
+                form
+                    .validate()
+                    .internalize(existing)
+                    .let(workDayRepository::save)
+                    .also { audit.record(old = existing, new = it) }
+            }.also {
                 if (!isUpdatedByOwner) {
                     workDayMailService.sendUpdate(it)
                 }
             }
-    }
 
-    fun deleteByCode(code: String) = workDayRepository.deleteByCode(code)
+    fun deleteByCode(code: String) {
+        transaction.inTransaction {
+            workDayRepository.findByCodeForUpdate(code)?.let { existing ->
+                workDayRepository.deleteByCode(code)
+                audit.record(old = existing, new = null)
+            }
+        }
+    }
 
     /** The hours worked on the assignment with internal id [assignmentId], over all its work days. */
     fun getTotalHoursByAssignmentId(assignmentId: Long): Int = workDayRepository.getTotalHoursByAssignmentId(assignmentId)

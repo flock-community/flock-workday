@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.sickday.adapters.outbound.database
 
+import community.flock.eco.workday.application.common.adapters.outbound.database.locked
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPageOf
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.common.adapters.outbound.database.toNullable
@@ -12,6 +13,7 @@ import community.flock.eco.workday.application.sickday.domain.model.SickDay
 import community.flock.eco.workday.application.sickday.domain.model.SickDayPerson
 import community.flock.eco.workday.application.sickday.domain.ports.PersonPort
 import community.flock.eco.workday.application.sickday.domain.ports.SickDayPersistencePort
+import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
@@ -25,6 +27,7 @@ import community.flock.eco.workday.application.sickday.adapters.outbound.databas
 class SickDayPersistenceAdapter(
     private val sickDayRepository: SickdayRepository,
     private val personPort: PersonPort,
+    private val entityManager: EntityManager,
 ) : SickDayPersistencePort {
     override fun findAll(pageable: Pageable): Page<SickDay> =
         sickDayRepository
@@ -35,6 +38,13 @@ class SickDayPersistenceAdapter(
         sickDayRepository
             .findByCode(code)
             .toNullable()
+            ?.let { listOf(it).toDomain().single() }
+
+    override fun findByCodeForUpdate(code: String): SickDay? =
+        sickDayRepository
+            .findByCode(code)
+            .toNullable()
+            ?.let(entityManager::locked)
             ?.let { listOf(it).toDomain().single() }
 
     override fun findAllByPersonUuid(

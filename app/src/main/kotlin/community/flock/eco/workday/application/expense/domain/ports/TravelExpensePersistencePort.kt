@@ -8,6 +8,9 @@ interface TravelExpensePersistencePort {
 
     fun findById(id: UUID): TravelExpense<*>?
 
+    /** As [findById], locked until the end of the unit of work: what the audit trail compares a change with. */
+    fun findByIdForUpdate(id: UUID): TravelExpense<*>?
+
     fun updateIfExists(
         id: UUID,
         travelExpense: TravelExpense<*>,

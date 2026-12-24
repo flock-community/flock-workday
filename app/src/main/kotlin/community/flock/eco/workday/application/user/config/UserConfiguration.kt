@@ -1,6 +1,8 @@
 package community.flock.eco.workday.application.user.config
 
 import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
+import community.flock.eco.workday.application.common.domain.ports.TransactionPort
+import community.flock.eco.workday.application.user.adapters.outbound.audit.UserAuditAdapter
 import community.flock.eco.workday.application.user.adapters.outbound.authority.ReflectionAuthorityAdapter
 import community.flock.eco.workday.application.user.adapters.outbound.database.UserAccountPersistenceAdapter
 import community.flock.eco.workday.application.user.adapters.outbound.database.UserGroupPersistenceAdapter
@@ -29,10 +31,16 @@ class UserConfiguration {
     @Bean
     fun userService(
         userPersistenceAdapter: UserPersistenceAdapter,
+        userGroupPersistenceAdapter: UserGroupPersistenceAdapter,
         applicationEventPublisher: ApplicationEventPublisherPort,
+        userAuditAdapter: UserAuditAdapter,
+        transactionAdapter: TransactionPort,
     ) = UserService(
         userRepository = userPersistenceAdapter,
+        userGroupRepository = userGroupPersistenceAdapter,
         applicationEventPublisher = applicationEventPublisher,
+        audit = userAuditAdapter,
+        transaction = transactionAdapter,
     )
 
     @Bean
@@ -41,15 +49,27 @@ class UserConfiguration {
         userAccountPersistenceAdapter: UserAccountPersistenceAdapter,
         passwordEncoderHashAdapter: PasswordEncoderHashAdapter,
         applicationEventPublisher: ApplicationEventPublisherPort,
+        userAuditAdapter: UserAuditAdapter,
+        transactionAdapter: TransactionPort,
     ) = UserAccountService(
         userRepository = userPersistenceAdapter,
         userAccountRepository = userAccountPersistenceAdapter,
         passwordHashPort = passwordEncoderHashAdapter,
         applicationEventPublisher = applicationEventPublisher,
+        audit = userAuditAdapter,
+        transaction = transactionAdapter,
     )
 
     @Bean
-    fun userGroupService(userGroupPersistenceAdapter: UserGroupPersistenceAdapter) = UserGroupService(userGroupPersistenceAdapter)
+    fun userGroupService(
+        userGroupPersistenceAdapter: UserGroupPersistenceAdapter,
+        userAuditAdapter: UserAuditAdapter,
+        transactionAdapter: TransactionPort,
+    ) = UserGroupService(
+        userGroupRepository = userGroupPersistenceAdapter,
+        audit = userAuditAdapter,
+        transaction = transactionAdapter,
+    )
 
     @Bean
     fun userAuthorityService(reflectionAuthorityAdapter: ReflectionAuthorityAdapter) = UserAuthorityService(reflectionAuthorityAdapter)

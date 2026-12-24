@@ -1,6 +1,8 @@
 package community.flock.eco.workday.application.event.config
 
 import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
+import community.flock.eco.workday.application.common.domain.ports.TransactionPort
+import community.flock.eco.workday.application.event.adapters.outbound.audit.EventAuditAdapter
 import community.flock.eco.workday.application.event.adapters.outbound.contract.EventContractAdapter
 import community.flock.eco.workday.application.event.adapters.outbound.database.EventPersistenceAdapter
 import community.flock.eco.workday.application.event.adapters.outbound.database.EventRatingPersistenceAdapter
@@ -19,12 +21,18 @@ class EventConfiguration {
     @Bean
     fun eventService(
         eventPersistenceAdapter: EventPersistenceAdapter,
+        eventRatingPersistenceAdapter: EventRatingPersistenceAdapter,
         eventPersonAdapter: EventPersonAdapter,
         applicationEventPublisher: ApplicationEventPublisherPort,
+        eventAuditAdapter: EventAuditAdapter,
+        transactionAdapter: TransactionPort,
     ) = EventService(
         eventRepository = eventPersistenceAdapter,
+        eventRatingRepository = eventRatingPersistenceAdapter,
         personPort = eventPersonAdapter,
         applicationEventPublisher = applicationEventPublisher,
+        audit = eventAuditAdapter,
+        transaction = transactionAdapter,
     )
 
     @Bean
@@ -32,10 +40,14 @@ class EventConfiguration {
         eventRatingPersistenceAdapter: EventRatingPersistenceAdapter,
         eventPersistenceAdapter: EventPersistenceAdapter,
         eventPersonAdapter: EventPersonAdapter,
+        eventAuditAdapter: EventAuditAdapter,
+        transactionAdapter: TransactionPort,
     ) = EventRatingService(
         eventRatingRepository = eventRatingPersistenceAdapter,
         eventRepository = eventPersistenceAdapter,
         personPort = eventPersonAdapter,
+        audit = eventAuditAdapter,
+        transaction = transactionAdapter,
     )
 
     @Bean
@@ -44,11 +56,15 @@ class EventConfiguration {
         eventContractAdapter: EventContractAdapter,
         eventLeaveDayAdapter: EventLeaveDayAdapter,
         eventSickDayAdapter: EventSickDayAdapter,
+        eventAuditAdapter: EventAuditAdapter,
+        transactionAdapter: TransactionPort,
     ) = HackDayAbsenceService(
         eventRepository = eventPersistenceAdapter,
         contractPort = eventContractAdapter,
         leaveDayPort = eventLeaveDayAdapter,
         sickDayPort = eventSickDayAdapter,
+        audit = eventAuditAdapter,
+        transaction = transactionAdapter,
     )
 
     @Bean

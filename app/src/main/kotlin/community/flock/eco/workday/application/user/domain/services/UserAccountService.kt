@@ -3,6 +3,7 @@ package community.flock.eco.workday.application.user.domain.services
 import community.flock.eco.workday.application.common.domain.model.Page
 import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
+import community.flock.eco.workday.application.common.domain.ports.TransactionPort
 import community.flock.eco.workday.application.user.domain.model.GeneratedKey
 import community.flock.eco.workday.application.user.domain.model.User
 import community.flock.eco.workday.application.user.domain.model.UserAccounNewPasswordMatchesOldPasswordException
@@ -22,6 +23,7 @@ import community.flock.eco.workday.application.user.domain.model.UserAccountPass
 import community.flock.eco.workday.application.user.domain.model.UserAccountResetCodeGeneratedEvent
 import community.flock.eco.workday.application.user.domain.model.UserCreateEvent
 import community.flock.eco.workday.application.user.domain.model.UserWithAccount
+import community.flock.eco.workday.application.user.domain.ports.AuditPort
 import community.flock.eco.workday.application.user.domain.ports.PasswordHashPort
 import community.flock.eco.workday.application.user.domain.ports.UserAccountPersistencePort
 import community.flock.eco.workday.application.user.domain.ports.UserPersistencePort
@@ -33,6 +35,8 @@ class UserAccountService(
     private val userAccountRepository: UserAccountPersistencePort,
     private val passwordHashPort: PasswordHashPort,
     private val applicationEventPublisher: ApplicationEventPublisherPort,
+    private val audit: AuditPort,
+    private val transaction: TransactionPort,
 ) {
     fun findAll(pageable: Pageable): Page<UserAccount> = userAccountRepository.findAll(pageable)
 
@@ -60,23 +64,41 @@ class UserAccountService(
     fun createUserAccountPassword(form: UserAccountPasswordForm): UserWithAccount<UserAccountPassword> =
         findUserAccountPasswordByUserEmail(form.email)
             ?.let { throw UserAccountExistsException(it) }
-            .let { userAccountRepository.createPassword(form, passwordHashPort.hash(form.password), ::userCreated) }
+            .let {
+                transaction.inTransaction {
+                    userAccountRepository
+                        .createPassword(form, passwordHashPort.hash(form.password), ::userCreated)
+                        .also { audit.recordAccount(old = null, new = it.account) }
+                }
+            }
 
     fun createUserAccountOauth(form: UserAccountOauthForm): UserWithAccount<UserAccountOauth> =
         findUserAccountOauthByUserEmail(form.email, form.provider)
             ?.let { throw UserAccountExistsException(it) }
-            .let { userAccountRepository.createOauth(form, ::userCreated) }
+            .let {
+                transaction.inTransaction {
+                    userAccountRepository
+                        .createOauth(form, ::userCreated)
+                        .also { audit.recordAccount(old = null, new = it.account) }
+                }
+            }
 
     fun createUserAccountPasswordWithoutPassword(userCode: String): UserWithAccount<UserAccountPassword>? =
         findUserAccountPasswordByUserCode(userCode)
             ?.let { throw UserAccountExistsException(it) }
-            .let { userAccountRepository.createPasswordForUser(userCode) }
+            .let {
+                transaction.inTransaction {
+                    userAccountRepository
+                        .createPasswordForUser(userCode)
+                        ?.also { audit.recordAccount(old = null, new = it.account) }
+                }
+            }
 
     fun generateResetCodeForUserEmail(email: String): String =
         findUserAccountPasswordByUserEmail(email)
             ?.account
             ?.generateResetCode()
-            ?.let(userAccountRepository::updatePassword)
+            ?.let(::updatePassword)
             ?.account
             ?.also { applicationEventPublisher.publishEvent(UserAccountResetCodeGeneratedEvent(it)) }
             ?.run { resetCode!! }
@@ -86,7 +108,7 @@ class UserAccountService(
         findUserAccountPasswordByUserCode(code)
             ?.account
             ?.generateResetCode()
-            ?.let(userAccountRepository::updatePassword)
+            ?.let(::updatePassword)
             ?.account
             ?.also { applicationEventPublisher.publishEvent(UserAccountResetCodeGeneratedEvent(it)) }
             ?.run { resetCode!! }
@@ -98,7 +120,7 @@ class UserAccountService(
     ) = findUserAccountPasswordByResetCode(resetCode)
         ?.account
         ?.resetPassword(password)
-        ?.let(userAccountRepository::updatePassword)
+        ?.let(::updatePassword)
         ?.let { applicationEventPublisher.publishEvent(UserAccountPasswordResetEvent(it.account)) }
 
     fun resetPasswordWithNew(
@@ -118,7 +140,7 @@ class UserAccountService(
                 throw UserAccounNewPasswordMatchesOldPasswordException()
             }
         }?.resetPassword(newPassword)
-        ?.let(userAccountRepository::updatePassword)
+        ?.let(::updatePassword)
         ?.let { applicationEventPublisher.publishEvent(UserAccountNewPasswordEvent(it.account)) }
 
     fun generateKeyForUserCode(
@@ -126,9 +148,12 @@ class UserAccountService(
         label: String?,
     ): GeneratedKey? {
         val plainKey = UUID.randomUUID().toString()
-        return userAccountRepository
-            .createKey(userCode, hashKey(plainKey), label)
-            ?.let { GeneratedKey(id = it.internalId, plainKey = plainKey, label = it.label) }
+        return transaction
+            .inTransaction {
+                userAccountRepository
+                    .createKey(userCode, hashKey(plainKey), label)
+                    ?.also { audit.recordAccount(old = null, new = it) }
+            }?.let { GeneratedKey(id = it.internalId, plainKey = plainKey, label = it.label) }
     }
 
     fun revokeKeyByIdForUserCode(
@@ -139,13 +164,30 @@ class UserAccountService(
         .find {
             it.internalId == keyId
         }?.run {
-            userAccountRepository.deleteById(internalId)
+            deleteById(internalId)
         }
 
     /** Deletes the account with this id, whoever it belongs to; an id that does not exist is ignored. */
-    fun deleteById(id: Long) = userAccountRepository.deleteIfExists(id)
+    fun deleteById(id: Long) {
+        transaction.inTransaction {
+            userAccountRepository.findByIdForUpdate(id)?.let { existing ->
+                userAccountRepository.deleteIfExists(id)
+                audit.recordAccount(old = existing, new = null)
+            }
+        }
+    }
 
-    private fun userCreated(user: User) = applicationEventPublisher.publishEvent(UserCreateEvent(user))
+    private fun updatePassword(account: UserAccountPassword): UserWithAccount<UserAccountPassword> =
+        transaction.inTransaction {
+            val existing = userAccountRepository.findByIdForUpdate(account.internalId)
+            userAccountRepository.updatePassword(account).also { audit.recordAccount(old = existing, new = it.account) }
+        }
+
+    // Within the unit of work of the account that the user is created for
+    private fun userCreated(user: User) {
+        audit.record(old = null, new = user)
+        applicationEventPublisher.publishEvent(UserCreateEvent(user))
+    }
 
     private fun UserAccountPassword.generateResetCode() =
         UserAccountPassword(

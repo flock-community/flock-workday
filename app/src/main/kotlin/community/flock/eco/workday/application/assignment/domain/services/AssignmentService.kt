@@ -6,10 +6,12 @@ import community.flock.eco.workday.application.assignment.domain.model.Assignmen
 import community.flock.eco.workday.application.assignment.domain.model.AssignmentPaging
 import community.flock.eco.workday.application.assignment.domain.model.AssignmentPersonNotFoundException
 import community.flock.eco.workday.application.assignment.domain.ports.AssignmentPersistencePort
+import community.flock.eco.workday.application.assignment.domain.ports.AuditPort
 import community.flock.eco.workday.application.assignment.domain.ports.ClientPort
 import community.flock.eco.workday.application.assignment.domain.ports.PersonPort
 import community.flock.eco.workday.application.assignment.domain.ports.ProjectPort
 import community.flock.eco.workday.application.common.domain.model.Page
+import community.flock.eco.workday.application.common.domain.ports.TransactionPort
 import java.time.LocalDate
 import java.util.UUID
 
@@ -18,6 +20,8 @@ class AssignmentService(
     private val clientPort: ClientPort,
     private val personPort: PersonPort,
     private val projectPort: ProjectPort,
+    private val audit: AuditPort,
+    private val transaction: TransactionPort,
 ) {
     fun findByCode(code: String): Assignment? = assignmentRepository.findByCode(code)
 
@@ -44,25 +48,40 @@ class AssignmentService(
         paging: AssignmentPaging,
     ): Page<Assignment> = assignmentRepository.findByProjectCode(projectCode, paging)
 
-    fun create(form: AssignmentForm): Assignment = assignmentRepository.save(form.internalize())
+    fun create(form: AssignmentForm): Assignment =
+        transaction.inTransaction {
+            assignmentRepository.save(form.internalize()).also { audit.record(old = null, new = it) }
+        }
 
     fun update(
         code: String,
         form: AssignmentForm,
-    ): Assignment? = findByCode(code)?.let { assignmentRepository.save(form.internalize(it)) }
+    ): Assignment? =
+        transaction.inTransaction {
+            assignmentRepository.findByCodeForUpdate(code)?.let { existing ->
+                assignmentRepository.save(form.internalize(existing)).also { audit.record(old = existing, new = it) }
+            }
+        }
 
-    fun deleteByCode(code: String) = assignmentRepository.deleteByCode(code)
+    fun deleteByCode(code: String) {
+        transaction.inTransaction {
+            assignmentRepository.findByCodeForUpdate(code)?.let { existing ->
+                assignmentRepository.deleteByCode(code)
+                audit.record(old = existing, new = null)
+            }
+        }
+    }
 
     /**
      * Builds the assignment to persist. The client has to exist, a project code that is not
      * known leaves the assignment without a project. An assignment stays with its person:
-     * the person of the form only counts for a new assignment. Every save gives the
-     * assignment a new code, also an update, as it always has.
+     * the person of the form only counts for a new assignment. It keeps its code as well,
+     * for as long as it exists.
      */
     private fun AssignmentForm.internalize(existing: Assignment? = null): Assignment =
         Assignment(
             internalId = existing?.internalId ?: 0,
-            code = UUID.randomUUID().toString(),
+            code = existing?.code ?: UUID.randomUUID().toString(),
             role = role,
             from = from,
             to = to,

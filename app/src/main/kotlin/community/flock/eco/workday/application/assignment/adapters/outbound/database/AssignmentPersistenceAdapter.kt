@@ -10,6 +10,7 @@ import community.flock.eco.workday.application.assignment.domain.ports.ClientPor
 import community.flock.eco.workday.application.assignment.domain.ports.PersonPort
 import community.flock.eco.workday.application.assignment.domain.ports.ProjectPort
 import community.flock.eco.workday.application.common.adapters.outbound.database.UnsortablePropertyException
+import community.flock.eco.workday.application.common.adapters.outbound.database.locked
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPageOf
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.common.adapters.outbound.database.page
@@ -18,6 +19,7 @@ import community.flock.eco.workday.application.common.adapters.outbound.database
 import community.flock.eco.workday.application.common.adapters.outbound.database.toNullable
 import community.flock.eco.workday.application.common.domain.model.Page
 import community.flock.eco.workday.application.common.domain.model.Sort
+import jakarta.persistence.EntityManager
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Component
@@ -37,11 +39,19 @@ class AssignmentPersistenceAdapter(
     private val clientPort: ClientPort,
     private val personPort: PersonPort,
     private val projectPort: ProjectPort,
+    private val entityManager: EntityManager,
 ) : AssignmentPersistencePort {
     override fun findByCode(code: String): Assignment? =
         assignmentRepository
             .findByCode(code)
             .toNullable()
+            ?.let { listOf(it).toDomain().single() }
+
+    override fun findByCodeForUpdate(code: String): Assignment? =
+        assignmentRepository
+            .findByCode(code)
+            .toNullable()
+            ?.let(entityManager::locked)
             ?.let { listOf(it).toDomain().single() }
 
     override fun findAllByInternalIds(ids: Set<Long>): List<Assignment> =

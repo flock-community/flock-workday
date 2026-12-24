@@ -298,6 +298,17 @@ byterails {
             allow("org.springframework.web.client")
             allow("org.springframework.web.util")
         }
+        // The audit slice writes the domain objects of the other slices as JSON
+        pkg("adapters.outbound.json") { allow("com.fasterxml.jackson") }
+        // The audit slice asks which request the application is working on, how it came in and who is logged in
+        pkg("adapters.outbound.request") {
+            allow("jakarta.servlet.http")
+            allow("org.springframework.security.authentication")
+            allow("org.springframework.security.core")
+            allow("org.springframework.web.context.request")
+        }
+        // The audit slice needs the user service only when it adds a line: that service needs the audit slice
+        pkg("adapters.outbound.user") { allow("org.springframework.beans.factory.ObjectProvider") }
         // The password slice encrypts its secrets with the JDK (AES-GCM) before they are stored
         pkg("adapters.outbound.crypto") { }
 

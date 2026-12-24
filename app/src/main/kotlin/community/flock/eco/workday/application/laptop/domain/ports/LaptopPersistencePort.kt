@@ -18,6 +18,9 @@ interface LaptopPersistencePort {
 
     fun findByCode(code: String): Laptop?
 
+    /** As [findByCode], locked until the end of the unit of work: what the audit trail compares a change with. */
+    fun findByCodeForUpdate(code: String): Laptop?
+
     fun findBySerialNumberIgnoreCase(serialNumber: String): Laptop?
 
     /** Saves [laptop]; a new one has internal id 0. */

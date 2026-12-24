@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.mcp.adapters.outbound.http
 
+import community.flock.eco.workday.application.common.domain.model.McpCall
 import community.flock.eco.workday.application.mcp.domain.model.ApiCall
 import community.flock.eco.workday.application.mcp.domain.model.ApiPayload
 import community.flock.eco.workday.application.mcp.domain.model.ApiResult
@@ -49,6 +50,7 @@ class LocalApiClientAdapter(
                 .uri(call.uri())
                 .headers { headers -> call.headers.forEach { (name, values) -> headers.addAll(name, values) } }
                 .header(HttpHeaders.AUTHORIZATION, call.authorization)
+                .header(McpCall.HEADER, McpCall.mark)
                 .accept(MediaType.APPLICATION_JSON, MediaType.ALL)
         when (val payload = call.payload) {
             is ApiPayload.Json -> request.contentType(MediaType.APPLICATION_JSON).body(payload.value)

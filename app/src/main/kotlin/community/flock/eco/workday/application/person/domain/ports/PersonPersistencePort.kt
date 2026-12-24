@@ -25,6 +25,9 @@ interface PersonPersistencePort {
 
     fun findByUuid(uuid: UUID): Person?
 
+    /** As [findByUuid], locked until the end of the unit of work: what the audit trail compares a change with. */
+    fun findByUuidForUpdate(uuid: UUID): Person?
+
     fun findByUserCode(userCode: String): Person?
 
     fun findByUuidIn(uuids: List<UUID>): List<Person>

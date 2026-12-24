@@ -17,6 +17,12 @@ interface CvPersistencePort {
 
     fun findByCode(code: String): Cv?
 
+    /** As [findByCode], locked until the end of the unit of work: what the audit trail compares a change with. */
+    fun findByCodeForUpdate(code: String): Cv?
+
+    /** All CVs of the person, locked as with [findByCodeForUpdate]. */
+    fun findAllByPersonUuidForUpdate(personUuid: UUID): List<Cv>
+
     fun findByPersonUuidAndNameIgnoreCase(
         personUuid: UUID,
         name: String,
@@ -42,7 +48,8 @@ interface CvPersistencePort {
         language: CvLanguage,
     ): Boolean
 
-    fun findAllByPersonUuidAndLanguage(
+    /** Locked as with [findByCodeForUpdate]. */
+    fun findAllByPersonUuidAndLanguageForUpdate(
         personUuid: UUID,
         language: CvLanguage,
     ): List<Cv>
@@ -50,8 +57,8 @@ interface CvPersistencePort {
     /** Whether there are copies of [base]. */
     fun existsByBasedOn(base: Cv): Boolean
 
-    /** The copies of [base]. */
-    fun findAllByBasedOn(base: Cv): List<Cv>
+    /** The copies of [base], locked as with [findByCodeForUpdate]. */
+    fun findAllByBasedOnForUpdate(base: Cv): List<Cv>
 
     /** Saves [cv]; a new one has internal id 0. */
     fun save(cv: Cv): Cv

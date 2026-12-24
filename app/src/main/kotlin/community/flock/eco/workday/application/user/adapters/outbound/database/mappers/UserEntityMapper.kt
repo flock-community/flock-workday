@@ -19,6 +19,8 @@ import community.flock.eco.workday.application.user.adapters.outbound.database.m
 fun UserEntity.toDomain(): User =
     mapper {
         internalId = it.id
+        // A copy, which stays what it is when the entity changes
+        authorities = it.authorities.toSet()
         accounts = it.accounts.map { account -> account.toDomain() }.toSet()
     }
 

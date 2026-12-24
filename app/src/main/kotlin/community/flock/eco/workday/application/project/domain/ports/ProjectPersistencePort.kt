@@ -10,6 +10,9 @@ interface ProjectPersistencePort {
 
     fun findByCode(code: String): Project?
 
+    /** As [findByCode], locked until the end of the unit of work: what the audit trail compares a change with. */
+    fun findByCodeForUpdate(code: String): Project?
+
     fun findAllByInternalIds(ids: Set<Long>): List<Project>
 
     fun create(form: ProjectForm): Project

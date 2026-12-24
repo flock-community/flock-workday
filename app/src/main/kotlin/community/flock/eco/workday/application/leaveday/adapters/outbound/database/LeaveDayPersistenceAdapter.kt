@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.leaveday.adapters.outbound.database
 
+import community.flock.eco.workday.application.common.adapters.outbound.database.locked
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPageOf
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.common.adapters.outbound.database.toNullable
@@ -13,6 +14,7 @@ import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayPer
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
 import community.flock.eco.workday.application.leaveday.domain.ports.LeaveDayPersistencePort
 import community.flock.eco.workday.application.leaveday.domain.ports.PersonPort
+import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
@@ -26,11 +28,19 @@ import community.flock.eco.workday.application.leaveday.adapters.outbound.databa
 class LeaveDayPersistenceAdapter(
     private val leaveDayRepository: LeaveDayRepository,
     private val personPort: PersonPort,
+    private val entityManager: EntityManager,
 ) : LeaveDayPersistencePort {
     override fun findByCode(code: String): LeaveDay? =
         leaveDayRepository
             .findByCode(code)
             .toNullable()
+            ?.let { listOf(it).toDomain().single() }
+
+    override fun findByCodeForUpdate(code: String): LeaveDay? =
+        leaveDayRepository
+            .findByCode(code)
+            .toNullable()
+            ?.let(entityManager::locked)
             ?.let { listOf(it).toDomain().single() }
 
     override fun findAllByPersonUuid(

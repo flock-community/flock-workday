@@ -3,7 +3,9 @@ package community.flock.eco.workday.application.mcp.adapters.inbound.mcp
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import community.flock.eco.workday.application.Application
+import community.flock.eco.workday.application.audit.adapters.outbound.database.AuditLogRepository
 import community.flock.eco.workday.application.common.authority.Authority
+import community.flock.eco.workday.application.common.domain.model.McpCall
 import community.flock.eco.workday.application.job.authority.JobAuthority
 import community.flock.eco.workday.application.mcp.domain.services.ApiToolService
 import community.flock.eco.workday.application.password.authority.PasswordAuthority
@@ -58,6 +60,7 @@ import java.util.UUID
     ],
 )
 class McpServerTest(
+    @Autowired private val auditLogRepository: AuditLogRepository,
     @Autowired private val createHelper: CreateHelper,
     @Autowired private val userAccountService: UserAccountService,
     @Autowired private val apiToolService: ApiToolService,
@@ -249,6 +252,42 @@ class McpServerTest(
         assertEquals(401, post("TOKEN $key", INITIALIZE).statusCode())
     }
 
+    @Test
+    fun `the audit trail tells by which way a change came in`() {
+        val job = """{"title":"Kotlin","description":"x"}"""
+        val token = tokenWith(JobAuthority.WRITE)
+        val user = createHelper.createUser(setOf(JobAuthority.WRITE))
+        val key = userAccountService.generateKeyForUserCode(user.code, "script")!!.plainKey
+
+        call(token, "PostJob", """{"body":$job}""")
+        assertEquals(200, postJob(job, "Authorization" to token).statusCode())
+        // A client that says it is the MCP server isn't believed
+        assertEquals(200, postJob(job, "Authorization" to token, McpCall.HEADER to "true").statusCode())
+        assertEquals(200, postJob(job, "Authorization" to "TOKEN $key").statusCode())
+
+        val lines = auditLogRepository.findAll().filter { it.itemType == "JOB" }.sortedBy { it.id }
+        assertEquals(
+            listOf("MCP" to CLIENT, "ACCESS_TOKEN" to CLIENT, "ACCESS_TOKEN" to CLIENT, "API_KEY" to null),
+            lines.map { it.route to it.clientId },
+        )
+        assertEquals(1, lines.take(3).distinctBy { it.actorCode }.size)
+        assertEquals(user.code, lines.last().actorCode)
+    }
+
+    private fun postJob(
+        job: String,
+        vararg headers: Pair<String, String>,
+    ): HttpResponse<String> =
+        http.send(
+            HttpRequest
+                .newBuilder(uri("/api/jobs"))
+                .header("Content-Type", "application/json")
+                .apply { headers.forEach { (name, value) -> header(name, value) } }
+                .POST(HttpRequest.BodyPublishers.ofString(job))
+                .build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+
     /** An access token of a user with these [authorities]. */
     private fun tokenWith(vararg authorities: Authority): String {
         val sub = UUID.randomUUID().toString()
@@ -330,6 +369,7 @@ class McpServerTest(
                 Jwt
                     .withTokenValue(token)
                     .header("alg", "none")
+                    .claim("client_id", CLIENT)
                     .subject(token.removePrefix(VALID_TOKEN))
                     .issuedAt(now)
                     .expiresAt(now.plusSeconds(300))
@@ -338,6 +378,7 @@ class McpServerTest(
     }
 
     companion object {
+        private const val CLIENT = "ai-client"
         private const val VALID_TOKEN = "valid."
         private const val METADATA_URL = "https://workday.test.local/.well-known/oauth-protected-resource/mcp"
         private const val INITIALIZE_PARAMS =
