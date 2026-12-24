@@ -10,7 +10,7 @@ endpoint LoginStatus GET /login/status -> {
 endpoint Bootstrap GET /bootstrap -> {
   200 -> BootstrapResponse
 }
-endpoint GetCalendar GET /api/ext/calendar/calendar ? {token: String} -> {
+endpoint GetCalendar GET /api/ext/calendar/calendar.ics ? {token: String} -> {
   200 -> String
 }
 

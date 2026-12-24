@@ -51,6 +51,11 @@
             <groupId>com.mailjet</groupId>
             <artifactId>mailjet-client</artifactId>
         </dependency>
+        <!-- Playwright drives the Chrome of the container image (docker/base) for the browser agent -->
+        <dependency>
+            <groupId>com.microsoft.playwright</groupId>
+            <artifactId>playwright</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.twelvemonkeys.imageio</groupId>
             <artifactId>imageio-webp</artifactId>
@@ -69,11 +74,6 @@
             <groupId>community.flock.aigentic</groupId>
             <artifactId>platform-jvm</artifactId>
         </dependency>
-        <!-- Playwright drives the Chrome of the container image (docker/base) for the browser agent -->
-        <dependency>
-            <groupId>com.microsoft.playwright</groupId>
-            <artifactId>playwright</artifactId>
-        </dependency>
         <dependency>
             <groupId>community.flock.wirespec.integration</groupId>
             <artifactId>jackson-jvm</artifactId>
@@ -91,6 +91,15 @@
             <groupId>io.github.openhtmltopdf</groupId>
             <artifactId>openhtmltopdf-pdfbox</artifactId>
             <version>${openhtmltopdf.version}</version>
+        </dependency>
+        <!-- The MCP server of the mcp slice -->
+        <dependency>
+            <groupId>io.modelcontextprotocol.sdk</groupId>
+            <artifactId>mcp-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.modelcontextprotocol.sdk</groupId>
+            <artifactId>mcp-json-jackson2</artifactId>
         </dependency>
         <dependency>
             <groupId>jakarta.mail</groupId>
@@ -271,6 +280,7 @@
                         <slice>application.laptop</slice>
                         <slice>application.leaveday</slice>
                         <slice>application.logo</slice>
+                        <slice>application.mcp</slice>
                         <slice>application.password</slice>
                         <slice>application.person</slice>
                         <slice>application.project</slice>
@@ -355,6 +365,18 @@
                                 <extensionClass>community.flock.wirespec.integration.spring.extension.SpringNativeHintsExtension</extensionClass>
                             </extensionClasses>
                             <shared>false</shared>
+                        </configuration>
+                    </execution>
+                    <!-- The contracts as OpenAPI on the classpath, from which the mcp slice makes its tools -->
+                    <execution>
+                        <id>openapi</id>
+                        <goals>
+                            <goal>compile</goal>
+                        </goals>
+                        <configuration>
+                            <input>${project.basedir}/src/main/wirespec</input>
+                            <output>${project.build.outputDirectory}/openapi</output>
+                            <language>OpenAPIV3</language>
                         </configuration>
                     </execution>
                 </executions>

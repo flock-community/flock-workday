@@ -358,6 +358,28 @@ inbox-sync                  the sync that handles the email (the root, not an ag
 
 The trace has the email (`traceId`, `email:<Gmail message id>`), the agent and the id of the run, and the agent and the run that started it (`parentAgent`, `parentRunId`). The answer of `readLink` in the assignment agent's run also names the browser agent run that read the link. The ids are those of the trace, not of the platform: the log has a line for every run with its trace and the id the platform gave it.
 
+### MCP server (the `mcp` slice)
+
+Workday is an [MCP](https://modelcontextprotocol.io) server at `/mcp` (Streamable HTTP), so that Claude and other MCP clients can use it. It has one tool per endpoint of the API, made from the wirespec contracts: the build writes them as OpenAPI to the classpath, and a new endpoint in a `.ws` file is a tool by itself. Not included are logging in (`/login`, `/bootstrap`) and the tasks of the scheduler (`/tasks`).
+
+A tool calls its endpoint with the credentials of the user, so it can do what that user can do in Workday, and no more. That includes everything the user has the authority for: also deleting, and opening a password of the password manager, which then ends up in the conversation. Claude asks before it uses a tool, unless the user allows it for good.
+
+You log in with your Flock account at [flock-auth](https://github.com/flock-community/flock-auth) (`auth.flock.community`), which asks once whether Claude may use Workday. Workday finds your user by email address. An API key or a session of the browser gives no access to `/mcp`.
+
+- **claude.ai and Claude Desktop**: add a custom connector with the URL `https://workday.flock.community/mcp` and, under the advanced settings, the client id `workday-mcp`. Leave the secret empty.
+- **Claude Code**: run the command below, then `/mcp` to log in. The port is the one flock-auth knows.
+
+```bash
+claude mcp add --transport http --client-id workday-mcp --callback-port 33418 workday https://workday.flock.community/mcp
+```
+
+The client is in `oauth_apps` in `terraform/variables.tf` of flock-auth. The server tells clients where to log in with its protected resource metadata (`/.well-known/oauth-protected-resource/mcp`), which names `HYDRA_ISSUER_URI`.
+
+| Environment variable | Setting | |
+|---|---|---|
+| `WORKDAY_MCP_PUBLIC_URL` | `flock.eco.workday.mcp.public-url` | The URL of Workday as users see it, such as `https://workday.flock.community`. It must be the URL users add to Claude. The `gcp` profile sets it to production; blank takes it from the request |
+| `FLOCK_ECO_WORKDAY_MCP_SCOPES` | `flock.eco.workday.mcp.scopes` | The OAuth scopes a client asks for |
+
 ## Technology Stack
 
 ### Backend

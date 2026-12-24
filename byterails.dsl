@@ -61,8 +61,10 @@ byterails {
         allow("application.common.domain.model")
         allow("application.common.domain.ports")
         allow("org.springframework.context.ApplicationEventPublisher")
-        // The security filter chain: form login and the API key filter of the user slice, or Hydra
-        // tokens of which the Kratos identity is resolved to a user
+        // The security filter chains: form login and the API key filter of the user slice, or Hydra
+        // tokens of which the Kratos identity is resolved to a user; the MCP server answers with a 401
+        // of its own
+        allow("application.mcp.adapters.inbound.mcp")
         allow("application.user.adapters.inbound.security")
         allow("application.user.domain.model")
         allow("application.user.domain.services")
@@ -197,6 +199,20 @@ byterails {
             allow("org.springframework.web.filter")
         }
 
+        // The MCP server of the mcp slice: the servlet of the MCP SDK, and what an MCP client needs to log
+        // in: the metadata of the protected resource, and the 401 that points to it
+        pkg("adapters.inbound.mcp") {
+            exclusive("org.springframework.web.bind.annotation")
+            allow("domain")
+            allow("io.modelcontextprotocol")
+            allow("com.fasterxml.jackson.databind")
+            allow("jakarta.servlet")
+            allow("org.springframework.beans.factory.annotation")
+            allow("org.springframework.boot.web.servlet")
+            allow("org.springframework.http")
+            allow("org.springframework.security")
+        }
+
         // -- Outbound adapters: the database --
         pkg("adapters.outbound.database") {
             allow("org.springframework.transaction.annotation")
@@ -270,6 +286,18 @@ byterails {
             allow("org.openxmlformats")
         }
         pkg("adapters.outbound.images") { allow("org.apache.batik") }
+        // The mcp slice reads the contracts as OpenAPI, and calls the API of this application over HTTP
+        pkg("adapters.outbound.openapi") {
+            allow("com.fasterxml.jackson")
+            allow("org.springframework.core.io")
+        }
+        pkg("adapters.outbound.http") {
+            allow("org.springframework.core")
+            allow("org.springframework.http")
+            allow("org.springframework.util")
+            allow("org.springframework.web.client")
+            allow("org.springframework.web.util")
+        }
         // The password slice encrypts its secrets with the JDK (AES-GCM) before they are stored
         pkg("adapters.outbound.crypto") { }
 
