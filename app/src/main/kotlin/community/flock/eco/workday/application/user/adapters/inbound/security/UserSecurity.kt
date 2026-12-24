@@ -1,5 +1,7 @@
 package community.flock.eco.workday.application.user.adapters.inbound.security
 
+import community.flock.eco.workday.application.common.domain.model.ApiLogin
+import community.flock.eco.workday.application.common.domain.model.ApiLoginMethod
 import community.flock.eco.workday.application.user.domain.model.User
 import community.flock.eco.workday.application.user.domain.model.UserAccountKey
 import community.flock.eco.workday.application.user.domain.model.UserAccountOauth
@@ -47,8 +49,13 @@ class UserSecurityPassword(
 class UserSecurityKey(
     val user: User,
     val account: UserAccountKey,
-) : UserDetails {
+) : UserDetails,
+    ApiLogin {
     constructor(userAccount: UserWithAccount<UserAccountKey>) : this(userAccount.user, userAccount.account)
+
+    override val method get() = ApiLoginMethod.API_KEY
+
+    override val clientId get() = null
 
     override fun getAuthorities() = user.getGrantedAuthority()
 

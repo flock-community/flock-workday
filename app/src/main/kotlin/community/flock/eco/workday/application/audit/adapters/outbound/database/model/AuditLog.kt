@@ -20,6 +20,7 @@ class AuditLog(
     val actorCode: String?,
     val actorName: String?,
     val route: String,
+    val clientId: String?,
     val action: String,
     val itemType: String,
     val itemId: String,

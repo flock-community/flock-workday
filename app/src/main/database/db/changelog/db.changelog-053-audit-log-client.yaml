@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: db.changelog-053-audit-log-client-1
+      author: willemveelenturf
+      comment: >-
+        The OAuth client a change came from, such as an AI client that uses the MCP server.
+        Only filled for a login with an access token; the route tells how a change came in.
+      changes:
+        - addColumn:
+            tableName: audit_log
+            columns:
+              - column:
+                  name: client_id
+                  type: VARCHAR(255)
