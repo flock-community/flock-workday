@@ -62,7 +62,7 @@ export function MonthFeature() {
     return <AlignedLoader />;
 
   const totalPerPersonData = totalPerPersonState
-    // Someone between two jobs has no assignment, but may have unassigned hours
+    // Someone between two jobs has no assignment, but may have unassigned
     .filter((it) => it.assignment > 0 || it.unassignedHours > 0)
     .map((it) => ({
       ...it,
@@ -136,7 +136,7 @@ export function MonthFeature() {
           <Bar
             stackId="days"
             dataKey="unassignedHours"
-            name="unassigned hours"
+            name="unassigned"
             fill={colors.unassigned}
           />
           <Bar

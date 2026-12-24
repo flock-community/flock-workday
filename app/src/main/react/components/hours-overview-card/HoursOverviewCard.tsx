@@ -35,7 +35,7 @@ export function HoursOverviewCard({
       Object.keys(totalPerPersonMe)
         .map((monthYear) => ({ ...totalPerPersonMe[monthYear], monthYear }))
         .filter((it) => it !== null)
-        // Someone between two jobs has no assignment, but may have unassigned hours
+        // Someone between two jobs has no assignment, but may have unassigned
         .filter((it) => it.assignment > 0 || it.unassignedHours > 0)
         .map((it) => {
           const num = (v: unknown) =>
@@ -180,7 +180,7 @@ export function HoursOverviewCard({
             <Bar
               stackId="days"
               dataKey="unassignedHoursPct"
-              name="unassigned hours"
+              name="unassigned"
               fill={colors.unassigned}
             />
             {hasMissing && (

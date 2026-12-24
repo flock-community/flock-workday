@@ -8,7 +8,7 @@ import community.flock.eco.workday.application.aggregation.adapters.outbound.eve
 import community.flock.eco.workday.application.aggregation.adapters.outbound.leaveday.AggregationLeaveDayAdapter
 import community.flock.eco.workday.application.aggregation.adapters.outbound.person.AggregationPersonAdapter
 import community.flock.eco.workday.application.aggregation.adapters.outbound.sickday.AggregationSickDayAdapter
-import community.flock.eco.workday.application.aggregation.adapters.outbound.unassignedhours.AggregationUnassignedHoursAdapter
+import community.flock.eco.workday.application.aggregation.adapters.outbound.unassignedday.AggregationUnassignedDayAdapter
 import community.flock.eco.workday.application.aggregation.adapters.outbound.workday.AggregationWorkDayAdapter
 import community.flock.eco.workday.application.aggregation.domain.model.AverageOffDays
 import community.flock.eco.workday.application.aggregation.domain.services.AggregationDataService
@@ -26,7 +26,7 @@ class AggregationConfiguration {
         aggregationSickDayAdapter: AggregationSickDayAdapter,
         aggregationWorkDayAdapter: AggregationWorkDayAdapter,
         aggregationEventAdapter: AggregationEventAdapter,
-        aggregationUnassignedHoursAdapter: AggregationUnassignedHoursAdapter,
+        aggregationUnassignedDayAdapter: AggregationUnassignedDayAdapter,
     ) = AggregationDataService(
         assignmentPort = aggregationAssignmentAdapter,
         contractPort = aggregationContractAdapter,
@@ -34,7 +34,7 @@ class AggregationConfiguration {
         sickDayPort = aggregationSickDayAdapter,
         workDayPort = aggregationWorkDayAdapter,
         eventPort = aggregationEventAdapter,
-        unassignedHoursPort = aggregationUnassignedHoursAdapter,
+        unassignedDayPort = aggregationUnassignedDayAdapter,
     )
 
     @Bean
@@ -47,7 +47,7 @@ class AggregationConfiguration {
         aggregationSickDayAdapter: AggregationSickDayAdapter,
         aggregationEventAdapter: AggregationEventAdapter,
         aggregationPersonAdapter: AggregationPersonAdapter,
-        aggregationUnassignedHoursAdapter: AggregationUnassignedHoursAdapter,
+        aggregationUnassignedDayAdapter: AggregationUnassignedDayAdapter,
     ) = AggregationService(
         clientPort = aggregationClientAdapter,
         dataService = aggregationDataService,
@@ -63,6 +63,6 @@ class AggregationConfiguration {
         sickDayPort = aggregationSickDayAdapter,
         eventPort = aggregationEventAdapter,
         personPort = aggregationPersonAdapter,
-        unassignedHoursPort = aggregationUnassignedHoursAdapter,
+        unassignedDayPort = aggregationUnassignedDayAdapter,
     )
 }

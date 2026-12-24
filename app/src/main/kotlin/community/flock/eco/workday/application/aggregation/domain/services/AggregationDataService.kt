@@ -6,7 +6,7 @@ import community.flock.eco.workday.application.aggregation.domain.ports.Contract
 import community.flock.eco.workday.application.aggregation.domain.ports.EventPort
 import community.flock.eco.workday.application.aggregation.domain.ports.LeaveDayPort
 import community.flock.eco.workday.application.aggregation.domain.ports.SickDayPort
-import community.flock.eco.workday.application.aggregation.domain.ports.UnassignedHoursPort
+import community.flock.eco.workday.application.aggregation.domain.ports.UnassignedDayPort
 import community.flock.eco.workday.application.aggregation.domain.ports.WorkDayPort
 import java.time.LocalDate
 import java.util.UUID
@@ -19,7 +19,7 @@ class AggregationDataService(
     private val sickDayPort: SickDayPort,
     private val workDayPort: WorkDayPort,
     private val eventPort: EventPort,
-    private val unassignedHoursPort: UnassignedHoursPort,
+    private val unassignedDayPort: UnassignedDayPort,
 ) {
     fun findAllData(
         from: LocalDate,
@@ -31,7 +31,7 @@ class AggregationDataService(
         eventDay = eventPort.findAllActiveAttendances(from, to),
         assignment = assignmentPort.findAllActive(from, to),
         contract = contractPort.findAllActive(from, to),
-        unassignedHours = unassignedHoursPort.findAllActive(from, to),
+        unassignedDay = unassignedDayPort.findAllActive(from, to),
     )
 
     fun findAllData(
@@ -45,6 +45,6 @@ class AggregationDataService(
         eventDay = eventPort.findAllActiveAttendancesByPerson(from, to, personId),
         assignment = assignmentPort.findAllActiveByPerson(from, to, personId),
         contract = contractPort.findAllActiveByPerson(from, to, personId),
-        unassignedHours = unassignedHoursPort.findAllActiveByPerson(from, to, personId),
+        unassignedDay = unassignedDayPort.findAllActiveByPerson(from, to, personId),
     )
 }

@@ -286,7 +286,7 @@
                         <slice>application.project</slice>
                         <slice>application.sickday</slice>
                         <slice>application.todo</slice>
-                        <slice>application.unassignedhours</slice>
+                        <slice>application.unassignedday</slice>
                         <slice>application.user</slice>
                         <slice>application.workday</slice>
                     </slices>

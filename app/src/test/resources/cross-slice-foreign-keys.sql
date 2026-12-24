@@ -8,7 +8,7 @@ ALTER TABLE "assignment" ADD CONSTRAINT IF NOT EXISTS "fk_assignment_person" FOR
 ALTER TABLE "contract" ADD CONSTRAINT IF NOT EXISTS "fk_contract_person" FOREIGN KEY ("person_id") REFERENCES "person" ("id");
 ALTER TABLE "work_day" ADD CONSTRAINT IF NOT EXISTS "fk_work_day_assignment" FOREIGN KEY ("assignment_id") REFERENCES "assignment" ("id");
 ALTER TABLE "sick_day" ADD CONSTRAINT IF NOT EXISTS "fk_sick_day_person" FOREIGN KEY ("person_id") REFERENCES "person" ("id");
-ALTER TABLE "unassigned_hours" ADD CONSTRAINT IF NOT EXISTS "fk_unassigned_hours_person" FOREIGN KEY ("person_id") REFERENCES "person" ("id");
+ALTER TABLE "unassigned_day" ADD CONSTRAINT IF NOT EXISTS "fk_unassigned_day_person" FOREIGN KEY ("person_id") REFERENCES "person" ("id");
 ALTER TABLE "leave_day" ADD CONSTRAINT IF NOT EXISTS "fk_leave_day_person" FOREIGN KEY ("person_id") REFERENCES "person" ("id");
 ALTER TABLE "event_day" ADD CONSTRAINT IF NOT EXISTS "fk_event_day_person" FOREIGN KEY ("person_id") REFERENCES "person" ("id");
 ALTER TABLE "event_rating" ADD CONSTRAINT IF NOT EXISTS "fk_event_rating_person" FOREIGN KEY ("person_id") REFERENCES "person" ("id");

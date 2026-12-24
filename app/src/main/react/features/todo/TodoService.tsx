@@ -1,6 +1,7 @@
 import { ExpenseClient } from '../../clients/ExpenseClient';
 import { LeaveDayClient } from '../../clients/LeaveDayClient';
 import { SickDayClient } from '../../clients/SickDayClient';
+import { UnassignedDayClient } from '../../clients/UnassignedDayClient';
 import { ISO_8601_DATE } from '../../clients/util/DateFormats';
 import { WorkDayClient } from '../../clients/WorkDayClient';
 import type { Todo, WorkDayStatus } from '../../wirespec/model';
@@ -53,6 +54,13 @@ const updateStatusExpense = async (id: string, status: WorkDayStatus) => {
   });
 };
 
+const updateStatusUnassignedDay = async (id: string, status: WorkDayStatus) => {
+  await UnassignedDayClient.putStatus(
+    await UnassignedDayClient.get(id),
+    status,
+  );
+};
+
 export const updateStatus = (status: WorkDayStatus, item: Todo) => {
   let updateFunction: (id: string, status: WorkDayStatus) => Promise<void>;
 
@@ -72,6 +80,9 @@ export const updateStatus = (status: WorkDayStatus, item: Todo) => {
       break;
     case 'EXPENSE':
       updateFunction = updateStatusExpense;
+      break;
+    case 'UNASSIGNED_DAY':
+      updateFunction = updateStatusUnassignedDay;
       break;
     default:
       throw new Error(`Cannot update status for todo type: ${item.todoType}`);

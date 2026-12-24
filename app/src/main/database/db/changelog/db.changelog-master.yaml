@@ -146,5 +146,5 @@ databaseChangeLog:
       file: db.changelog-049-job-deadline.yaml
       relativeToChangelogFile: true
   - include:
-      file: db.changelog-050-unassigned-hours.yaml
+      file: db.changelog-050-unassigned-day.yaml
       relativeToChangelogFile: true

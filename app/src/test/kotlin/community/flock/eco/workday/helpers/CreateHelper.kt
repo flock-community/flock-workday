@@ -38,8 +38,8 @@ import community.flock.eco.workday.application.person.domain.services.PersonServ
 import community.flock.eco.workday.application.sickday.adapters.outbound.database.SickdayRepository
 import community.flock.eco.workday.application.sickday.domain.model.SickDayForm
 import community.flock.eco.workday.application.sickday.domain.services.SickDayService
-import community.flock.eco.workday.application.unassignedhours.domain.model.UnassignedHoursForm
-import community.flock.eco.workday.application.unassignedhours.domain.services.UnassignedHoursService
+import community.flock.eco.workday.application.unassignedday.domain.model.UnassignedDayForm
+import community.flock.eco.workday.application.unassignedday.domain.services.UnassignedDayService
 import community.flock.eco.workday.application.user.adapters.outbound.database.UserRepository
 import community.flock.eco.workday.application.user.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.application.user.adapters.outbound.database.model.User
@@ -70,7 +70,7 @@ class CreateHelper(
     private val userRepository: UserRepository,
     private val sickDayService: SickDayService,
     private val sickdayRepository: SickdayRepository,
-    private val unassignedHoursService: UnassignedHoursService,
+    private val unassignedDayService: UnassignedDayService,
     private val leaveDayService: LeaveDayService,
     private val leaveDayRepository: LeaveDayRepository,
     private val workDayService: WorkDayService,
@@ -267,13 +267,13 @@ class CreateHelper(
         sickdayRepository.findByCode(sickDayService.create(this).code).orElseThrow()
     }
 
-    fun createUnassignedHours(
+    fun createUnassignedDay(
         person: Person,
         from: LocalDate,
         to: LocalDate,
     ) = (0L..ChronoUnit.DAYS.between(from, to)).map { 8.0 }.let { days ->
-        unassignedHoursService.create(
-            UnassignedHoursForm(from = from, to = to, hours = days.sum(), days = days, personId = person.uuid),
+        unassignedDayService.create(
+            UnassignedDayForm(from = from, to = to, hours = days.sum(), days = days, personId = person.uuid),
         )
     }
 

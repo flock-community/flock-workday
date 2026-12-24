@@ -1,7 +1,7 @@
 import { missingHours, submittedHours } from '../submittedHours';
 
 describe('submittedHours', () => {
-  it('adds up every kind of hours, unassigned hours included', () => {
+  it('adds up every kind of hours, unassigned included', () => {
     expect(
       submittedHours({
         workDays: 80,
@@ -18,7 +18,7 @@ describe('submittedHours', () => {
 });
 
 describe('missingHours', () => {
-  it('does not count unassigned hours as missing', () => {
+  it('does not count unassigned as missing', () => {
     expect(missingHours({ total: 160, workDays: 100 })).toBe(60);
     expect(
       missingHours({ total: 160, workDays: 100, unassignedHours: 40 }),

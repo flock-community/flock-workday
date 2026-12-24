@@ -162,7 +162,7 @@ data class SickDay(
 )
 
 /** Hours of [person] that went to no assignment and are no leave, sickness or event either. */
-data class UnassignedHours(
+data class UnassignedDay(
     val from: LocalDate,
     val to: LocalDate,
     val hours: Double,

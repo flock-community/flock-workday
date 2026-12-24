@@ -122,7 +122,7 @@ export default function NonProductiveHours({
       </TableRow>
       <TableRow className={classes.row}>
         <TableCell />
-        <TableCell>Unassigned hours</TableCell>
+        <TableCell>Unassigned</TableCell>
         {days.map((day, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: the index is the day of the period
           <TableCell key={index}>

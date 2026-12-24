@@ -845,12 +845,12 @@ class AggregationServiceTest(
     }
 
     @Test
-    fun `unassigned hours are reported within the period, for someone without an assignment too`() {
+    fun `unassigned days are reported within the period, for someone without an assignment too`() {
         val person = createHelper.createPersonEntity("Between", "Jobs")
         val monday = LocalDate.of(2021, 11, 29)
         val from = LocalDate.of(2021, 12, 1)
         val to = LocalDate.of(2021, 12, 31)
-        createHelper.createUnassignedHours(person, monday, monday.plusDays(4))
+        createHelper.createUnassignedDay(person, monday, monday.plusDays(4))
 
         val source = aggregationService.findPerson(person.uuid)!!
         val everyone = aggregationService.totalPerPerson(from, to)

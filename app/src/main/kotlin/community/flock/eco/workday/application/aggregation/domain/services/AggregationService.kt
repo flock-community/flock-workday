@@ -50,7 +50,7 @@ import community.flock.eco.workday.application.aggregation.domain.ports.EventPor
 import community.flock.eco.workday.application.aggregation.domain.ports.LeaveDayPort
 import community.flock.eco.workday.application.aggregation.domain.ports.PersonPort
 import community.flock.eco.workday.application.aggregation.domain.ports.SickDayPort
-import community.flock.eco.workday.application.aggregation.domain.ports.UnassignedHoursPort
+import community.flock.eco.workday.application.aggregation.domain.ports.UnassignedDayPort
 import community.flock.eco.workday.application.aggregation.domain.ports.WorkDayPort
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.model.ContractPeriod
@@ -82,7 +82,7 @@ class AggregationService(
     private val sickDayPort: SickDayPort,
     private val eventPort: EventPort,
     private val personPort: PersonPort,
-    private val unassignedHoursPort: UnassignedHoursPort,
+    private val unassignedDayPort: UnassignedDayPort,
 ) {
     /** The person with [uuid], if there is one. */
     fun findPerson(uuid: UUID): Person? = personPort.findByUuid(uuid)
@@ -366,7 +366,7 @@ class AggregationService(
                     .filter { it.type == LeaveDayType.UNPAID_PARENTAL_LEAVE }
                     .totalHoursInPeriod(from, to),
             unassignedHours =
-                allData.unassignedHours
+                allData.unassignedDay
                     .map { it.booking() }
                     .totalHoursInPeriod(from, to),
         )
@@ -451,7 +451,7 @@ class AggregationService(
                             .filter { it.person isPerson person }
                             .totalHoursInPeriod(from, to),
                     unassignedHours =
-                        all.unassignedHours
+                        all.unassignedDay
                             .filter { it.person isPerson person }
                             .map { it.booking() }
                             .totalHoursInPeriod(from, to),
@@ -780,8 +780,8 @@ class AggregationService(
         val paidParentalLeave = leaveHours(LeaveDayType.PAID_PARENTAL_LEAVE)
         val unpaidParentalLeave = leaveHours(LeaveDayType.UNPAID_PARENTAL_LEAVE)
         val paidLeave = leaveHours(LeaveDayType.PAID_LEAVE)
-        val unassigned =
-            unassignedHoursPort
+        val unassignedDay =
+            unassignedDayPort
                 .findAllActiveByPerson(from, to, person.uuid)
                 .map { it.booking().hoursPerDayInPeriod(from, to) }
                 .fold(emptyMap<LocalDate, BigDecimal>()) { acc, item -> acc.merge(item) }
@@ -797,7 +797,7 @@ class AggregationService(
                     paidParentalLeaveHours = paidParentalLeave[date]?.toDouble() ?: 0.0,
                     unpaidParentalLeaveHours = unpaidParentalLeave[date]?.toDouble() ?: 0.0,
                     paidLeaveHours = paidLeave[date]?.toDouble() ?: 0.0,
-                    unassignedHours = unassigned[date]?.toDouble() ?: 0.0,
+                    unassignedHours = unassignedDay[date]?.toDouble() ?: 0.0,
                 )
             }
     }

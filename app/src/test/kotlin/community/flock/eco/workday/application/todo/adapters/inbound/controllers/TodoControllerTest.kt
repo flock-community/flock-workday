@@ -16,6 +16,7 @@ import community.flock.eco.workday.application.sickday.authority.SickdayAuthorit
 import community.flock.eco.workday.application.sickday.domain.model.SickDayForm
 import community.flock.eco.workday.application.sickday.domain.services.SickDayService
 import community.flock.eco.workday.application.todo.authority.TodoAuthority
+import community.flock.eco.workday.application.unassignedday.authority.UnassignedDayAuthority
 import community.flock.eco.workday.application.workday.authority.WorkDayAuthority
 import community.flock.eco.workday.application.workday.domain.model.WorkDayForm
 import community.flock.eco.workday.application.workday.domain.services.WorkDayService
@@ -297,6 +298,24 @@ class TodoControllerTest : WorkdayIntegrationTest() {
             .andExpect(jsonPath("$").isArray)
             .andExpect(jsonPath("$.length()").value(1))
             .andExpect(jsonPath("$[0].todoType").value("SICKDAY"))
+    }
+
+    @Test
+    fun `should return only unassigned days todos when user has only UnassignedDayAuthority read`() {
+        val user = createHelper.createUser(setOf(TodoAuthority.READ, UnassignedDayAuthority.READ))
+        val monday = LocalDate.of(2024, 6, 3)
+        val unassignedDay = createHelper.createUnassignedDay(createHelper.createPersonEntity(), monday, monday)
+
+        mvc
+            .perform(
+                get(baseUrl)
+                    .with(user(CreateHelper.UserSecurity(user)))
+                    .accept(APPLICATION_JSON),
+            ).asyncDispatch()
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].id").value(unassignedDay.code))
+            .andExpect(jsonPath("$[0].todoType").value("UNASSIGNED_DAY"))
     }
 
     @Transactional

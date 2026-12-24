@@ -21,6 +21,7 @@ enum class TodoType {
     EXPENSE,
     PLUSDAY,
     PAID_LEAVE,
+    UNASSIGNED_DAY,
 }
 
 /** What a todo is about; someone sees the todos of the kinds they may read. */
@@ -29,4 +30,5 @@ enum class TodoSource {
     SICK_DAY,
     WORK_DAY,
     EXPENSE,
+    UNASSIGNED_DAY,
 }
