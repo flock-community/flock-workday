@@ -61,6 +61,7 @@ type TotalsPerPersonMeByYearMonth200ResponseBody {
   paidLeaveHours: Number?,
   paidParentalLeaveUsed: Number?,
   unpaidParentalLeaveUsed: Number?,
+  unassignedHours: Number?,
   revenue: AggregationPersonClientRevenueOverview?,
   cost: Number?
 }
@@ -82,6 +83,7 @@ type AggregationPerson {
   paidLeaveHours: Number?,
   paidParentalLeaveUsed: Number?,
   unpaidParentalLeaveUsed: Number?,
+  unassignedHours: Number?,
   revenue: AggregationPersonClientRevenueOverview?,
   cost: Number?
 }
@@ -121,7 +123,8 @@ type NonProductiveHours {
   holidayHours: Number?,
   paidParentalLeaveHours: Number?,
   unpaidParentalLeaveHours: Number?,
-  paidLeaveHours: Number?
+  paidLeaveHours: Number?,
+  unassignedHours: Number?
 }
 type AggregationLeaveDay {
   name: String?,

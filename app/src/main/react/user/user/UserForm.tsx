@@ -23,6 +23,7 @@ const defaultAuthorities = [
   'ExpenseAuthority.WRITE',
   'LeaveDayAuthority.READ',
   'LeaveDayAuthority.WRITE',
+  'UnassignedHoursAuthority.READ',
 ];
 
 const init = {

@@ -845,6 +845,24 @@ class AggregationServiceTest(
     }
 
     @Test
+    fun `unassigned hours are reported within the period, for someone without an assignment too`() {
+        val person = createHelper.createPersonEntity("Between", "Jobs")
+        val monday = LocalDate.of(2021, 11, 29)
+        val from = LocalDate.of(2021, 12, 1)
+        val to = LocalDate.of(2021, 12, 31)
+        createHelper.createUnassignedHours(person, monday, monday.plusDays(4))
+
+        val source = aggregationService.findPerson(person.uuid)!!
+        val everyone = aggregationService.totalPerPerson(from, to)
+        val perDay = aggregationService.personNonProductiveHoursPerDay(source, monday, from)
+
+        // Two of the five days are in November
+        assertEquals(0, BigDecimal("24.0").compareTo(aggregationService.totalPerPerson(from, to, source).unassignedHours))
+        assertEquals(0, BigDecimal("24.0").compareTo(everyone.single { it.id == person.uuid }.unassignedHours))
+        assertEquals(listOf(8.0, 8.0, 8.0), perDay.map { it.unassignedHours })
+    }
+
+    @Test
     fun `event hours are attributed per person and may be less than a full day`() {
         val partTimer = createHelper.createPersonEntity("Part", "Timer")
         val fullDay = createHelper.createPersonEntity("Full", "Day")

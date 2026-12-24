@@ -8,10 +8,11 @@ data class AggregationData(
     val eventDay: List<EventAttendance>,
     val assignment: List<Assignment>,
     val contract: List<Contract>,
+    val unassignedHours: List<UnassignedHours>,
 ) {
     /**
-     * Everyone with an assignment, contract, sick day, leave day or work day in the data, in the order
-     * they are first met in. Someone with nothing but event days is not in it. Kept as it was.
+     * Everyone with an assignment, contract, sick day, leave day, work day or unassigned hours in
+     * the data, in the order they are first met in. Someone with nothing but event days is not in it. Kept as it was.
      */
     fun allPersons(): List<Person> =
         (
@@ -19,7 +20,8 @@ data class AggregationData(
                 contract.map { it.person } +
                 sickDay.map { it.person } +
                 leaveDay.map { it.person } +
-                workDay.map { it.assignment.person }
+                workDay.map { it.assignment.person } +
+                unassignedHours.map { it.person }
         ).filterNotNull()
             .distinctBy { it.uuid }
 }

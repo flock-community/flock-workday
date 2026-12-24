@@ -8,6 +8,7 @@ import community.flock.eco.workday.application.expense.authority.ExpenseAuthorit
 import community.flock.eco.workday.application.leaveday.authority.LeaveDayAuthority
 import community.flock.eco.workday.application.password.authority.PasswordAuthority
 import community.flock.eco.workday.application.sickday.authority.SickdayAuthority
+import community.flock.eco.workday.application.unassignedhours.authority.UnassignedHoursAuthority
 import community.flock.eco.workday.application.user.adapters.outbound.database.UserRepository
 import community.flock.eco.workday.application.user.adapters.outbound.database.model.User
 import community.flock.eco.workday.application.user.domain.model.UserAccountPasswordForm
@@ -36,6 +37,7 @@ class LoadUserData(
             LeaveDayAuthority.WRITE,
             SickdayAuthority.READ,
             SickdayAuthority.WRITE,
+            UnassignedHoursAuthority.READ,
             WorkDayAuthority.READ,
             WorkDayAuthority.WRITE,
             WorkDayAuthority.TOTAL_HOURS,

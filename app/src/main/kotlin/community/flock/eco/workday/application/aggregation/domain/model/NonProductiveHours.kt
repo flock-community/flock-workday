@@ -7,4 +7,5 @@ data class NonProductiveHours(
     val paidParentalLeaveHours: Double,
     val unpaidParentalLeaveHours: Double,
     val paidLeaveHours: Double,
+    val unassignedHours: Double,
 )

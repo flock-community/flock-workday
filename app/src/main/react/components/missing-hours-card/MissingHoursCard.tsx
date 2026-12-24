@@ -14,6 +14,7 @@ import Typography from '@mui/material/Typography';
 import { AlignedLoader } from '@workday-core/components/AlignedLoader';
 import { useEffect, useState } from 'react';
 import { useClientPagination } from '../../hooks/PaginationHook';
+import { missingHours } from '../../utils/submittedHours';
 import { FlockPagination } from '../pagination/FlockPagination';
 import { MissingHoursDetailDialog } from './MissingHoursDetailDialog';
 
@@ -35,6 +36,7 @@ export type AggregationPersonObject = {
   leaveDayBalance: number;
   paidParentalLeaveUsed: number;
   unpaidParentalLeaveUsed: number;
+  unassignedHours: number;
   revenue: {};
   cost: number;
 };
@@ -64,17 +66,7 @@ export function MissingHoursCard({ totalPerPersonMe }: MissingHoursCardProps) {
         .filter((it) => it.assignment > 0)
         .map((it) => ({
           ...it,
-          missing: Math.max(
-            0,
-            it.total -
-              (it.workDays +
-                it.leaveDayUsed +
-                it.paidLeaveHours +
-                it.sickDays +
-                it.event +
-                it.paidParentalLeaveUsed +
-                it.unpaidParentalLeaveUsed),
-          ),
+          missing: missingHours(it),
         }))
         .filter((it) => it.missing > 0)
         .map((it) => toAggregationPersonObject(it));

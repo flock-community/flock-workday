@@ -13,6 +13,7 @@ export type ChartColors = {
   hackHoliday: string;
   hackSick: string;
   event: string;
+  unassigned: string;
   missing: string;
   contract: string;
   plus: string;
@@ -35,6 +36,7 @@ const dark: ChartColors = {
   hackHoliday: '#c98500',
   hackSick: '#d6578a',
   event: '#f0c419',
+  unassigned: '#a78bda',
   missing: '#8a877a',
   contract: '#9c9888',
   plus: '#c2bdac',

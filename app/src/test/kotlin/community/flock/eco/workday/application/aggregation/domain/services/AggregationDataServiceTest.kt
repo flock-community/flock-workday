@@ -8,6 +8,7 @@ import community.flock.eco.workday.application.event.adapters.outbound.database.
 import community.flock.eco.workday.application.event.domain.model.EventType
 import community.flock.eco.workday.application.leaveday.adapters.outbound.database.LeaveDayRepository
 import community.flock.eco.workday.application.sickday.adapters.outbound.database.SickdayRepository
+import community.flock.eco.workday.application.unassignedhours.adapters.outbound.database.UnassignedHoursRepository
 import community.flock.eco.workday.application.workday.adapters.outbound.database.WorkDayRepository
 import community.flock.eco.workday.helpers.CreateHelper
 import jakarta.persistence.EntityManagerFactory
@@ -29,6 +30,7 @@ class AggregationDataServiceTest(
     @Autowired val eventDayRepository: EventDayRepository,
     @Autowired val assignmentRepository: AssignmentRepository,
     @Autowired val contractRepository: ContractRepository,
+    @Autowired val unassignedHoursRepository: UnassignedHoursRepository,
 ) : WorkdayIntegrationTest() {
     private val from = LocalDate.of(2021, 1, 1)
     private val to = LocalDate.of(2021, 12, 31)
@@ -46,6 +48,7 @@ class AggregationDataServiceTest(
                     createHelper.createWorkDay(assignment, monday.plusDays(7), monday.plusDays(11))
                     createHelper.createHoliDay(person, monday.plusDays(14), monday.plusDays(18))
                     createHelper.createSickDay(person, monday.plusDays(21), monday.plusDays(25))
+                    createHelper.createUnassignedHours(person, monday.plusDays(35), monday.plusDays(39))
                 }
             }
         createHelper.createEvent(
@@ -87,17 +90,18 @@ class AggregationDataServiceTest(
                 eventDayRepository.findAllActive(from, to)
                 assignmentRepository.findAllActive(from, to)
                 contractRepository.findAllActive(from, to)
+                unassignedHoursRepository.findAllActive(from, to)
             }
         val data = dataService.findAllData(from, to)
         val asDomain = countStatements { dataService.findAllData(from, to) }
 
         // The rows refer to other slices by id; those are loaded in one batch per kind of row:
-        // the persons of the sick days, leave days, event days and contracts (4), the persons and
+        // the persons of the sick days, leave days, event days, contracts and unassigned hours (5), the persons and
         // clients of the assignments (2), and the assignments of the work days with their persons
         // and clients (3). Projects take none, as no assignment has one.
-        val batches = 4 + 2 + 3
+        val batches = 5 + 2 + 3
 
-        assertTrue(asEntities >= 6)
+        assertTrue(asEntities >= 7)
         assertEquals(asEntities + batches, asDomain)
         assertEquals(
             listOf(
@@ -107,10 +111,17 @@ class AggregationDataServiceTest(
                 6,
                 3,
                 6,
+                3,
             ),
-            listOf(data.sickDay, data.leaveDay, data.workDay, data.eventDay, data.assignment, data.contract).map {
-                it.size
-            },
+            listOf(
+                data.sickDay,
+                data.leaveDay,
+                data.workDay,
+                data.eventDay,
+                data.assignment,
+                data.contract,
+                data.unassignedHours,
+            ).map { it.size },
         )
     }
 

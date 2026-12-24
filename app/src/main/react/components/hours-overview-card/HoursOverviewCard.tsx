@@ -15,6 +15,7 @@ import {
   YAxis,
 } from 'recharts';
 import { useChartColors } from '../../theme/chartColors';
+import { missingHours, submittedHours } from '../../utils/submittedHours';
 
 type HoursOverviewCardProps = {
   totalPerPersonMe: any;
@@ -30,56 +31,53 @@ export function HoursOverviewCard({
   const data = useMemo(() => {
     if (!totalPerPersonMe) return [];
 
-    return Object.keys(totalPerPersonMe)
-      .map((monthYear) => ({ ...totalPerPersonMe[monthYear], monthYear }))
-      .filter((it) => it !== null)
-      .filter((it) => it.assignment > 0)
-      .map((it) => {
-        const num = (v: unknown) =>
-          typeof v === 'number' && !Number.isNaN(v) ? v : 0;
-        const submitted =
-          num(it.workDays) +
-          num(it.leaveDayUsed) +
-          num(it.paidLeaveHours) +
-          num(it.sickDays) +
-          num(it.event) +
-          num(it.paidParentalLeaveUsed) +
-          num(it.unpaidParentalLeaveUsed);
-        const missing = Math.max(0, num(it.total) - submitted);
-        const budget = num(it.total);
-        const denom = (budget > 0 ? budget : submitted) || 1;
-        const pct = (v: unknown) => (num(v) / denom) * 100;
-        const row: Record<string, unknown> = {
-          ...it,
-          submittedPct: pct(submitted),
-          workDaysPct: pct(it.workDays),
-          leaveDayUsedPct: pct(it.leaveDayUsed),
-          paidLeaveHoursPct: pct(it.paidLeaveHours),
-          paidParentalLeaveUsedPct: pct(it.paidParentalLeaveUsed),
-          unpaidParentalLeaveUsedPct: pct(it.unpaidParentalLeaveUsed),
-          sickDaysPct: pct(it.sickDays),
-          eventPct: pct(it.event),
-        };
-        if (missing > 0) {
-          row.missing = missing;
-          row.missingPct = pct(missing);
-        }
-        return row;
-      })
-      .sort((a, b) =>
-        (a.monthYear as string).localeCompare(b.monthYear as string),
-      )
-      .slice(-6)
-      .map(
-        (it) =>
-          ({
+    return (
+      Object.keys(totalPerPersonMe)
+        .map((monthYear) => ({ ...totalPerPersonMe[monthYear], monthYear }))
+        .filter((it) => it !== null)
+        // Someone between two jobs has no assignment, but may have unassigned hours
+        .filter((it) => it.assignment > 0 || it.unassignedHours > 0)
+        .map((it) => {
+          const num = (v: unknown) =>
+            typeof v === 'number' && !Number.isNaN(v) ? v : 0;
+          const submitted = submittedHours(it);
+          const missing = missingHours(it);
+          const budget = num(it.total);
+          const denom = (budget > 0 ? budget : submitted) || 1;
+          const pct = (v: unknown) => (num(v) / denom) * 100;
+          const row: Record<string, unknown> = {
             ...it,
-            label: new Date(it.monthYear as string).toLocaleString('en-EN', {
-              month: 'short',
-              year: 'numeric',
-            }),
-          }) as Record<string, unknown>,
-      );
+            submittedPct: pct(submitted),
+            workDaysPct: pct(it.workDays),
+            leaveDayUsedPct: pct(it.leaveDayUsed),
+            paidLeaveHoursPct: pct(it.paidLeaveHours),
+            paidParentalLeaveUsedPct: pct(it.paidParentalLeaveUsed),
+            unpaidParentalLeaveUsedPct: pct(it.unpaidParentalLeaveUsed),
+            sickDaysPct: pct(it.sickDays),
+            eventPct: pct(it.event),
+            unassignedHoursPct: pct(it.unassignedHours),
+          };
+          if (missing > 0) {
+            row.missing = missing;
+            row.missingPct = pct(missing);
+          }
+          return row;
+        })
+        .sort((a, b) =>
+          (a.monthYear as string).localeCompare(b.monthYear as string),
+        )
+        .slice(-6)
+        .map(
+          (it) =>
+            ({
+              ...it,
+              label: new Date(it.monthYear as string).toLocaleString('en-EN', {
+                month: 'short',
+                year: 'numeric',
+              }),
+            }) as Record<string, unknown>,
+        )
+    );
   }, [totalPerPersonMe]);
 
   const hasMissing = data.some((it) => ((it.missing as number) ?? 0) > 0);
@@ -178,6 +176,12 @@ export function HoursOverviewCard({
               dataKey="eventPct"
               name="event hours"
               fill={colors.event}
+            />
+            <Bar
+              stackId="days"
+              dataKey="unassignedHoursPct"
+              name="unassigned hours"
+              fill={colors.unassigned}
             />
             {hasMissing && (
               <Bar

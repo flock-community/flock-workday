@@ -52,6 +52,7 @@ data class AggregationPerson(
     val paidLeaveHours: BigDecimal,
     val paidParentalLeaveUsed: BigDecimal,
     val unpaidParentalLeaveUsed: BigDecimal,
+    val unassignedHours: BigDecimal,
     val revenue: AggregationPersonClientRevenueOverview? = null,
     val cost: BigDecimal? = null,
 )

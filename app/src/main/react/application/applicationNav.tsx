@@ -11,6 +11,7 @@ import DashboardIcon from '@mui/icons-material/Dashboard';
 import ContractIcon from '@mui/icons-material/Description';
 import HealingIcon from '@mui/icons-material/Healing';
 import HomeIcon from '@mui/icons-material/Home';
+import UnassignedHoursIcon from '@mui/icons-material/HourglassEmpty';
 import PasswordIcon from '@mui/icons-material/Key';
 import LaptopIcon from '@mui/icons-material/Laptop';
 import ExpensesIcon from '@mui/icons-material/Payments';
@@ -95,6 +96,13 @@ export const navSections: NavSection[] = [
         icon: HealingIcon,
         url: '/sickdays',
         authority: 'SickdayAuthority.READ',
+      },
+      {
+        name: 'Unassigned hours',
+        icon: UnassignedHoursIcon,
+        url: '/unassigned-hours',
+        authority:
+          'UnassignedHoursAuthority.READ,UnassignedHoursAuthority.ADMIN',
       },
       {
         name: 'Expenses',

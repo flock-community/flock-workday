@@ -31,6 +31,7 @@ type NonProductiveHoursPerDay = {
   holidayHours: number;
   paidParentalLeaveHours: number;
   unpaidParentalLeaveHours: number;
+  unassignedHours: number;
 };
 
 export default function NonProductiveHours({
@@ -118,6 +119,16 @@ export default function NonProductiveHours({
             </TableCell>
           );
         })}
+      </TableRow>
+      <TableRow className={classes.row}>
+        <TableCell />
+        <TableCell>Unassigned hours</TableCell>
+        {days.map((day, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: the index is the day of the period
+          <TableCell key={index}>
+            {day.unassignedHours > 0.0 ? day.unassignedHours : ''}
+          </TableCell>
+        ))}
       </TableRow>
     </Root>
   );
