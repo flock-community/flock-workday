@@ -6,6 +6,7 @@ import community.flock.eco.workday.application.Application
 import community.flock.eco.workday.application.common.authority.Authority
 import community.flock.eco.workday.application.job.authority.JobAuthority
 import community.flock.eco.workday.application.mcp.domain.services.ApiToolService
+import community.flock.eco.workday.application.password.authority.PasswordAuthority
 import community.flock.eco.workday.application.user.domain.model.UserAccountOauthForm
 import community.flock.eco.workday.application.user.domain.model.UserAccountOauthProvider
 import community.flock.eco.workday.application.user.domain.services.UserAccountService
@@ -71,15 +72,17 @@ class McpServerTest(
     fun resetDb() = cleanupDbService.cleanup()
 
     @Test
-    fun `every endpoint of the API has a tool, and every tool an endpoint`() {
+    fun `every endpoint of the API has a tool, but for the secrets of the password manager`() {
         val endpoints =
             handlerMapping.handlerMethods.keys
                 .flatMap { info -> info.methodsCondition.methods.flatMap { method -> info.patternValues.map { "$method $it" } } }
                 .filter { it.contains(" /api/") }
         val tools = apiToolService.operations.map { "${it.method} ${it.path}" }
 
+        val secrets = setOf("GET /api/passwords/{code}/secret", "GET /api/passwords/{code}/otp")
+        assertTrue(endpoints.containsAll(secrets))
         // The export is only there when the Google integration is enabled, which it is not in a test
-        assertEquals(endpoints.toSortedSet(), (tools - "POST /export/workday/{code}").toSortedSet())
+        assertEquals((endpoints - secrets).toSortedSet(), (tools - "POST /export/workday/{code}").toSortedSet())
         assertEquals(tools.size, apiToolService.operations.distinctBy { it.name }.size)
     }
 
@@ -185,6 +188,19 @@ class McpServerTest(
 
         assertTrue(result["isError"].asBoolean())
         assertTrue(result.text().startsWith("HTTP 403"))
+    }
+
+    @Test
+    fun `a password cannot be opened, whatever the user may do`() {
+        listOf("GetPasswordSecret", "GetPasswordOtp").forEach { tool ->
+            val response =
+                post(
+                    tokenWith(PasswordAuthority.READ, PasswordAuthority.ADMIN),
+                    """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"$tool","arguments":{"code":"x"}}}""",
+                )
+
+            assertTrue(response.body().contains("Unknown tool"), response.body())
+        }
     }
 
     @Test
