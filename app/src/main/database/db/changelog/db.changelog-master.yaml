@@ -152,5 +152,8 @@ databaseChangeLog:
       file: db.changelog-051-audit-log.yaml
       relativeToChangelogFile: true
   - include:
+      file: db.changelog-052-user-group-sequence.yaml
+      relativeToChangelogFile: true
+  - include:
       file: db.changelog-053-audit-log-client.yaml
       relativeToChangelogFile: true

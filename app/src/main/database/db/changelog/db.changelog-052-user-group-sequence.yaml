@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: db.changelog-052-user-group-sequence-1
+      author: willemveelenturf
+      comment: >-
+        The sequence Hibernate takes the ids of user_group from. db.changelog-026 made it as
+        usergroup_seq, a name nothing uses, so adding a user group failed. It starts past the ids
+        that are in use: Hibernate hands out the 50 ids up to and including each value it gets.
+        A database where the sequence was made by hand keeps it as it is.
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - sequenceExists:
+                sequenceName: user_group_seq
+      changes:
+        - createSequence:
+            sequenceName: user_group_seq
+            startValue: 1
+            incrementBy: 50
+        - sql:
+            dbms: h2
+            sql: ALTER SEQUENCE user_group_seq RESTART WITH (SELECT COALESCE(MAX(id), 0) + 50 FROM user_group)
+        - sql:
+            dbms: postgresql
+            sql: SELECT setval('user_group_seq', (SELECT COALESCE(MAX(id), 0) + 50 FROM user_group), false)
