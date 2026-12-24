@@ -1,6 +1,7 @@
 import { Box } from '@mui/material';
 import { AlignedLoader } from '@workday-core/components/AlignedLoader';
 import { ConfirmDialog } from '@workday-core/components/ConfirmDialog';
+import UserAuthorityUtil from '@workday-user/user_utils/UserAuthorityUtil';
 import { useEffect, useState } from 'react';
 import { useHistory, useRouteMatch } from 'react-router-dom';
 import { type Person, PersonClient } from '../../clients/PersonClient';
@@ -82,9 +83,11 @@ export const PersonDetails = () => {
         <SickDayFeature person={person} />
       </Box>
 
-      <Box>
-        <UnassignedDayFeature person={person} />
-      </Box>
+      <UserAuthorityUtil has={'UnassignedDayAuthority.READ'}>
+        <Box>
+          <UnassignedDayFeature person={person} />
+        </Box>
+      </UserAuthorityUtil>
 
       <PersonDialog
         open={dialog.edit}

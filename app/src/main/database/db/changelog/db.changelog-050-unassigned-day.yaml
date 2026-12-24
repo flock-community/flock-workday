@@ -52,8 +52,8 @@ databaseChangeLog:
       id: db.changelog-050-unassigned-day-2
       author: willemveelenturf
       comment: >-
-        Everybody who can see, submit or approve sick days can do the same with unassigned
-        days, and so can everybody who manages all persons (PersonAuthority.ADMIN).
+        Off by default: only those who manage all persons (PersonAuthority.ADMIN) get the
+        authorities for unassigned days. Others can be given them per user.
         Idempotent: users that already have an authority are skipped.
       changes:
         - sql:
@@ -61,7 +61,7 @@ databaseChangeLog:
               INSERT INTO user_authorities (user_id, authorities)
               SELECT DISTINCT ua.user_id, 'UnassignedDayAuthority.READ'
               FROM user_authorities ua
-              WHERE ua.authorities IN ('SickdayAuthority.READ', 'PersonAuthority.ADMIN')
+              WHERE ua.authorities = 'PersonAuthority.ADMIN'
                 AND NOT EXISTS (
                   SELECT 1 FROM user_authorities x
                   WHERE x.user_id = ua.user_id AND x.authorities = 'UnassignedDayAuthority.READ'
@@ -69,7 +69,7 @@ databaseChangeLog:
               INSERT INTO user_authorities (user_id, authorities)
               SELECT DISTINCT ua.user_id, 'UnassignedDayAuthority.WRITE'
               FROM user_authorities ua
-              WHERE ua.authorities IN ('SickdayAuthority.WRITE', 'PersonAuthority.ADMIN')
+              WHERE ua.authorities = 'PersonAuthority.ADMIN'
                 AND NOT EXISTS (
                   SELECT 1 FROM user_authorities x
                   WHERE x.user_id = ua.user_id AND x.authorities = 'UnassignedDayAuthority.WRITE'
@@ -77,7 +77,7 @@ databaseChangeLog:
               INSERT INTO user_authorities (user_id, authorities)
               SELECT DISTINCT ua.user_id, 'UnassignedDayAuthority.ADMIN'
               FROM user_authorities ua
-              WHERE ua.authorities IN ('SickdayAuthority.ADMIN', 'PersonAuthority.ADMIN')
+              WHERE ua.authorities = 'PersonAuthority.ADMIN'
                 AND NOT EXISTS (
                   SELECT 1 FROM user_authorities x
                   WHERE x.user_id = ua.user_id AND x.authorities = 'UnassignedDayAuthority.ADMIN'

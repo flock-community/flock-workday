@@ -37,6 +37,7 @@ class LoadUserData(
             LeaveDayAuthority.WRITE,
             SickdayAuthority.READ,
             SickdayAuthority.WRITE,
+            // Off by default for real users; on here to try the approval
             UnassignedDayAuthority.READ,
             UnassignedDayAuthority.WRITE,
             WorkDayAuthority.READ,
