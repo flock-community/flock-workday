@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.project.adapters.outbound.database
 
+import community.flock.eco.workday.application.common.adapters.outbound.database.locked
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPage
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.common.domain.model.Page
@@ -9,12 +10,14 @@ import community.flock.eco.workday.application.project.adapters.outbound.databas
 import community.flock.eco.workday.application.project.domain.model.Project
 import community.flock.eco.workday.application.project.domain.model.ProjectForm
 import community.flock.eco.workday.application.project.domain.ports.ProjectPersistencePort
+import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
 @Component
 class ProjectPersistenceAdapter(
     private val projectRepository: ProjectRepository,
+    private val entityManager: EntityManager,
 ) : ProjectPersistencePort {
     override fun findAll(pageable: Pageable): Page<Project> =
         projectRepository
@@ -22,6 +25,10 @@ class ProjectPersistenceAdapter(
             .toDomainPage { toDomain() }
 
     override fun findByCode(code: String): Project? = projectRepository.findByCode(code)?.toDomain()
+
+    // It joins the transaction of the caller; without one there is nothing to hold the lock
+    @Transactional
+    override fun findByCodeForUpdate(code: String): Project? = projectRepository.findByCode(code)?.let(entityManager::locked)?.toDomain()
 
     override fun findAllByInternalIds(ids: Set<Long>): List<Project> =
         if (ids.isEmpty()) emptyList() else projectRepository.findAllById(ids).map { it.toDomain() }

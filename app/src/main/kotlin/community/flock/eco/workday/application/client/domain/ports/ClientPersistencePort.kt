@@ -12,6 +12,9 @@ interface ClientPersistencePort {
 
     fun findByCode(code: String): Client?
 
+    /** As [findByCode], locked until the end of the unit of work: what the audit trail compares a change with. */
+    fun findByCodeForUpdate(code: String): Client?
+
     fun findAllByInternalIds(ids: Set<Long>): List<Client>
 
     fun create(form: ClientForm): Client

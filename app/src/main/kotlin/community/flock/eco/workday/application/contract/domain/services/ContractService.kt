@@ -2,6 +2,7 @@ package community.flock.eco.workday.application.contract.domain.services
 
 import community.flock.eco.workday.application.common.domain.model.Page
 import community.flock.eco.workday.application.common.domain.model.Pageable
+import community.flock.eco.workday.application.common.domain.ports.TransactionPort
 import community.flock.eco.workday.application.contract.domain.model.Contract
 import community.flock.eco.workday.application.contract.domain.model.ContractPerson
 import community.flock.eco.workday.application.contract.domain.model.ContractPersonNotFoundException
@@ -13,6 +14,7 @@ import community.flock.eco.workday.application.contract.domain.model.ManagementC
 import community.flock.eco.workday.application.contract.domain.model.ManagementContractForm
 import community.flock.eco.workday.application.contract.domain.model.ServiceContract
 import community.flock.eco.workday.application.contract.domain.model.ServiceContractForm
+import community.flock.eco.workday.application.contract.domain.ports.AuditPort
 import community.flock.eco.workday.application.contract.domain.ports.ContractPersistencePort
 import community.flock.eco.workday.application.contract.domain.ports.PersonPort
 import java.time.LocalDate
@@ -27,6 +29,8 @@ import java.util.UUID
 class ContractService(
     private val contractRepository: ContractPersistencePort,
     private val personPort: PersonPort,
+    private val audit: AuditPort,
+    private val transaction: TransactionPort,
 ) {
     fun findAll(pageable: Pageable): Page<Contract> = contractRepository.findAll(pageable)
 
@@ -52,43 +56,74 @@ class ContractService(
         pageable: Pageable,
     ): Page<Contract> = contractRepository.findAllByToAfterOrToNull(to, pageable)
 
-    fun create(form: ExternalContractForm): ExternalContract = contractRepository.save(form.internalize())
+    fun create(form: ExternalContractForm): ExternalContract =
+        transaction.inTransaction {
+            contractRepository.save(form.internalize()).also { audit.record(old = null, new = it) }
+        }
 
-    fun create(form: InternalContractForm): InternalContract = contractRepository.save(form.internalize())
+    fun create(form: InternalContractForm): InternalContract =
+        transaction.inTransaction {
+            contractRepository.save(form.internalize()).also { audit.record(old = null, new = it) }
+        }
 
-    fun create(form: ManagementContractForm): ManagementContract = contractRepository.save(form.internalize())
+    fun create(form: ManagementContractForm): ManagementContract =
+        transaction.inTransaction {
+            contractRepository.save(form.internalize()).also { audit.record(old = null, new = it) }
+        }
 
-    fun create(form: ServiceContractForm): ServiceContract = contractRepository.save(form.internalize())
+    fun create(form: ServiceContractForm): ServiceContract =
+        transaction.inTransaction {
+            contractRepository.save(form.internalize()).also { audit.record(old = null, new = it) }
+        }
 
     fun update(
         code: String,
         form: ExternalContractForm,
     ): ExternalContract? =
-        (findByCode(code) as? ExternalContract)
-            ?.let { contractRepository.save(form.internalize(it)) }
+        transaction.inTransaction {
+            (contractRepository.findByCodeForUpdate(code) as? ExternalContract)?.let { existing ->
+                contractRepository.save(form.internalize(existing)).also { audit.record(old = existing, new = it) }
+            }
+        }
 
     fun update(
         code: String,
         form: InternalContractForm,
     ): InternalContract? =
-        (findByCode(code) as? InternalContract)
-            ?.let { contractRepository.save(form.internalize(it)) }
+        transaction.inTransaction {
+            (contractRepository.findByCodeForUpdate(code) as? InternalContract)?.let { existing ->
+                contractRepository.save(form.internalize(existing)).also { audit.record(old = existing, new = it) }
+            }
+        }
 
     fun update(
         code: String,
         form: ManagementContractForm,
     ): ManagementContract? =
-        (findByCode(code) as? ManagementContract)
-            ?.let { contractRepository.save(form.internalize(it)) }
+        transaction.inTransaction {
+            (contractRepository.findByCodeForUpdate(code) as? ManagementContract)?.let { existing ->
+                contractRepository.save(form.internalize(existing)).also { audit.record(old = existing, new = it) }
+            }
+        }
 
     fun update(
         code: String,
         form: ServiceContractForm,
     ): ServiceContract? =
-        (findByCode(code) as? ServiceContract)
-            ?.let { contractRepository.save(form.internalize(it)) }
+        transaction.inTransaction {
+            (contractRepository.findByCodeForUpdate(code) as? ServiceContract)?.let { existing ->
+                contractRepository.save(form.internalize(existing)).also { audit.record(old = existing, new = it) }
+            }
+        }
 
-    fun deleteByCode(code: String) = contractRepository.deleteByCode(code)
+    fun deleteByCode(code: String) {
+        transaction.inTransaction {
+            contractRepository.findByCodeForUpdate(code)?.let { existing ->
+                contractRepository.deleteByCode(code)
+                audit.record(old = existing, new = null)
+            }
+        }
+    }
 
     private fun ExternalContractForm.internalize(existing: ExternalContract? = null) =
         ExternalContract(

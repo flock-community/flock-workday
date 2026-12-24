@@ -2,6 +2,7 @@ package community.flock.eco.workday.application.event.domain.services
 
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.model.hoursPerDay
+import community.flock.eco.workday.application.common.domain.ports.TransactionPort
 import community.flock.eco.workday.application.event.domain.model.AbsenceChanged
 import community.flock.eco.workday.application.event.domain.model.Event
 import community.flock.eco.workday.application.event.domain.model.EventDay
@@ -11,6 +12,7 @@ import community.flock.eco.workday.application.event.domain.model.EventType
 import community.flock.eco.workday.application.event.domain.model.HackDayAbsence
 import community.flock.eco.workday.application.event.domain.model.HackDayAbsenceReason
 import community.flock.eco.workday.application.event.domain.model.HackTimeContract
+import community.flock.eco.workday.application.event.domain.ports.AuditPort
 import community.flock.eco.workday.application.event.domain.ports.ContractPort
 import community.flock.eco.workday.application.event.domain.ports.EventPersistencePort
 import community.flock.eco.workday.application.event.domain.ports.LeaveDayPort
@@ -28,6 +30,8 @@ class HackDayAbsenceService(
     private val contractPort: ContractPort,
     private val leaveDayPort: LeaveDayPort,
     private val sickDayPort: SickDayPort,
+    private val audit: AuditPort,
+    private val transaction: TransactionPort,
 ) {
     fun findAllByYear(year: Int): List<HackDayAbsence> {
         val from = LocalDate.of(year, 1, 1)
@@ -95,18 +99,21 @@ class HackDayAbsenceService(
                 .filter { it.counts() }
                 .map { it.hoursPerDay() }
         val absences = holidayHours + sickHours
-        eventRepository
-            .findAllAttendedByPerson(change.from, change.to, change.personId)
-            .filter { it.type == EventType.FLOCK_HACK_DAY }
-            .forEach { event ->
-                val present =
-                    event.hoursPerDay().mapValues { (date, hours) ->
-                        (hours - absences.fold(BigDecimal.ZERO) { acc, absent -> acc + (absent[date] ?: BigDecimal.ZERO) })
-                            .max(BigDecimal.ZERO)
-                    }
-                val cut = event.cutSignUpsOf(change.personId, present)
-                if (cut != event) eventRepository.saveEventDays(cut)
-            }
+        transaction.inTransaction {
+            eventRepository
+                .findAllAttendedByPerson(change.from, change.to, change.personId)
+                .filter { it.type == EventType.FLOCK_HACK_DAY }
+                .mapNotNull { eventRepository.findByCodeForUpdate(it.code) }
+                .forEach { event ->
+                    val present =
+                        event.hoursPerDay().mapValues { (date, hours) ->
+                            (hours - absences.fold(BigDecimal.ZERO) { acc, absent -> acc + (absent[date] ?: BigDecimal.ZERO) })
+                                .max(BigDecimal.ZERO)
+                        }
+                    val cut = event.cutSignUpsOf(change.personId, present)
+                    if (cut != event) eventRepository.saveEventDays(cut).also { audit.record(old = event, new = it) }
+                }
+        }
     }
 
     /** This event with the sign-ups of the person cut to the hours in [present], the hours of each date the person was there. */

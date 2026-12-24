@@ -4,12 +4,14 @@ import community.flock.eco.workday.application.common.domain.model.ApprovalStatu
 import community.flock.eco.workday.application.common.domain.model.Page
 import community.flock.eco.workday.application.common.domain.model.Pageable
 import community.flock.eco.workday.application.common.domain.ports.ApplicationEventPublisherPort
+import community.flock.eco.workday.application.common.domain.ports.TransactionPort
 import community.flock.eco.workday.application.leaveday.domain.model.CreateLeaveDayEvent
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDay
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayForm
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayPersonNotFoundException
 import community.flock.eco.workday.application.leaveday.domain.model.LeaveDayType
 import community.flock.eco.workday.application.leaveday.domain.model.UpdateLeaveDayEvent
+import community.flock.eco.workday.application.leaveday.domain.ports.AuditPort
 import community.flock.eco.workday.application.leaveday.domain.ports.LeaveDayMailPort
 import community.flock.eco.workday.application.leaveday.domain.ports.LeaveDayPersistencePort
 import community.flock.eco.workday.application.leaveday.domain.ports.PersonPort
@@ -25,6 +27,8 @@ class LeaveDayService(
     private val personPort: PersonPort,
     private val leaveDayMailService: LeaveDayMailPort,
     private val applicationEventPublisher: ApplicationEventPublisherPort,
+    private val audit: AuditPort,
+    private val transaction: TransactionPort,
 ) {
     fun findByCode(code: String): LeaveDay? = leaveDayRepository.findByCode(code)
 
@@ -40,12 +44,15 @@ class LeaveDayService(
 
     // The person is looked up before the form is checked, as it always was
     fun create(form: LeaveDayForm): LeaveDay =
-        form
-            .copy(status = ApprovalStatus.REQUESTED)
-            .internalize()
-            .also { form.validate() }
-            .let(leaveDayRepository::save)
-            .also {
+        transaction
+            .inTransaction {
+                form
+                    .copy(status = ApprovalStatus.REQUESTED)
+                    .internalize()
+                    .also { form.validate() }
+                    .let(leaveDayRepository::save)
+                    .also { audit.record(old = null, new = it) }
+            }.also {
                 applicationEventPublisher.publishEvent(CreateLeaveDayEvent(it))
                 leaveDayMailService.sendNotification(it)
             }
@@ -54,21 +61,30 @@ class LeaveDayService(
         code: String,
         form: LeaveDayForm,
         isUpdatedByOwner: Boolean,
-    ): LeaveDay {
-        val existing = leaveDayRepository.findByCode(code)
-        return form
-            .validate()
-            .internalize(existing)
-            .let(leaveDayRepository::save)
-            .also {
+    ): LeaveDay =
+        transaction
+            .inTransaction {
+                val existing = leaveDayRepository.findByCodeForUpdate(code)
+                form
+                    .validate()
+                    .internalize(existing)
+                    .let(leaveDayRepository::save)
+                    .also { audit.record(old = existing, new = it) }
+            }.also {
                 applicationEventPublisher.publishEvent(UpdateLeaveDayEvent(it))
                 if (!isUpdatedByOwner) {
                     leaveDayMailService.sendUpdate(it)
                 }
             }
-    }
 
-    fun deleteByCode(code: String) = leaveDayRepository.deleteByCode(code)
+    fun deleteByCode(code: String) {
+        transaction.inTransaction {
+            leaveDayRepository.findByCodeForUpdate(code)?.let { existing ->
+                leaveDayRepository.deleteByCode(code)
+                audit.record(old = existing, new = null)
+            }
+        }
+    }
 
     private fun LeaveDayForm.internalize(existing: LeaveDay? = null) =
         LeaveDay(

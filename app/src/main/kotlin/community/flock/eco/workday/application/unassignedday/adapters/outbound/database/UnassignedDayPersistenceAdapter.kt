@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.unassignedday.adapters.outbound.database
 
+import community.flock.eco.workday.application.common.adapters.outbound.database.locked
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPageOf
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.common.adapters.outbound.database.toNullable
@@ -12,6 +13,7 @@ import community.flock.eco.workday.application.unassignedday.domain.model.Unassi
 import community.flock.eco.workday.application.unassignedday.domain.model.UnassignedDayPerson
 import community.flock.eco.workday.application.unassignedday.domain.ports.PersonPort
 import community.flock.eco.workday.application.unassignedday.domain.ports.UnassignedDayPersistencePort
+import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
@@ -25,6 +27,7 @@ import community.flock.eco.workday.application.unassignedday.adapters.outbound.d
 class UnassignedDayPersistenceAdapter(
     private val unassignedDayRepository: UnassignedDayRepository,
     private val personPort: PersonPort,
+    private val entityManager: EntityManager,
 ) : UnassignedDayPersistencePort {
     override fun findAll(pageable: Pageable): Page<UnassignedDay> =
         unassignedDayRepository
@@ -35,6 +38,13 @@ class UnassignedDayPersistenceAdapter(
         unassignedDayRepository
             .findByCode(code)
             .toNullable()
+            ?.let { listOf(it).toDomain().single() }
+
+    override fun findByCodeForUpdate(code: String): UnassignedDay? =
+        unassignedDayRepository
+            .findByCode(code)
+            .toNullable()
+            ?.let(entityManager::locked)
             ?.let { listOf(it).toDomain().single() }
 
     override fun findAllByPersonUuid(

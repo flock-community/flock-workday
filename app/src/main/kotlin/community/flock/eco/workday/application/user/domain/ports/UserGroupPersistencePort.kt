@@ -13,6 +13,12 @@ interface UserGroupPersistencePort {
 
     fun findByCode(code: String): UserGroup?
 
+    /** As [findByCode], locked until the end of the unit of work: what the audit trail compares a change with. */
+    fun findByCodeForUpdate(code: String): UserGroup?
+
+    /** The groups the user with [userCode] is in, locked as with [findByCodeForUpdate]. */
+    fun findAllByUserCodeForUpdate(userCode: String): List<UserGroup>
+
     fun create(
         name: String,
         userCodes: Set<String>,

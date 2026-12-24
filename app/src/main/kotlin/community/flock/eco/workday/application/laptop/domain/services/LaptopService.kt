@@ -2,11 +2,13 @@ package community.flock.eco.workday.application.laptop.domain.services
 
 import community.flock.eco.workday.application.common.domain.model.Page
 import community.flock.eco.workday.application.common.domain.model.Pageable
+import community.flock.eco.workday.application.common.domain.ports.TransactionPort
 import community.flock.eco.workday.application.laptop.domain.model.Laptop
 import community.flock.eco.workday.application.laptop.domain.model.LaptopForm
 import community.flock.eco.workday.application.laptop.domain.model.LaptopPerson
 import community.flock.eco.workday.application.laptop.domain.model.LaptopPersonNotFoundException
 import community.flock.eco.workday.application.laptop.domain.model.LaptopSerialNumberInUseException
+import community.flock.eco.workday.application.laptop.domain.ports.AuditPort
 import community.flock.eco.workday.application.laptop.domain.ports.LaptopPersistencePort
 import community.flock.eco.workday.application.laptop.domain.ports.PersonPort
 import java.util.UUID
@@ -14,6 +16,8 @@ import java.util.UUID
 class LaptopService(
     private val laptopRepository: LaptopPersistencePort,
     private val personPort: PersonPort,
+    private val audit: AuditPort,
+    private val transaction: TransactionPort,
 ) {
     fun findAll(pageable: Pageable): Page<Laptop> = laptopRepository.findAll(pageable)
 
@@ -30,14 +34,29 @@ class LaptopService(
 
     fun findByCode(code: String): Laptop? = laptopRepository.findByCode(code)
 
-    fun create(form: LaptopForm): Laptop = laptopRepository.save(form.internalize())
+    fun create(form: LaptopForm): Laptop =
+        transaction.inTransaction {
+            laptopRepository.save(form.internalize()).also { audit.record(old = null, new = it) }
+        }
 
     fun update(
         code: String,
         form: LaptopForm,
-    ): Laptop? = findByCode(code)?.let { laptopRepository.save(form.internalize(it)) }
+    ): Laptop? =
+        transaction.inTransaction {
+            laptopRepository.findByCodeForUpdate(code)?.let { existing ->
+                laptopRepository.save(form.internalize(existing)).also { audit.record(old = existing, new = it) }
+            }
+        }
 
-    fun deleteByCode(code: String) = laptopRepository.deleteByCode(code)
+    fun deleteByCode(code: String) {
+        transaction.inTransaction {
+            laptopRepository.findByCodeForUpdate(code)?.let { existing ->
+                laptopRepository.deleteByCode(code)
+                audit.record(old = existing, new = null)
+            }
+        }
+    }
 
     /**
      * Builds the laptop to persist. The serial number must be unique across laptops

@@ -8,6 +8,9 @@ interface LogoPersistencePort {
 
     fun findById(id: UUID): Logo?
 
+    /** As [findById], locked until the end of the unit of work: what the audit trail compares a change with. */
+    fun findByIdForUpdate(id: UUID): Logo?
+
     fun existsById(id: UUID): Boolean
 
     fun findByNameIgnoreCase(name: String): Logo?

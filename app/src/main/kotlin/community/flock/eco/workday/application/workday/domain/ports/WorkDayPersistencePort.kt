@@ -10,6 +10,9 @@ import java.util.UUID
 interface WorkDayPersistencePort {
     fun findByCode(code: String): WorkDay?
 
+    /** As [findByCode], locked until the end of the unit of work: what the audit trail compares a change with. */
+    fun findByCodeForUpdate(code: String): WorkDay?
+
     /** The work days on the assignments of the person with [personUuid]. */
     fun findAllByPersonUuid(
         personUuid: UUID,

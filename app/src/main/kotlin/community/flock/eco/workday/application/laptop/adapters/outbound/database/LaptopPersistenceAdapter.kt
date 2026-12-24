@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.laptop.adapters.outbound.database
 
+import community.flock.eco.workday.application.common.adapters.outbound.database.locked
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPageOf
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.common.domain.model.Page
@@ -10,6 +11,7 @@ import community.flock.eco.workday.application.laptop.domain.model.Laptop
 import community.flock.eco.workday.application.laptop.domain.model.LaptopPerson
 import community.flock.eco.workday.application.laptop.domain.ports.LaptopPersistencePort
 import community.flock.eco.workday.application.laptop.domain.ports.PersonPort
+import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -22,6 +24,7 @@ import community.flock.eco.workday.application.laptop.adapters.outbound.database
 class LaptopPersistenceAdapter(
     private val laptopRepository: LaptopRepository,
     private val personPort: PersonPort,
+    private val entityManager: EntityManager,
 ) : LaptopPersistencePort {
     override fun findAll(pageable: Pageable): Page<Laptop> =
         laptopRepository
@@ -46,6 +49,11 @@ class LaptopPersistenceAdapter(
     }
 
     override fun findByCode(code: String): Laptop? = laptopRepository.findByCode(code)?.let { listOf(it).toDomain().single() }
+
+    override fun findByCodeForUpdate(code: String): Laptop? =
+        laptopRepository.findByCode(code)?.let(entityManager::locked)?.let {
+            listOf(it).toDomain().single()
+        }
 
     override fun findBySerialNumberIgnoreCase(serialNumber: String): Laptop? =
         laptopRepository.findBySerialNumberIgnoreCase(serialNumber)?.let { listOf(it).toDomain().single() }

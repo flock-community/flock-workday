@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.person.adapters.outbound.database
 
+import community.flock.eco.workday.application.common.adapters.outbound.database.locked
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPageOf
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.common.adapters.outbound.database.toNullable
@@ -13,6 +14,7 @@ import community.flock.eco.workday.application.person.domain.model.PersonPhoto
 import community.flock.eco.workday.application.person.domain.model.PersonPhotoUpdate
 import community.flock.eco.workday.application.person.domain.ports.PersonPersistencePort
 import community.flock.eco.workday.application.person.domain.ports.UserPort
+import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -28,6 +30,7 @@ class PersonPersistenceAdapter(
     private val personRepository: PersonRepository,
     private val photoRepository: PersonPhotoRepository,
     private val userPort: UserPort,
+    private val entityManager: EntityManager,
 ) : PersonPersistencePort {
     override fun findAll(pageable: Pageable): Page<Person> =
         personRepository
@@ -60,6 +63,13 @@ class PersonPersistenceAdapter(
         personRepository
             .findByUuid(uuid)
             .toNullable()
+            ?.withUser()
+
+    override fun findByUuidForUpdate(uuid: UUID): Person? =
+        personRepository
+            .findByUuid(uuid)
+            .toNullable()
+            ?.let(entityManager::locked)
             ?.withUser()
 
     override fun findByUserCode(userCode: String): Person? {

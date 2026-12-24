@@ -20,6 +20,8 @@ interface CvRepository : JpaRepository<Cv, Long> {
         name: String,
     ): Cv?
 
+    fun findAllByPersonId(personId: Long): List<Cv>
+
     fun findAllByPersonId(
         personId: Long,
         pageable: Pageable,

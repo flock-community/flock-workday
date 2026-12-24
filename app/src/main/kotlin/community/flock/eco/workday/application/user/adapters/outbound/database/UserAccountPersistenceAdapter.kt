@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.user.adapters.outbound.database
 
+import community.flock.eco.workday.application.common.adapters.outbound.database.locked
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPage
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.common.adapters.outbound.database.toNullable
@@ -20,6 +21,7 @@ import community.flock.eco.workday.application.user.domain.model.UserAccountPass
 import community.flock.eco.workday.application.user.domain.model.UserForm
 import community.flock.eco.workday.application.user.domain.model.UserWithAccount
 import community.flock.eco.workday.application.user.domain.ports.UserAccountPersistencePort
+import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import community.flock.eco.workday.application.user.adapters.outbound.database.model.User as UserEntity
@@ -34,6 +36,7 @@ class UserAccountPersistenceAdapter(
     private val userAccountOauthRepository: UserAccountOauthRepository,
     private val userAccountKeyRepository: UserAccountKeyRepository,
     private val userAccountPasswordRepository: UserAccountPasswordRepository,
+    private val entityManager: EntityManager,
 ) : UserAccountPersistencePort {
     override fun findAll(pageable: Pageable): Page<UserAccount> =
         userAccountRepository
@@ -42,6 +45,15 @@ class UserAccountPersistenceAdapter(
 
     override fun findAllByUserCode(userCode: String): List<UserAccount> =
         userAccountRepository.findByUserCode(userCode).map { it.toDomain() }
+
+    // It joins the transaction of the caller; without one there is nothing to hold the lock
+    @Transactional
+    override fun findByIdForUpdate(id: Long): UserAccount? =
+        userAccountRepository
+            .findById(id)
+            .toNullable()
+            ?.let(entityManager::locked)
+            ?.toDomain()
 
     override fun findPasswordByUserCode(userCode: String): UserWithAccount<UserAccountPassword>? =
         userAccountPasswordRepository

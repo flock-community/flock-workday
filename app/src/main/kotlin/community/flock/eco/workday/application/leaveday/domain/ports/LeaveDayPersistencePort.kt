@@ -11,6 +11,9 @@ import java.util.UUID
 interface LeaveDayPersistencePort {
     fun findByCode(code: String): LeaveDay?
 
+    /** As [findByCode], locked until the end of the unit of work: what the audit trail compares a change with. */
+    fun findByCodeForUpdate(code: String): LeaveDay?
+
     fun findAllByPersonUuid(
         personUuid: UUID,
         pageable: Pageable,

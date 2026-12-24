@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.event.adapters.outbound.database
 
+import community.flock.eco.workday.application.common.adapters.outbound.database.locked
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toDomainPageOf
 import community.flock.eco.workday.application.common.adapters.outbound.database.mappers.toEntity
 import community.flock.eco.workday.application.common.adapters.outbound.database.toNullable
@@ -41,6 +42,13 @@ class EventPersistenceAdapter(
         eventRepository
             .findByCode(code)
             .toNullable()
+            ?.toDomain()
+
+    override fun findByCodeForUpdate(code: String): Event? =
+        eventRepository
+            .findByCode(code)
+            .toNullable()
+            ?.let(entityManager::locked)
             ?.toDomain()
 
     override fun findAllByFromBetween(

@@ -21,6 +21,9 @@ interface UserPersistencePort {
 
     fun findByCode(code: String): User?
 
+    /** As [findByCode], locked until the end of the unit of work: what the audit trail compares a change with. */
+    fun findByCodeForUpdate(code: String): User?
+
     /** Ignores case. */
     fun findByEmail(email: String): User?
 

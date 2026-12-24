@@ -15,6 +15,9 @@ interface ContractPersistencePort {
 
     fun findByCode(code: String): Contract?
 
+    /** As [findByCode], locked until the end of the unit of work: what the audit trail compares a change with. */
+    fun findByCodeForUpdate(code: String): Contract?
+
     fun findAllByPersonUuid(
         personUuid: UUID,
         pageable: Pageable,

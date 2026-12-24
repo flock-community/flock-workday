@@ -1,5 +1,7 @@
 package community.flock.eco.workday.application.unassignedday.config
 
+import community.flock.eco.workday.application.common.domain.ports.TransactionPort
+import community.flock.eco.workday.application.unassignedday.adapters.outbound.audit.UnassignedDayAuditAdapter
 import community.flock.eco.workday.application.unassignedday.adapters.outbound.database.UnassignedDayPersistenceAdapter
 import community.flock.eco.workday.application.unassignedday.adapters.outbound.mail.UnassignedDayMailService
 import community.flock.eco.workday.application.unassignedday.adapters.outbound.person.UnassignedDayPersonAdapter
@@ -14,9 +16,13 @@ class UnassignedDayConfiguration {
         unassignedDayPersistenceAdapter: UnassignedDayPersistenceAdapter,
         unassignedDayPersonAdapter: UnassignedDayPersonAdapter,
         unassignedDayMailService: UnassignedDayMailService,
+        unassignedDayAuditAdapter: UnassignedDayAuditAdapter,
+        transactionAdapter: TransactionPort,
     ) = UnassignedDayService(
         unassignedDayRepository = unassignedDayPersistenceAdapter,
         personPort = unassignedDayPersonAdapter,
         unassignedDayMailService = unassignedDayMailService,
+        audit = unassignedDayAuditAdapter,
+        transaction = transactionAdapter,
     )
 }

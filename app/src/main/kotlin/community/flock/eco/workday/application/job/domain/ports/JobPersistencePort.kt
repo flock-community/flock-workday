@@ -9,6 +9,9 @@ interface JobPersistencePort {
 
     fun findByCode(code: String): Job?
 
+    /** As [findByCode], locked until the end of the unit of work: what the audit trail compares a change with. */
+    fun findByCodeForUpdate(code: String): Job?
+
     /** Saves [job]; a new one has internal id 0. */
     fun save(job: Job): Job
 
