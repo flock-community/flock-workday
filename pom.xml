@@ -44,6 +44,7 @@
         <maven-surefire-plugin.version>3.5.5</maven-surefire-plugin.version>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
+        <mcp.version>2.2.1</mcp.version>
         <mockk.version>1.14.3</mockk.version>
         <node.version>v22.22.3</node.version>
         <npm.ci.skip>false</npm.ci.skip>
@@ -140,6 +141,16 @@
                 <groupId>com.microsoft.playwright</groupId>
                 <artifactId>playwright</artifactId>
                 <version>${playwright.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.modelcontextprotocol.sdk</groupId>
+                <artifactId>mcp-core</artifactId>
+                <version>${mcp.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.modelcontextprotocol.sdk</groupId>
+                <artifactId>mcp-json-jackson2</artifactId>
+                <version>${mcp.version}</version>
             </dependency>
             <dependency>
                 <groupId>community.flock.wirespec.integration</groupId>

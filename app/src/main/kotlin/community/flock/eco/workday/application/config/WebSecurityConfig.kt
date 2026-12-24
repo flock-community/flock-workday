@@ -1,5 +1,7 @@
 package community.flock.eco.workday.application.config
 
+import community.flock.eco.workday.application.mcp.adapters.inbound.mcp.McpAuthenticationEntryPoint
+import community.flock.eco.workday.application.mcp.adapters.inbound.mcp.McpResource
 import community.flock.eco.workday.application.user.adapters.inbound.security.UserKeyTokenFilter
 import community.flock.eco.workday.application.user.adapters.inbound.security.UserLoginConfigurer
 import jakarta.servlet.DispatcherType
@@ -7,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.core.annotation.Order
 import org.springframework.core.convert.converter.Converter
 import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
@@ -15,7 +18,9 @@ import org.springframework.security.config.Customizer.withDefaults
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
+import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.oauth2.jwt.Jwt
+import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint
 import org.springframework.security.web.AuthenticationEntryPoint
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint
@@ -25,6 +30,7 @@ import org.springframework.security.web.util.matcher.AndRequestMatcher
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher
 import org.springframework.security.web.util.matcher.NegatedRequestMatcher
+import org.springframework.security.web.util.matcher.OrRequestMatcher
 
 @Configuration
 @EnableWebSecurity
@@ -45,6 +51,44 @@ class WebSecurityConfig {
 
     @Value("\${flock.eco.workday.login:TEST}")
     lateinit var loginType: String
+
+    /**
+     * The MCP server, for clients that are not a browser: only credentials in the `Authorization`
+     * header count (a Hydra token or an API key), never the session of a logged-in browser, and
+     * without them the answer is a 401 that tells where to log in instead of a redirect.
+     */
+    @Bean
+    @Order(1)
+    fun mcpFilterChain(
+        http: HttpSecurity,
+        mcpResource: McpResource,
+    ): SecurityFilterChain {
+        val metadata = AntPathRequestMatcher("${McpResource.METADATA_PATH}/**", HttpMethod.GET.name())
+        val entryPoint =
+            McpAuthenticationEntryPoint(mcpResource, hydraAuthenticationEntryPoint ?: BearerTokenAuthenticationEntryPoint())
+        http
+            .securityMatcher(OrRequestMatcher(AntPathRequestMatcher(McpResource.ENDPOINT), metadata))
+            .addFilterBefore(userKeyTokenFilter, UsernamePasswordAuthenticationFilter::class.java)
+            .csrf { it.disable() }
+            .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
+            .exceptionHandling { it.authenticationEntryPoint(entryPoint) }
+            .authorizeHttpRequests { requests ->
+                requests
+                    .dispatcherTypeMatchers(DispatcherType.ERROR)
+                    .permitAll()
+                    .requestMatchers(metadata)
+                    .permitAll()
+                    .anyRequest()
+                    .authenticated()
+            }
+        hydraJwtAuthenticationConverter?.let { converter ->
+            http.oauth2ResourceServer { rs ->
+                rs.jwt { jwt -> jwt.jwtAuthenticationConverter(converter) }
+                rs.authenticationEntryPoint(entryPoint)
+            }
+        }
+        return http.build()
+    }
 
     @Bean
     fun filterChain(http: HttpSecurity): SecurityFilterChain {

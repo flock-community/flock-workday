@@ -358,6 +358,39 @@ inbox-sync                  the sync that handles the email (the root, not an ag
 
 The trace has the email (`traceId`, `email:<Gmail message id>`), the agent and the id of the run, and the agent and the run that started it (`parentAgent`, `parentRunId`). The answer of `readLink` in the assignment agent's run also names the browser agent run that read the link. The ids are those of the trace, not of the platform: the log has a line for every run with its trace and the id the platform gave it.
 
+### MCP server (the `mcp` slice)
+
+Workday is an [MCP](https://modelcontextprotocol.io) server at `/mcp` (Streamable HTTP), so that Claude and other MCP clients can use it. It has one tool per endpoint of the API, made from the wirespec contracts: the build writes them as OpenAPI to the classpath, and a new endpoint in a `.ws` file is a tool by itself. Not included are logging in (`/login`, `/bootstrap`) and the tasks of the scheduler (`/tasks`).
+
+A tool calls its endpoint with the credentials of the user, so it can do what that user can do in Workday, and no more. That includes everything the user has the authority for: also deleting, and opening a password of the password manager, which then ends up in the conversation. Claude asks before it uses a tool, unless the user allows it for good.
+
+There are two ways to log in. A session of the browser is not one of them.
+
+**With an API key**, for Claude Code, or as the `Authorization` header of a custom connector. Make a key on your profile page in Workday, and:
+
+```bash
+claude mcp add --transport http workday https://workday.flock.community/mcp --header "Authorization: TOKEN <your key>"
+```
+
+**With your Flock account (OAuth)**, for claude.ai, Claude Desktop and Claude Code. Add a custom connector with the URL `https://workday.flock.community/mcp`, and the client id under the advanced settings. Claude finds the login at Hydra (`HYDRA_ISSUER_URI`) by itself. Hydra has no dynamic client registration, so someone who manages it makes the client once:
+
+```bash
+hydra create oauth2-client --endpoint <hydra admin url> --name "Claude" \
+  --grant-type authorization_code,refresh_token --response-type code \
+  --scope "openid email profile offline_access" --token-endpoint-auth-method none \
+  --access-token-strategy jwt \
+  --redirect-uri https://claude.ai/api/mcp/auth_callback \
+  --redirect-uri https://claude.com/api/mcp/auth_callback \
+  --redirect-uri http://localhost:8765/callback
+```
+
+The last one is for Claude Code: `claude mcp add --transport http --client-id <client id> --callback-port 8765 workday https://workday.flock.community/mcp`, and then `/mcp` to log in.
+
+| Environment variable | Setting | |
+|---|---|---|
+| `WORKDAY_MCP_PUBLIC_URL` | `flock.eco.workday.mcp.public-url` | The URL of Workday as users see it, such as `https://workday.flock.community`. Set it when a proxy changes the host; blank takes it from the request |
+| `FLOCK_ECO_WORKDAY_MCP_SCOPES` | `flock.eco.workday.mcp.scopes` | The OAuth scopes a client asks for |
+
 ## Technology Stack
 
 ### Backend
