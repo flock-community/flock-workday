@@ -34,6 +34,8 @@ class ApiToolServiceTest {
             responseType = "Thing",
         )
     private val upload = ApiOperation("PostFile", "POST", "/api/files", emptyList(), ApiBody.File("file"), "string")
+    private val secret = ApiOperation("GetPasswordSecret", "GET", "/api/passwords/{code}/secret", emptyList(), null, "PasswordSecret")
+    private val otp = ApiOperation("GetPasswordOtp", "GET", "/api/passwords/{code}/otp", emptyList(), null, "PasswordOtp")
     private val task = ApiOperation("RunTask", "POST", "/tasks/run", emptyList(), null, null)
 
     private val calls = mutableListOf<ApiCall>()
@@ -41,7 +43,7 @@ class ApiToolServiceTest {
         ApiToolService(
             contractPort =
                 object : ApiContractPort {
-                    override fun findAllOperations() = listOf(update, upload, task)
+                    override fun findAllOperations() = listOf(update, upload, secret, otp, task)
                 },
             clientPort =
                 object : ApiClientPort {
@@ -53,7 +55,7 @@ class ApiToolServiceTest {
         )
 
     @Test
-    fun `only the endpoints of the API are tools`() {
+    fun `only the endpoints of the API are tools, without those that open a secret`() {
         assertEquals(listOf("PutThing", "PostFile"), service.operations.map { it.name })
     }
 

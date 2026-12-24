@@ -23,9 +23,15 @@ class ApiToolService(
     contractPort: ApiContractPort,
     private val clientPort: ApiClientPort,
 ) {
-    /** The API for the users of the application; not logging in, or the tasks a scheduler starts. */
+    /**
+     * The API for the users of the application; not logging in, or the tasks a scheduler starts.
+     * What opens a secret of the password manager is left out, as a tool would put it in a conversation.
+     */
     val operations: List<ApiOperation> =
-        contractPort.findAllOperations().filter { operation -> API_PATHS.any { operation.path.startsWith(it) } }
+        contractPort
+            .findAllOperations()
+            .filter { operation -> API_PATHS.any { operation.path.startsWith(it) } }
+            .filter { it.path !in SECRET_PATHS }
 
     fun inputSchema(operation: ApiOperation): JsonSchema {
         val parameters = operation.parameters.associate { it.name to it.schema }
@@ -109,6 +115,7 @@ class ApiToolService(
 
     companion object {
         private val API_PATHS = listOf("/api/", "/export/")
+        private val SECRET_PATHS = setOf("/api/passwords/{code}/secret", "/api/passwords/{code}/otp")
         private const val BODY = "body"
         private const val FILE = "file"
         private const val FILE_NAME = "name"

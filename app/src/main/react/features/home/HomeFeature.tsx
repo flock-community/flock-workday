@@ -28,6 +28,7 @@ import { HackdayCard } from '../../components/hackday-card/HackdayCard';
 import { HolidayCard } from '../../components/holiday-card/HolidayCard';
 import { HoursOverviewCard } from '../../components/hours-overview-card/HoursOverviewCard';
 import { LaptopsCard } from '../../components/laptops-card/LaptopsCard';
+import { McpCard } from '../../components/mcp-card/McpCard';
 import { MissingHoursCard } from '../../components/missing-hours-card/MissingHoursCard';
 import PeriodicReviews from '../../components/person/PeriodicReviews';
 import PersonEvents from '../../components/person/PersonEvents';
@@ -252,6 +253,7 @@ export function HomeFeature() {
               <HackDayEventsCard onToggle={handleHackdayToggle} />
               <LaptopsCard items={laptops} />
               <FlockAppCard />
+              <McpCard />
             </div>
           </div>
         </section>

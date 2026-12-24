@@ -71,7 +71,7 @@ Map a nested object by hand when the generic mapping is not what you want, for e
 - Contract definitions: `app/src/main/wirespec/*.ws`
 - After modifying `.ws` files, run: `npm run generate` (TypeScript) and rebuild (Kotlin auto-generates)
 - Wirespec ensures type safety between frontend and backend
-- The contracts are also what the MCP server (`mcp` slice, `/mcp`) makes its tools from: one per endpoint under `/api` and `/export`. An endpoint on a plain Spring mapping (binary, multipart) belongs in the contract too; `McpServerTest` fails when one is missing
+- The contracts are also what the MCP server (`mcp` slice, `/mcp`) makes its tools from: one per endpoint under `/api` and `/export`. An endpoint on a plain Spring mapping (binary, multipart) belongs in the contract too; `McpServerTest` fails when one is missing. What opens a secret (`SECRET_PATHS` in `ApiToolService`) is never a tool
 - Wirespec takes one comment line before a definition, not more
 - Use `part` only for fields that repeat across many endpoints: the paging query parameters (`Paging`, `SortedPaging`) and the `x-total` response header (`TotalCount`) in `shared.ws`. Keep type fields written out
 

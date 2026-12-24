@@ -360,9 +360,9 @@ The trace has the email (`traceId`, `email:<Gmail message id>`), the agent and t
 
 ### MCP server (the `mcp` slice)
 
-Workday is an [MCP](https://modelcontextprotocol.io) server at `/mcp` (Streamable HTTP), so that Claude and other MCP clients can use it. It has one tool per endpoint of the API, made from the wirespec contracts: the build writes them as OpenAPI to the classpath, and a new endpoint in a `.ws` file is a tool by itself. Not included are logging in (`/login`, `/bootstrap`) and the tasks of the scheduler (`/tasks`).
+Workday is an [MCP](https://modelcontextprotocol.io) server at `/mcp` (Streamable HTTP), so that Claude and other MCP clients can use it. It has one tool per endpoint of the API, made from the wirespec contracts: the build writes them as OpenAPI to the classpath, and a new endpoint in a `.ws` file is a tool by itself. The home page explains how to connect. Not included are logging in (`/login`, `/bootstrap`) and the tasks of the scheduler (`/tasks`).
 
-A tool calls its endpoint with the credentials of the user, so it can do what that user can do in Workday, and no more. That includes everything the user has the authority for: also deleting, and opening a password of the password manager, which then ends up in the conversation. Claude asks before it uses a tool, unless the user allows it for good.
+A tool calls its endpoint with the credentials of the user, so it can do what that user can do in Workday, and no more. That includes everything the user has the authority for: also deleting. Only opening a secret of the password manager (its password or one-time code) is not a tool, as it would end up in the conversation. Claude asks before it uses a tool, unless the user allows it for good.
 
 You log in with your Flock account at [flock-auth](https://github.com/flock-community/flock-auth) (`auth.flock.community`), which asks once whether Claude may use Workday. Workday finds your user by email address. An API key or a session of the browser gives no access to `/mcp`.
 
