@@ -56,13 +56,13 @@ class AssignmentService(
     /**
      * Builds the assignment to persist. The client has to exist, a project code that is not
      * known leaves the assignment without a project. An assignment stays with its person:
-     * the person of the form only counts for a new assignment. Every save gives the
-     * assignment a new code, also an update, as it always has.
+     * the person of the form only counts for a new assignment. It keeps its code as well,
+     * for as long as it exists.
      */
     private fun AssignmentForm.internalize(existing: Assignment? = null): Assignment =
         Assignment(
             internalId = existing?.internalId ?: 0,
-            code = UUID.randomUUID().toString(),
+            code = existing?.code ?: UUID.randomUUID().toString(),
             role = role,
             from = from,
             to = to,

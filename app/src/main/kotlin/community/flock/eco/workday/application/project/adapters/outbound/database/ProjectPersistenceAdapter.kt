@@ -38,7 +38,7 @@ class ProjectPersistenceAdapter(
         form: ProjectForm,
     ): Project =
         projectRepository
-            .save(form.toEntity(projectRepository.findByCode(code)?.id ?: 0))
+            .save(projectRepository.findByCode(code)?.let { form.toEntity(it) } ?: form.toEntity())
             .toDomain()
 
     @Transactional
