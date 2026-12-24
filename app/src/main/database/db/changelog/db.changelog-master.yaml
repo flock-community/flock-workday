@@ -148,3 +148,6 @@ databaseChangeLog:
   - include:
       file: db.changelog-050-unassigned-day.yaml
       relativeToChangelogFile: true
+  - include:
+      file: db.changelog-052-user-group-sequence.yaml
+      relativeToChangelogFile: true
