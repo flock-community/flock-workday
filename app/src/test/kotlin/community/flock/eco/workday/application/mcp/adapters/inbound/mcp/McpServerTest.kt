@@ -38,6 +38,7 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Instant
 import java.util.Base64
+import java.util.UUID
 
 /** The MCP server over real HTTP, as a tool calls the API on the port of the application. */
 @ActiveProfiles("test")
@@ -46,7 +47,7 @@ import java.util.Base64
 @SpringBootTest(
     classes = [Application::class, AppTestConfig::class],
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    // As in WebLoginCoexistenceTest: an issuer turns the Hydra login on, a stub decoder keeps it offline
+    // As in WebLoginCoexistenceTest: an issuer turns the flock-auth login on, a stub decoder keeps it offline
     properties = [
         "spring.security.oauth2.resourceserver.jwt.issuer-uri=https://issuer.test.local",
         "flock.eco.workday.mcp.public-url=https://workday.test.local",
@@ -143,13 +144,13 @@ class McpServerTest(
 
     @Test
     fun `a client initializes and lists the tools`() {
-        val key = keyWith()
+        val token = tokenWith()
 
-        val initialized = rpc(key, "initialize", INITIALIZE_PARAMS)
+        val initialized = rpc(token, "initialize", INITIALIZE_PARAMS)
         assertEquals("flock-workday", initialized["serverInfo"]["name"].asText())
-        assertEquals(202, post(key, """{"jsonrpc":"2.0","method":"notifications/initialized"}""").statusCode())
+        assertEquals(202, post(token, """{"jsonrpc":"2.0","method":"notifications/initialized"}""").statusCode())
 
-        val tools = rpc(key, "tools/list", "{}")["tools"].associateBy { it["name"].asText() }
+        val tools = rpc(token, "tools/list", "{}")["tools"].associateBy { it["name"].asText() }
         assertEquals(apiToolService.operations.size, tools.size)
         assertTrue(tools.getValue("GetJobAll")["annotations"]["readOnlyHint"].asBoolean())
         assertTrue(tools.getValue("DeleteJob")["annotations"]["destructiveHint"].asBoolean())
@@ -162,25 +163,25 @@ class McpServerTest(
 
     @Test
     fun `a tool reads and writes through the API`() {
-        val key = keyWith(JobAuthority.READ, JobAuthority.WRITE, JobAuthority.ADMIN)
+        val token = tokenWith(JobAuthority.READ, JobAuthority.WRITE, JobAuthority.ADMIN)
 
-        val created = call(key, "PostJob", """{"body":{"title":"Kotlin","description":"Café & co"}}""")
+        val created = call(token, "PostJob", """{"body":{"title":"Kotlin","description":"Café & co"}}""")
         assertFalse(created["isError"].asBoolean())
         val code = objectMapper.readTree(created.text())["code"].asText()
 
-        val found = call(key, "GetJobByCode", """{"code":"$code"}""")
+        val found = call(token, "GetJobByCode", """{"code":"$code"}""")
         assertEquals("Café & co", objectMapper.readTree(found.text())["description"].asText())
 
-        val all = call(key, "GetJobAll", """{"page":0,"size":10,"sort":"title,desc"}""")
+        val all = call(token, "GetJobAll", """{"page":0,"size":10,"sort":"title,desc"}""")
         assertEquals("Total number of items over all pages: 1", all["content"][1]["text"].asText())
 
-        assertFalse(call(key, "DeleteJob", """{"code":"$code"}""")["isError"].asBoolean())
-        assertTrue(call(key, "GetJobByCode", """{"code":"$code"}""").text().startsWith("HTTP 404"))
+        assertFalse(call(token, "DeleteJob", """{"code":"$code"}""")["isError"].asBoolean())
+        assertTrue(call(token, "GetJobByCode", """{"code":"$code"}""").text().startsWith("HTTP 404"))
     }
 
     @Test
     fun `a tool may do what the user may do, and no more`() {
-        val result = call(keyWith(JobAuthority.READ), "PostJob", """{"body":{"title":"Kotlin","description":"x"}}""")
+        val result = call(tokenWith(JobAuthority.READ), "PostJob", """{"body":{"title":"Kotlin","description":"x"}}""")
 
         assertTrue(result["isError"].asBoolean())
         assertTrue(result.text().startsWith("HTTP 403"))
@@ -188,53 +189,70 @@ class McpServerTest(
 
     @Test
     fun `a value stays inside its place in the path`() {
-        val result = call(keyWith(JobAuthority.READ), "GetJobByCode", """{"code":"../users/me?x="}""")
+        val result = call(tokenWith(JobAuthority.READ), "GetJobByCode", """{"code":"../users/me?x="}""")
 
         assertTrue(result["isError"].asBoolean())
     }
 
     @Test
     fun `arguments that do not fit the contract are refused`() {
-        val result = call(keyWith(JobAuthority.WRITE), "PostJob", """{"title":"Kotlin"}""")
+        val result = call(tokenWith(JobAuthority.WRITE), "PostJob", """{"title":"Kotlin"}""")
 
         assertTrue(result["isError"].asBoolean())
     }
 
     @Test
     fun `a file goes up and comes down`() {
-        val key = keyWith(WorkDayAuthority.READ, WorkDayAuthority.WRITE)
+        val token = tokenWith(WorkDayAuthority.READ, WorkDayAuthority.WRITE)
         val content = Base64.getEncoder().encodeToString("sheet".toByteArray())
 
-        val uploaded = call(key, "PostWorkDaySheet", """{"file":{"name":"hours.pdf","contentBase64":"$content"}}""")
+        val uploaded = call(token, "PostWorkDaySheet", """{"file":{"name":"hours.pdf","contentBase64":"$content"}}""")
         assertFalse(uploaded["isError"].asBoolean(), uploaded.toString())
         val file = objectMapper.readTree(uploaded.text()).asText()
 
-        val resource = call(key, "GetWorkDaySheet", """{"file":"$file","name":"hours.pdf"}""")["content"][0]["resource"]
+        val resource = call(token, "GetWorkDaySheet", """{"file":"$file","name":"hours.pdf"}""")["content"][0]["resource"]
         assertEquals("application/pdf", resource["mimeType"].asText())
         assertEquals(content, resource["blob"].asText())
     }
 
     @Test
-    fun `a Hydra token gives access as its user`() {
-        val account =
-            userAccountService.createUserAccountOauth(
-                UserAccountOauthForm(
-                    email = "kratos.mcp@flock.community",
-                    name = "Kratos Mcp",
-                    reference = SUB,
-                    provider = UserAccountOauthProvider.KRATOS,
-                ),
-            )
+    fun `a token gives access as its user, who may exist from another login`() {
+        val user = createHelper.createUser(emptySet())
+        createAccount("sub-of-existing-user", user.email!!)
 
-        val me = call("Bearer $VALID_TOKEN", "GetUserMe", "{}")
+        val me = call("Bearer ${VALID_TOKEN}sub-of-existing-user", "GetUserMe", "{}")
 
-        assertEquals(account.user.code, objectMapper.readTree(me.text())["id"].asText())
+        assertEquals(user.code, objectMapper.readTree(me.text())["id"].asText())
     }
 
-    private fun keyWith(vararg authorities: Authority): String {
-        val user = createHelper.createUser(authorities.toSet())
-        return "TOKEN " + userAccountService.generateKeyForUserCode(user.code, "claude")!!.plainKey
+    @Test
+    fun `an API key does not give access`() {
+        val key = userAccountService.generateKeyForUserCode(createHelper.createUser(emptySet()).code, "claude")!!.plainKey
+
+        assertEquals(200, get("/api/users/me", "Authorization" to "TOKEN $key").statusCode())
+        assertEquals(401, post("TOKEN $key", INITIALIZE).statusCode())
     }
+
+    /** An access token of a user with these [authorities]. */
+    private fun tokenWith(vararg authorities: Authority): String {
+        val sub = UUID.randomUUID().toString()
+        createAccount(sub, "$sub@flock.community", authorities.map { it.toName() }.toSet())
+        return "Bearer $VALID_TOKEN$sub"
+    }
+
+    private fun createAccount(
+        sub: String,
+        email: String,
+        authorities: Set<String> = emptySet(),
+    ) = userAccountService.createUserAccountOauth(
+        UserAccountOauthForm(
+            email = email,
+            name = "Kratos Mcp",
+            authorities = authorities,
+            reference = sub,
+            provider = UserAccountOauthProvider.KRATOS,
+        ),
+    )
 
     private fun call(
         authorization: String,
@@ -291,12 +309,12 @@ class McpServerTest(
         @Primary
         fun mcpJwtDecoder(): JwtDecoder =
             JwtDecoder { token ->
-                if (token != VALID_TOKEN) throw BadJwtException("stub decoder rejects '$token'")
+                if (!token.startsWith(VALID_TOKEN)) throw BadJwtException("stub decoder rejects '$token'")
                 val now = Instant.now()
                 Jwt
                     .withTokenValue(token)
                     .header("alg", "none")
-                    .subject(SUB)
+                    .subject(token.removePrefix(VALID_TOKEN))
                     .issuedAt(now)
                     .expiresAt(now.plusSeconds(300))
                     .build()
@@ -304,8 +322,7 @@ class McpServerTest(
     }
 
     companion object {
-        private const val VALID_TOKEN = "valid.kratos.token"
-        private const val SUB = "kratos-sub-mcp"
+        private const val VALID_TOKEN = "valid."
         private const val METADATA_URL = "https://workday.test.local/.well-known/oauth-protected-resource/mcp"
         private const val INITIALIZE_PARAMS =
             """{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"1"}}"""

@@ -21,7 +21,7 @@ import java.util.Base64
 /**
  * The MCP server at `/mcp`, with a tool for every endpoint of the API. It is stateless: every
  * request brings its own credentials, so it works with any number of instances. The security
- * configuration only lets requests with valid credentials in the `Authorization` header through.
+ * configuration only lets requests with a valid access token of flock-auth through.
  */
 @Component
 class McpServlet(

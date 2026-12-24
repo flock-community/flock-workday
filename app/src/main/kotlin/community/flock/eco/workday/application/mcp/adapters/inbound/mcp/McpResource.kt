@@ -9,8 +9,8 @@ import org.springframework.web.bind.annotation.RestController
 
 /**
  * The MCP server as an OAuth protected resource (RFC 9728): it tells an MCP client, such as
- * Claude, at which authorization server its user logs in. That is Hydra, whose access tokens
- * the API accepts already.
+ * Claude, at which authorization server its user logs in. That is flock-auth (Hydra), whose
+ * access tokens the API accepts already.
  */
 @RestController
 class McpResource(
@@ -33,7 +33,7 @@ class McpResource(
             )
         }
 
-    /** Where the metadata is; null when there is no authorization server to log in at, only API keys. */
+    /** Where the metadata is; null when no authorization server is set. */
     fun metadataUrl(request: HttpServletRequest): String? = if (issuer.isBlank()) null else "${baseUrl(request)}$METADATA_PATH$ENDPOINT"
 
     private fun baseUrl(request: HttpServletRequest): String =

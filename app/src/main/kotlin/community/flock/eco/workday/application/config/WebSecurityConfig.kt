@@ -53,9 +53,9 @@ class WebSecurityConfig {
     lateinit var loginType: String
 
     /**
-     * The MCP server, for clients that are not a browser: only credentials in the `Authorization`
-     * header count (a Hydra token or an API key), never the session of a logged-in browser, and
-     * without them the answer is a 401 that tells where to log in instead of a redirect.
+     * The MCP server, for clients that are not a browser. Only an access token of flock-auth (Hydra)
+     * counts, not an API key or the session of a logged-in browser, and without one the answer is a
+     * 401 that tells where to log in instead of a redirect.
      */
     @Bean
     @Order(1)
@@ -68,7 +68,6 @@ class WebSecurityConfig {
             McpAuthenticationEntryPoint(mcpResource, hydraAuthenticationEntryPoint ?: BearerTokenAuthenticationEntryPoint())
         http
             .securityMatcher(OrRequestMatcher(AntPathRequestMatcher(McpResource.ENDPOINT), metadata))
-            .addFilterBefore(userKeyTokenFilter, UsernamePasswordAuthenticationFilter::class.java)
             .csrf { it.disable() }
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .exceptionHandling { it.authenticationEntryPoint(entryPoint) }

@@ -364,31 +364,20 @@ Workday is an [MCP](https://modelcontextprotocol.io) server at `/mcp` (Streamabl
 
 A tool calls its endpoint with the credentials of the user, so it can do what that user can do in Workday, and no more. That includes everything the user has the authority for: also deleting, and opening a password of the password manager, which then ends up in the conversation. Claude asks before it uses a tool, unless the user allows it for good.
 
-There are two ways to log in. A session of the browser is not one of them.
+You log in with your Flock account at [flock-auth](https://github.com/flock-community/flock-auth) (`auth.flock.community`), which asks once whether Claude may use Workday. Workday finds your user by email address. An API key or a session of the browser gives no access to `/mcp`.
 
-**With an API key**, for Claude Code, or as the `Authorization` header of a custom connector. Make a key on your profile page in Workday, and:
-
-```bash
-claude mcp add --transport http workday https://workday.flock.community/mcp --header "Authorization: TOKEN <your key>"
-```
-
-**With your Flock account (OAuth)**, for claude.ai, Claude Desktop and Claude Code. Add a custom connector with the URL `https://workday.flock.community/mcp`, and the client id under the advanced settings. Claude finds the login at Hydra (`HYDRA_ISSUER_URI`) by itself. Hydra has no dynamic client registration, so someone who manages it makes the client once:
+- **claude.ai and Claude Desktop**: add a custom connector with the URL `https://workday.flock.community/mcp` and, under the advanced settings, the client id `workday-mcp`. Leave the secret empty.
+- **Claude Code**: run the command below, then `/mcp` to log in. The port is the one flock-auth knows.
 
 ```bash
-hydra create oauth2-client --endpoint <hydra admin url> --name "Claude" \
-  --grant-type authorization_code,refresh_token --response-type code \
-  --scope "openid email profile offline_access" --token-endpoint-auth-method none \
-  --access-token-strategy jwt \
-  --redirect-uri https://claude.ai/api/mcp/auth_callback \
-  --redirect-uri https://claude.com/api/mcp/auth_callback \
-  --redirect-uri http://localhost:8765/callback
+claude mcp add --transport http --client-id workday-mcp --callback-port 33418 workday https://workday.flock.community/mcp
 ```
 
-The last one is for Claude Code: `claude mcp add --transport http --client-id <client id> --callback-port 8765 workday https://workday.flock.community/mcp`, and then `/mcp` to log in.
+The client is in `oauth_apps` in `terraform/variables.tf` of flock-auth. The server tells clients where to log in with its protected resource metadata (`/.well-known/oauth-protected-resource/mcp`), which names `HYDRA_ISSUER_URI`.
 
 | Environment variable | Setting | |
 |---|---|---|
-| `WORKDAY_MCP_PUBLIC_URL` | `flock.eco.workday.mcp.public-url` | The URL of Workday as users see it, such as `https://workday.flock.community`. Set it when a proxy changes the host; blank takes it from the request |
+| `WORKDAY_MCP_PUBLIC_URL` | `flock.eco.workday.mcp.public-url` | The URL of Workday as users see it, such as `https://workday.flock.community`. It must be the URL users add to Claude. The `gcp` profile sets it to production; blank takes it from the request |
 | `FLOCK_ECO_WORKDAY_MCP_SCOPES` | `flock.eco.workday.mcp.scopes` | The OAuth scopes a client asks for |
 
 ## Technology Stack
