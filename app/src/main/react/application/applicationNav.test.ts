@@ -25,4 +25,9 @@ describe('visibleSections', () => {
     expect(visibleUrls(['JobAuthority.READ'])).toContain('/jobs');
     expect(visibleUrls([])).not.toContain('/jobs');
   });
+
+  it('shows the changes to anybody who may read the audit trail', () => {
+    expect(visibleUrls(['AuditAuthority.READ'])).toContain('/changes');
+    expect(visibleUrls(['PersonAuthority.ADMIN'])).not.toContain('/changes');
+  });
 });

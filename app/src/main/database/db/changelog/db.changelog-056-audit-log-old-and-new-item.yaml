@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: db.changelog-056-audit-log-old-and-new-item-1
+      author: willemveelenturf
+      comment: >-
+        A line holds the full item both as it was before the change (old_item, empty when it was
+        created) and as it is after it (new_item, empty when it was deleted), in place of only one
+        of the two in item. The lines there are move along; an update from before this has no
+        new_item. The trigger that refuses changes to a line is off only for that move.
+      changes:
+        - addColumn:
+            tableName: audit_log
+            columns:
+              - column:
+                  name: new_item
+                  type: TEXT
+        - renameColumn:
+            tableName: audit_log
+            oldColumnName: item
+            newColumnName: old_item
+            columnDataType: TEXT
+        - dropNotNullConstraint:
+            tableName: audit_log
+            columnName: old_item
+            columnDataType: TEXT
+        - sql:
+            dbms: postgresql
+            sql: ALTER TABLE audit_log DISABLE TRIGGER audit_log_immutable
+        - sql:
+            sql: UPDATE audit_log SET new_item = old_item, old_item = NULL WHERE action IN ('CREATED', 'LOGGED_IN')
+        - sql:
+            dbms: postgresql
+            sql: ALTER TABLE audit_log ENABLE TRIGGER audit_log_immutable

@@ -171,6 +171,7 @@ class McpServlet(
               Sort with a field and a direction, such as "from,desc".
             - Dates are ISO 8601 (2024-12-31). In days, hours are given per day from `from` up to and including `to`.
             - A PUT replaces the whole item: get it first, and send back every field that should stay.
+            - GetAuditAll tells who changed what, newest first; GetAuditById gives the full item before and after.
             """.trimIndent()
     }
 }

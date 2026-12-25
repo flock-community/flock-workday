@@ -6,8 +6,10 @@ data class AuditContent(
     val itemCode: String?,
     /** The uuid of the person the item is about, when it is about one person. */
     val personUuid: String?,
-    /** The full item as JSON: as it was before the change, or as it was created. */
-    val item: String,
-    /** What the change did, as a JSON array of `path`, `old` and `new`; null when nothing differs. */
+    /** The full item as JSON, as it was before the change; null when it was created. */
+    val old: String?,
+    /** The full item as JSON, as it is after the change; null when it was deleted. */
+    val new: String?,
+    /** What the change did, as a JSON array of `path`, `old` and `new`; null when it was no update, or nothing differs. */
     val changes: String?,
 )

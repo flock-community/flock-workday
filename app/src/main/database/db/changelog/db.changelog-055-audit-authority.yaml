@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: db.changelog-055-audit-authority-1
+      author: willemveelenturf
+      comment: >-
+        Hand the new AuditAuthority.READ to everybody who can already manage all persons
+        (PersonAuthority.ADMIN) at this moment; after that it is set per user. Idempotent:
+        users that already have it are skipped.
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO user_authorities (user_id, authorities)
+              SELECT DISTINCT ua.user_id, 'AuditAuthority.READ'
+              FROM user_authorities ua
+              WHERE ua.authorities = 'PersonAuthority.ADMIN'
+                AND NOT EXISTS (
+                  SELECT 1 FROM user_authorities x
+                  WHERE x.user_id = ua.user_id AND x.authorities = 'AuditAuthority.READ'
+                );
