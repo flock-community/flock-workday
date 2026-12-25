@@ -53,34 +53,72 @@ describe('the labels of the audit trail', () => {
 });
 
 describe('itemFields', () => {
-  it('lists the fields of an item and marks the changed ones, also in a list', () => {
+  const summary = (fields: ReturnType<typeof itemFields>) =>
+    fields.map((it) => [it.path, it.depth, it.values?.old, it.values?.new]);
+  const changed = (fields: ReturnType<typeof itemFields>) =>
+    fields.filter((it) => it.changed).map((it) => it.path);
+
+  it('lists the fields before and after and marks the changed ones, also in a list', () => {
     const fields = itemFields(
       {
         rate: 95,
         client: { name: 'Acme' },
         days: [
-          { id: 7, hours: 8 },
           { id: 9, hours: 4 },
+          { id: 7, hours: 8 },
         ],
       },
-      ['rate', 'days[9].hours'],
+      {
+        rate: 100,
+        client: { name: 'Acme' },
+        days: [
+          { id: 9, hours: 6 },
+          { id: 8, hours: 1 },
+        ],
+      },
+      ['rate', 'days[9].hours', 'days[7]', 'days[8]'],
     );
 
-    expect(fields.map((it) => [it.path, it.depth, it.value])).toEqual([
-      ['rate', 0, '95'],
-      ['client', 0, undefined],
-      ['client.name', 1, 'Acme'],
-      ['days', 0, undefined],
-      ['days[7]', 1, undefined],
-      ['days[7].id', 2, '7'],
-      ['days[7].hours', 2, '8'],
-      ['days[9]', 1, undefined],
-      ['days[9].id', 2, '9'],
-      ['days[9].hours', 2, '4'],
+    expect(summary(fields)).toEqual([
+      ['rate', 0, '95', '100'],
+      ['client', 0, undefined, undefined],
+      ['client.name', 1, 'Acme', 'Acme'],
+      ['days', 0, undefined, undefined],
+      ['days[9]', 1, undefined, undefined],
+      ['days[9].id', 2, '9', '9'],
+      ['days[9].hours', 2, '4', '6'],
+      ['days[7]', 1, undefined, undefined],
+      ['days[7].id', 2, '7', '–'],
+      ['days[7].hours', 2, '8', '–'],
+      ['days[8]', 1, undefined, undefined],
+      ['days[8].id', 2, '–', '8'],
+      ['days[8].hours', 2, '–', '1'],
     ]);
-    expect(fields.filter((it) => it.changed).map((it) => it.path)).toEqual([
+    expect(changed(fields)).toEqual([
       'rate',
       'days[9].hours',
+      'days[7]',
+      'days[7].id',
+      'days[7].hours',
+      'days[8]',
+      'days[8].id',
+      'days[8].hours',
+    ]);
+  });
+
+  it('shows an object that was empty before, and an item that was created', () => {
+    const fields = itemFields(
+      { project: null, tags: [] },
+      { project: { name: 'New' }, tags: ['a', 'b'] },
+      ['project', 'tags'],
+    );
+    expect(summary(fields)).toEqual([
+      ['project', 0, undefined, undefined],
+      ['project.name', 1, '–', 'New'],
+      ['tags', 0, '–', 'a, b'],
+    ]);
+    expect(summary(itemFields(undefined, { name: 'Acme' }, []))).toEqual([
+      ['name', 0, '–', 'Acme'],
     ]);
   });
 });

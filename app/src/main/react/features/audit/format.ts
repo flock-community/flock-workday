@@ -89,56 +89,98 @@ export type ItemField = {
   label: string;
   depth: number;
   /** Not there for a heading: the object or list the fields after it belong to. */
-  value?: string;
+  values?: { old: string; new: string };
   changed: boolean;
 };
 
 // What the backend tells the elements of a list apart by, in this order (AuditJson.ELEMENT_KEYS)
 const ELEMENT_KEYS = ['itemId', 'internalId', 'id', 'uuid', 'code'];
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
+type JsonObject = Record<string, unknown>;
+
+const isObject = (value: unknown): value is JsonObject =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** The item as a flat list of fields, with those of `changedPaths` marked. */
+const isObjectList = (value: unknown): value is JsonObject[] =>
+  Array.isArray(value) && value.length > 0 && value.every(isObject);
+
+/** The elements by the key the backend names them with, or else by their place. */
+const byKey = (elements: JsonObject[], all: JsonObject[]): JsonObject => {
+  const key = ELEMENT_KEYS.find((it) =>
+    all.every((element) => element[it] != null),
+  );
+  return Object.fromEntries(
+    elements.map((element, index) => [
+      // Not a bare number: an object puts those first, whatever their order
+      `[${key ? element[key] : index}]`,
+      element,
+    ]),
+  );
+};
+
+/** The item before and after as one flat list of fields, with those of `changedPaths` marked. */
 export const itemFields = (
-  item: unknown,
+  oldItem: unknown,
+  newItem: unknown,
   changedPaths: string[],
 ): ItemField[] => {
-  const changed = new Set(changedPaths);
+  const changedSet = new Set(changedPaths);
+
   const walk = (
-    value: unknown,
-    path: string,
-    label: string,
-    depth: number,
+    before: unknown,
+    after: unknown,
+    field: Pick<ItemField, 'path' | 'label' | 'depth' | 'changed'>,
   ): ItemField[] => {
-    const heading = { path, label, depth, changed: changed.has(path) };
-    if (isObject(value) && Object.keys(value).length)
-      return [heading, ...children(value, path, depth + 1)];
-    if (Array.isArray(value) && value.some(isObject)) {
-      const key = ELEMENT_KEYS.find((it) =>
-        value.every((element) => isObject(element) && element[it] != null),
-      );
+    const states = [before, after].filter((it) => it != null);
+    if (states.length && states.every(isObject)) {
       return [
-        heading,
-        ...value.flatMap((element, index) =>
-          walk(
-            element,
-            `${path}[${key ? element[key] : index}]`,
-            `${index + 1}`,
-            depth + 1,
-          ),
-        ),
+        field,
+        ...children(before, after, field, (name) => ({
+          path: `${field.path}.${name}`,
+          label: fieldLabel(name),
+        })),
       ];
     }
-    return [{ ...heading, value: valueLabel(value) }];
+    const lists = states.filter((it) => !Array.isArray(it) || it.length);
+    if (lists.length && lists.every(isObjectList)) {
+      const all = lists.flat();
+      const elements = (it: unknown) =>
+        isObjectList(it) ? byKey(it, all) : undefined;
+      return [
+        field,
+        ...children(elements(before), elements(after), field, (key, index) => ({
+          path: field.path + key,
+          label: `${index + 1}`,
+        })),
+      ];
+    }
+    return [
+      { ...field, values: { old: valueLabel(before), new: valueLabel(after) } },
+    ];
   };
+
   const children = (
-    value: Record<string, unknown>,
-    path: string,
-    depth: number,
-  ) =>
-    Object.entries(value).flatMap(([name, child]) =>
-      walk(child, path ? `${path}.${name}` : name, fieldLabel(name), depth),
+    before: unknown,
+    after: unknown,
+    parent: Pick<ItemField, 'depth' | 'changed'>,
+    name: (key: string, index: number) => Pick<ItemField, 'path' | 'label'>,
+  ): ItemField[] => {
+    const [from, to] = [before, after].map((it) => (isObject(it) ? it : {}));
+    return [...new Set([...Object.keys(from), ...Object.keys(to)])].flatMap(
+      (key, index) => {
+        const named = name(key, index);
+        return walk(from[key], to[key], {
+          ...named,
+          depth: parent.depth + 1,
+          // What is in something that was added, removed or replaced as a whole changed with it
+          changed: parent.changed || changedSet.has(named.path),
+        });
+      },
     );
-  return isObject(item) ? children(item, '', 0) : [];
+  };
+
+  return children(oldItem, newItem, { depth: -1, changed: false }, (key) => ({
+    path: key,
+    label: fieldLabel(key),
+  }));
 };

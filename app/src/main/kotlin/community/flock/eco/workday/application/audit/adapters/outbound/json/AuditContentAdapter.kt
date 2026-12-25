@@ -13,19 +13,26 @@ import org.springframework.stereotype.Component
  */
 @Component
 class AuditContentAdapter : AuditContentPort {
-    override fun of(item: Any): AuditContent = item.toJson().let { content(it, changes = null) }
-
     override fun of(
-        old: Any,
-        new: Any,
+        old: Any?,
+        new: Any?,
     ): AuditContent {
-        val before = old.toJson()
-        val changes = AuditJson.differences(before, new.toJson())
-        return content(before, changes = changes.takeIf { it.isNotEmpty() }?.toJson())
+        val before = old?.toJson()
+        val after = new?.toJson()
+        val changes = if (before != null && after != null) AuditJson.differences(before, after) else emptyList()
+        val item = requireNotNull(before ?: after) { "There is no item without an old or a new state" }
+        return AuditContent(
+            itemCode = item.text("/code") ?: item.text("/uuid"),
+            // The item is about a person, about an assignment of a person, or it is the person
+            personUuid = item.text("/person/uuid") ?: item.text("/assignment/person/uuid") ?: item.text("/uuid"),
+            old = before?.let(AuditJson::write),
+            new = after?.let(AuditJson::write),
+            changes = changes.takeIf { it.isNotEmpty() }?.let { AuditJson.write(it.toJson()) },
+        )
     }
 
     override fun describe(content: AuditContent): AuditDescription {
-        val item = AuditJson.parse(content.item)
+        val item = AuditJson.parse(content.old ?: content.new ?: "{}")
         return AuditDescription(
             itemName =
                 NAMES.firstNotNullOfOrNull { item.text(it) }
@@ -45,17 +52,6 @@ class AuditContentAdapter : AuditContentPort {
 
     private fun JsonNode.fullName(pointer: String): String? =
         listOfNotNull(text("$pointer/firstname"), text("$pointer/lastname")).joinToString(" ").ifBlank { null }
-
-    private fun content(
-        item: JsonNode,
-        changes: JsonNode?,
-    ) = AuditContent(
-        itemCode = item.text("/code") ?: item.text("/uuid"),
-        // The item is about a person, about an assignment of a person, or it is the person
-        personUuid = item.text("/person/uuid") ?: item.text("/assignment/person/uuid") ?: item.text("/uuid"),
-        item = AuditJson.write(item),
-        changes = changes?.let(AuditJson::write),
-    )
 
     private fun Any.toJson(): JsonNode = AuditJson.read(this)
 

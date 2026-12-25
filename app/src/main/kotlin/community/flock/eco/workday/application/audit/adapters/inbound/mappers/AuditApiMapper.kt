@@ -30,7 +30,8 @@ fun AuditEntry.produce() =
 fun AuditEntry.produceDetails() =
     AuditLineDetailsApi(
         line = produce(),
-        item = line.content.item,
+        oldItem = line.content.old,
+        newItem = line.content.new,
         changes = description.changes.map { it.produce() },
         requestId = line.requestId.toString(),
     )

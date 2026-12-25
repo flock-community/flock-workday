@@ -290,7 +290,7 @@ class McpServerTest(
             listOf("USER", web.internalId.toString(), web.code, web.code),
             lines[0].run { listOf(itemType, itemId, itemCode, actorCode) },
         )
-        assertTrue(lines[0].item.contains("web@flock.community"))
+        assertTrue(lines[0].newItem!!.contains("web@flock.community"))
     }
 
     @Test

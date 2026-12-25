@@ -39,7 +39,8 @@ class AuditControllerTest(
         route: String = "WEBSITE",
         actor: Pair<String, String>? = "ann" to "Ann",
         personUuid: String? = null,
-        item: String = """{"name":"Acme"}""",
+        oldItem: String? = null,
+        newItem: String? = """{"name":"Acme"}""",
         changes: String? = null,
     ): AuditLog =
         auditLogRepository.save(
@@ -54,7 +55,8 @@ class AuditControllerTest(
                 itemId = itemId,
                 itemCode = "code-$itemId",
                 personUuid = personUuid,
-                item = item,
+                oldItem = oldItem,
+                newItem = newItem,
                 changes = changes,
                 requestId = UUID.randomUUID(),
             ),
@@ -154,14 +156,15 @@ class AuditControllerTest(
     }
 
     @Test
-    fun `a line gives the full item and what changed`() {
+    fun `a line gives the full item before and after, and what changed`() {
         val id =
             line(
                 "2026-01-01T10:00:00Z",
                 itemType = "ASSIGNMENT",
                 action = "UPDATED",
                 personUuid = personUuid,
-                item = """{"role":"Developer","hourlyRate":95.0,"person":{"firstname":"Ann","lastname":"Bee"}}""",
+                oldItem = """{"role":"Developer","hourlyRate":95.0,"person":{"firstname":"Ann","lastname":"Bee"}}""",
+                newItem = """{"role":"Developer","hourlyRate":100.0,"person":{"firstname":"Ann","lastname":"Bee"}}""",
                 changes = """[{"path":"hourlyRate","old":95.0,"new":100.0},{"path":"to","old":null,"new":"2026-12-31"}]""",
             ).id
 
@@ -171,7 +174,8 @@ class AuditControllerTest(
             .andExpect(jsonPath("$.line.itemName").value("Developer"))
             .andExpect(jsonPath("$.line.personName").value("Ann Bee"))
             .andExpect(jsonPath("$.line.changedFields", contains("hourlyRate", "to")))
-            .andExpect(jsonPath("$.item", startsWith("""{"role":"Developer"""")))
+            .andExpect(jsonPath("$.oldItem", startsWith("""{"role":"Developer","hourlyRate":95.0""")))
+            .andExpect(jsonPath("$.newItem", startsWith("""{"role":"Developer","hourlyRate":100.0""")))
             .andExpect(jsonPath("$.changes[0].old").value("95.0"))
             .andExpect(jsonPath("$.changes[0].new").value("100.0"))
             .andExpect(jsonPath("$.changes[1].old").doesNotExist())

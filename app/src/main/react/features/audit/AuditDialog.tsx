@@ -36,14 +36,14 @@ type AuditDialogProps = {
 
 const ITEM_TITLES: Record<AuditLineDetails['line']['action'], string> = {
   CREATED: 'As it was added',
-  UPDATED: 'Before the change',
+  UPDATED: 'Full item',
   DELETED: 'As it was before it was deleted',
   LOGGED_IN: 'User',
 };
 
 const VALUE_SX = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const;
 
-/** One change: what differs, and the full item with those fields marked. */
+/** One change: what differs, and the full item before and after with those fields marked. */
 export function AuditDialog({ id, onClose }: AuditDialogProps) {
   const [details, setDetails] = useState<AuditLineDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -66,6 +66,15 @@ export function AuditDialog({ id, onClose }: AuditDialogProps) {
   }, [id]);
 
   const line = details?.line;
+  const states = details
+    ? (
+        [
+          ['old', 'Before', details.oldItem],
+          ['new', 'After', details.newItem],
+        ] as const
+      ).filter(([, , item]) => item)
+    : [];
+  const columns = `minmax(120px, 2fr) repeat(${states.length}, 3fr)`;
   const url = line && itemUrl(line);
 
   return (
@@ -117,8 +126,26 @@ export function AuditDialog({ id, onClose }: AuditDialogProps) {
               {ITEM_TITLES[line.action]}
             </Typography>
             <Box data-testid="audit-item">
+              {states.length > 1 && (
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: columns,
+                    gap: 2,
+                    px: 1,
+                  }}
+                >
+                  <span />
+                  {states.map(([state, title]) => (
+                    <Typography key={state} variant="subtitle2">
+                      {title}
+                    </Typography>
+                  ))}
+                </Box>
+              )}
               {itemFields(
-                JSON.parse(details.item),
+                details.oldItem && JSON.parse(details.oldItem),
+                details.newItem && JSON.parse(details.newItem),
                 details.changes.map((it) => it.path),
               ).map((it) => (
                 <Box
@@ -126,11 +153,10 @@ export function AuditDialog({ id, onClose }: AuditDialogProps) {
                   data-changed={it.changed || undefined}
                   sx={{
                     display: 'grid',
-                    gridTemplateColumns: 'minmax(120px, 2fr) 3fr',
+                    gridTemplateColumns: columns,
                     gap: 2,
                     py: 0.25,
-                    pr: 1,
-                    pl: 1 + it.depth * 2,
+                    px: 1,
                     borderRadius: 1,
                     bgcolor: it.changed ? 'action.selected' : undefined,
                   }}
@@ -138,13 +164,18 @@ export function AuditDialog({ id, onClose }: AuditDialogProps) {
                   <Typography
                     variant="body2"
                     color={it.changed ? 'text.primary' : 'text.secondary'}
-                    sx={{ fontWeight: it.changed ? 600 : undefined }}
+                    sx={{
+                      pl: it.depth * 2,
+                      fontWeight: it.changed ? 600 : undefined,
+                    }}
                   >
                     {it.label}
                   </Typography>
-                  <Typography variant="body2" sx={VALUE_SX}>
-                    {it.value}
-                  </Typography>
+                  {states.map(([state]) => (
+                    <Typography key={state} variant="body2" sx={VALUE_SX}>
+                      {it.values?.[state]}
+                    </Typography>
+                  ))}
                 </Box>
               ))}
             </Box>

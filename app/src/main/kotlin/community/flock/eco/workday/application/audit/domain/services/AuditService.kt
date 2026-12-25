@@ -39,13 +39,14 @@ class AuditService(
         old: Any?,
         new: Any?,
     ) {
-        val (action, content) =
+        val action =
             when {
-                old != null && new != null -> AuditAction.UPDATED to contentPort.of(old, new)
-                new != null -> AuditAction.CREATED to contentPort.of(new)
-                old != null -> AuditAction.DELETED to contentPort.of(old)
+                old != null && new != null -> AuditAction.UPDATED
+                new != null -> AuditAction.CREATED
+                old != null -> AuditAction.DELETED
                 else -> throw IllegalArgumentException("A change of $type $id needs an old or a new state")
             }
+        val content = contentPort.of(old, new)
         if (action == AuditAction.UPDATED && content.changes == null) return
         add(type, id, action, content)
     }
@@ -58,7 +59,7 @@ class AuditService(
         type: String,
         id: String,
         login: Any,
-    ) = add(type, id, AuditAction.LOGGED_IN, contentPort.of(login))
+    ) = add(type, id, AuditAction.LOGGED_IN, contentPort.of(old = null, new = login))
 
     /**
      * Whether the login of the current request needs no line anymore. On the website every login

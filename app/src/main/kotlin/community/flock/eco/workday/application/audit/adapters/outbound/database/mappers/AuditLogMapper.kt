@@ -19,7 +19,8 @@ fun AuditLine.toEntity() =
         itemId = itemId,
         itemCode = content.itemCode,
         personUuid = content.personUuid,
-        item = content.item,
+        oldItem = content.old,
+        newItem = content.new,
         changes = content.changes,
         requestId = requestId,
     )
@@ -33,6 +34,6 @@ fun AuditLog.toDomain() =
         action = AuditAction.valueOf(action),
         itemType = itemType,
         itemId = itemId,
-        content = AuditContent(itemCode = itemCode, personUuid = personUuid, item = item, changes = changes),
+        content = AuditContent(itemCode = itemCode, personUuid = personUuid, old = oldItem, new = newItem, changes = changes),
         requestId = requestId,
     )

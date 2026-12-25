@@ -45,23 +45,25 @@ class AuditContentAdapterTest {
 
     @Test
     fun `the item is stored in full, with its code and its person`() {
-        val content = adapter.of(Item(parts = listOf(Part(1, "a"))))
+        val content = adapter.of(null, Item(parts = listOf(Part(1, "a"))))
 
         assertEquals(
             """{"code":"code-1","name":"Name","amount":10,"day":"2026-01-02","tags":[],"parts":[{"id":1,"name":"a"}],""" +
                 """"person":{"uuid":"uuid-1","name":"Ann"},"secret":null,"file":null,"status":"REQUESTED"}""",
-            content.item,
+            content.new,
         )
+        assertNull(content.old)
         assertEquals("code-1", content.itemCode)
         assertEquals("uuid-1", content.personUuid)
         assertNull(content.changes)
     }
 
     @Test
-    fun `an update holds the old item and what became different`() {
+    fun `an update holds the old and the new item and what became different`() {
         val content = adapter.of(Item(), Item(name = null, person = Owner("uuid-1", "Bea")))
 
-        assertEquals(adapter.of(Item()).item, content.item)
+        assertEquals(adapter.of(Item(), null).old, content.old)
+        assertEquals(adapter.of(null, Item(name = null, person = Owner("uuid-1", "Bea"))).new, content.new)
         assertEquals(
             """[{"path":"name","old":"Name","new":null},{"path":"person.name","old":"Ann","new":"Bea"}]""",
             content.changes,
@@ -106,7 +108,9 @@ class AuditContentAdapterTest {
         val content = adapter.of(Item(secret = "one"), Item(secret = "two"))
 
         assertEquals("""[{"path":"secret","old":"***","new":"***"}]""", content.changes)
-        assertEquals("***", Regex(""""secret":"(.*?)"""").find(content.item)?.groupValues?.get(1))
+        listOf(content.old, content.new).forEach {
+            assertEquals("***", Regex(""""secret":"(.*?)"""").find(it!!)?.groupValues?.get(1))
+        }
         assertEquals("""[{"path":"secret","old":null,"new":"***"}]""", changes(Item(), Item(secret = "one")))
         assertNull(changes(Item(secret = "one"), Item(secret = "one")))
     }
@@ -122,7 +126,7 @@ class AuditContentAdapterTest {
 
     @Test
     fun `an item is called by its name, or else by its role or its person`() {
-        fun name(item: Any) = adapter.describe(adapter.of(item)).itemName
+        fun name(item: Any) = adapter.describe(adapter.of(null, item)).itemName
 
         assertEquals("Name", name(Item()))
         assertEquals("Ann Bee", name(mapOf("firstname" to "Ann", "lastname" to "Bee")))

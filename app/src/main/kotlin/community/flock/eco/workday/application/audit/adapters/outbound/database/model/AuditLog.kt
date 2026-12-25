@@ -26,9 +26,11 @@ class AuditLog(
     val itemId: String,
     val itemCode: String?,
     val personUuid: String?,
-    // Both are TEXT in the database (changelog 051); the length is for schemas Hibernate generates
-    @Column(nullable = false, length = 10_000_000)
-    val item: String,
+    // These are TEXT in the database (changelogs 051 and 056); the length is for schemas Hibernate generates
+    @Column(length = 10_000_000)
+    val oldItem: String?,
+    @Column(length = 10_000_000)
+    val newItem: String?,
     @Column(length = 10_000_000)
     val changes: String?,
     val requestId: UUID,

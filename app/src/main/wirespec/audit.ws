@@ -7,7 +7,7 @@ endpoint GetAuditAll GET /api/audit ? {...Paging, userCode: String?, itemType: S
 endpoint GetAuditUsers GET /api/audit/users -> {
   200 -> AuditUser[]
 }
-// One line with the full item and what the change did to it
+// One line with the full item before and after, and what the change did to it
 endpoint GetAuditById GET /api/audit/{id: Integer} -> {
   200 -> AuditLineDetails
   404 -> Error
@@ -41,10 +41,11 @@ type AuditLine {
   personName: String?,
   changedFields: String[]
 }
-// item is the full item as JSON: as it was before the change, or as it was created. requestId is the same for all that one request changed
+// oldItem and newItem are the full item as JSON, before and after the change: oldItem is empty when it was created, newItem when it was deleted. requestId is the same for all that one request changed
 type AuditLineDetails {
   line: AuditLine,
-  item: String,
+  oldItem: String?,
+  newItem: String?,
   changes: AuditChange[],
   requestId: String
 }

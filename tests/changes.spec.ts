@@ -14,16 +14,20 @@ test.describe('Changes', () => {
     page,
   }) => {
     await Given_I_am_logged_in_as_user(page, 'bert');
-    const name = `Audit laptop ${Date.now()}`;
+    // A serial number can only be used once, also by an earlier run
+    const stamp = Date.now();
+    const name = `Audit laptop ${stamp}`;
+    const before = `OLD-${stamp}`;
+    const after = `NEW-${stamp}`;
     const laptop = (serialNumber: string) => ({
       data: { name, serialNumber, contractSigned: false },
     });
-    const created = await page.request.post('/api/laptops', laptop('OLD-1'));
+    const created = await page.request.post('/api/laptops', laptop(before));
     expect(created.ok()).toBe(true);
     const { code } = await created.json();
     const updated = await page.request.put(
       `/api/laptops/${code}`,
-      laptop('NEW-2'),
+      laptop(after),
     );
     expect(updated.ok()).toBe(true);
 
@@ -42,11 +46,11 @@ test.describe('Changes', () => {
       .getByRole('table', { name: 'What changed' })
       .getByRole('row')
       .filter({ hasText: 'Serial number' });
-    await expect(change).toContainText('OLD-1');
-    await expect(change).toContainText('NEW-2');
+    await expect(change).toContainText(before);
+    await expect(change).toContainText(after);
     await expect(
       dialog.getByTestId('audit-item').locator('[data-changed]'),
-    ).toContainText(['OLD-1']);
+    ).toContainText([`${before}${after}`]);
     await dialog.getByRole('button', { name: 'Close' }).last().click();
 
     await choose(page, 'Action', 'Deleted');
