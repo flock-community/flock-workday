@@ -70,9 +70,35 @@ export const valueLabel = (value: unknown): string => {
     : String(value);
 };
 
-/** The value of a change, which is JSON; empty when the field was not there. */
-export const changeLabel = (json: string | undefined): string =>
-  valueLabel(json ? JSON.parse(json) : undefined);
+export type TextDiff = {
+  /** What is the same before and after the difference. */
+  prefix: string;
+  suffix: string;
+  old: string;
+  new: string;
+};
+
+// A shorter text is read as a whole
+const LONG_TEXT = 40;
+
+/** What differs between two texts: of a long one only the words between the first and the last difference. */
+export const textDiff = (before: string, after: string): TextDiff => {
+  const whole = { prefix: '', suffix: '', old: before, new: after };
+  if (before.length <= LONG_TEXT || after.length <= LONG_TEXT) return whole;
+  // The spaces are words too, so that the parts are the text again
+  const [from, to] = [before, after].map((it) => it.split(/(\s+)/));
+  const shortest = Math.min(from.length, to.length);
+  let start = 0;
+  while (start < shortest && from[start] === to[start]) start++;
+  let end = 0;
+  while (end < shortest - start && from.at(-1 - end) === to.at(-1 - end)) end++;
+  return {
+    prefix: from.slice(0, start).join(''),
+    suffix: from.slice(from.length - end).join(''),
+    old: from.slice(start, from.length - end).join(''),
+    new: to.slice(start, to.length - end).join(''),
+  };
+};
 
 /** The page of the item itself, for the items that have one. */
 export const itemUrl = (
@@ -115,6 +141,19 @@ const byKey = (elements: JsonObject[], all: JsonObject[]): JsonObject => {
       `[${key ? element[key] : index}]`,
       element,
     ]),
+  );
+};
+
+/** The fields that changed, each under the headings it belongs to. */
+export const changedFields = (fields: ItemField[]): ItemField[] => {
+  const changed = fields.filter((it) => it.changed).map((it) => it.path);
+  return fields.filter(
+    (it) =>
+      it.changed ||
+      changed.some(
+        (path) =>
+          path.startsWith(`${it.path}.`) || path.startsWith(`${it.path}[`),
+      ),
   );
 };
 

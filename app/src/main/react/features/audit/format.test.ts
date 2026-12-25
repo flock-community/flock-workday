@@ -1,9 +1,10 @@
 import {
-  changeLabel,
+  changedFields,
   fieldLabel,
   itemFields,
   itemTypeLabel,
   itemUrl,
+  textDiff,
   userLabel,
 } from './format';
 
@@ -33,15 +34,6 @@ describe('the labels of the audit trail', () => {
     );
   });
 
-  it('shows the value of a change', () => {
-    expect(changeLabel('95.5')).toBe('95.5');
-    expect(changeLabel('"Ann"')).toBe('Ann');
-    expect(changeLabel('0')).toBe('0');
-    expect(changeLabel('false')).toBe('No');
-    expect(changeLabel('["A","B"]')).toBe('A, B');
-    expect(changeLabel(undefined)).toBe('–');
-  });
-
   it('links to an item that still has a page', () => {
     const cv = { itemType: 'CV', itemCode: 'x' };
     expect(itemUrl({ ...cv, action: 'UPDATED' })).toBe('/cvs/x');
@@ -49,6 +41,28 @@ describe('the labels of the audit trail', () => {
     expect(
       itemUrl({ itemType: 'CLIENT', itemCode: 'x', action: 'UPDATED' }),
     ).toBeUndefined();
+  });
+});
+
+describe('textDiff', () => {
+  it('finds the words that differ in a long text', () => {
+    const text = (it: string) =>
+      `Ann is a developer who has worked with ${it} for ten years.`;
+    expect(textDiff(text('Java'), text('Kotlin and Java'))).toEqual({
+      prefix: 'Ann is a developer who has worked with ',
+      old: '',
+      new: 'Kotlin and ',
+      suffix: 'Java for ten years.',
+    });
+  });
+
+  it('shows a short text as a whole', () => {
+    expect(textDiff('Medior developer', 'Senior developer')).toEqual({
+      prefix: '',
+      old: 'Medior developer',
+      new: 'Senior developer',
+      suffix: '',
+    });
   });
 });
 
@@ -103,6 +117,19 @@ describe('itemFields', () => {
       'days[8]',
       'days[8].id',
       'days[8].hours',
+    ]);
+  });
+
+  it('narrows the item down to what changed, with the headings above it', () => {
+    const fields = itemFields(
+      { rate: 95, days: [{ id: 9, hours: 4 }], dayshift: { on: true } },
+      { rate: 95, days: [{ id: 9, hours: 6 }], dayshift: { on: true } },
+      ['days[9].hours'],
+    );
+    expect(changedFields(fields).map((it) => it.path)).toEqual([
+      'days',
+      'days[9]',
+      'days[9].hours',
     ]);
   });
 

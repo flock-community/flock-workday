@@ -15,24 +15,7 @@ import { FlockPagination } from '../../components/pagination/FlockPagination';
 import { TableCard } from '../../components/TableCard';
 import { AuditDialog } from './AuditDialog';
 import { AuditFilters, NO_FILTER } from './AuditFilters';
-import {
-  ACTIONS,
-  fieldLabel,
-  itemTypeLabel,
-  ROUTES,
-  userLabel,
-} from './format';
-
-const SHOWN_FIELDS = 3;
-
-/** The first fields that differ, each once, and how many more there are. */
-const changedFields = (line: AuditLine): string => {
-  const labels = [...new Set(line.changedFields.map(fieldLabel))];
-  const more = labels.length - SHOWN_FIELDS;
-  return (
-    labels.slice(0, SHOWN_FIELDS).join('; ') + (more > 0 ? ` +${more}` : '')
-  );
-};
+import { ACTIONS, itemTypeLabel, ROUTES, userLabel } from './format';
 
 /** The audit trail: who changed what in the whole application, newest first. */
 export function AuditFeature() {
@@ -98,7 +81,7 @@ export function AuditFeature() {
             { header: 'Action' },
             { header: 'Item' },
             { header: 'Person' },
-            { header: 'Changed fields' },
+            { header: 'Changes', align: 'right' },
           ]}
           items={lines}
           renderRow={(it) => (
@@ -130,7 +113,9 @@ export function AuditFeature() {
                 )}
               </TableCell>
               <TableCell>{it.personName}</TableCell>
-              <TableCell>{changedFields(it)}</TableCell>
+              <TableCell align="right">
+                {it.changedFields.length || null}
+              </TableCell>
             </TableRow>
           )}
           emptyMessage="No changes"

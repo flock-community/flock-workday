@@ -38,19 +38,17 @@ test.describe('Changes', () => {
     await expect(line).toHaveCount(1);
     await expect(line).toContainText('Bert');
     await expect(line).toContainText('Website');
-    await expect(line).toContainText('Serial number');
+    await expect(line.getByRole('cell').last()).toHaveText('1');
 
     await line.click();
     const dialog = page.getByRole('dialog');
-    const change = dialog
-      .getByRole('table', { name: 'What changed' })
-      .getByRole('row')
-      .filter({ hasText: 'Serial number' });
-    await expect(change).toContainText(before);
-    await expect(change).toContainText(after);
-    await expect(
-      dialog.getByTestId('audit-item').locator('[data-changed]'),
-    ).toContainText([`${before}${after}`]);
+    const item = dialog.getByTestId('audit-item');
+    await expect(item.locator('[data-changed]')).toHaveText([
+      `Serial number${before}${after}`,
+    ]);
+    await expect(item).not.toContainText(name);
+    await dialog.getByLabel('Show unchanged fields').click();
+    await expect(item).toContainText(name);
     await dialog.getByRole('button', { name: 'Close' }).last().click();
 
     await choose(page, 'Action', 'Deleted');

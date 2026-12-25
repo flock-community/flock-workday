@@ -6,25 +6,26 @@ import {
   Dialog,
   DialogActions,
   Divider,
-  TableCell,
-  TableRow,
+  FormControlLabel,
+  Switch,
   Typography,
 } from '@mui/material';
-import { DataTable } from '@workday-core/components/DataTable';
 import { DialogBody, DialogHeader } from '@workday-core/components/dialog';
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AuditClient, type AuditLineDetails } from '../../clients/AuditClient';
 import { apiErrorMessage } from '../../clients/util/ApiErrorMessage';
+import { DiffText } from './DiffText';
 import {
   ACTIONS,
-  changeLabel,
-  fieldLabel,
+  changedFields,
+  type ItemField,
   itemFields,
   itemTypeLabel,
   itemUrl,
   ROUTES,
+  textDiff,
   userLabel,
 } from './format';
 
@@ -36,21 +37,43 @@ type AuditDialogProps = {
 
 const ITEM_TITLES: Record<AuditLineDetails['line']['action'], string> = {
   CREATED: 'As it was added',
-  UPDATED: 'Full item',
+  UPDATED: 'What changed',
   DELETED: 'As it was before it was deleted',
   LOGGED_IN: 'User',
 };
 
 const VALUE_SX = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const;
 
-/** One change: what differs, and the full item before and after with those fields marked. */
+/** A field before and after the change, with what differs marked. */
+function DiffValues({ field: { values, changed } }: { field: ItemField }) {
+  const diff = values && changed && textDiff(values.old, values.new);
+  return (['old', 'new'] as const).map((state) => (
+    <Typography key={state} variant="body2" sx={VALUE_SX}>
+      {diff ? (
+        <>
+          {diff.prefix}
+          <DiffText as={state === 'old' ? 'del' : 'ins'}>
+            {diff[state]}
+          </DiffText>
+          {diff.suffix}
+        </>
+      ) : (
+        values?.[state]
+      )}
+    </Typography>
+  ));
+}
+
+/** One change, as the difference between the item before and after; what stayed the same is there on request. */
 export function AuditDialog({ id, onClose }: AuditDialogProps) {
   const [details, setDetails] = useState<AuditLineDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     setDetails(null);
     setError(null);
+    setShowAll(false);
     if (id === null) return;
     let current = true;
     AuditClient.get(id)
@@ -66,15 +89,20 @@ export function AuditDialog({ id, onClose }: AuditDialogProps) {
   }, [id]);
 
   const line = details?.line;
-  const states = details
-    ? (
-        [
-          ['old', 'Before', details.oldItem],
-          ['new', 'After', details.newItem],
-        ] as const
-      ).filter(([, , item]) => item)
+  const isDiff = Boolean(details?.oldItem && details.newItem);
+  const fields = details
+    ? itemFields(
+        details.oldItem && JSON.parse(details.oldItem),
+        details.newItem && JSON.parse(details.newItem),
+        details.changes.map((it) => it.path),
+      )
     : [];
-  const columns = `minmax(120px, 2fr) repeat(${states.length}, 3fr)`;
+  const rowSx = {
+    display: 'grid',
+    gridTemplateColumns: `minmax(120px, 2fr) ${isDiff ? '3fr 3fr' : '6fr'}`,
+    gap: 2,
+    py: 0.25,
+  };
   const url = line && itemUrl(line);
 
   return (
@@ -96,88 +124,67 @@ export function AuditDialog({ id, onClose }: AuditDialogProps) {
       />
       <DialogBody>
         {error && <Alert severity="error">{error}</Alert>}
-        {details && details.changes.length > 0 && (
-          <Box sx={{ mb: 3 }}>
-            <Typography variant="subtitle2" gutterBottom>
-              What changed
-            </Typography>
-            <DataTable
-              aria-label="What changed"
-              columns={[
-                { header: 'Field' },
-                { header: 'Before' },
-                { header: 'After' },
-              ]}
-              items={details.changes}
-              renderRow={(it) => (
-                <TableRow key={it.path}>
-                  <TableCell>{fieldLabel(it.path)}</TableCell>
-                  <TableCell sx={VALUE_SX}>{changeLabel(it.old)}</TableCell>
-                  <TableCell sx={VALUE_SX}>{changeLabel(it.new)}</TableCell>
-                </TableRow>
-              )}
-              emptyMessage=""
-            />
-          </Box>
-        )}
-        {details && line && (
+        {line && (
           <>
-            <Typography variant="subtitle2" gutterBottom>
-              {ITEM_TITLES[line.action]}
-            </Typography>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                minHeight: 40,
+              }}
+            >
+              <Typography variant="subtitle2">
+                {ITEM_TITLES[line.action]}
+              </Typography>
+              {isDiff && (
+                <FormControlLabel
+                  label="Show unchanged fields"
+                  control={
+                    <Switch
+                      size="small"
+                      checked={showAll}
+                      onChange={(_event, checked) => setShowAll(checked)}
+                    />
+                  }
+                />
+              )}
+            </Box>
             <Box data-testid="audit-item">
-              {states.length > 1 && (
-                <Box
-                  sx={{
-                    display: 'grid',
-                    gridTemplateColumns: columns,
-                    gap: 2,
-                    px: 1,
-                  }}
-                >
+              {isDiff && (
+                <Box sx={{ ...rowSx, pb: 0.5 }}>
                   <span />
-                  {states.map(([state, title]) => (
-                    <Typography key={state} variant="subtitle2">
-                      {title}
-                    </Typography>
-                  ))}
+                  <Typography variant="subtitle2">Before</Typography>
+                  <Typography variant="subtitle2">After</Typography>
                 </Box>
               )}
-              {itemFields(
-                details.oldItem && JSON.parse(details.oldItem),
-                details.newItem && JSON.parse(details.newItem),
-                details.changes.map((it) => it.path),
-              ).map((it) => (
-                <Box
-                  key={it.path}
-                  data-changed={it.changed || undefined}
-                  sx={{
-                    display: 'grid',
-                    gridTemplateColumns: columns,
-                    gap: 2,
-                    py: 0.25,
-                    px: 1,
-                    borderRadius: 1,
-                    bgcolor: it.changed ? 'action.selected' : undefined,
-                  }}
-                >
-                  <Typography
-                    variant="body2"
-                    color={it.changed ? 'text.primary' : 'text.secondary'}
-                    sx={{
-                      pl: it.depth * 2,
-                      fontWeight: it.changed ? 600 : undefined,
-                    }}
+              {(isDiff && !showAll ? changedFields(fields) : fields).map(
+                (it) => (
+                  <Box
+                    key={it.path}
+                    data-changed={it.changed || undefined}
+                    sx={rowSx}
                   >
-                    {it.label}
-                  </Typography>
-                  {states.map(([state]) => (
-                    <Typography key={state} variant="body2" sx={VALUE_SX}>
-                      {it.values?.[state]}
+                    <Typography
+                      variant="body2"
+                      color={it.changed ? 'text.primary' : 'text.secondary'}
+                      sx={{
+                        pl: it.depth * 2,
+                        fontWeight: it.changed ? 600 : undefined,
+                      }}
+                    >
+                      {it.label}
                     </Typography>
-                  ))}
-                </Box>
-              ))}
+                    {isDiff ? (
+                      <DiffValues field={it} />
+                    ) : (
+                      <Typography variant="body2" sx={VALUE_SX}>
+                        {it.values?.[details.newItem ? 'new' : 'old']}
+                      </Typography>
+                    )}
+                  </Box>
+                ),
+              )}
             </Box>
           </>
         )}
