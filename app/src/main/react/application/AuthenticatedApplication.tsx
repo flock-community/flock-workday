@@ -2,6 +2,7 @@ import { UserFeature } from '@workday-user';
 import { useEffect, useState } from 'react';
 import { Redirect, Route, Switch, useHistory } from 'react-router-dom';
 import AssignmentPage from '../features/assignments/AssignmentPage';
+import { AuditFeature } from '../features/audit/AuditFeature';
 import BudgetPage from '../features/budget/BudgetPage';
 import { ClientFeature } from '../features/client/ClientFeature';
 import ContractPage from '../features/contract/ContractPage';
@@ -75,6 +76,7 @@ export const AuthenticatedApplication = () => {
         <Route path="/expenses" component={ExpensePage} />
         <Route path="/users" exact component={UserFeature} />
         <Route path="/person" component={PersonFeature} />
+        <Route path="/changes" exact component={AuditFeature} />
         <Route path="/laptops" exact component={LaptopFeature} />
         <Route path="/passwords" exact component={PasswordFeature} />
         <Route path="/cvs" component={CvFeature} />

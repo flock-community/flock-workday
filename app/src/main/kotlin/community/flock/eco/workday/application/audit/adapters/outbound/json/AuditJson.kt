@@ -51,6 +51,9 @@ internal object AuditJson {
     /** [value] as JSON in which secrets are still marked; [write] takes them out. */
     fun read(value: Any): JsonNode = mapper.valueToTree(value)
 
+    /** What [write] wrote. */
+    fun parse(json: String): JsonNode = mapper.readTree(json)
+
     fun write(json: JsonNode): String = mapper.writeValueAsString(json.redacted())
 
     /** What is different in [new], field by field. */

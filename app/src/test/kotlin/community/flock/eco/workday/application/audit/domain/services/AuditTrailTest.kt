@@ -107,11 +107,14 @@ class AuditTrailTest(
             assertEquals("Ann Admin", it.actorName)
             assertEquals("SYSTEM", it.route)
         }
-        assertContains(created.item, """"monthlyFee":1000.0""")
+        assertNull(created.oldItem)
+        assertContains(created.newItem!!, """"monthlyFee":1000.0""")
         assertNull(created.changes)
-        assertContains(updated.item, """"monthlyFee":1000.0""")
+        assertContains(updated.oldItem!!, """"monthlyFee":1000.0""")
+        assertContains(updated.newItem!!, """"monthlyFee":1250.0""")
         assertEquals("""[{"path":"monthlyFee","old":1000.0,"new":1250.0}]""", updated.changes)
-        assertContains(deleted.item, """"monthlyFee":1250.0""")
+        assertContains(deleted.oldItem!!, """"monthlyFee":1250.0""")
+        assertNull(deleted.newItem)
         assertNull(deleted.changes)
     }
 
@@ -274,7 +277,7 @@ class AuditTrailTest(
         assertEquals(listOf("CREATED", "DELETED"), lines("USER_ACCOUNT_KEY").map { it.action })
         assertEquals(listOf("CREATED", "DELETED"), lines("USER").map { it.action })
         lines.forEach { line ->
-            val stored = line.item + line.changes
+            val stored = "${line.oldItem}${line.newItem}${line.changes}"
             listOf(secret, resetCode, key.plainKey, "\$2a\$").forEach { assertFalse(stored.contains(it), "$it is in $stored") }
         }
     }
