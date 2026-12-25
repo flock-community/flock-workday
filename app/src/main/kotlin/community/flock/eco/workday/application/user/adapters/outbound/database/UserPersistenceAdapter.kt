@@ -18,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional
 @Component
 class UserPersistenceAdapter(
     private val userRepository: UserRepository,
-    private val userGroupRepository: UserGroupRepository,
     private val userAccountRepository: UserAccountRepository,
     private val entityManager: EntityManager,
 ) : UserPersistencePort {
@@ -78,17 +77,7 @@ class UserPersistenceAdapter(
 
     @Transactional
     override fun deleteByCode(code: String) {
-        userRepository.findByCode(code).toNullable()?.let { user ->
-            userGroupRepository
-                .findAllByUsersContains(user)
-                .map { group ->
-                    group.copy(
-                        users =
-                            group.users
-                                .filter { it.code != code }
-                                .toMutableSet(),
-                    )
-                }.let { userGroupRepository.saveAll(it) }
+        userRepository.findByCode(code).toNullable()?.let {
             userAccountRepository.deleteByUserCode(code)
             userRepository.deleteByCode(code)
         }

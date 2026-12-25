@@ -2,7 +2,6 @@ package community.flock.eco.workday.application.user.domain.ports
 
 import community.flock.eco.workday.application.user.domain.model.User
 import community.flock.eco.workday.application.user.domain.model.UserAccount
-import community.flock.eco.workday.application.user.domain.model.UserGroup
 import community.flock.eco.workday.application.user.domain.model.UserLogin
 
 /**
@@ -19,11 +18,6 @@ interface AuditPort {
     fun recordAccount(
         old: UserAccount?,
         new: UserAccount?,
-    )
-
-    fun recordGroup(
-        old: UserGroup?,
-        new: UserGroup?,
     )
 
     /** Whether the login of the current request needs no line anymore, as a program logs in with every request. */

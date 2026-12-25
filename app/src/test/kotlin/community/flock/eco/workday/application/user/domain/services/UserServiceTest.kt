@@ -1,8 +1,6 @@
 package community.flock.eco.workday.application.user.domain.services
 
-import community.flock.eco.workday.application.user.adapters.outbound.database.UserGroupRepository
 import community.flock.eco.workday.application.user.domain.model.UserForm
-import community.flock.eco.workday.application.user.domain.model.UserGroupForm
 import community.flock.eco.workday.config.UserTestConfig
 import jakarta.transaction.Transactional
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -22,12 +20,6 @@ import org.springframework.test.context.ActiveProfiles
 class UserServiceTest {
     @Autowired
     private lateinit var userService: UserService
-
-    @Autowired
-    private lateinit var userGroupService: UserGroupService
-
-    @Autowired
-    private lateinit var userGroupRepository: UserGroupRepository
 
     @Test
     fun `create new user`() {
@@ -53,24 +45,5 @@ class UserServiceTest {
         userService.delete(user.code)
 
         assertEquals(0, userService.findAll().count())
-    }
-
-    @Test
-    fun `remove user in group`() {
-        val form =
-            UserForm(
-                name = "User 3",
-                email = "user-3@gmail.com",
-            )
-        val user = userService.create(form)
-        assertNotNull(user.internalId)
-
-        val group = userGroupService.create(UserGroupForm("Test", setOf(user.code)))
-        assertNotNull(group.internalId)
-
-        userService.delete(user.code)
-
-        assertEquals(0, userService.findAll().count())
-        assertEquals(1, userGroupRepository.findAll().count())
     }
 }

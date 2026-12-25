@@ -17,7 +17,6 @@ import community.flock.eco.workday.application.user.adapters.inbound.security.Us
 import community.flock.eco.workday.application.user.adapters.outbound.audit.UserAuditAdapter
 import community.flock.eco.workday.application.user.adapters.outbound.authority.ReflectionAuthorityAdapter
 import community.flock.eco.workday.application.user.adapters.outbound.database.UserAccountPersistenceAdapter
-import community.flock.eco.workday.application.user.adapters.outbound.database.UserGroupPersistenceAdapter
 import community.flock.eco.workday.application.user.adapters.outbound.database.UserPersistenceAdapter
 import community.flock.eco.workday.application.user.adapters.outbound.database.UserRepository
 import community.flock.eco.workday.application.user.adapters.outbound.database.model.User
@@ -47,7 +46,6 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories
     UserControllerAdvice::class,
     UserPersistenceAdapter::class,
     UserAccountPersistenceAdapter::class,
-    UserGroupPersistenceAdapter::class,
     PasswordEncoderHashAdapter::class,
     ReflectionAuthorityAdapter::class,
     UserLoginConfigurer::class,

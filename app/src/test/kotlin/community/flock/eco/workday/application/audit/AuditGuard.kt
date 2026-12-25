@@ -24,7 +24,6 @@ import community.flock.eco.workday.application.sickday.adapters.outbound.databas
 import community.flock.eco.workday.application.unassignedday.adapters.outbound.database.model.UnassignedDay
 import community.flock.eco.workday.application.user.adapters.outbound.database.model.User
 import community.flock.eco.workday.application.user.adapters.outbound.database.model.UserAccount
-import community.flock.eco.workday.application.user.adapters.outbound.database.model.UserGroup
 import community.flock.eco.workday.application.workday.adapters.outbound.database.model.WorkDay
 import jakarta.persistence.EntityManager
 import jakarta.persistence.EntityManagerFactory
@@ -150,7 +149,6 @@ class AuditGuard(
                 UnassignedDay::class to "UNASSIGNED_DAY",
                 User::class to "USER",
                 UserAccount::class to "USER_ACCOUNT_",
-                UserGroup::class to "USER_GROUP",
                 WorkDay::class to "WORK_DAY",
             )
 

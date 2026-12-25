@@ -28,9 +28,7 @@ import community.flock.eco.workday.application.project.domain.model.ProjectForm
 import community.flock.eco.workday.application.project.domain.services.ProjectService
 import community.flock.eco.workday.application.user.domain.model.UserAccountPasswordForm
 import community.flock.eco.workday.application.user.domain.model.UserForm
-import community.flock.eco.workday.application.user.domain.model.UserGroupForm
 import community.flock.eco.workday.application.user.domain.services.UserAccountService
-import community.flock.eco.workday.application.user.domain.services.UserGroupService
 import community.flock.eco.workday.application.user.domain.services.UserService
 import community.flock.eco.workday.helpers.CreateHelper
 import org.junit.jupiter.api.AfterEach
@@ -51,7 +49,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class AuditTrailTest(
     @Autowired private val auditLogRepository: AuditLogRepository,
@@ -70,7 +67,6 @@ class AuditTrailTest(
     @Autowired private val projectService: ProjectService,
     @Autowired private val personService: PersonService,
     @Autowired private val userService: UserService,
-    @Autowired private val userGroupService: UserGroupService,
     @Autowired private val userAccountService: UserAccountService,
     @Autowired private val createHelper: CreateHelper,
 ) : WorkdayIntegrationTest() {
@@ -277,20 +273,6 @@ class AuditTrailTest(
             val stored = line.item + line.changes
             listOf(secret, resetCode, key.plainKey, "\$2a\$").forEach { assertFalse(stored.contains(it), "$it is in $stored") }
         }
-    }
-
-    @Test
-    fun `a user who is deleted leaves the groups`() {
-        val user = userService.create(UserForm(name = "Bob", email = "bob@example.com"))
-        val group = userGroupService.create(UserGroupForm(name = "Group", users = setOf(user.code)))
-
-        userService.delete(user.code)
-
-        val line = lines("USER_GROUP").last()
-        assertEquals(group.code, line.itemCode)
-        assertEquals("UPDATED", line.action)
-        assertContains(line.changes!!, "bob@example.com")
-        assertTrue(transactionPort.inTransaction { userGroupService.findByCode(group.code)!!.users }.isEmpty())
     }
 
     @Test

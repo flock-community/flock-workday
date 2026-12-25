@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: db.changelog-056-drop-user-group-1
+      author: willemveelenturf
+      comment: User groups are gone from the application; nothing used them
+      changes:
+        - dropTable:
+            tableName: group_users
+        - dropTable:
+            tableName: user_group
+  - changeSet:
+      id: db.changelog-056-drop-user-group-2
+      author: willemveelenturf
+      comment: The sequence Hibernate took the ids of user_group from (db.changelog-052)
+      preConditions:
+        - onFail: MARK_RAN
+        - sequenceExists:
+            sequenceName: user_group_seq
+      changes:
+        - dropSequence:
+            sequenceName: user_group_seq
+  - changeSet:
+      id: db.changelog-056-drop-user-group-3
+      author: willemveelenturf
+      comment: The sequence db.changelog-026 made for user_group under a name nothing used
+      preConditions:
+        - onFail: MARK_RAN
+        - sequenceExists:
+            sequenceName: usergroup_seq
+      changes:
+        - dropSequence:
+            sequenceName: usergroup_seq

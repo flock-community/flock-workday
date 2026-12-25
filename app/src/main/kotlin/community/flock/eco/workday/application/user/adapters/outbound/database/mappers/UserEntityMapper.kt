@@ -6,7 +6,6 @@ import community.flock.eco.workday.application.user.domain.model.UserAccountKey
 import community.flock.eco.workday.application.user.domain.model.UserAccountOauth
 import community.flock.eco.workday.application.user.domain.model.UserAccountPassword
 import community.flock.eco.workday.application.user.domain.model.UserForm
-import community.flock.eco.workday.application.user.domain.model.UserGroup
 import community.flock.eco.workday.application.user.domain.model.UserWithAccount
 import community.flock.kmapper.mapper
 import community.flock.eco.workday.application.user.adapters.outbound.database.model.User as UserEntity
@@ -14,7 +13,6 @@ import community.flock.eco.workday.application.user.adapters.outbound.database.m
 import community.flock.eco.workday.application.user.adapters.outbound.database.model.UserAccountKey as UserAccountKeyEntity
 import community.flock.eco.workday.application.user.adapters.outbound.database.model.UserAccountOauth as UserAccountOauthEntity
 import community.flock.eco.workday.application.user.adapters.outbound.database.model.UserAccountPassword as UserAccountPasswordEntity
-import community.flock.eco.workday.application.user.adapters.outbound.database.model.UserGroup as UserGroupEntity
 
 fun UserEntity.toDomain(): User =
     mapper {
@@ -55,12 +53,6 @@ fun UserAccountPasswordEntity.withUser(): UserWithAccount<UserAccountPassword> =
 fun UserAccountOauthEntity.withUser(): UserWithAccount<UserAccountOauth> = UserWithAccount(user.toDomain(), toDomain())
 
 fun UserAccountKeyEntity.withUser(): UserWithAccount<UserAccountKey> = UserWithAccount(user.toDomain(), toDomain())
-
-fun UserGroupEntity.toDomain(): UserGroup =
-    mapper {
-        internalId = it.id
-        users = it.users.map { user -> user.toDomain() }.toMutableSet()
-    }
 
 fun UserForm.toEntity(): UserEntity =
     UserEntity(

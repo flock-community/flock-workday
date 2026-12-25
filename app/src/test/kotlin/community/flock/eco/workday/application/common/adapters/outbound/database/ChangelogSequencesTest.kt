@@ -30,7 +30,7 @@ class ChangelogSequencesTest(
     @Test
     fun `the changelogs make every sequence Hibernate takes ids from`() {
         val expected = sequencesOfHibernate()
-        assertTrue("user_group_seq" in expected)
+        assertTrue("user_seq" in expected)
 
         assertEquals(emptySet<String>(), expected - sequencesOfChangelogs())
     }
