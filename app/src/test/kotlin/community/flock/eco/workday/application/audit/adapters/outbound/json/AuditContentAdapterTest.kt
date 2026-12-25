@@ -1,5 +1,6 @@
 package community.flock.eco.workday.application.audit.adapters.outbound.json
 
+import community.flock.eco.workday.application.audit.domain.model.AuditChange
 import community.flock.eco.workday.application.common.domain.model.ApprovalStatus
 import community.flock.eco.workday.application.common.domain.model.AuditSecret
 import org.junit.jupiter.api.Test
@@ -117,5 +118,30 @@ class AuditContentAdapterTest {
                 """"new":"dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"}]""",
             changes(Item(file = byteArrayOf(1)), Item(file = byteArrayOf(2))),
         )
+    }
+
+    @Test
+    fun `an item is called by its name, or else by its role or its person`() {
+        fun name(item: Any) = adapter.describe(adapter.of(item)).itemName
+
+        assertEquals("Name", name(Item()))
+        assertEquals("Ann Bee", name(mapOf("firstname" to "Ann", "lastname" to "Bee")))
+        assertEquals("Developer", name(mapOf("role" to "Developer", "description" to "Something else")))
+        assertEquals("Acme", name(mapOf("assignment" to mapOf("client" to mapOf("name" to "Acme")))))
+        assertNull(name(mapOf("hours" to 8)))
+    }
+
+    @Test
+    fun `a line is described with its person and its changes`() {
+        val description =
+            adapter.describe(
+                adapter.of(
+                    mapOf("person" to mapOf("firstname" to "Ann", "lastname" to "Bee"), "hours" to 8, "note" to null),
+                    mapOf("person" to mapOf("firstname" to "Ann", "lastname" to "Bee"), "hours" to 4, "note" to "Ill"),
+                ),
+            )
+
+        assertEquals("Ann Bee", description.personName)
+        assertEquals(listOf(AuditChange("hours", "8", "4"), AuditChange("note", null, "\"Ill\"")), description.changes)
     }
 }

@@ -10,6 +10,7 @@ import LogoIcon from '@mui/icons-material/Collections';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import ContractIcon from '@mui/icons-material/Description';
 import HealingIcon from '@mui/icons-material/Healing';
+import HistoryIcon from '@mui/icons-material/History';
 import HomeIcon from '@mui/icons-material/Home';
 import UnassignedDayIcon from '@mui/icons-material/HourglassEmpty';
 import PasswordIcon from '@mui/icons-material/Key';
@@ -184,6 +185,12 @@ export const navSections: NavSection[] = [
         icon: UserIcon,
         url: '/users',
         authority: 'UserAuthority.READ',
+      },
+      {
+        name: 'Changes',
+        icon: HistoryIcon,
+        url: '/changes',
+        authority: 'AuditAuthority.READ',
       },
       {
         name: 'Dashboard',

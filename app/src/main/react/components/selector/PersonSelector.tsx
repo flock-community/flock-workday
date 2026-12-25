@@ -59,7 +59,7 @@ const MenuListWithFooter = forwardRef<
   );
 });
 
-export type PersonSelectorProps = FormControlProps & {
+export type PersonSelectorProps = Omit<FormControlProps, 'onChange'> & {
   value?: string;
   onChange: (selected: any) => void;
   label?: string;
