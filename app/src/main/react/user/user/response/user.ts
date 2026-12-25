@@ -7,12 +7,6 @@ export interface User {
   created?: Date;
 }
 
-export interface UserGroup {
-  id: string;
-  name?: string;
-  users?: string[];
-}
-
 export interface UserAccount {
   id: string;
   type?: string;

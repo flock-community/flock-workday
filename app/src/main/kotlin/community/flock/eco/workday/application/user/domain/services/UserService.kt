@@ -9,12 +9,10 @@ import community.flock.eco.workday.application.user.domain.model.UserCreateEvent
 import community.flock.eco.workday.application.user.domain.model.UserForm
 import community.flock.eco.workday.application.user.domain.model.UserUpdateEvent
 import community.flock.eco.workday.application.user.domain.ports.AuditPort
-import community.flock.eco.workday.application.user.domain.ports.UserGroupPersistencePort
 import community.flock.eco.workday.application.user.domain.ports.UserPersistencePort
 
 class UserService(
     private val userRepository: UserPersistencePort,
-    private val userGroupRepository: UserGroupPersistencePort,
     private val applicationEventPublisher: ApplicationEventPublisherPort,
     private val audit: AuditPort,
     private val transaction: TransactionPort,
@@ -46,13 +44,11 @@ class UserService(
                 }
             }?.also { applicationEventPublisher.publishEvent(UserUpdateEvent(it)) }
 
-    /** Deletes the user with its accounts, and takes it out of its groups; null when there is no user with [code]. */
+    /** Deletes the user with its accounts; null when there is no user with [code]. */
     fun delete(code: String): Unit? =
         transaction.inTransaction {
             userRepository.findByCodeForUpdate(code)?.let { existing ->
-                val groups = userGroupRepository.findAllByUserCodeForUpdate(code)
                 userRepository.deleteByCode(code)
-                groups.forEach { audit.recordGroup(old = it, new = userGroupRepository.findByCode(it.code)) }
                 existing.accounts.forEach { audit.recordAccount(old = it, new = null) }
                 audit.record(old = existing, new = null)
             }

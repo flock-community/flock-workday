@@ -6,7 +6,6 @@ import community.flock.eco.workday.application.user.domain.model.UserAccount
 import community.flock.eco.workday.application.user.domain.model.UserAccountKey
 import community.flock.eco.workday.application.user.domain.model.UserAccountOauth
 import community.flock.eco.workday.application.user.domain.model.UserAccountPassword
-import community.flock.eco.workday.application.user.domain.model.UserGroup
 import community.flock.eco.workday.application.user.domain.model.UserLogin
 import community.flock.eco.workday.application.user.domain.ports.AuditPort
 import org.springframework.stereotype.Component
@@ -30,14 +29,6 @@ class UserAuditAdapter(
     ) {
         val item = new ?: old ?: return
         auditService.record(type = item.auditType(), id = item.internalId.toString(), old = old, new = new)
-    }
-
-    override fun recordGroup(
-        old: UserGroup?,
-        new: UserGroup?,
-    ) {
-        val item = new ?: old ?: return
-        auditService.record(type = "USER_GROUP", id = item.internalId.toString(), old = old, new = new)
     }
 
     override fun isLoginRecorded(): Boolean = auditService.isLoginRecorded()

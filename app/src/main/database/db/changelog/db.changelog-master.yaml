@@ -166,3 +166,6 @@ databaseChangeLog:
   - include:
       file: db.changelog-056-audit-log-old-and-new-item.yaml
       relativeToChangelogFile: true
+  - include:
+      file: db.changelog-057-drop-user-group.yaml
+      relativeToChangelogFile: true
