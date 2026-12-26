@@ -5,12 +5,14 @@ endpoint GetPasswordByCode GET /api/passwords/{code: String} -> {
   200 -> PasswordEntry
   404 -> Error
 }
+@McpIgnore
 // The password and the notes of one entry. This is the only way to a password; no endpoint gives passwords in a list
 endpoint GetPasswordSecret GET /api/passwords/{code: String}/secret -> {
   200 -> PasswordSecret
   404 -> Error
   503 -> Error
 }
+@McpIgnore
 // The one-time password for two-factor authentication that is valid right now
 endpoint GetPasswordOtp GET /api/passwords/{code: String}/otp -> {
   200 -> PasswordOtp

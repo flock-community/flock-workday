@@ -4,7 +4,6 @@ import community.flock.eco.workday.application.audit.domain.model.AuditRoute
 import community.flock.eco.workday.application.audit.domain.ports.CurrentRequestPort
 import community.flock.eco.workday.application.common.domain.model.ApiLogin
 import community.flock.eco.workday.application.common.domain.model.ApiLoginMethod
-import community.flock.eco.workday.application.common.domain.model.McpCall
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.security.authentication.AnonymousAuthenticationToken
 import org.springframework.security.core.Authentication
@@ -29,7 +28,7 @@ class CurrentRequestAdapter : CurrentRequestPort {
     override fun route(): AuditRoute {
         val request = (RequestContextHolder.getRequestAttributes() as? ServletRequestAttributes)?.request ?: return AuditRoute.SYSTEM
         return when {
-            request.requestURI == "/mcp" || McpCall.isMarkedBy(request.getHeader(McpCall.HEADER)) -> AuditRoute.MCP
+            request.requestURI == "/mcp" -> AuditRoute.MCP
             authentication() == null -> request.routeBeforeLogin()
             else ->
                 when (apiLogin()?.method) {

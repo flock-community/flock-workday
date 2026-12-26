@@ -13,13 +13,15 @@ endpoint PutWorkDay PUT WorkDayForm /api/workdays/{code: String} -> {
 endpoint DeleteWorkDay DELETE /api/workdays/{code: String} -> {
   204 -> Unit
 }
-// The sheets and the export are served by plain Spring mappings: no multipart or binary in wirespec
+// A sheet of a work day, by the file and the name that the work day has
 endpoint GetWorkDaySheet GET /api/workdays/sheets/{file: String}/{name: String} -> {
-  200 -> Bytes
+  200 -> Bytes # {`Content-Type`: String}
 }
+// Stores a sheet, and answers with the file to put in a work day
 endpoint PostWorkDaySheet POST PostFilesRequestBody /api/workdays/sheets -> {
   200 -> String
 }
+// Exports a work day to a sheet in Google Drive, and answers with the link
 endpoint ExportWorkDay POST /export/workday/{code: String} -> {
   200 -> WorkDayExport
 }

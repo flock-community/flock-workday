@@ -1,9 +1,9 @@
 endpoint GetLogoAll GET /api/logos -> {
   200 -> Logo[]
 }
-// Served by a plain Spring mapping: wirespec has no binary responses
+// The image of a logo
 endpoint GetLogoImage GET /api/logos/{id: String}/image -> {
-  200 -> Bytes
+  200 -> Bytes # {`Content-Type`: String}
   404 -> Unit
 }
 endpoint PostLogo POST LogoForm /api/logos -> {

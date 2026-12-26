@@ -1,7 +1,6 @@
 package community.flock.eco.workday.application.audit.adapters.outbound.request
 
 import community.flock.eco.workday.application.audit.domain.model.AuditRoute
-import community.flock.eco.workday.application.common.domain.model.McpCall
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.mock.web.MockHttpServletRequest
@@ -31,10 +30,9 @@ class CurrentRequestAdapterTest {
     }
 
     @Test
-    fun `a session is of the website, also when it claims to be an MCP call`() {
+    fun `a session is of the website, but for the MCP server`() {
         assertEquals(AuditRoute.WEBSITE, routeOf("/api/jobs", session))
-        assertEquals(AuditRoute.WEBSITE, routeOf("/api/jobs", session, McpCall.HEADER to "true"))
-        assertEquals(AuditRoute.MCP, routeOf("/api/jobs", session, McpCall.HEADER to McpCall.mark))
+        assertEquals(AuditRoute.MCP, routeOf("/mcp", session))
     }
 
     @Test

@@ -17,6 +17,11 @@ byterails {
     // Generated from the wirespec contracts: the handler interfaces carry the mapping annotations, and
     // the native hints register the generated types for reflection
     pkg("api") {
+        allow("io.modelcontextprotocol.common")
+        allow("io.modelcontextprotocol.json")
+        allow("io.modelcontextprotocol.server")
+        allow("io.modelcontextprotocol.spec")
+        allow("reactor.core.publisher")
         exclusive("org.springframework.web.bind.annotation")
         exclusive("org.springframework.context.annotation.Configuration")
         allow("community.flock.wirespec.kotlin")
@@ -202,17 +207,24 @@ byterails {
         }
 
         // The MCP server of the mcp slice: the servlet of the MCP SDK, and what an MCP client needs to log
-        // in: the metadata of the protected resource, and the 401 that points to it
+        // in: the metadata of the protected resource, and the 401 that points to it. A slice whose controller
+        // has an endpoint on a plain Spring mapping (binary, multipart) gives it to the tools here too
         pkg("adapters.inbound.mcp") {
             exclusive("org.springframework.web.bind.annotation")
+            allow("adapters.inbound.controllers")
             allow("domain")
             allow("io.modelcontextprotocol")
             allow("com.fasterxml.jackson.databind")
             allow("jakarta.servlet")
             allow("org.springframework.beans.factory.annotation")
+            allow("org.springframework.beans.factory.ObjectProvider")
             allow("org.springframework.boot.web.servlet")
+            allow("org.springframework.context.ApplicationContext")
             allow("org.springframework.http")
             allow("org.springframework.security")
+            // What a controller throws gets the answer of the advices, as on the website
+            allow("org.springframework.web.method")
+            allow("org.springframework.web.server")
         }
 
         // -- Outbound adapters: the database --
@@ -288,18 +300,6 @@ byterails {
             allow("org.openxmlformats")
         }
         pkg("adapters.outbound.images") { allow("org.apache.batik") }
-        // The mcp slice reads the contracts as OpenAPI, and calls the API of this application over HTTP
-        pkg("adapters.outbound.openapi") {
-            allow("com.fasterxml.jackson")
-            allow("org.springframework.core.io")
-        }
-        pkg("adapters.outbound.http") {
-            allow("org.springframework.core")
-            allow("org.springframework.http")
-            allow("org.springframework.util")
-            allow("org.springframework.web.client")
-            allow("org.springframework.web.util")
-        }
         // The audit slice writes the domain objects of the other slices as JSON
         pkg("adapters.outbound.json") { allow("com.fasterxml.jackson") }
         // The audit slice asks which request the application is working on, how it came in and who is logged in

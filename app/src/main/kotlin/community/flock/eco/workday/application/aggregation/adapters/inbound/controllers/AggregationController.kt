@@ -12,6 +12,7 @@ import community.flock.eco.workday.api.endpoint.PersonReports
 import community.flock.eco.workday.api.endpoint.RevenuePerClientByYear
 import community.flock.eco.workday.api.endpoint.TotalsPerMonthByYear
 import community.flock.eco.workday.api.endpoint.TotalsPerPersonByYear
+import community.flock.eco.workday.api.endpoint.TotalsPerPersonMeByYearMonth
 import community.flock.eco.workday.application.aggregation.adapters.inbound.mappers.produce
 import community.flock.eco.workday.application.aggregation.domain.services.AggregationService
 import community.flock.eco.workday.application.person.domain.services.PersonReportService
@@ -20,18 +21,17 @@ import org.springframework.http.HttpStatus
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContextHolder
-import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ResponseStatusException
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeParseException
 import java.util.UUID
-import community.flock.eco.workday.api.model.AggregationPerson as AggregationPersonApi
 
 interface AggregationHandler :
     RevenuePerClientByYear.Handler,
     TotalsPerPersonByYear.Handler,
+    TotalsPerPersonMeByYearMonth.Handler,
     TotalsPerMonthByYear.Handler,
     LeaveDayReportByYear.Handler,
     LeaveDayReportMeByYear.Handler,
@@ -61,16 +61,19 @@ class AggregationController(
         )
     }
 
-    @GetMapping("/api/aggregations/total-per-person-me")
     @PreAuthorize("isAuthenticated()")
-    fun totalsPerPersonMeByYearMonth(authentication: Authentication): Map<YearMonth, AggregationPersonApi?> {
+    override suspend fun totalsPerPersonMeByYearMonth(
+        request: TotalsPerPersonMeByYearMonth.Request,
+    ): TotalsPerPersonMeByYearMonth.Response<*> {
         val now = LocalDate.now()
         val person =
-            aggregationService.findPersonByUserCode(authentication.name) ?: throw ResponseStatusException(HttpStatus.FORBIDDEN)
-        return (0..12).associate {
-            val month = YearMonth.from(now.minusMonths(it.toLong()))
-            month to aggregationService.totalPerPerson(month.atDay(1), month.atEndOfMonth(), person).produce()
-        }
+            aggregationService.findPersonByUserCode(authentication().name) ?: throw ResponseStatusException(HttpStatus.FORBIDDEN)
+        return TotalsPerPersonMeByYearMonth.Response200(
+            (0..12).associate {
+                val month = YearMonth.from(now.minusMonths(it.toLong()))
+                month.toString() to aggregationService.totalPerPerson(month.atDay(1), month.atEndOfMonth(), person).produce()
+            },
+        )
     }
 
     @PreAuthorize("hasAuthority('AggregationAuthority.READ')")

@@ -42,13 +42,14 @@ endpoint GetCvRevision GET /api/cvs/{code: String}/revisions/{id: String} -> {
   200 -> Cv
   404 -> Error
 }
-// PDF and Word are served by plain Spring mappings: wirespec has no binary responses
+// The CV, or an earlier version of it, as PDF
 endpoint GetCvPdf GET /api/cvs/{code: String}/pdf ? {version: String?} -> {
-  200 -> Bytes
+  200 -> Bytes # {`Content-Type`: String}
   404 -> Unit
 }
+// The CV, or an earlier version of it, as a Word document
 endpoint GetCvDocx GET /api/cvs/{code: String}/docx ? {version: String?} -> {
-  200 -> Bytes
+  200 -> Bytes # {`Content-Type`: String}
   404 -> Unit
 }
 endpoint GetCvClientExperiences GET /api/cv-experiences ? {client: String?, excludePersonId: String?} -> {

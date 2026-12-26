@@ -2,12 +2,11 @@ package community.flock.eco.workday.application.mcp.adapters.inbound.mcp
 
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
+import community.flock.eco.workday.api.McpDefinition
 import community.flock.eco.workday.application.Application
 import community.flock.eco.workday.application.audit.adapters.outbound.database.AuditLogRepository
 import community.flock.eco.workday.application.common.authority.Authority
-import community.flock.eco.workday.application.common.domain.model.McpCall
 import community.flock.eco.workday.application.job.authority.JobAuthority
-import community.flock.eco.workday.application.mcp.domain.services.ApiToolService
 import community.flock.eco.workday.application.password.authority.PasswordAuthority
 import community.flock.eco.workday.application.user.domain.model.UserAccountOauthForm
 import community.flock.eco.workday.application.user.domain.model.UserAccountOauthProvider
@@ -44,7 +43,7 @@ import java.util.Base64
 import java.util.UUID
 import java.util.concurrent.CompletableFuture
 
-/** The MCP server over real HTTP, as a tool calls the API on the port of the application. */
+/** The MCP server over real HTTP, as an MCP client calls it. */
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase
 @Import(McpServerTest.TestBeans::class, CreateHelper::class)
@@ -64,7 +63,6 @@ class McpServerTest(
     @Autowired private val auditLogRepository: AuditLogRepository,
     @Autowired private val createHelper: CreateHelper,
     @Autowired private val userAccountService: UserAccountService,
-    @Autowired private val apiToolService: ApiToolService,
     @Autowired private val objectMapper: ObjectMapper,
     @Autowired private val cleanupDbService: CleanupDbService,
     @Autowired @Qualifier("requestMappingHandlerMapping") private val handlerMapping: RequestMappingHandlerMapping,
@@ -81,13 +79,13 @@ class McpServerTest(
             handlerMapping.handlerMethods.keys
                 .flatMap { info -> info.methodsCondition.methods.flatMap { method -> info.patternValues.map { "$method $it" } } }
                 .filter { it.contains(" /api/") }
-        val tools = apiToolService.operations.map { "${it.method} ${it.path}" }
+        val tools = McpDefinition.tools().map { "${it.method} /${it.path.joinToString("/")}" }
 
         val secrets = setOf("GET /api/passwords/{code}/secret", "GET /api/passwords/{code}/otp")
         assertTrue(endpoints.containsAll(secrets))
         // The export is only there when the Google integration is enabled, which it is not in a test
         assertEquals((endpoints - secrets).toSortedSet(), (tools - "POST /export/workday/{code}").toSortedSet())
-        assertEquals(tools.size, apiToolService.operations.distinctBy { it.name }.size)
+        assertEquals(tools.size, McpDefinition.tools().distinctBy { it.name }.size)
     }
 
     @Test
@@ -150,7 +148,7 @@ class McpServerTest(
         assertEquals(202, post(token, """{"jsonrpc":"2.0","method":"notifications/initialized"}""").statusCode())
 
         val tools = rpc(token, "tools/list", "{}")["tools"].associateBy { it["name"].asText() }
-        assertEquals(apiToolService.operations.size, tools.size)
+        assertEquals(McpDefinition.tools().size, tools.size)
         assertTrue(tools.getValue("GetJobAll")["annotations"]["readOnlyHint"].asBoolean())
         assertTrue(tools.getValue("DeleteJob")["annotations"]["destructiveHint"].asBoolean())
         // The types a schema refers to are written out: a client cannot look them up
@@ -172,7 +170,7 @@ class McpServerTest(
         assertEquals("Café & co", objectMapper.readTree(found.text())["description"].asText())
 
         val all = call(token, "GetJobAll", """{"page":0,"size":10,"sort":"title,desc"}""")
-        assertEquals("Total number of items over all pages: 1", all["content"][1]["text"].asText())
+        assertEquals("x-total: 1", all["content"][1]["text"].asText())
 
         assertFalse(call(token, "DeleteJob", """{"code":"$code"}""")["isError"].asBoolean())
         assertTrue(call(token, "GetJobByCode", """{"code":"$code"}""").text().startsWith("HTTP 404"))
@@ -218,13 +216,40 @@ class McpServerTest(
         val token = tokenWith(WorkDayAuthority.READ, WorkDayAuthority.WRITE)
         val content = Base64.getEncoder().encodeToString("sheet".toByteArray())
 
-        val uploaded = call(token, "PostWorkDaySheet", """{"file":{"name":"hours.pdf","contentBase64":"$content"}}""")
+        val uploaded = call(token, "PostWorkDaySheet", """{"body":{"file":"$content"}}""")
         assertFalse(uploaded["isError"].asBoolean(), uploaded.toString())
-        val file = objectMapper.readTree(uploaded.text()).asText()
+        val file = uploaded.text()
 
         val resource = call(token, "GetWorkDaySheet", """{"file":"$file","name":"hours.pdf"}""")["content"][0]["resource"]
         assertEquals("application/pdf", resource["mimeType"].asText())
         assertEquals(content, resource["blob"].asText())
+    }
+
+    @Test
+    fun `an endpoint on a plain Spring mapping has the same authorities and answers as on the website`() {
+        val logo = call(tokenWith(), "GetLogoImage", """{"id":"${UUID.randomUUID()}"}""")
+        assertTrue(logo.text().startsWith("HTTP 404"), logo.toString())
+
+        val file = """{"file":"${UUID.randomUUID()}","name":"hours.pdf"}"""
+        listOf("GetWorkDaySheet" to file, "ExpenseGetFiles" to file, "PostWorkDaySheet" to UPLOAD, "ExpenseFilesCreate" to UPLOAD)
+            .forEach { (tool, arguments) -> assertEquals("HTTP 403", call(tokenWith(), tool, arguments).text().trim(), tool) }
+
+        val export = call(tokenWith(), "ExportWorkDay", """{"code":"x"}""")
+        assertEquals("HTTP 404 The Google integration is switched off", export.text())
+    }
+
+    @Test
+    fun `what a controller throws has the answer of the website`() {
+        val unknown = call(tokenWith(WorkDayAuthority.READ), "GetWorkDayByCode", """{"code":"x"}""")
+        assertEquals("HTTP 404 WorkDay not found", unknown.text())
+
+        // The advice for a request body
+        val invalid = call(tokenWith(WorkDayAuthority.WRITE), "PostWorkDay", """{"body":{"days":["x"]}}""")
+        assertTrue(invalid["isError"].asBoolean())
+
+        // What is not meant for a client stays in the log
+        val broken = call(tokenWith(WorkDayAuthority.READ), "GetWorkDaySheet", """{"file":"no-uuid","name":"hours.pdf"}""")
+        assertEquals("The call failed, it may or may not have been carried out", broken.text())
     }
 
     @Test
@@ -254,16 +279,14 @@ class McpServerTest(
 
         call(token, "PostJob", """{"body":$job}""")
         assertEquals(200, postJob(job, "Authorization" to token).statusCode())
-        // A client that says it is the MCP server isn't believed
-        assertEquals(200, postJob(job, "Authorization" to token, McpCall.HEADER to "true").statusCode())
         assertEquals(200, postJob(job, "Authorization" to "TOKEN $key").statusCode())
 
         val lines = auditLogRepository.findAll().filter { it.itemType == "JOB" }.sortedBy { it.id }
         assertEquals(
-            listOf("MCP" to CLIENT, "ACCESS_TOKEN" to CLIENT, "ACCESS_TOKEN" to CLIENT, "API_KEY" to null),
+            listOf("MCP" to CLIENT, "ACCESS_TOKEN" to CLIENT, "API_KEY" to null),
             lines.map { it.route to it.clientId },
         )
-        assertEquals(1, lines.take(3).distinctBy { it.actorCode }.size)
+        assertEquals(1, lines.take(2).distinctBy { it.actorCode }.size)
         assertEquals(user.code, lines.last().actorCode)
     }
 
@@ -420,6 +443,7 @@ class McpServerTest(
     companion object {
         private const val CLIENT = "ai-client"
         private const val VALID_TOKEN = "valid."
+        private const val UPLOAD = """{"body":{"file":"eA=="}}"""
         private const val METADATA_URL = "https://workday.test.local/.well-known/oauth-protected-resource/mcp"
         private const val INITIALIZE_PARAMS =
             """{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"1"}}"""
