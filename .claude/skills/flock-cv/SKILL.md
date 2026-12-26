@@ -69,10 +69,10 @@ PDF once you have it, extracting images) may already be done before or while wai
    Unless the user already named it, ask with `AskUserQuestion` (it has 3 genuinely distinct options,
    so it's a valid question on its own) using these options:
    - **Default (Recommended):** `<Full name> - <MM-YYYY>`, the resume's person and today's month,
-     e.g. `Angelo Groot - 10-2026`. Show the actual proposed name in the option.
+     e.g. `Sam Example - 10-2026`. Show the actual proposed name in the option.
    - **General:** `General`, the person's all-round CV.
    - **For a specific client:** the user types the client (via "Other"); name the CV
-     `<Full name> - <Client>`, e.g. `Angelo Groot - ING`, unless they give the full name themselves.
+     `<Full name> - <Client>`, e.g. `Sam Example - ING`, unless they give the full name themselves.
    The user may also type any other name.
    After `list`, check the chosen name against that person's existing CVs (names are unique per
    person, 409 otherwise); on a collision, tell the user and ask again rather than adding a suffix
@@ -95,7 +95,7 @@ PDF once you have it, extracting images) may already be done before or while wai
 | field | notes |
 |---|---|
 | `personId` | Only honoured for an admin; otherwise the CV always goes to the token's own person. |
-| `name` | Title of the CV, not the person's name (e.g. "General", "Cees Jansen - 08-2026"). 1-100 chars, **unique per person** (409 otherwise). |
+| `name` | Title of the CV, not the person's name (e.g. "General", "Sam Example - 08-2026"). 1-100 chars, **unique per person** (409 otherwise). |
 | `language` | `EN` or `NL`, the language the CV is written in. |
 | `place`, `phone` | Plain text. |
 | `summary` | The profile, **Markdown** like an experience `description` (paragraphs as `\n\n`, `**bold**`, ...). |
@@ -136,7 +136,7 @@ section, or the work-experience overview table. Tell the user these were left ou
      client, role or description -> employer `Capgemini` (removed from the client); otherwise the
      overview table (`FLOCK - Bol.com`), also when one row covers several assignments at that client.
      Nothing found -> `null` (noted).
-   - **Client city** (`Osiris, Amsterdam`) is dropped for known cities (noted); two companies
+   - **Client city** (`Example Bikes, Amsterdam`) is dropped for known cities (noted); two companies
      (`Albert Heijn, PostNL`) stay.
    - **Dates**: `07-2025`, `July 2025`, `juli 2025`, `2024`, `now/present/heden`. Year-only dates get
      their month from the overview's month count (running: counted back from today; finished: from
@@ -249,14 +249,14 @@ these principles. They do not apply to a plain import, which keeps the resume's 
 - **Paragraphs, never bullet points** in experience descriptions. Write flowing prose that tells
   the story of the assignment, not a summary or a list of duties.
 - **Third person, never first person.** Use the person's first name and he/she/they as on the
-  resume ("Cees designed...", "his team..."), never "I", "my", "we", "our" or "me". Rewrite any
+  resume ("Sam designed...", "her team..."), never "I", "my", "we", "our" or "me". Rewrite any
   first-person sentence you come across while editing.
 
 Restructuring into STAR never invents facts: if the resume gives no result or task for an
 assignment, write what is there and tell the user which part is missing rather than making it up.
 
-`references/example-resume.md` is a full example of how a resume should read; follow its tone and
-structure.
+`references/example-resume.md` is a full, fictional example of how a resume should read; follow its
+tone and structure, never its sentences or facts. Keep it fictional: this repository is public.
 
 ## Base CV and copies
 
