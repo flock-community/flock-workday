@@ -30,7 +30,7 @@ endpoint ExpenseDeleteById DELETE /api/expenses/{id: String} -> {
 }
 
 endpoint ExpenseGetFiles GET /api/expenses/files/{file: String}/{name: String} -> {
-  200 -> Bytes # { `Content-Type`: String, justTesting: String}
+  200 -> Bytes # {`Content-Type`: String}
 }
 
 type TravelExpenseInput {

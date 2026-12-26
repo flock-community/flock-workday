@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.time.LocalDate
+import java.time.YearMonth
 
 class AggregationControllerTest(
     @Autowired private val mvc: MockMvc,
@@ -299,8 +300,10 @@ class AggregationControllerTest(
                 get("$baseUrl/total-per-person-me")
                     .with(user(CreateHelper.UserSecurity(regularUser.toDomain())))
                     .accept(APPLICATION_JSON),
-            ).andExpect(status().isOk)
+            ).asyncDispatch()
+            .andExpect(status().isOk)
             .andExpect(content().contentType(APPLICATION_JSON))
+            .andExpect(jsonPath("$['${YearMonth.now()}'].name").value("Me User"))
     }
 
     @Test

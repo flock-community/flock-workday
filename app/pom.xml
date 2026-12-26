@@ -365,20 +365,9 @@
                             <extensionClasses>
                                 <extensionClass>community.flock.wirespec.integration.spring.extension.SpringMappingAnnotationsExtension</extensionClass>
                                 <extensionClass>community.flock.wirespec.integration.spring.extension.SpringNativeHintsExtension</extensionClass>
+                                <extensionClass>community.flock.wirespec.integration.mcp.extension.McpExtension</extensionClass>
                             </extensionClasses>
                             <shared>false</shared>
-                        </configuration>
-                    </execution>
-                    <!-- The contracts as OpenAPI on the classpath, from which the mcp slice makes its tools -->
-                    <execution>
-                        <id>openapi</id>
-                        <goals>
-                            <goal>compile</goal>
-                        </goals>
-                        <configuration>
-                            <input>${project.basedir}/src/main/wirespec</input>
-                            <output>${project.build.outputDirectory}/openapi</output>
-                            <language>OpenAPIV3</language>
                         </configuration>
                     </execution>
                 </executions>
