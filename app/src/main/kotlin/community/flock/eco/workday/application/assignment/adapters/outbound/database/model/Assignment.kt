@@ -18,11 +18,14 @@ data class Assignment(
     val to: LocalDate?,
     val hourlyRate: Double,
     val hoursPerWeek: Int,
-    // The client, person and project live in other slices: the assignment holds their internal ids only.
+    // The client, person, project and job live in other slices: the assignment holds their internal ids only.
     @Column(name = "client_id")
     val clientId: Long,
     @Column(name = "person_id")
     val personId: Long,
     @Column(name = "project_id")
     val projectId: Long? = null,
+    // Deleting the job sets it to null (the foreign key of db.changelog-058)
+    @Column(name = "job_id")
+    val jobId: Long? = null,
 ) : AbstractCodeEntity(id, code)

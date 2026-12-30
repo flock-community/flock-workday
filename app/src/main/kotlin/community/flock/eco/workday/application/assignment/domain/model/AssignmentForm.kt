@@ -12,4 +12,5 @@ data class AssignmentForm(
     val role: String?,
     val from: LocalDate,
     val to: LocalDate?,
+    val jobCode: String? = null,
 )

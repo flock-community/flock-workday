@@ -10,6 +10,7 @@ import type {
 } from '../../clients/AssignmentClient';
 import { ClientSelectorField } from '../../components/fields/ClientSelectorField';
 import { DatePickerField } from '../../components/fields/DatePickerField';
+import { JobSelectorField } from '../../components/fields/JobSelectorField';
 import { ProjectSelectorField } from '../../components/fields/ProjectSelectorField';
 import ProjectDialog from '../project/ProjectDialog';
 import { ASSIGNMENT_FORM_SCHEMA } from './AssignmentSchema';
@@ -93,6 +94,9 @@ export const AssignmentForm = ({ value, onSubmit }: AssignmentFormProps) => {
               Add project
             </Button>
           </Grid>
+          <Grid size={{ xs: 12 }}>
+            <JobSelectorField name="jobCode" current={value?.job} />
+          </Grid>
         </Grid>
       </Form>
     );
@@ -111,6 +115,7 @@ export const AssignmentForm = ({ value, onSubmit }: AssignmentFormProps) => {
     clientCode: value.client.code,
     personId: value.person.uuid,
     projectCode: value.project?.code,
+    jobCode: value.job?.code ?? '',
   };
   return (
     <>

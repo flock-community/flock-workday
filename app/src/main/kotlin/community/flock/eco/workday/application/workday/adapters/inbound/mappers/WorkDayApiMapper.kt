@@ -21,7 +21,7 @@ import community.flock.eco.workday.api.model.WorkDayFormStatus as WorkDayFormSta
 import community.flock.eco.workday.api.model.WorkDaySheet as WorkDaySheetApi
 import community.flock.eco.workday.api.model.WorkDayStatus as WorkDayStatusApi
 
-/** The assignment is shown as the assignment endpoints show it, without its total hours and costs. */
+/** The assignment is shown as the assignment endpoints show it, without its total hours, costs and job. */
 fun WorkDay.produce(): WorkDayApi =
     WorkDayApi(
         id = internalId,
@@ -36,7 +36,7 @@ fun WorkDay.produce(): WorkDayApi =
         type = "WorkDay",
     )
 
-/** As the assignment endpoints show an assignment, without its total hours and costs. */
+/** As the assignment endpoints show an assignment, without its total hours, costs and job. */
 private fun WorkDayAssignment.produce(): AssignmentApi =
     mapper {
         id = it.internalId
@@ -47,6 +47,7 @@ private fun WorkDayAssignment.produce(): AssignmentApi =
         client = it.client.produce()
         person = it.person.produce()
         project = it.project?.produce()
+        job = null
     }
 
 /** The person of an assignment, without address, user and photo. */

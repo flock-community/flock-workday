@@ -359,6 +359,32 @@ test.describe('CV', () => {
     await page.keyboard.press('Escape');
   });
 
+  test('a CV is linked to the job it is offered for', async ({ page }) => {
+    await Given_I_am_logged_in_as_user(page, 'bert');
+    const { personId } = await (await page.request.get('/api/cvs?size=1'))
+      .json()
+      .then(([cv]) => ({ personId: cv.person.uuid }));
+    const cv = await (
+      await page.request.post('/api/cvs', {
+        data: { personId, name: `Job ${Date.now()}`, language: 'EN' },
+      })
+    ).json();
+
+    await page.goto(`/cvs/${cv.code}/edit`);
+    const job = page.getByRole('combobox', { name: 'Job' });
+    await job.click();
+    await page.getByRole('option', { name: 'Senior Kotlin developer' }).click();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(
+      page.getByText('Offered for the job Senior Kotlin developer.'),
+    ).toBeVisible();
+
+    await page.goto(`/cvs/${cv.code}/edit`);
+    await expect(job).toHaveValue(/Senior Kotlin developer/);
+
+    await page.request.delete(`/api/cvs/${cv.code}`);
+  });
+
   test('a link to a CV opens that CV, also after logging in', async ({
     page,
     context,

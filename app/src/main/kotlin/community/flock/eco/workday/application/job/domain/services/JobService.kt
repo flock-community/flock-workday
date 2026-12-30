@@ -21,6 +21,9 @@ class JobService(
 
     fun findByCode(code: String): Job? = jobRepository.findByCode(code)
 
+    /** The jobs with one of the internal [ids], in one go; an id without a job is left out. */
+    fun findAllByInternalIds(ids: Collection<Long>): List<Job> = jobRepository.findAllByInternalIds(ids.toSet())
+
     fun create(form: JobForm): Job =
         transaction.inTransaction {
             jobRepository.save(form.internalize()).also { audit.record(old = null, new = it) }

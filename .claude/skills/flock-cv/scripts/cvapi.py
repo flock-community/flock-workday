@@ -143,6 +143,8 @@ def to_form(cv):
         "education": cv.get("education"),
         "subjects": cv.get("subjects"),
         "languages": cv.get("languages"),
+        # Without it a PUT unlinks the CV from its job
+        "jobCode": (cv.get("job") or {}).get("code"),
         "photo": person.get("photo"),
     }
 
@@ -217,6 +219,8 @@ def main():
             sys.exit(f"{args[0]} is not a base CV; a copy is always made of the base (see `list`)")
         form = to_form(base)
         form.pop("photo")
+        # The copy is for another job than the base
+        form.pop("jobCode")
         out({**form, "name": args[1], "basedOn": base["code"]})
     elif cmd == "client-experiences":
         query = {"client": args[0]}

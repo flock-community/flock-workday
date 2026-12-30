@@ -22,7 +22,8 @@ type AssignmentForm {
   hoursPerWeek: Integer32?,
   role: String?,
   from: String?,
-  to: String?
+  to: String?,
+  jobCode: String?
 }
 type Assignment {
   id: Integer?,
@@ -36,5 +37,10 @@ type Assignment {
   totalCosts: Number?,
   client: Client?,
   person: Person?,
-  project: Project?
+  project: Project?,
+  job: AssignmentJob?
+}
+type AssignmentJob {
+  code: String,
+  title: String
 }

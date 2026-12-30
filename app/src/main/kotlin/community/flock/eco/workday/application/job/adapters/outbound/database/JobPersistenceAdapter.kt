@@ -31,6 +31,9 @@ class JobPersistenceAdapter(
 
     override fun findByCode(code: String): Job? = jobRepository.findByCode(code)?.let { listOf(it).toDomain().single() }
 
+    override fun findAllByInternalIds(ids: Set<Long>): List<Job> =
+        if (ids.isEmpty()) emptyList() else jobRepository.findAllById(ids).toDomain()
+
     override fun findByCodeForUpdate(code: String): Job? =
         jobRepository.findByCode(code)?.let(entityManager::locked)?.let {
             listOf(it).toDomain().single()

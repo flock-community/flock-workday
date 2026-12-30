@@ -1,6 +1,6 @@
 import dayjs, { type Dayjs } from 'dayjs';
 import InternalizingClient from '../utils/InternalizingClient';
-import type { AssignmentForm } from '../wirespec/model';
+import type { AssignmentForm, AssignmentJob } from '../wirespec/model';
 import type { Client } from './ClientClient';
 import type { Person } from './PersonClient';
 import type { Project } from './ProjectClient';
@@ -23,6 +23,8 @@ export type Assignment = {
   client: Client;
   person: Person;
   project?: Project;
+  /** The job the assignment came from, if any. */
+  job?: AssignmentJob;
 };
 
 // The type we receive from the backend
@@ -42,6 +44,8 @@ type AssignmentRaw = {
   client: Client;
   person: Person;
   project?: Project;
+  /** The job the assignment came from, if any. */
+  job?: AssignmentJob;
 };
 
 // The type we send to the backend: the generated wirespec contract.

@@ -9,6 +9,8 @@ interface JobPersistencePort {
 
     fun findByCode(code: String): Job?
 
+    fun findAllByInternalIds(ids: Set<Long>): List<Job>
+
     /** As [findByCode], locked until the end of the unit of work: what the audit trail compares a change with. */
     fun findByCodeForUpdate(code: String): Job?
 
