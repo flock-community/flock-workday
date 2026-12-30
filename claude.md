@@ -11,7 +11,9 @@ This file provides AI-specific guidance when working with the Flock Workday code
 ## Module Architecture
 
 ```
-app/                    # The single Maven module
+browser/                # The browser service: Chrome in a container of its own; no slices, no database
+browser-client/         # The messages of the browser service and the client that app uses
+app/                    # The application
   src/main/kotlin/community/flock/eco/workday/application/
     <feature>/          # One package per feature (vertical slice), every one in the same hexagonal layout
       domain/           # Isolated domain (no Spring, no JPA): model/, ports/, services/
@@ -135,7 +137,7 @@ Currently working on: Creating Playwright tests for user with admin role.
 
 For detailed commands, see `readme.md`. Most common:
 - Build all: `./mvnw clean install` (from root)
-- Run backend: `cd app && ../mvnw spring-boot:run -Pdevelop`
+- Run backend: `./mvnw spring-boot:run -pl app -am -Pdevelop`
 - Run frontend: `npm start` (from root)
 - Generate API types: `npm run generate` (from root)
 

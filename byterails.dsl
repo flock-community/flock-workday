@@ -257,11 +257,10 @@ byterails {
             allow("kotlinx.coroutines")
             allow("kotlinx.serialization")
         }
-        // The browser agent of the aigentic slice drives Chrome with Playwright, and reads what the page
-        // scripts answer as JSON
+        // The browser agent of the aigentic slice drives the Chrome of the browser service, a container of
+        // its own (the browser module), through its client. Playwright stays out of this application
         pkg("adapters.outbound.browser") {
-            allow("com.microsoft.playwright")
-            allow("kotlinx.serialization")
+            allow("community.flock.eco.workday.browser.client")
         }
         // Document storage: a Google Cloud bucket or the local disk, chosen by a property
         pkg("adapters.outbound.storage") {

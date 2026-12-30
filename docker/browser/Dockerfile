@@ -1,5 +1,5 @@
-# The base image of the app: the Java runtime of the app with Google Chrome, which the browser agent drives with Playwright.
-# docker/base/build.sh builds it in CI each month, so Chrome stays up to date, and Jib puts the app on top of it.
+# The base image of the browser service: Java with Google Chrome, which the service drives with Playwright.
+# docker/browser/build.sh builds it in CI each month, so Chrome stays up to date, and Jib puts the service on top of it.
 FROM eclipse-temurin:25-jre
 
 ARG DEBIAN_FRONTEND=noninteractive

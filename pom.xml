@@ -11,14 +11,16 @@
     <description>Parent POM for Flock Eco Workday multi-module project</description>
 
     <modules>
+        <module>browser-client</module>
+        <module>browser</module>
         <module>app</module>
     </modules>
 
     <properties>
         <aigentic.version>0.13.1</aigentic.version>
-        <playwright.version>1.60.0</playwright.version>
         <batik.version>1.19</batik.version>
         <biweekly.version>0.6.8</biweekly.version>
+        <browser.skip>true</browser.skip>
         <build-helper-maven-plugin.version>3.0.0</build-helper-maven-plugin.version>
         <byterails.version>0.0.15</byterails.version>
         <commonmark.version>0.30.1</commonmark.version>
@@ -50,6 +52,7 @@
         <npm.ci.skip>false</npm.ci.skip>
         <npm.version>10.9.8</npm.version>
         <openhtmltopdf.version>1.1.96</openhtmltopdf.version>
+        <playwright.version>1.60.0</playwright.version>
         <poi.version>5.5.1</poi.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -123,6 +126,11 @@
                 <version>${mailjet.version}</version>
             </dependency>
             <dependency>
+                <groupId>com.microsoft.playwright</groupId>
+                <artifactId>playwright</artifactId>
+                <version>${playwright.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>community.flock.aigentic</groupId>
                 <artifactId>core-jvm</artifactId>
                 <version>${aigentic.version}</version>
@@ -136,21 +144,6 @@
                 <groupId>community.flock.aigentic</groupId>
                 <artifactId>platform-jvm</artifactId>
                 <version>${aigentic.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.microsoft.playwright</groupId>
-                <artifactId>playwright</artifactId>
-                <version>${playwright.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.modelcontextprotocol.sdk</groupId>
-                <artifactId>mcp-core</artifactId>
-                <version>${mcp.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.modelcontextprotocol.sdk</groupId>
-                <artifactId>mcp-json-jackson2</artifactId>
-                <version>${mcp.version}</version>
             </dependency>
             <dependency>
                 <groupId>community.flock.wirespec.integration</groupId>
@@ -171,6 +164,21 @@
                 <groupId>flock.community.eco.workday</groupId>
                 <artifactId>app</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>flock.community.eco.workday</groupId>
+                <artifactId>browser-client</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.modelcontextprotocol.sdk</groupId>
+                <artifactId>mcp-core</artifactId>
+                <version>${mcp.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.modelcontextprotocol.sdk</groupId>
+                <artifactId>mcp-json-jackson2</artifactId>
+                <version>${mcp.version}</version>
             </dependency>
             <dependency>
                 <groupId>jakarta.mail</groupId>

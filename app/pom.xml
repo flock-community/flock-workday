@@ -51,11 +51,6 @@
             <groupId>com.mailjet</groupId>
             <artifactId>mailjet-client</artifactId>
         </dependency>
-        <!-- Playwright drives the Chrome of the container image (docker/base) for the browser agent -->
-        <dependency>
-            <groupId>com.microsoft.playwright</groupId>
-            <artifactId>playwright</artifactId>
-        </dependency>
         <dependency>
             <groupId>com.twelvemonkeys.imageio</groupId>
             <artifactId>imageio-webp</artifactId>
@@ -85,6 +80,12 @@
         <dependency>
             <groupId>community.flock.wirespec.integration</groupId>
             <artifactId>wirespec-jvm</artifactId>
+        </dependency>
+
+        <!-- The browser service, which the browser agent drives -->
+        <dependency>
+            <groupId>flock.community.eco.workday</groupId>
+            <artifactId>browser-client</artifactId>
         </dependency>
 
         <dependency>

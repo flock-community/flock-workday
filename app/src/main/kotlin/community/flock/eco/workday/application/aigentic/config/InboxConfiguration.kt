@@ -4,7 +4,7 @@ import community.flock.eco.workday.application.aigentic.adapters.outbound.aigent
 import community.flock.eco.workday.application.aigentic.adapters.outbound.aigentic.AigenticEmailClassifierAdapter
 import community.flock.eco.workday.application.aigentic.adapters.outbound.aigentic.AigenticJobExtractorAdapter
 import community.flock.eco.workday.application.aigentic.adapters.outbound.aigentic.PlatformAgent
-import community.flock.eco.workday.application.aigentic.adapters.outbound.browser.PlaywrightBrowserAdapter
+import community.flock.eco.workday.application.aigentic.adapters.outbound.browser.BrowserServiceAdapter
 import community.flock.eco.workday.application.aigentic.adapters.outbound.client.AigenticClientAdapter
 import community.flock.eco.workday.application.aigentic.adapters.outbound.database.ProcessedEmailPersistenceAdapter
 import community.flock.eco.workday.application.aigentic.adapters.outbound.google.GmailMailboxAdapter
@@ -33,7 +33,7 @@ class InboxConfiguration {
         aigenticPasswordAdapter: AigenticPasswordAdapter,
         aigenticPlatformAgent: PlatformAgent,
     ) = BrowserService(
-        browser = PlaywrightBrowserAdapter(properties),
+        browser = BrowserServiceAdapter(properties),
         agent = AigenticBrowserAgentAdapter(properties, aigenticPlatformAgent),
         passwords = aigenticPasswordAdapter,
     )

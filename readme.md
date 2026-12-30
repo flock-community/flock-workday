@@ -4,11 +4,13 @@ A standalone workday/workforce management application for managing people, contr
 
 ## Project Structure
 
-This project is structured as a **standalone Maven project**. All application code lives in a single module, `app`:
+This project is structured as a **standalone Maven project**. The application lives in the module `app`; the Chrome it reads websites with runs in a container of its own, from the module `browser`:
 
 ```
 flock-eco-workday/
 ├── pom.xml                    # Parent aggregator POM (no parent inheritance)
+├── browser/                   # The browser service: Chrome, driven by the browser agent of the app
+├── browser-client/            # The messages of the browser service, and the client the app uses
 └── app/       # Application code: business logic, shared utilities and user management
     ├── src/main/kotlin/       # Backend code, one package per feature (vertical slices)
     ├── src/main/react/        # Frontend React application
@@ -102,11 +104,10 @@ To include the frontend build:
 
 #### Backend (Spring Boot)
 
-Run from the `app` directory with the `develop` profile for test data:
+Run from the root with the `develop` profile for test data:
 
 ```bash
-cd app
-../mvnw spring-boot:run -Pdevelop -Dspring-boot.run.profiles=develop
+./mvnw spring-boot:run -pl app -am -Pdevelop -Dspring-boot.run.profiles=develop
 ```
 
 Or from your IDE:
@@ -243,17 +244,17 @@ Build the application with develop profile and optionally frontend:
 Then build the Docker image:
 
 ```bash
-./mvnw jib:dockerBuild
+./mvnw -pl app -am package jib:dockerBuild -DskipTests
 ```
 
-This builds on plain `eclipse-temurin:25-jre`, without the Chrome of the browser agent. To build on the base image with Chrome:
+This builds the app, on plain `eclipse-temurin:25-jre`. The browser service has an image of its own, on a base image with Chrome:
 
 ```bash
-docker build -t workday-base docker/base
+docker build -t workday-browser-base docker/browser
 ```
 
 ```bash
-./mvnw jib:dockerBuild -Djib.from.image=docker://workday-base
+./mvnw -pl browser -am package jib:dockerBuild -DskipTests -Djib.from.image=docker://workday-browser-base
 ```
 
 ### Running with Docker Locally
@@ -325,24 +326,55 @@ The `aigentic` slice (`application/aigentic`) holds the agents, built with [aige
 
 `POST /tasks/inbox/sync` (with the `x-inbox-token` header) runs them on the new mail. The settings keep the `flock.eco.workday.inbox` prefix of the first agent.
 
-**Browser agent.** The browser agent drives the Google Chrome of the app image with Playwright: it opens the link, reads the page and clicks or logs in until it has what it was asked for. It is held to the website of the link it is given:
+**Browser agent.** The browser agent runs in the app and drives the Google Chrome of the browser service, one action at a time: it opens the link, reads the page and clicks or logs in until it has what it was asked for. It is held to the website of the link it is given:
 
-- It opens no page of another host. Chrome blocks every navigation of a page to another host, popups are closed, and a page that a redirect of the server takes to another host is left without being read.
+- It opens no page of another host: the app refuses it, and so does the browser service (see below).
 - Only `https` links to public hosts are opened (no IP addresses, internal hosts or Cloud Run), at most five per email.
 - It only looks: what could offer, send, accept, confirm, save, delete, register or log out is not clicked (such as `Aanbieden` in the Stedin VMS), it types only in text fields, and it stops after 15 actions.
 - It never sees a password: `logIn` has the browser fill in the login form with the login of the password manager for the website.
 - It reads the text of a page also inside shadow DOM and same-origin frames, where a Salesforce (Lightning) site such as the Stedin VMS renders its content, and it clicks what shows more, such as `See more details`. A link that would open a new tab opens in the same tab.
 - It keeps the page with the full text, such as the request in the Stedin VMS, with `keepPage`: the browser copies its text word for word (between the first and last words the agent gives, to leave out menus). The kept text becomes the description of the job as it is; the assignment agent only reads the title, dates, rate and client. Without a kept page the description is what the assignment agent wrote.
 
-The scripts it runs in the page are in `app/src/main/resources/aigentic/browser`.
+The scripts it runs in the page are in `browser/src/main/resources/scripts`.
 
 **Logins.** The browser agent takes its logins from the password manager, matched on the website: on a page it gets the login of the entry whose website has the same host (`www.` aside; the newest entry when there are more). It never gets a login for another host. For the Stedin VMS, add an entry with website `https://stedin-vms.my.site.com/vms/login`. When the VMS asks for a verification code, set up its authenticator app key on the entry: the agent then gives the one-time code. A code sent by email or text message stops the agent, and the job is then created from the email alone.
 
-**Chrome in the image.** The app image is built on `docker/base/Dockerfile`: `eclipse-temurin:25-jre` with Google Chrome. The deploy jobs build it with `docker/base/build.sh` when the registry does not hold it yet (its tag is the hash of the Dockerfile and the month, so Chrome is updated each month) and pass it to Jib as `-Djib.from.image`. Chrome needs memory: give the Cloud Run service at least 2 GiB. To run the agent locally, install Google Chrome or set `FLOCK_ECO_WORKDAY_INBOX_BROWSER_EXECUTABLE`.
+**Browser service.** Chrome runs in a container of its own (the `browser` module), without the database, the secrets or the agents of Workday. A session is one WebSocket from the app to `/sessions`:
+
+```
+app (browser agent)                          browser service (Chrome)
+  start  allowedHosts: [stedin-vms.my…]  ──▶  opens a browser that is held to these hosts
+  open, click, type                      ──▶  does it, answers with the page as text
+  logIn  username, password, code        ──▶  fills it in on the page, does not keep it
+  closes the connection                  ──▶  closes the browser, with its cookies
+```
+
+What a session may request is fixed by its first message and cannot be changed afterwards. The service checks every request of the browser:
+
+- Pages, and the data they fetch or send (`fetch`, forms, WebSockets, beacons), only to the allowed hosts, also after a redirect.
+- Static parts of a page (scripts, styles, images, fonts, media) may be read from other public hosts too, as websites keep them on a CDN.
+- Never an address that is not public `https`, such as the metadata server of Google Cloud.
+
+The log of the service names every host it blocked. On Google Cloud it is a Cloud Run service that is not public: Cloud Run lets in only the service account of the app, which sends an identity token from the metadata server of Google Cloud. There is no shared secret. **The service has no login of its own, so never make it public.**
+
+Set it up once per environment, before the first deploy, with a Google account that may manage Cloud Run and service accounts. The last argument is the service account of the GitHub deploy (the secret `GCP_SA_EMAIL`):
+
+```bash
+docker/browser/setup.sh workday-browser workday-app <deploy service account>
+docker/browser/setup.sh workday-browser-develop workday-app-develop <deploy service account>
+```
+
+After that the deploy jobs put each version on the browser service first, and give the app its address as `BROWSER_URL`. They build its base image (`docker/browser/Dockerfile`: `eclipse-temurin:25-jre` with Google Chrome) when the registry does not hold it yet; its tag is the hash of the Dockerfile and the month, so Chrome is updated each month.
+
+To run it locally, with Google Chrome installed (or `BROWSER_EXECUTABLE` set to another Chrome), and the app with `BROWSER_URL=http://localhost:8081`:
+
+```bash
+./mvnw -pl browser -am compile spring-boot:run -Dbrowser.skip=false
+```
 
 | Environment variable | Setting | |
 |---|---|---|
-| `FLOCK_ECO_WORKDAY_INBOX_BROWSER_EXECUTABLE` | `browser-executable` | The Chrome to drive; empty is Google Chrome where it is installed |
+| `BROWSER_URL` | `browser-url` | The browser service; without it no website is read, and a job is made from its email alone |
 | `FLOCK_ECO_WORKDAY_INBOX_AIGENTIC_AGENT`, `AIGENTIC_PLATFORM_SECRET` | `aigentic-agent`, `aigentic-secret` | Publishes the runs of all agents to the aigentic platform |
 
 **Runs on the aigentic platform.** All agents publish their runs to one agent on the aigentic platform, with one name and one secret: the inbox classifier, the assignment agent and the browser agent. At startup the app logs whether they publish, and which setting is missing when they do not.
