@@ -6,14 +6,18 @@ import community.flock.eco.workday.application.common.domain.ports.TransactionPo
 import community.flock.eco.workday.application.job.domain.model.Job
 import community.flock.eco.workday.application.job.domain.model.JobForm
 import community.flock.eco.workday.application.job.domain.model.JobInvalidInputException
+import community.flock.eco.workday.application.job.domain.ports.AssignmentPort
 import community.flock.eco.workday.application.job.domain.ports.AuditPort
 import community.flock.eco.workday.application.job.domain.ports.ClientPort
+import community.flock.eco.workday.application.job.domain.ports.CvPort
 import community.flock.eco.workday.application.job.domain.ports.JobPersistencePort
 import java.util.UUID
 
 class JobService(
     private val jobRepository: JobPersistencePort,
     private val clientPort: ClientPort,
+    private val assignmentPort: AssignmentPort,
+    private val cvPort: CvPort,
     private val audit: AuditPort,
     private val transaction: TransactionPort,
 ) {
@@ -47,8 +51,8 @@ class JobService(
 
     /**
      * Builds the job to persist. A job cannot end before it starts, does not pay a negative
-     * rate and, when it names a client, that client has to exist. Presence and shape of the
-     * fields are the contract's concern.
+     * rate and, when it names a client, an assignment or a CV, that has to exist. Presence and
+     * shape of the fields are the contract's concern.
      */
     private fun JobForm.internalize(existing: Job? = null): Job {
         if (startDate != null && endDate != null && endDate.isBefore(startDate)) {
@@ -61,6 +65,14 @@ class JobService(
             clientCode?.let { code ->
                 clientPort.findByCode(code) ?: throw JobInvalidInputException("client $code does not exist")
             }
+        val assignment =
+            assignmentCode?.let { code ->
+                assignmentPort.findByCode(code) ?: throw JobInvalidInputException("assignment $code does not exist")
+            }
+        val cv =
+            cvCode?.let { code ->
+                cvPort.findByCode(code) ?: throw JobInvalidInputException("cv $code does not exist")
+            }
         return Job(
             internalId = existing?.internalId ?: 0,
             code = existing?.code ?: UUID.randomUUID().toString(),
@@ -72,6 +84,8 @@ class JobService(
             client = client,
             reference = reference?.trim()?.takeIf { it.isNotEmpty() },
             deadline = deadline,
+            assignment = assignment,
+            cv = cv,
         )
     }
 }

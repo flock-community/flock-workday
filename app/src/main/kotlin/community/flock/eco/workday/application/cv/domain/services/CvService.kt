@@ -51,6 +51,9 @@ class CvService(
 
     fun findByCode(code: String): Cv? = cvRepository.findByCode(code)
 
+    /** The CVs with one of the internal [ids], in one go; an id without a CV is left out. */
+    fun findAllByInternalIds(ids: Collection<Long>): List<Cv> = cvRepository.findAllByInternalIds(ids.toSet())
+
     /**
      * The assignments at [client] on the base CVs of everybody, matched on a part of the
      * client's name ignoring case, so "DHL" finds "DHL Express" too. Copies are left out:

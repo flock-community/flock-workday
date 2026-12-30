@@ -1,19 +1,29 @@
 import Grid from '@mui/material/Grid';
 import { Field, Form, Formik } from 'formik';
 import { TextField } from 'formik-mui';
+import type { Job } from '../../clients/JobClient';
 import { ClientSelectorField } from '../../components/fields/ClientSelectorField';
 import { DatePickerField } from '../../components/fields/DatePickerField';
 import { DateTimePickerField } from '../../components/fields/DateTimePickerField';
+import { JobLinkField } from './JobLinkField';
+import {
+  jobAssignmentLink,
+  jobCvLink,
+  loadAssignmentLinks,
+  loadCvLinks,
+} from './links';
 import { JOB_FORM_SCHEMA, type JobFormValues } from './schema';
 
 export const JOB_FORM_ID = 'job-form';
 
 type JobFormProps = {
+  /** The job that is edited; none for a new one. */
+  job?: Job | null;
   value?: JobFormValues;
   onSubmit: (values: JobFormValues) => void;
 };
 
-export function JobForm({ value, onSubmit }: JobFormProps) {
+export function JobForm({ job, value, onSubmit }: JobFormProps) {
   const handleSubmit = (values: JobFormValues, { setSubmitting }) => {
     onSubmit(JOB_FORM_SCHEMA.cast(values) as JobFormValues);
     setSubmitting(false);
@@ -80,6 +90,22 @@ export function JobForm({ value, onSubmit }: JobFormProps) {
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <DateTimePickerField name="deadline" label="Deadline" />
+          </Grid>
+          <Grid size={{ xs: 12 }}>
+            <JobLinkField
+              name="cvCode"
+              label="CV"
+              current={job?.cv && jobCvLink(job.cv)}
+              load={loadCvLinks}
+            />
+          </Grid>
+          <Grid size={{ xs: 12 }}>
+            <JobLinkField
+              name="assignmentCode"
+              label="Assignment"
+              current={job?.assignment && jobAssignmentLink(job.assignment)}
+              load={loadAssignmentLinks}
+            />
           </Grid>
         </Grid>
       </Form>

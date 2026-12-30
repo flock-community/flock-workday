@@ -93,6 +93,8 @@ class JobController(
                     ?.value
                     ?.trim(),
             deadline = deadline?.validated("deadline")?.toInstant("deadline"),
+            assignmentCode = assignmentCode?.takeIf { it.isNotBlank() },
+            cvCode = cvCode?.takeIf { it.isNotBlank() },
         )
 
     /** The pattern fixes the shape, the calendar decides whether 2024-13-45 exists. */

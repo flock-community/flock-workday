@@ -1,0 +1,50 @@
+databaseChangeLog:
+  - changeSet:
+      id: db.changelog-058-job-assignment-cv-1
+      author: willemveelenturf
+      comment: >-
+        A job can be linked to the assignment it led to and to the CV that is offered for it.
+        Both optional: the jobs that are already there have none. Deleting an assignment or a
+        CV leaves its jobs without it.
+      changes:
+        - addColumn:
+            tableName: job
+            columns:
+              - column:
+                  name: assignment_id
+                  type: BIGINT
+              - column:
+                  name: cv_id
+                  type: BIGINT
+        - addForeignKeyConstraint:
+            baseColumnNames: assignment_id
+            baseTableName: job
+            constraintName: FK_job_assignment
+            deferrable: false
+            initiallyDeferred: false
+            referencedColumnNames: id
+            referencedTableName: assignment
+            onDelete: SET NULL
+            validate: true
+        - createIndex:
+            tableName: job
+            indexName: job_assignment_id_idx
+            columns:
+              - column:
+                  name: assignment_id
+        - addForeignKeyConstraint:
+            baseColumnNames: cv_id
+            baseTableName: job
+            constraintName: FK_job_cv
+            deferrable: false
+            initiallyDeferred: false
+            referencedColumnNames: id
+            referencedTableName: cv
+            onDelete: SET NULL
+            validate: true
+        - createIndex:
+            tableName: job
+            indexName: job_cv_id_idx
+            columns:
+              - column:
+                  name: cv_id

@@ -40,6 +40,9 @@ class CvPersistenceAdapter(
 
     override fun findByCode(code: String): Cv? = cvRepository.findByCode(code)?.toDomain()
 
+    override fun findAllByInternalIds(ids: Set<Long>): List<Cv> =
+        if (ids.isEmpty()) emptyList() else cvRepository.findAllById(ids).toDomain()
+
     override fun findByCodeForUpdate(code: String): Cv? = cvRepository.findByCode(code)?.let(entityManager::locked)?.toDomain()
 
     override fun findAllByPersonUuidForUpdate(personUuid: UUID): List<Cv> =

@@ -2,11 +2,15 @@ package community.flock.eco.workday.application.job.domain.services
 
 import community.flock.eco.workday.application.common.domain.ports.TransactionPort
 import community.flock.eco.workday.application.job.domain.model.Job
+import community.flock.eco.workday.application.job.domain.model.JobAssignment
 import community.flock.eco.workday.application.job.domain.model.JobClient
+import community.flock.eco.workday.application.job.domain.model.JobCv
 import community.flock.eco.workday.application.job.domain.model.JobForm
 import community.flock.eco.workday.application.job.domain.model.JobInvalidInputException
+import community.flock.eco.workday.application.job.domain.ports.AssignmentPort
 import community.flock.eco.workday.application.job.domain.ports.AuditPort
 import community.flock.eco.workday.application.job.domain.ports.ClientPort
+import community.flock.eco.workday.application.job.domain.ports.CvPort
 import community.flock.eco.workday.application.job.domain.ports.JobPersistencePort
 import community.flock.eco.workday.helpers.DirectTransaction
 import io.mockk.every
@@ -16,13 +20,13 @@ import io.mockk.impl.annotations.RelaxedMockK
 import io.mockk.junit5.MockKExtension
 import io.mockk.slot
 import io.mockk.verify
-import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
-import org.junit.jupiter.api.extension.ExtendWith
 import java.time.Instant
 import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.extension.ExtendWith
 
 @ExtendWith(MockKExtension::class)
 class JobServiceTest {
@@ -31,6 +35,12 @@ class JobServiceTest {
 
     @MockK
     lateinit var clientPort: ClientPort
+
+    @MockK
+    lateinit var assignmentPort: AssignmentPort
+
+    @MockK
+    lateinit var cvPort: CvPort
 
     @RelaxedMockK
     lateinit var audit: AuditPort
@@ -41,6 +51,10 @@ class JobServiceTest {
     lateinit var jobService: JobService
 
     private val saved = slot<Job>()
+
+    private val assignment = JobAssignment(8, "work", "Architect", LocalDate.of(2027, 1, 1), null, "Acme", "Ann Lee")
+
+    private val cv = JobCv(9, "cv", "CV Acme", "Ann Lee")
 
     private fun stubSave() {
         every { jobRepository.save(capture(saved)) } answers { saved.captured }
@@ -114,6 +128,45 @@ class JobServiceTest {
             }
         assertEquals("client nope does not exist", error.message)
         verify(exactly = 0) { jobRepository.save(any()) }
+    }
+
+    @Test
+    fun `a job is linked to the assignment and the CV with the codes in the form`() {
+        every { assignmentPort.findByCode("work") } returns assignment
+        every { cvPort.findByCode("cv") } returns cv
+        stubSave()
+
+        val job = jobService.create(JobForm(title = "Architect", description = "x", assignmentCode = "work", cvCode = "cv"))
+
+        assertEquals(assignment, job.assignment)
+        assertEquals(cv, job.cv)
+    }
+
+    @Test
+    fun `a job may not be linked to an assignment or a CV that does not exist`() {
+        every { assignmentPort.findByCode("nope") } returns null
+        every { cvPort.findByCode("nope") } returns null
+
+        listOf(
+            JobForm(title = "Architect", description = "x", assignmentCode = "nope") to "assignment nope does not exist",
+            JobForm(title = "Architect", description = "x", cvCode = "nope") to "cv nope does not exist",
+        ).forEach { (form, message) ->
+            assertEquals(message, assertThrows<JobInvalidInputException> { jobService.create(form) }.message)
+        }
+        verify(exactly = 0) { jobRepository.save(any()) }
+    }
+
+    @Test
+    fun `update without an assignment or CV code unlinks them`() {
+        val existing = Job(42, "abc", "Old", "Old description", null, null, null, assignment = assignment, cv = cv)
+        every { jobRepository.findByCodeForUpdate("abc") } returns existing
+        stubSave()
+
+        val job = jobService.update("abc", JobForm(title = "Old", description = "Old description"))
+
+        assertNull(job?.assignment)
+        assertNull(job?.cv)
+        verify { audit.record(old = existing, new = job) }
     }
 
     @Test

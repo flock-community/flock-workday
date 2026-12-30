@@ -12,4 +12,6 @@ data class JobForm(
     val clientCode: String? = null,
     val reference: String? = null,
     val deadline: Instant? = null,
+    val assignmentCode: String? = null,
+    val cvCode: String? = null,
 )

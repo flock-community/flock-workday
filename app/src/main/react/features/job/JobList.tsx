@@ -19,6 +19,12 @@ const Unknown = () => (
   </Typography>
 );
 
+const None = () => (
+  <Typography variant="body2" color="text.secondary">
+    None
+  </Typography>
+);
+
 export function JobList({ refresh, onItemClick, onClickAdd }: JobListProps) {
   const [list, setList] = useState<Job[]>([]);
   const [page, setPage] = useState(0);
@@ -61,6 +67,8 @@ export function JobList({ refresh, onItemClick, onClickAdd }: JobListProps) {
             { header: 'Start' },
             { header: 'End' },
             { header: 'Rate', align: 'right' },
+            { header: 'CV' },
+            { header: 'Assignment' },
           ]}
           items={list}
           renderRow={(it) => (
@@ -76,7 +84,7 @@ export function JobList({ refresh, onItemClick, onClickAdd }: JobListProps) {
                   variant="body2"
                   color="text.secondary"
                   noWrap
-                  sx={{ maxWidth: '40ch' }}
+                  sx={{ maxWidth: '28ch' }}
                 >
                   {it.description}
                 </Typography>
@@ -94,6 +102,10 @@ export function JobList({ refresh, onItemClick, onClickAdd }: JobListProps) {
               </TableCell>
               <TableCell align="right">
                 {it.rate != null ? it.rate : <Unknown />}
+              </TableCell>
+              <TableCell>{it.cv ? it.cv.personName : <None />}</TableCell>
+              <TableCell>
+                {it.assignment ? it.assignment.personName : <None />}
               </TableCell>
             </TableRow>
           )}
