@@ -11,6 +11,7 @@ import community.flock.eco.workday.application.cv.domain.model.Cv
 import community.flock.eco.workday.application.cv.domain.model.CvClientExperience
 import community.flock.eco.workday.application.cv.domain.model.CvLanguage
 import community.flock.eco.workday.application.cv.domain.ports.CvPersistencePort
+import community.flock.eco.workday.application.cv.domain.ports.JobPort
 import community.flock.eco.workday.application.cv.domain.ports.PersonPort
 import jakarta.persistence.EntityManager
 import org.springframework.data.domain.PageRequest
@@ -19,13 +20,14 @@ import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 import community.flock.eco.workday.application.cv.adapters.outbound.database.model.Cv as CvEntity
 
-// A CV refers to its person by id only: the persons come from the person slice, through the
-// person port of the CV slice, loaded in one go for a list of CVs.
+// A CV refers to its person and job by id only: they come from their own slices, through the
+// ports of the CV slice, loaded in one go for a list of CVs.
 @Component
 @Transactional
 class CvPersistenceAdapter(
     private val cvRepository: CvRepository,
     private val personPort: PersonPort,
+    private val jobPort: JobPort,
     private val entityManager: EntityManager,
 ) : CvPersistencePort {
     override fun findAll(pageable: Pageable): Page<Cv> = cvRepository.findAll(pageable.toEntity()).toDomainPageOf { it.toDomain() }
@@ -39,9 +41,6 @@ class CvPersistenceAdapter(
     }
 
     override fun findByCode(code: String): Cv? = cvRepository.findByCode(code)?.toDomain()
-
-    override fun findAllByInternalIds(ids: Set<Long>): List<Cv> =
-        if (ids.isEmpty()) emptyList() else cvRepository.findAllById(ids).toDomain()
 
     override fun findByCodeForUpdate(code: String): Cv? = cvRepository.findByCode(code)?.let(entityManager::locked)?.toDomain()
 
@@ -106,9 +105,10 @@ class CvPersistenceAdapter(
 
     private fun CvEntity.toDomain(): Cv = listOf(this).toDomain().single()
 
-    /** The domain CVs of [this] entities, with the persons of them and of their bases loaded in one go. */
+    /** The domain CVs of [this] entities, with the persons and jobs of them and of their bases loaded in one go. */
     private fun List<CvEntity>.toDomain(): List<Cv> {
         val personOf = CvPersonLookup(personPort, personIds())
-        return map { it.toDomain(personOf) }
+        val jobOf = CvJobLookup(jobPort, jobIds())
+        return map { it.toDomain(personOf, jobOf) }
     }
 }

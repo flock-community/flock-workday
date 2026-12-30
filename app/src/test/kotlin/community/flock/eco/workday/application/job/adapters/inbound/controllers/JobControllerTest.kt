@@ -2,13 +2,10 @@ package community.flock.eco.workday.application.job.adapters.inbound.controllers
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import community.flock.eco.workday.WorkdayIntegrationTest
-import community.flock.eco.workday.application.assignment.domain.services.AssignmentService
 import community.flock.eco.workday.application.client.domain.services.ClientService
-import community.flock.eco.workday.application.cv.domain.services.CvService
 import community.flock.eco.workday.application.job.authority.JobAuthority
 import community.flock.eco.workday.application.user.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.helpers.CreateHelper
-import java.time.LocalDate
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType.APPLICATION_JSON
@@ -24,14 +21,13 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import java.time.LocalDate
 
 class JobControllerTest(
     @Autowired private val mvc: MockMvc,
     @Autowired private val mapper: ObjectMapper,
     @Autowired private val createHelper: CreateHelper,
     @Autowired private val clientService: ClientService,
-    @Autowired private val assignmentService: AssignmentService,
-    @Autowired private val cvService: CvService,
 ) : WorkdayIntegrationTest() {
     private val baseUrl: String = "/api/jobs"
 
@@ -47,8 +43,6 @@ class JobControllerTest(
         clientCode: String? = null,
         reference: String? = null,
         deadline: String? = null,
-        assignmentCode: String? = null,
-        cvCode: String? = null,
     ): String =
         mapper.writeValueAsString(
             mapOf(
@@ -60,8 +54,6 @@ class JobControllerTest(
                 "clientCode" to clientCode,
                 "reference" to reference,
                 "deadline" to deadline,
-                "assignmentCode" to assignmentCode,
-                "cvCode" to cvCode,
             ),
         )
 
@@ -208,80 +200,6 @@ class JobControllerTest(
     }
 
     @Test
-    fun `a job is linked to an assignment and a CV, and PUT can unlink them`() {
-        val admin = createHelper.createUserEntity(adminAuthorities)
-        val person = createHelper.createPersonEntity("Ann", "Lee")
-        val assignment =
-            createHelper.createAssignment(createHelper.createClient("Acme"), person, LocalDate.of(2027, 1, 1), LocalDate.of(2027, 6, 30))
-        val cv = createHelper.createCv(person, name = "CV Acme")
-
-        val code =
-            mvc
-                .perform(
-                    post(baseUrl)
-                        .with(user(CreateHelper.UserSecurity(admin.toDomain())))
-                        .content(jobJson(assignmentCode = assignment.code, cvCode = cv.code))
-                        .contentType(APPLICATION_JSON)
-                        .accept(APPLICATION_JSON),
-                ).asyncDispatch()
-                .andExpect(status().isOk)
-                .andReturn()
-                .let { mapper.readTree(it.response.contentAsString)["code"].asText() }
-
-        mvc
-            .perform(
-                get(baseUrl)
-                    .with(user(CreateHelper.UserSecurity(admin.toDomain())))
-                    .accept(APPLICATION_JSON),
-            ).asyncDispatch()
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$[0].assignment.code").value(assignment.code))
-            .andExpect(jsonPath("$[0].assignment.role").value("Senior software engineer"))
-            .andExpect(jsonPath("$[0].assignment.from").value("2027-01-01"))
-            .andExpect(jsonPath("$[0].assignment.to").value("2027-06-30"))
-            .andExpect(jsonPath("$[0].assignment.clientName").value("Acme"))
-            .andExpect(jsonPath("$[0].assignment.personName").value("Ann Lee"))
-            .andExpect(jsonPath("$[0].assignment.hourlyRate").doesNotExist())
-            .andExpect(jsonPath("$[0].cv.code").value(cv.code))
-            .andExpect(jsonPath("$[0].cv.name").value("CV Acme"))
-            .andExpect(jsonPath("$[0].cv.personName").value("Ann Lee"))
-
-        mvc
-            .perform(
-                put("$baseUrl/$code")
-                    .with(user(CreateHelper.UserSecurity(admin.toDomain())))
-                    .content(jobJson())
-                    .contentType(APPLICATION_JSON)
-                    .accept(APPLICATION_JSON),
-            ).asyncDispatch()
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.assignment").doesNotExist())
-            .andExpect(jsonPath("$.cv").doesNotExist())
-    }
-
-    @Test
-    fun `deleting an assignment or a CV leaves its jobs without it`() {
-        val admin = createHelper.createUserEntity(adminAuthorities)
-        val person = createHelper.createPersonEntity("Ann", "Lee")
-        val assignment = createHelper.createAssignment(createHelper.createClient("Acme"), person, LocalDate.of(2027, 1, 1), null)
-        val cv = createHelper.createCv(person)
-        val job = createHelper.createJob(assignmentCode = assignment.code, cvCode = cv.code)
-
-        assignmentService.deleteByCode(assignment.code)
-        cvService.deleteByCode(cv.code)
-
-        mvc
-            .perform(
-                get("$baseUrl/${job.code}")
-                    .with(user(CreateHelper.UserSecurity(admin.toDomain())))
-                    .accept(APPLICATION_JSON),
-            ).asyncDispatch()
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.assignment").doesNotExist())
-            .andExpect(jsonPath("$.cv").doesNotExist())
-    }
-
-    @Test
     fun `POST with invalid input is a 400`() {
         val admin = createHelper.createUserEntity(adminAuthorities)
 
@@ -293,8 +211,6 @@ class JobControllerTest(
             jobJson(startDate = "2027-02-01", endDate = "2027-01-31") to "endDate may not be before startDate",
             jobJson(rate = -10.0) to "rate may not be negative",
             jobJson(clientCode = "no-such-client") to "client no-such-client does not exist",
-            jobJson(assignmentCode = "nope") to "assignment nope does not exist",
-            jobJson(cvCode = "nope") to "cv nope does not exist",
             jobJson(reference = "x".repeat(256)) to "reference is invalid",
             jobJson(deadline = "2026-12-20") to "deadline is invalid",
             jobJson(deadline = "2026-12-20T14:30") to "deadline is invalid",

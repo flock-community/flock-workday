@@ -29,12 +29,6 @@ class Job(
     val reference: String? = null,
     /** The moment candidates have to be offered by. */
     val deadline: Instant? = null,
-    // The assignment and the CV live in other slices too, and deleting one sets its id to null
-    // (the foreign keys of db.changelog-058).
-    @Column(name = "assignment_id")
-    val assignmentId: Long? = null,
-    @Column(name = "cv_id")
-    val cvId: Long? = null,
 ) : AbstractCodeEntity(id, code) {
     override fun toString(): String = "Job(id=$id, code=$code, title='$title')"
 }

@@ -23,10 +23,6 @@ export type JobFormValues = {
   reference: string;
   /** The moment candidates have to be offered by; null when there is none. */
   deadline: Dayjs | null;
-  /** Code of the assignment the job led to; null when there is none. */
-  assignmentCode: string | null;
-  /** Code of the CV that is offered for the job; null when there is none. */
-  cvCode: string | null;
 };
 
 const validDay = (value: unknown) =>
@@ -103,8 +99,6 @@ export const JOB_FORM_SCHEMA = object({
           value.isValid() &&
           validateIsoDateTime(value.toISOString())),
     ),
-  assignmentCode: string().nullable().default(null),
-  cvCode: string().nullable().default(null),
 });
 
 export const toJobFormValues = (job: Job): JobFormValues => ({
@@ -116,8 +110,6 @@ export const toJobFormValues = (job: Job): JobFormValues => ({
   clientCode: job.client?.code ?? null,
   reference: job.reference ?? '',
   deadline: job.deadline ?? null,
-  assignmentCode: job.assignment?.code ?? null,
-  cvCode: job.cv?.code ?? null,
 });
 
 export const toJobRequest = (values: JobFormValues): JobRequest => ({
@@ -131,6 +123,4 @@ export const toJobRequest = (values: JobFormValues): JobRequest => ({
   clientCode: values.clientCode || undefined,
   reference: values.reference?.trim() || undefined,
   deadline: values.deadline ? values.deadline.toISOString() : undefined,
-  assignmentCode: values.assignmentCode || undefined,
-  cvCode: values.cvCode || undefined,
 });

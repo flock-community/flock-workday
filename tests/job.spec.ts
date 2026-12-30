@@ -102,36 +102,6 @@ test.describe('Jobs', () => {
     await expect(jobRow(page, title)).toHaveCount(0);
   });
 
-  test('links a CV and an assignment to a job, and unlinks them', async ({
-    page,
-  }) => {
-    const title = buildTitle('Link');
-    const dialog = page.getByRole('dialog');
-
-    await createJob(page, title, 'Somebody is placed on this one');
-    const cv = dialog.getByRole('combobox', { name: 'CV' });
-    await cv.click();
-    await page.getByRole('option').first().click();
-    const cvLabel = await cv.inputValue();
-    const assignment = dialog.getByRole('combobox', { name: 'Assignment' });
-    await assignment.fill('Test engineer');
-    await page.getByRole('option', { name: 'Ieniemienie' }).first().click();
-    await saveDialog(page);
-
-    const row = jobRow(page, title);
-    await expect(row).toContainText('Ieniemienie');
-    await expect(row).toContainText(cvLabel.split(' | ')[0]);
-
-    // Both are still there on opening the job again; clear them
-    await row.click();
-    await expect(cv).toHaveValue(cvLabel);
-    await expect(assignment).toHaveValue(/Test engineer/);
-    await cv.fill('');
-    await assignment.fill('');
-    await saveDialog(page);
-    await expect(jobRow(page, title)).not.toContainText('Ieniemienie');
-  });
-
   test('requires a title and a description', async ({ page }) => {
     await page.getByRole('button', { name: 'Add' }).click();
     await page

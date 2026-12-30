@@ -7,6 +7,7 @@ import community.flock.eco.workday.application.assignment.domain.model.Assignmen
 import community.flock.eco.workday.application.assignment.domain.model.AssignmentPerson
 import community.flock.eco.workday.application.assignment.domain.ports.AssignmentPersistencePort
 import community.flock.eco.workday.application.assignment.domain.ports.ClientPort
+import community.flock.eco.workday.application.assignment.domain.ports.JobPort
 import community.flock.eco.workday.application.assignment.domain.ports.PersonPort
 import community.flock.eco.workday.application.assignment.domain.ports.ProjectPort
 import community.flock.eco.workday.application.common.adapters.outbound.database.UnsortablePropertyException
@@ -30,7 +31,7 @@ import community.flock.eco.workday.application.assignment.adapters.outbound.data
 import org.springframework.data.domain.Page as SpringPage
 import org.springframework.data.domain.Sort as SpringSort
 
-// An assignment refers to its client, person and project by id only: they come from their own
+// An assignment refers to its client, person, project and job by id only: they come from their own
 // slices, through the ports of the assignment slice, loaded in one go for a list of assignments.
 @Component
 @Transactional
@@ -39,6 +40,7 @@ class AssignmentPersistenceAdapter(
     private val clientPort: ClientPort,
     private val personPort: PersonPort,
     private val projectPort: ProjectPort,
+    private val jobPort: JobPort,
     private val entityManager: EntityManager,
 ) : AssignmentPersistencePort {
     override fun findByCode(code: String): Assignment? =
@@ -112,13 +114,13 @@ class AssignmentPersistenceAdapter(
     override fun save(assignment: Assignment): Assignment =
         assignmentRepository
             .save(assignment.toEntity())
-            .toDomain(assignment.client, assignment.person, assignment.project)
+            .toDomain(assignment.client, assignment.person, assignment.project, assignment.job)
 
     override fun deleteByCode(code: String) = assignmentRepository.deleteByCode(code)
 
     /**
-     * The domain assignments of [this] entities, with their clients, persons and projects loaded in
-     * one go. When all of them are of one [person] that is known already, the persons are not loaded.
+     * The domain assignments of [this] entities, with their clients, persons, projects and jobs
+     * loaded in one go. When all of them are of one [person] that is known already, the persons are not loaded.
      */
     private fun List<AssignmentEntity>.toDomain(person: AssignmentPerson? = null): List<Assignment> {
         if (isEmpty()) return emptyList()
@@ -127,7 +129,15 @@ class AssignmentPersistenceAdapter(
             person?.let { mapOf(it.internalId to it) }
                 ?: personPort.findAllByInternalIds(map { it.personId }.toSet()).associateBy { it.internalId }
         val projects = projectPort.findAllByInternalIds(mapNotNull { it.projectId }.toSet()).associateBy { it.internalId }
-        return map { it.toDomain(clients.getValue(it.clientId), persons.getValue(it.personId), it.projectId?.let(projects::get)) }
+        val jobs = jobPort.findAllByInternalIds(mapNotNull { it.jobId }.toSet()).associateBy { it.internalId }
+        return map {
+            it.toDomain(
+                client = clients.getValue(it.clientId),
+                person = persons.getValue(it.personId),
+                project = it.projectId?.let(projects::get),
+                job = it.jobId?.let(jobs::get),
+            )
+        }
     }
 
     /**

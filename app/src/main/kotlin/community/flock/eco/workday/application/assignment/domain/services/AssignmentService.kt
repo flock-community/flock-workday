@@ -3,11 +3,13 @@ package community.flock.eco.workday.application.assignment.domain.services
 import community.flock.eco.workday.application.assignment.domain.model.Assignment
 import community.flock.eco.workday.application.assignment.domain.model.AssignmentClientNotFoundException
 import community.flock.eco.workday.application.assignment.domain.model.AssignmentForm
+import community.flock.eco.workday.application.assignment.domain.model.AssignmentJobNotFoundException
 import community.flock.eco.workday.application.assignment.domain.model.AssignmentPaging
 import community.flock.eco.workday.application.assignment.domain.model.AssignmentPersonNotFoundException
 import community.flock.eco.workday.application.assignment.domain.ports.AssignmentPersistencePort
 import community.flock.eco.workday.application.assignment.domain.ports.AuditPort
 import community.flock.eco.workday.application.assignment.domain.ports.ClientPort
+import community.flock.eco.workday.application.assignment.domain.ports.JobPort
 import community.flock.eco.workday.application.assignment.domain.ports.PersonPort
 import community.flock.eco.workday.application.assignment.domain.ports.ProjectPort
 import community.flock.eco.workday.application.common.domain.model.Page
@@ -20,6 +22,7 @@ class AssignmentService(
     private val clientPort: ClientPort,
     private val personPort: PersonPort,
     private val projectPort: ProjectPort,
+    private val jobPort: JobPort,
     private val audit: AuditPort,
     private val transaction: TransactionPort,
 ) {
@@ -73,8 +76,8 @@ class AssignmentService(
     }
 
     /**
-     * Builds the assignment to persist. The client has to exist, a project code that is not
-     * known leaves the assignment without a project. An assignment stays with its person:
+     * Builds the assignment to persist. The client has to exist, and so has the job when the
+     * form names one; a project code that is not known leaves the assignment without a project. An assignment stays with its person:
      * the person of the form only counts for a new assignment. It keeps its code as well,
      * for as long as it exists.
      */
@@ -93,6 +96,7 @@ class AssignmentService(
                     ?: personPort.findByUuid(personId)
                     ?: throw AssignmentPersonNotFoundException(),
             project = projectCode?.let { projectPort.findByCode(it) },
+            job = jobCode?.let { jobPort.findByCode(it) ?: throw AssignmentJobNotFoundException() },
         )
 
     /** The assignments that have at least one day between [from] and [to]. */

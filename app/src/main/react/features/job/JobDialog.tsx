@@ -75,7 +75,7 @@ export function JobDialog({ open, code, onClose }: JobDialogProps) {
               {error}
             </Alert>
           )}
-          <JobForm job={job} value={formValue} onSubmit={handleSubmit} />
+          <JobForm value={formValue} onSubmit={handleSubmit} />
         </DialogBody>
         <Divider />
         <DialogFooter

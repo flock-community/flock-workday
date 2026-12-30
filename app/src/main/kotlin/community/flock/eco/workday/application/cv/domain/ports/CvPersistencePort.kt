@@ -17,8 +17,6 @@ interface CvPersistencePort {
 
     fun findByCode(code: String): Cv?
 
-    fun findAllByInternalIds(ids: Set<Long>): List<Cv>
-
     /** As [findByCode], locked until the end of the unit of work: what the audit trail compares a change with. */
     fun findByCodeForUpdate(code: String): Cv?
 

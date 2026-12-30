@@ -170,5 +170,5 @@ databaseChangeLog:
       file: db.changelog-057-drop-user-group.yaml
       relativeToChangelogFile: true
   - include:
-      file: db.changelog-058-job-assignment-cv.yaml
+      file: db.changelog-058-assignment-cv-job.yaml
       relativeToChangelogFile: true

@@ -98,7 +98,8 @@ type CvForm {
   education: String?,
   subjects: String?,
   languages: String?,
-  basedOn: String?
+  basedOn: String?,
+  jobCode: String?
 }
 type CvExperience {
   id: String?,
@@ -134,7 +135,12 @@ type Cv {
   person: Person?,
   base: Boolean?,
   basedOn: String?,
-  basedOnUpdatedAt: String?
+  basedOnUpdatedAt: String?,
+  job: CvJob?
+}
+type CvJob {
+  code: String,
+  title: String
 }
 type CvClientExperience {
   personId: String,

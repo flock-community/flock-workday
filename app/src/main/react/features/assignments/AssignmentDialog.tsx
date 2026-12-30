@@ -47,6 +47,7 @@ export function AssignmentDialog({
       personId: person?.uuid,
       clientCode: it.clientCode,
       projectCode: it.projectCode,
+      jobCode: it.jobCode || undefined,
       hourlyRate: it.hourlyRate,
       hoursPerWeek: it.hoursPerWeek,
       role: it.role,

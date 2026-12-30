@@ -49,6 +49,8 @@ export type CvFormValues = {
   languages: string;
   /** The code of the base CV a new CV is a copy of; '' when it is none. */
   basedOn: string;
+  /** The code of the job the CV is offered for; '' when there is none. */
+  jobCode: string;
 };
 
 const LINE = 255;
@@ -172,6 +174,7 @@ export const CV_FORM_SCHEMA = object({
   subjects: section('Subjects'),
   languages: section('Languages'),
   basedOn: string().default(''),
+  jobCode: string().default(''),
 });
 
 export const emptySkill = (category = ''): CvSkillValues => ({
@@ -223,6 +226,7 @@ export const toCvFormValues = (cv: Cv): CvFormValues => ({
   subjects: cv.subjects ?? '',
   languages: cv.languages ?? '',
   basedOn: '',
+  jobCode: cv.job?.code ?? '',
 });
 
 const optional = (value: string): string | undefined =>
@@ -258,4 +262,5 @@ export const toCvRequest = (values: CvFormValues): CvRequest => ({
   subjects: optional(values.subjects),
   languages: optional(values.languages),
   basedOn: optional(values.basedOn),
+  jobCode: optional(values.jobCode),
 });

@@ -1,0 +1,53 @@
+databaseChangeLog:
+  - changeSet:
+      id: db.changelog-058-assignment-cv-job-1
+      author: willemveelenturf
+      comment: >-
+        An assignment can have the job it came from, and a CV the job it is offered for. Both
+        empty for what is already there. Deleting a job leaves its assignments and CVs
+        without one.
+      changes:
+        - addColumn:
+            tableName: assignment
+            columns:
+              - column:
+                  name: job_id
+                  type: BIGINT
+        - addForeignKeyConstraint:
+            baseColumnNames: job_id
+            baseTableName: assignment
+            constraintName: FK_assignment_job
+            deferrable: false
+            initiallyDeferred: false
+            referencedColumnNames: id
+            referencedTableName: job
+            onDelete: SET NULL
+            validate: true
+        - createIndex:
+            tableName: assignment
+            indexName: assignment_job_id_idx
+            columns:
+              - column:
+                  name: job_id
+        - addColumn:
+            tableName: cv
+            columns:
+              - column:
+                  name: job_id
+                  type: BIGINT
+        - addForeignKeyConstraint:
+            baseColumnNames: job_id
+            baseTableName: cv
+            constraintName: FK_cv_job
+            deferrable: false
+            initiallyDeferred: false
+            referencedColumnNames: id
+            referencedTableName: job
+            onDelete: SET NULL
+            validate: true
+        - createIndex:
+            tableName: cv
+            indexName: cv_job_id_idx
+            columns:
+              - column:
+                  name: job_id

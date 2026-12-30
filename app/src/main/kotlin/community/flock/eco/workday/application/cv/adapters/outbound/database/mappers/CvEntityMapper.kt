@@ -6,6 +6,7 @@ import community.flock.eco.workday.application.cv.adapters.outbound.database.mod
 import community.flock.eco.workday.application.cv.domain.model.Cv
 import community.flock.eco.workday.application.cv.domain.model.CvClientExperience
 import community.flock.eco.workday.application.cv.domain.model.CvExperience
+import community.flock.eco.workday.application.cv.domain.model.CvJob
 import community.flock.eco.workday.application.cv.domain.model.CvPerson
 import community.flock.eco.workday.application.cv.domain.model.CvRevision
 import community.flock.eco.workday.application.cv.domain.model.CvRevisionContent
@@ -19,9 +20,13 @@ import community.flock.eco.workday.application.cv.adapters.outbound.database.mod
 
 /**
  * The base of a copy comes along; a base is a copy of nothing, so this ends there. [personOf]
- * gives the person of a person id, which the adapter loads from the person slice.
+ * gives the person of a person id, which the adapter loads from the person slice, and [jobOf]
+ * the job of a job id, from the job slice.
  */
-fun CvEntity.toDomain(personOf: (Long) -> CvPerson): Cv = toDomain(personOf, emptySet())
+fun CvEntity.toDomain(
+    personOf: (Long) -> CvPerson,
+    jobOf: (Long) -> CvJob?,
+): Cv = toDomain(personOf, jobOf, emptySet())
 
 /**
  * [seen] are the ids of the CVs this one is mapped as the base of. While a CV is being
@@ -30,6 +35,7 @@ fun CvEntity.toDomain(personOf: (Long) -> CvPerson): Cv = toDomain(personOf, emp
  */
 private fun CvEntity.toDomain(
     personOf: (Long) -> CvPerson,
+    jobOf: (Long) -> CvJob?,
     seen: Set<Long>,
 ): Cv =
     mapper {
@@ -38,8 +44,9 @@ private fun CvEntity.toDomain(
         // Copied: the lists of an entity are Hibernate's own
         experiences = it.experiences.map { experience -> experience.toDomain() }
         skills = it.skills.map { skill -> skill.toDomain() }
-        basedOn = it.basedOn?.takeIf { base -> base.id !in seen && base.id != it.id }?.toDomain(personOf, seen + it.id)
+        basedOn = it.basedOn?.takeIf { base -> base.id !in seen && base.id != it.id }?.toDomain(personOf, jobOf, seen + it.id)
         baseSnapshot = it.baseSnapshot?.let(CvSnapshotJson::read)
+        job = it.jobId?.let(jobOf)
     }
 
 /** The entity to save for [this] CV; [basedOn] is the entity of the CV it is a copy of. */
@@ -51,6 +58,7 @@ fun Cv.toEntity(basedOn: CvEntity?): CvEntity =
         skills = it.skills.map { skill -> skill.toEntity() }
         this.basedOn = basedOn
         baseSnapshot = it.baseSnapshot?.let(CvSnapshotJson::write)
+        jobId = it.job?.internalId
     }
 
 fun CvExperienceEntity.toDomain(): CvExperience =
@@ -64,9 +72,12 @@ fun CvSkillEntity.toDomain(): CvSkill = mapper()
 
 fun CvSkill.toEntity(): CvSkillEntity = mapper()
 
-fun CvRevisionEntity.toDomain(personOf: (Long) -> CvPerson): CvRevision =
+fun CvRevisionEntity.toDomain(
+    personOf: (Long) -> CvPerson,
+    jobOf: (Long) -> CvJob?,
+): CvRevision =
     mapper {
-        cv = it.cv.toDomain(personOf)
+        cv = it.cv.toDomain(personOf, jobOf)
         content = CvSnapshotJson.read(it.content)
     }
 

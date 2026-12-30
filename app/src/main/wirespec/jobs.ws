@@ -31,9 +31,7 @@ type JobForm {
   rate: Number?,
   clientCode: String?,
   reference: JobReference?,
-  deadline: IsoDateTime?,
-  assignmentCode: String?,
-  cvCode: String?
+  deadline: IsoDateTime?
 }
 type Job {
   id: Integer?,
@@ -45,20 +43,5 @@ type Job {
   rate: Number?,
   client: Client?,
   reference: String?,
-  deadline: String?,
-  assignment: JobAssignment?,
-  cv: JobCv?
-}
-type JobAssignment {
-  code: String,
-  role: String?,
-  from: String,
-  to: String?,
-  clientName: String,
-  personName: String
-}
-type JobCv {
-  code: String,
-  name: String,
-  personName: String
+  deadline: String?
 }

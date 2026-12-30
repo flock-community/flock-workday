@@ -20,6 +20,7 @@ import community.flock.eco.workday.api.model.CvClientExperience as CvClientExper
 import community.flock.eco.workday.api.model.CvExperience as CvExperienceApi
 import community.flock.eco.workday.api.model.CvExperienceForm as CvExperienceFormApi
 import community.flock.eco.workday.api.model.CvForm as CvFormApi
+import community.flock.eco.workday.api.model.CvJob as CvJobApi
 import community.flock.eco.workday.api.model.CvLanguage as CvLanguageApi
 import community.flock.eco.workday.api.model.CvRevision as CvRevisionApi
 import community.flock.eco.workday.api.model.CvSkill as CvSkillApi
@@ -52,6 +53,7 @@ fun Cv.produce(photo: String?) =
         base = base,
         basedOn = basedOn?.code,
         basedOnUpdatedAt = basedOnUpdatedAt?.toString(),
+        job = job?.let { CvJobApi(code = it.code, title = it.title) },
     )
 
 fun CvExperience.produce() =
@@ -164,6 +166,7 @@ fun CvFormApi.consume(personId: UUID): CvForm =
         subjects = subjects,
         languages = languages,
         basedOn = basedOn?.trim()?.ifEmpty { null },
+        jobCode = jobCode?.trim()?.ifEmpty { null },
     )
 
 private fun CvExperienceFormApi.consume(field: String) =

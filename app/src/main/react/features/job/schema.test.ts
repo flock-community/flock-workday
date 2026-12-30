@@ -20,8 +20,6 @@ const valid = {
   clientCode: null,
   reference: '',
   deadline: null,
-  assignmentCode: null,
-  cvCode: null,
 };
 
 describe('JOB_FORM_SCHEMA', () => {
@@ -35,8 +33,6 @@ describe('JOB_FORM_SCHEMA', () => {
       clientCode: null,
       reference: '',
       deadline: null,
-      assignmentCode: null,
-      cvCode: null,
     });
   });
 
@@ -104,8 +100,6 @@ describe('toJobRequest', () => {
         clientCode: null,
         reference: '  ',
         deadline: null,
-        assignmentCode: null,
-        cvCode: null,
       }),
     ).toEqual({
       title: 'Architect',
@@ -116,8 +110,6 @@ describe('toJobRequest', () => {
       clientCode: undefined,
       reference: undefined,
       deadline: undefined,
-      assignmentCode: undefined,
-      cvCode: undefined,
     });
   });
 
@@ -133,15 +125,6 @@ describe('toJobRequest', () => {
       client: { id: 7, code: 'acme', name: 'Acme' },
       reference: 'SRQ177963',
       deadline: dayjs('2027-02-15T11:00:00Z'),
-      assignment: {
-        code: 'work',
-        role: 'Architect',
-        from: dayjs('2027-03-01'),
-        to: null,
-        clientName: 'Acme',
-        personName: 'Ann Lee',
-      },
-      cv: { code: 'cv', name: 'CV Acme', personName: 'Ann Lee' },
     };
     expect(toJobRequest(toJobFormValues(job))).toEqual({
       title: 'Architect',
@@ -152,8 +135,6 @@ describe('toJobRequest', () => {
       clientCode: 'acme',
       reference: 'SRQ177963',
       deadline: '2027-02-15T11:00:00.000Z',
-      assignmentCode: 'work',
-      cvCode: 'cv',
     });
   });
 });

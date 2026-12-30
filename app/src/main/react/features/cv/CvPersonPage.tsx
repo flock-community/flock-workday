@@ -332,6 +332,11 @@ function PersonCv({
   const language = current ? cvLanguageLabel(current) : '';
   const baseLine = current && cvs != null && !version && !comparing && (
     <Box className="cv-actions" data-testid="cv-base" sx={{ mb: 2 }}>
+      {current.job && (
+        <Typography variant="body2" color="text.secondary">
+          Offered for the job {current.job.title}.
+        </Typography>
+      )}
       {current.base ? (
         <Typography variant="body2" color="text.secondary">
           The base CV in {language}: keep this one up to date, copies are made

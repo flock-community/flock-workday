@@ -48,6 +48,8 @@ data class Cv(
      * that still equals it follows the base; one that differs is tailored.
      */
     val baseSnapshot: CvSnapshot? = null,
+    /** The job this CV is offered for, if any. It is no content: a revision or a copy does not take it along. */
+    val job: CvJob? = null,
 ) {
     /** The content of this CV, as a revision keeps it and as a copy is compared with its base. */
     fun snapshot() =

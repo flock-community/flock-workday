@@ -45,6 +45,7 @@ describe('CV_FORM_SCHEMA', () => {
       subjects: '',
       languages: '',
       basedOn: '',
+      jobCode: '',
     });
   });
 
@@ -184,6 +185,12 @@ describe('toCvRequest', () => {
   it('names the base a new CV is a copy of', () => {
     expect(toCvRequest(values({ basedOn: 'cv-1' })).basedOn).toBe('cv-1');
     expect(toCvRequest(values()).basedOn).toBeUndefined();
+  });
+
+  it('keeps the job the CV is offered for, and leaves it out when there is none', () => {
+    const job = { code: 'job-1', title: 'Kotlin developer' };
+    expect(toCvRequest(toCvFormValues({ job } as Cv)).jobCode).toBe('job-1');
+    expect(toCvRequest(values()).jobCode).toBeUndefined();
   });
 
   it('sends no end month for the current job', () => {
