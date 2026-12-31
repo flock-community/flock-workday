@@ -22,7 +22,9 @@ import org.junit.jupiter.api.extension.ExtendWith
 import java.time.Instant
 import java.time.LocalDate
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @ExtendWith(MockKExtension::class)
 class JobServiceTest {
@@ -57,7 +59,8 @@ class JobServiceTest {
                     description = " Build a backend ",
                     startDate = LocalDate.of(2027, 1, 1),
                     endDate = LocalDate.of(2027, 12, 31),
-                    rate = 100.0,
+                    rateMin = 90.0,
+                    rateMax = 100.0,
                     deadline = Instant.parse("2026-12-20T13:30:00Z"),
                 ),
             )
@@ -67,7 +70,8 @@ class JobServiceTest {
         assertEquals("Build a backend", job.description)
         assertEquals(LocalDate.of(2027, 1, 1), job.startDate)
         assertEquals(LocalDate.of(2027, 12, 31), job.endDate)
-        assertEquals(100.0, job.rate)
+        assertEquals(90.0, job.rateMin)
+        assertEquals(100.0, job.rateMax)
         assertEquals(Instant.parse("2026-12-20T13:30:00Z"), job.deadline)
     }
 
@@ -87,7 +91,8 @@ class JobServiceTest {
 
         assertNull(job.startDate)
         assertNull(job.endDate)
-        assertNull(job.rate)
+        assertNull(job.rateMin)
+        assertNull(job.rateMax)
         assertNull(job.client)
         assertNull(job.reference)
         assertNull(job.deadline)
@@ -118,7 +123,7 @@ class JobServiceTest {
 
     @Test
     fun `update without a client code unlinks the client`() {
-        val existing = Job(42, "abc", "Old", "Old description", null, null, null, JobClient(7, "acme", "Acme"))
+        val existing = Job(42, "abc", "Old", "Old description", null, null, null, null, JobClient(7, "acme", "Acme"))
         every { jobRepository.findByCodeForUpdate("abc") } returns existing
         stubSave()
 
@@ -145,22 +150,60 @@ class JobServiceTest {
     @Test
     fun `a job may not pay a negative rate`() {
         assertThrows<JobInvalidInputException> {
-            jobService.create(JobForm(title = "Architect", description = "Pays us", rate = -1.0))
+            jobService.create(JobForm(title = "Architect", description = "Pays us", rateMin = -1.0))
+        }
+        assertThrows<JobInvalidInputException> {
+            jobService.create(JobForm(title = "Architect", description = "Pays us", rateMax = -1.0))
         }
     }
 
     @Test
+    fun `the highest rate may not be below the lowest, but may be the same or the only one`() {
+        stubSave()
+        val form = JobForm(title = "Architect", description = "A range")
+
+        assertThrows<JobInvalidInputException> { jobService.create(form.copy(rateMin = 95.0, rateMax = 90.0)) }
+        assertEquals(95.0, jobService.create(form.copy(rateMin = 95.0, rateMax = 95.0)).rateMax)
+        assertNull(jobService.create(form.copy(rateMax = 95.0)).rateMin)
+        assertNull(jobService.create(form.copy(rateMin = 95.0)).rateMax)
+    }
+
+    @Test
     fun `update keeps the id and code of the existing job`() {
-        val existing = Job(42, "abc", "Old", "Old description", null, null, null)
+        val existing = Job(42, "abc", "Old", "Old description", null, null, null, null)
         every { jobRepository.findByCodeForUpdate("abc") } returns existing
         stubSave()
 
-        val job = jobService.update("abc", JobForm(title = "New", description = "New description", rate = 80.0))
+        val job = jobService.update("abc", JobForm(title = "New", description = "New description", rateMin = 70.0, rateMax = 80.0))
 
         assertEquals(42, job?.internalId)
         assertEquals("abc", job?.code)
         assertEquals("New", job?.title)
-        assertEquals(80.0, job?.rate)
+        assertEquals(70.0, job?.rateMin)
+        assertEquals(80.0, job?.rateMax)
+    }
+
+    @Test
+    fun `create keeps the moment the job was created`() {
+        stubSave()
+
+        val before = Instant.now()
+        val createdAt = jobService.create(JobForm(title = "Architect", description = "New")).createdAt
+
+        assertNotNull(createdAt)
+        assertTrue(createdAt in before..Instant.now())
+    }
+
+    @Test
+    fun `update does not change the moment the job was created, also when it is not known`() {
+        val createdAt = Instant.parse("2026-12-01T09:00:00Z")
+        val known = Job(42, "abc", "Old", "Old description", null, null, null, null, createdAt = createdAt)
+        every { jobRepository.findByCodeForUpdate("abc") } returnsMany listOf(known, known.copy(createdAt = null))
+        stubSave()
+        val form = JobForm(title = "New", description = "New description")
+
+        assertEquals(createdAt, jobService.update("abc", form)?.createdAt)
+        assertNull(jobService.update("abc", form)?.createdAt)
     }
 
     @Test

@@ -40,7 +40,9 @@ test.describe('Jobs', () => {
   });
 
   test('shows the seeded jobs', async ({ page }) => {
-    await expect(jobRow(page, 'Senior Kotlin developer')).toContainText('105');
+    await expect(jobRow(page, 'Senior Kotlin developer')).toContainText(
+      '95 – 105',
+    );
     await expect(jobRow(page, 'Senior Kotlin developer')).toContainText(
       'REQ-2027-001',
     );
@@ -59,7 +61,8 @@ test.describe('Jobs', () => {
     await page.getByRole('dialog').getByRole('combobox').first().click();
     await page.getByRole('option', { name: 'Client C' }).click();
     await selectDateInPicker(page, 'Start date', 3, 5, 2027);
-    await page.getByRole('dialog').getByLabel('Rate').fill('97.5');
+    await page.getByRole('dialog').getByLabel('Minimum rate').fill('90');
+    await page.getByRole('dialog').getByLabel('Maximum rate').fill('97.5');
     await page.getByRole('dialog').getByLabel('Reference').fill('SRQ177963');
     const deadline = page
       .getByRole('dialog')
@@ -73,19 +76,27 @@ test.describe('Jobs', () => {
     await expect(row).toBeVisible({ timeout: 30000 });
     await expect(row).toContainText('Build a backend in Kotlin');
     await expect(row).toContainText('03-05-2027');
-    await expect(row).toContainText('97.5');
+    await expect(row).toContainText('90 – 97.5');
     await expect(row).toContainText('Client C');
     await expect(row).toContainText('SRQ177963');
     await expect(row).toContainText('20-04-2027 14:30');
+    // The day it was created, next to the title
+    await expect(row.getByRole('cell').nth(1)).toHaveText(
+      /^\d{2}-\d{2}-\d{4}$/,
+    );
 
-    // Edit: clear the rate
+    // Edit: clear the maximum rate
     await row.click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByText('Edit job')).toBeVisible();
-    await expect(dialog.getByLabel('Rate')).toHaveValue('97.5');
-    await dialog.getByLabel('Rate').fill('');
+    await expect(
+      dialog.getByText(/^Created: \d{2}-\d{2}-\d{4} \d{2}:\d{2}$/),
+    ).toBeVisible();
+    await expect(dialog.getByLabel('Maximum rate')).toHaveValue('97.5');
+    await dialog.getByLabel('Maximum rate').fill('');
     await saveDialog(page);
     await expect(jobRow(page, title)).not.toContainText('97.5');
+    await expect(jobRow(page, title)).toContainText('from 90');
 
     // Delete
     await jobRow(page, title).click();

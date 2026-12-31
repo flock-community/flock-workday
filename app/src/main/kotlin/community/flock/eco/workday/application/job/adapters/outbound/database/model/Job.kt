@@ -20,7 +20,8 @@ class Job(
     val description: String,
     val startDate: LocalDate? = null,
     val endDate: LocalDate? = null,
-    val rate: Double? = null,
+    val rateMin: Double? = null,
+    val rateMax: Double? = null,
     // The client lives in another slice: the job holds its internal id only. Deleting the client
     // sets it to null (the foreign key of db.changelog-047).
     @Column(name = "client_id")
@@ -29,6 +30,8 @@ class Job(
     val reference: String? = null,
     /** The moment candidates have to be offered by. */
     val deadline: Instant? = null,
+    /** The moment the job was added; null for a job from before it was kept. */
+    val createdAt: Instant? = null,
 ) : AbstractCodeEntity(id, code) {
     override fun toString(): String = "Job(id=$id, code=$code, title='$title')"
 }

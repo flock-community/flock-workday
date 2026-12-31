@@ -16,7 +16,8 @@ const valid = {
   description: 'Build a backend',
   startDate: null,
   endDate: null,
-  rate: null,
+  rateMin: null,
+  rateMax: null,
   clientCode: null,
   reference: '',
   deadline: null,
@@ -29,7 +30,8 @@ describe('JOB_FORM_SCHEMA', () => {
       description: '',
       startDate: null,
       endDate: null,
-      rate: null,
+      rateMin: null,
+      rateMax: null,
       clientCode: null,
       reference: '',
       deadline: null,
@@ -47,7 +49,7 @@ describe('JOB_FORM_SCHEMA', () => {
   });
 
   it('treats an empty rate field as no rate', () => {
-    expect(JOB_FORM_SCHEMA.cast({ ...valid, rate: '' }).rate).toBeNull();
+    expect(JOB_FORM_SCHEMA.cast({ ...valid, rateMin: '' }).rateMin).toBeNull();
   });
 
   it('accepts no reference, but not one of more than 255 characters', async () => {
@@ -67,7 +69,23 @@ describe('JOB_FORM_SCHEMA', () => {
   });
 
   it('rejects a negative rate', async () => {
-    await expect(errorsOf({ ...valid, rate: -1 })).resolves.toEqual(['rate']);
+    await expect(errorsOf({ ...valid, rateMin: -1 })).resolves.toEqual([
+      'rateMin',
+    ]);
+    await expect(errorsOf({ ...valid, rateMax: -1 })).resolves.toEqual([
+      'rateMax',
+    ]);
+  });
+
+  it('rejects a maximum rate below the minimum, and needs neither', async () => {
+    await expect(
+      errorsOf({ ...valid, rateMin: 95, rateMax: 90 }),
+    ).resolves.toEqual(['rateMax']);
+    await expect(
+      errorsOf({ ...valid, rateMin: 95, rateMax: 95 }),
+    ).resolves.toEqual([]);
+    await expect(errorsOf({ ...valid, rateMax: 95 })).resolves.toEqual([]);
+    await expect(errorsOf({ ...valid, rateMin: 95 })).resolves.toEqual([]);
   });
 
   it('rejects an end date before the start date', async () => {
@@ -96,7 +114,8 @@ describe('toJobRequest', () => {
         description: ' Cloud ',
         startDate: dayjs('2027-03-01'),
         endDate: null,
-        rate: 95.5,
+        rateMin: 85,
+        rateMax: 95.5,
         clientCode: null,
         reference: '  ',
         deadline: null,
@@ -106,7 +125,8 @@ describe('toJobRequest', () => {
       description: 'Cloud',
       startDate: '2027-03-01',
       endDate: undefined,
-      rate: 95.5,
+      rateMin: 85,
+      rateMax: 95.5,
       clientCode: undefined,
       reference: undefined,
       deadline: undefined,
@@ -121,17 +141,20 @@ describe('toJobRequest', () => {
       description: 'Cloud',
       startDate: dayjs('2027-03-01'),
       endDate: dayjs('2027-12-31'),
-      rate: 100,
+      rateMin: 90,
+      rateMax: 100,
       client: { id: 7, code: 'acme', name: 'Acme' },
       reference: 'SRQ177963',
       deadline: dayjs('2027-02-15T11:00:00Z'),
+      createdAt: dayjs('2026-12-31T08:30:00Z'),
     };
     expect(toJobRequest(toJobFormValues(job))).toEqual({
       title: 'Architect',
       description: 'Cloud',
       startDate: '2027-03-01',
       endDate: '2027-12-31',
-      rate: 100,
+      rateMin: 90,
+      rateMax: 100,
       clientCode: 'acme',
       reference: 'SRQ177963',
       deadline: '2027-02-15T11:00:00.000Z',

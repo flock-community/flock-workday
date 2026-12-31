@@ -39,7 +39,8 @@ class JobControllerTest(
         description: String? = "Build a backend in Kotlin",
         startDate: String? = null,
         endDate: String? = null,
-        rate: Double? = null,
+        rateMin: Double? = null,
+        rateMax: Double? = null,
         clientCode: String? = null,
         reference: String? = null,
         deadline: String? = null,
@@ -50,7 +51,8 @@ class JobControllerTest(
                 "description" to description,
                 "startDate" to startDate,
                 "endDate" to endDate,
-                "rate" to rate,
+                "rateMin" to rateMin,
+                "rateMax" to rateMax,
                 "clientCode" to clientCode,
                 "reference" to reference,
                 "deadline" to deadline,
@@ -69,7 +71,8 @@ class JobControllerTest(
                         jobJson(
                             startDate = "2027-01-01",
                             endDate = "2027-06-30",
-                            rate = 97.5,
+                            rateMin = 90.0,
+                            rateMax = 97.5,
                             reference = " SRQ177963 ",
                             deadline = "2026-12-20T14:30:00+01:00",
                         ),
@@ -84,9 +87,11 @@ class JobControllerTest(
             .andExpect(jsonPath("$.description").value("Build a backend in Kotlin"))
             .andExpect(jsonPath("$.startDate").value("2027-01-01"))
             .andExpect(jsonPath("$.endDate").value("2027-06-30"))
-            .andExpect(jsonPath("$.rate").value(97.5))
+            .andExpect(jsonPath("$.rateMin").value(90.0))
+            .andExpect(jsonPath("$.rateMax").value(97.5))
             .andExpect(jsonPath("$.reference").value("SRQ177963"))
             .andExpect(jsonPath("$.deadline").value("2026-12-20T13:30:00Z"))
+            .andExpect(jsonPath("$.createdAt").exists())
     }
 
     @Test
@@ -106,7 +111,8 @@ class JobControllerTest(
             .andExpect(jsonPath("$.description").value("Multi\nline"))
             .andExpect(jsonPath("$.startDate").doesNotExist())
             .andExpect(jsonPath("$.endDate").doesNotExist())
-            .andExpect(jsonPath("$.rate").doesNotExist())
+            .andExpect(jsonPath("$.rateMin").doesNotExist())
+            .andExpect(jsonPath("$.rateMax").doesNotExist())
             .andExpect(jsonPath("$.client").doesNotExist())
             .andExpect(jsonPath("$.reference").doesNotExist())
             .andExpect(jsonPath("$.deadline").doesNotExist())
@@ -209,7 +215,9 @@ class JobControllerTest(
             jobJson(startDate = "01-01-2027") to "startDate is invalid",
             jobJson(endDate = "2027-13-45") to "endDate is not a valid date",
             jobJson(startDate = "2027-02-01", endDate = "2027-01-31") to "endDate may not be before startDate",
-            jobJson(rate = -10.0) to "rate may not be negative",
+            jobJson(rateMin = -10.0) to "rateMin may not be negative",
+            jobJson(rateMax = -10.0) to "rateMax may not be negative",
+            jobJson(rateMin = 95.0, rateMax = 90.0) to "rateMax may not be lower than rateMin",
             jobJson(clientCode = "no-such-client") to "client no-such-client does not exist",
             jobJson(reference = "x".repeat(256)) to "reference is invalid",
             jobJson(deadline = "2026-12-20") to "deadline is invalid",
@@ -248,7 +256,7 @@ class JobControllerTest(
     fun `GET lists the jobs a page at a time and GET by code finds one`() {
         val reader = createHelper.createUserEntity(setOf(JobAuthority.READ))
         createHelper.createJob(title = "B job")
-        val job = createHelper.createJob(title = "A job", rate = 90.0, startDate = LocalDate.of(2027, 3, 1))
+        val job = createHelper.createJob(title = "A job", rateMax = 90.0, startDate = LocalDate.of(2027, 3, 1))
 
         mvc
             .perform(
@@ -271,7 +279,7 @@ class JobControllerTest(
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.title").value("A job"))
             .andExpect(jsonPath("$.startDate").value("2027-03-01"))
-            .andExpect(jsonPath("$.rate").value(90.0))
+            .andExpect(jsonPath("$.rateMax").value(90.0))
 
         mvc
             .perform(
@@ -285,7 +293,7 @@ class JobControllerTest(
     @Test
     fun `PUT updates a job and is a 404 for an unknown one`() {
         val writer = createHelper.createUserEntity(writeAuthorities)
-        val job = createHelper.createJob(rate = 80.0)
+        val job = createHelper.createJob(rateMax = 80.0)
 
         mvc
             .perform(
@@ -299,7 +307,8 @@ class JobControllerTest(
             .andExpect(jsonPath("$.code").value(job.code))
             .andExpect(jsonPath("$.title").value("Renamed"))
             .andExpect(jsonPath("$.endDate").value("2027-12-31"))
-            .andExpect(jsonPath("$.rate").doesNotExist())
+            .andExpect(jsonPath("$.rateMin").doesNotExist())
+            .andExpect(jsonPath("$.rateMax").doesNotExist())
 
         mvc
             .perform(

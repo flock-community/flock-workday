@@ -38,7 +38,7 @@ class AssignmentControllerTest(
         val adminUser = createHelper.createUserEntity(adminAuthorities)
         val client = createHelper.createClient("FlockClient")
         val person = createHelper.createPersonEntity("john", "doe")
-        val job = createHelper.createJob(title = "Java developer", rate = 120.0)
+        val job = createHelper.createJob(title = "Java developer", rateMax = 120.0)
 
         val form =
             AssignmentForm(
@@ -73,7 +73,7 @@ class AssignmentControllerTest(
             .andExpect(jsonPath("$.person.uuid").value(person.uuid.toString()))
             .andExpect(jsonPath("$.job.code").value(job.code))
             .andExpect(jsonPath("$.job.title").value("Java developer"))
-            .andExpect(jsonPath("$.job.rate").doesNotExist())
+            .andExpect(jsonPath("$.job.rateMax").doesNotExist())
     }
 
     @Test
