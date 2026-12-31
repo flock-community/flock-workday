@@ -14,6 +14,15 @@ import {
   When_I_select_the_assignment,
 } from './steps/workdaySteps';
 
+// The seeded work days fill the current year. The list has the newest first, so
+// work days in the next year end up in the first row.
+const NEXT_YEAR = new Date().getFullYear() + 1;
+
+const workingHoursInApril = (year: number) =>
+  Array.from({ length: 30 }, (_, i) =>
+    new Date(year, 3, i + 1).getDay(),
+  ).filter((day) => day !== 0 && day !== 6).length * 8;
+
 test.describe('Workday scenarios', () => {
   test.beforeEach(async ({ context }) => {
     // Clear cookies first
@@ -44,8 +53,8 @@ test.describe('Workday scenarios', () => {
     await When_I_select_the_assignment(page, 'Client D');
     await When_I_fill_in_the_date_range_from_till(
       page,
-      '01-04-2027',
-      '30-04-2027',
+      `01-04-${NEXT_YEAR}`,
+      `30-04-${NEXT_YEAR}`,
     );
     // TODO: File upload causes a call to Google storage API, which is not mocked.
     // await When_I_add_a_file(page, 'timesheet.png');
@@ -54,8 +63,8 @@ test.describe('Workday scenarios', () => {
     await Then_I_see_the_new_work_days_for_the_month_with_hours(
       page,
       'April',
-      '2027',
-      '176',
+      `${NEXT_YEAR}`,
+      `${workingHoursInApril(NEXT_YEAR)}`,
     );
   });
 

@@ -51,11 +51,10 @@ class LoadContractData(
             )
             create("ernie@sesam.straat", ContractType.EXTERNAL, LocalDate.of(2020, 10, 27), LocalDate.of(2021, 10, 26))
             create("ernie@sesam.straat", ContractType.EXTERNAL, LocalDate.of(2021, 10, 27), LocalDate.of(2021, 12, 31))
-            create("ernie@sesam.straat", ContractType.EXTERNAL, LocalDate.of(2022, 1, 1), LocalDate.of(2022, 12, 31))
-            create("ernie@sesam.straat", ContractType.EXTERNAL, LocalDate.of(2023, 1, 1), LocalDate.of(2023, 12, 31))
-            create("ernie@sesam.straat", ContractType.EXTERNAL, LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31))
-            create("ernie@sesam.straat", ContractType.EXTERNAL, LocalDate.of(2025, 1, 1), LocalDate.of(2025, 12, 31))
-            create("ernie@sesam.straat", ContractType.EXTERNAL, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31))
+            // One per calendar year, up to and including this one
+            (2022..now.year).forEach { year ->
+                create("ernie@sesam.straat", ContractType.EXTERNAL, LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31))
+            }
         }
     }
 

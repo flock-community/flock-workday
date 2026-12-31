@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { workingDayInMay } from './steps/dates';
 import {
   changeStatusOnLocator,
   selectPersonInLayout,
@@ -10,6 +11,8 @@ import {
 } from './steps/workdaySteps';
 
 const DESCRIPTION = `Unassigned spec ${Date.now()}`;
+
+const ISO = 'YYYY-MM-DD';
 
 test.describe
   .serial('Unassigned /api/unassigned-days', () => {
@@ -26,8 +29,8 @@ test.describe
       await dialog.getByLabel('Description').fill(DESCRIPTION);
       await When_I_fill_in_the_date_range_from_till(
         page,
-        '11-05-2026',
-        '15-05-2026',
+        workingDayInMay(1, 0),
+        workingDayInMay(1, 4),
       );
       await When_I_click_the_button(page, 'Save');
       await expect(dialog).toBeHidden({ timeout: 10000 });
@@ -48,7 +51,11 @@ test.describe
       await page.goto('/todo');
       await page.getByRole('tab', { name: 'UNASSIGNED', exact: true }).click();
       await expect(
-        page.getByRole('cell', { name: '2026-05-11 - 2026-05-15' }).first(),
+        page
+          .getByRole('cell', {
+            name: `${workingDayInMay(1, 0, ISO)} - ${workingDayInMay(1, 4, ISO)}`,
+          })
+          .first(),
       ).toBeVisible();
 
       await page.goto('/unassigned');

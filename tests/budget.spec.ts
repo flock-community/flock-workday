@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { workingDayInMay } from './steps/dates';
 import { findOnAnyPage } from './steps/dayListSteps';
 import {
   Given_I_am_logged_in_as_user,
@@ -6,12 +7,12 @@ import {
   When_I_fill_in_the_date_range_from_till,
 } from './steps/workdaySteps';
 
-// The session date sits in May 2026 (see events.spec.ts), so the booking and the
+// The booking is in May of the current year (see steps/dates.ts), so that it and the
 // current-year budget summary line up with the seeded develop data.
 const RUN_ID = Date.now();
 const TRAINING_EVENT_DESCRIPTION = `E2E training ${RUN_ID}`;
-const EVENT_FROM = '04-05-2026';
-const EVENT_TO = '04-05-2026';
+const EVENT_FROM = workingDayInMay(0, 0);
+const EVENT_TO = workingDayInMay(0, 0);
 const EVENT_COSTS = '300';
 const TRAINING_EVENT_TYPE = 'Conference';
 

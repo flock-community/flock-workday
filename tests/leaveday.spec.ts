@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { workingDayInMay } from './steps/dates';
 import {
   changeStatusOnLocator,
   findOnAnyPage,
@@ -11,13 +12,12 @@ import {
 } from './steps/workdaySteps';
 
 // LeaveDayController exposes /api/leave-days and is exercised here via the
-// LeaveDayPage UI. Today's session date is 2026-05-02 so the booking dates
-// stay inside May 2026 to keep the PeriodInputField light while the helper
-// sets the date range.
+// LeaveDayPage UI. The booking is one week in May of the current year, to keep
+// the PeriodInputField light while the helper sets the date range.
 const RUN_ID = Date.now();
 const LEAVE_DESCRIPTION = `Leaveday spec ${RUN_ID}`;
-const LEAVE_FROM = '04-05-2026';
-const LEAVE_TO = '08-05-2026';
+const LEAVE_FROM = workingDayInMay(0, 0);
+const LEAVE_TO = workingDayInMay(0, 4);
 
 test.describe
   .serial('LeaveDayController /api/leave-days', () => {
