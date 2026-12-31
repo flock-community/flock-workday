@@ -32,7 +32,9 @@ export function JobList({ refresh, onItemClick, onClickAdd }: JobListProps) {
     JobClient.findAllByPage({
       page,
       size: JOB_PAGE_SIZE,
-      sort: 'title,asc',
+      // Newest first; the oldest jobs have no creation date, so they go by id.
+      // Encoded, because the backend drops what follows a plain comma.
+      sort: encodeURIComponent('createdAt,desc,id,desc'),
     }).then((res) => {
       setList(res.list);
       setCount(res.count);

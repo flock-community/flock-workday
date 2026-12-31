@@ -3,6 +3,7 @@ package community.flock.eco.workday.application.job.adapters.inbound.controllers
 import com.fasterxml.jackson.databind.ObjectMapper
 import community.flock.eco.workday.WorkdayIntegrationTest
 import community.flock.eco.workday.application.client.domain.services.ClientService
+import community.flock.eco.workday.application.job.adapters.outbound.database.JobRepository
 import community.flock.eco.workday.application.job.authority.JobAuthority
 import community.flock.eco.workday.application.user.adapters.outbound.database.mappers.toDomain
 import community.flock.eco.workday.helpers.CreateHelper
@@ -21,13 +22,17 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import java.net.URI
+import java.time.Instant
 import java.time.LocalDate
+import community.flock.eco.workday.application.job.adapters.outbound.database.model.Job as JobEntity
 
 class JobControllerTest(
     @Autowired private val mvc: MockMvc,
     @Autowired private val mapper: ObjectMapper,
     @Autowired private val createHelper: CreateHelper,
     @Autowired private val clientService: ClientService,
+    @Autowired private val jobRepository: JobRepository,
 ) : WorkdayIntegrationTest() {
     private val baseUrl: String = "/api/jobs"
 
@@ -288,6 +293,30 @@ class JobControllerTest(
                     .accept(APPLICATION_JSON),
             ).asyncDispatch()
             .andExpect(status().isNotFound)
+    }
+
+    @Test
+    fun `GET sorts on the creation date, with the jobs that have none last`() {
+        val reader = createHelper.createUserEntity(setOf(JobAuthority.READ))
+        listOf(
+            JobEntity(title = "Unknown, older", description = "-"),
+            JobEntity(title = "Oldest", description = "-", createdAt = Instant.parse("2026-12-25T09:00:00Z")),
+            JobEntity(title = "Newest", description = "-", createdAt = Instant.parse("2026-12-31T09:00:00Z")),
+            JobEntity(title = "Unknown, newer", description = "-"),
+        ).forEach(jobRepository::save)
+
+        // The commas are encoded, or only the first part arrives
+        mvc
+            .perform(
+                get(URI("$baseUrl?sort=createdAt%2Cdesc%2Cid%2Cdesc"))
+                    .with(user(CreateHelper.UserSecurity(reader.toDomain())))
+                    .accept(APPLICATION_JSON),
+            ).asyncDispatch()
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$[0].title").value("Newest"))
+            .andExpect(jsonPath("$[1].title").value("Oldest"))
+            .andExpect(jsonPath("$[2].title").value("Unknown, newer"))
+            .andExpect(jsonPath("$[3].title").value("Unknown, older"))
     }
 
     @Test

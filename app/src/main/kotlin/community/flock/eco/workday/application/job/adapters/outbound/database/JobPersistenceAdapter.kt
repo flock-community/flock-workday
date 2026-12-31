@@ -11,6 +11,8 @@ import community.flock.eco.workday.application.job.domain.model.Job
 import community.flock.eco.workday.application.job.domain.ports.ClientPort
 import community.flock.eco.workday.application.job.domain.ports.JobPersistencePort
 import jakarta.persistence.EntityManager
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import community.flock.eco.workday.application.job.adapters.outbound.database.model.Job as JobEntity
@@ -26,7 +28,7 @@ class JobPersistenceAdapter(
 ) : JobPersistencePort {
     override fun findAll(pageable: Pageable): Page<Job> =
         jobRepository
-            .findAll(pageable.toEntity())
+            .findPage(pageable.toEntity().unknownLast())
             .toDomainPageOf { it.toDomain() }
 
     override fun findByCode(code: String): Job? = jobRepository.findByCode(code)?.let { listOf(it).toDomain().single() }
@@ -42,6 +44,12 @@ class JobPersistenceAdapter(
     override fun save(job: Job): Job = jobRepository.save(job.toEntity()).toDomain(job.client)
 
     override fun deleteByCode(code: String) = jobRepository.deleteByCode(code)
+
+    /**
+     * What is not known, such as when an old job was created, comes last in either direction;
+     * PostgreSQL has it first in a descending order.
+     */
+    private fun PageRequest.unknownLast(): PageRequest = withSort(Sort.by(sort.map { it.nullsLast() }.toList()))
 
     /** The domain jobs of [this] entities, with their clients loaded in one go. */
     private fun List<JobEntity>.toDomain(): List<Job> {
