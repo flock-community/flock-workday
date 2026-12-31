@@ -6,195 +6,144 @@ written as STAR paragraphs (Situation, Task, Action, Result) without bullet poin
 metadata lines under each assignment heading are a list; in Workday those are the experience's
 fields (period, client, role, technologies), not part of the `description`.
 
+**Everything here is fictional.** Sam, the clients, the projects and the numbers do not exist. Follow
+the tone and structure, never copy a sentence or fact into a real resume, and never replace this
+example with the resume of a real person: this repository is public.
+
 ## Profile
 
-**A hands-on Senior Fullstack Engineer who turns complex systems into clear, dependable software, fast.**
-Cees is a proactive and energetic engineer recognized for bringing clarity to complex challenges. He combines this with a pragmatic approach to deliver swift, effective solutions, making him a reliable and impactful team player who excels in collaborative environments.
+**A hands-on Senior Fullstack Engineer who replaces ageing systems while the business keeps running.**
 
-As a Senior Fullstack Engineer with 9 years of experience, he possesses deep expertise in the e-commerce sector, custom integrations and plugins, and API integrations. He specializes in architecting and building robust distributed microservices architectures using Java and Kotlin with Spring Boot, while also creating dynamic user interfaces with React and Angular. A strong advocate for CI/CD, he leverages Docker and Kubernetes to ensure high availability and system reliability across the entire development lifecycle.
+Sam has nine years of experience as a software engineer, most of it in Kotlin and Java with Spring Boot. She is at home in backend services and event-driven systems, and builds the React frontend on top of them when the team needs it. For a bicycle retailer she designed the service that now handles returns automatically; for an energy supplier she moved a customer portal to a new frontend without taking it offline.
+
+Colleagues ask Sam to join when a system is hard to understand. She starts by mapping what it does today, together with the people who use it, and then replaces it in small steps that can each be rolled back. She writes down the choices she makes, so the team can carry on without her.
+
+She takes her work through to production, with automated tests, build pipelines and monitoring, and she enjoys helping less experienced engineers do the same.
 
 ## Work Experience
 
 | Period | Job Title | Months | Client / Company |
 |---|---|---|---|
-| 07-2025 – current | Senior Fullstack Engineer | 13 | FLOCK – Bol.com |
-| 11-2024 – 07-2025 | Senior Fullstack Engineer | 8 | FLOCK – ING |
-| 11-2023 – 11-2024 | Senior Fullstack Engineer | 12 | Osiris, Amsterdam |
-| 11-2021 – 11-2023 | Senior Backend Engineer | 24 | Osiris, Amsterdam |
-| 06-2019 – 11-2021 | Senior Backend Engineer | 29 | Dutch National Police (via Capgemini) |
-| 12-2017 – 06-2019 | Medior Software Engineer | 17 | DVJ Insight, Utrecht |
+| 03-2025 – current | Senior Fullstack Engineer | 10 | Example Bikes (via Flock) |
+| 02-2024 – 02-2025 | Senior Fullstack Engineer | 13 | Example Energy (via Flock) |
+| 11-2023 – 01-2024 | Senior Software Engineer | 3 | Flock |
+| 01-2021 – 10-2023 | Backend Engineer | 34 | Example Logistics (via Example Consultancy) |
+| 09-2017 – 12-2020 | Software Engineer | 40 | Example Health |
 
 ---
 
-### Bol.com
+### Example Bikes – Returns
 
-- **Period:** July 2025 – present
-- **Client:** Bol.com
-- **Role:** Fullstack Engineer
-- **Technologies:** Kotlin, React, Spring Boot, Microservices
-
-Bol.com's supplier portal required a new application to ensure compliance with the upcoming EUDR compliance law. Additionally, the team faced challenges with a backlog of code debt and older applications built with Angular, which hindered development efficiency and developer experience.
-
-Cees's primary task was to lead the development of the new EUDR compliance application. Concurrently, he was responsible for migrating existing Angular applications to React and implementing Storybook to streamline the developer workflow and improve overall developer experience.
-
-For the EUDR compliance application, Cees designed and implemented the full-stack solution using Kotlin for the backend and React for the frontend. This involved gathering requirements, architecting the system, and developing robust and scalable code. In parallel, he initiated and managed the migration effort from Angular to React for several legacy applications.
-
-The new EUDR compliance application was successfully developed and deployed, ensuring Bol.com's adherence to the new legal requirements. The migration from Angular to React significantly reduced technical debt, improved application performance, and modernized the supplier portal's codebase.
-
----
-
-### ING – Insight Business Portal
-
-- **Period:** March 2025 – July 2025
-- **Client:** ING, Amsterdam (via Flock)
-- **Role:** Senior Software Engineer
-- **Technologies:** Lit web components, TypeScript, Azure DevOps, Docker, Storybook, Playwright
-
-ING Wholesale bank needed to migrate their Insight business portal away from outdated AngularJS to new web components aligned with their ING-WEB architecture. Cees's team tackled challenges of poor documentation and testability by establishing a robust API specification for safer data exchange.
-
-The team also used Storybook to create a well-documented component library which was used both for testing purposes as well as being able to quickly iterate over the developed components.
-
-The team leveraged the local Docker environment Cees had created in his previous assignment at ING, which made end-to-end testing accessible and dramatically shortened development loops. His role concluded with helping to ensure a seamless handover of the software to the existing ING squads.
-
----
-
-### ING – Local Development Environment
-
-- **Period:** December 2024 – March 2025
-- **Client:** ING, Amsterdam (via Flock)
-- **Role:** Senior Software Engineer
-- **Technologies:** Docker, Azure ACR, Azure DevOps, Bash, Python, Java, Spring Boot
-
-ING Wholesale Bank was experiencing issues with the availability and stability of its test and acceptance environments. The hypothesis was that the local development environment was inadequate, forcing engineers to test software earlier on the shared environments. This resulted in unstable test and acceptance environments.
-
-Flock was brought in by ING to improve the local setup by making all components available through a `docker compose` setup. This required that all components were made available via Docker and supported on all platforms (x86/ARM), so that engineers could test the complete environment on their own laptops. The ultimate goal is to also be able to run full integration tests within the build pipeline.
-
-Cees worked together with a colleague from Flock on this short-term assignment. They built the Platform Integration Kit and worked closely with the ING team responsible for this. Within four weeks, they delivered the first results and had an Azure Pipeline that made all applications (Java, Spring Boot) available on all architectures (x86/ARM) in the Azure Container Registry (ACR). After three months they succeeded in creating a flexible Docker workflow, giving developers at ING the opportunity to easily configure their required setup with variable application and database versions.
-
----
-
-### Flock – Aigentic
-
-- **Period:** November 2024 – present
-- **Client:** Flock – Aigentic
-- **Role:** Senior Software Engineer
-- **Technologies:** Kotlin, Ktor, Arrow, React, Ant Design
-
-At Flock an opportunity was seen regarding integrating existing software applications with LLM-driven agents. This product, called Aigentic, already had created an open source client library in Kotlin which utilized Kotlin's DSL pattern with which other developers can easily interact and configure their LLM agent. Furthermore a closed source backend + frontend platform had already been created in which clients could see the results of the agent runs.
-
-Due to the nature of how LLM-driven agents work, Flock required Aigentic to have a better way to instruct the agents which previous responses were deemed preferable. This is what Cees worked on; in accordance with the architect he built a flexible and intuitive way to mark certain agent runs as desired.
-
-For this to work Cees had to adjust both the client library (Kotlin) and the backend platform (Kotlin / React). He adjusted the existing DSL and ensured that the end user could easily execute runs in which the prompt for the agent was prompted with the desired result structure. In order for users to tag an agent run, changes had to be made to the platform by updating its React components, and also integrating these changes in the platform in which the runs were persisted. After completing this feature successfully Cees also updated some of the React components in the frontend to increase the user experience.
-
----
-
-### Osiris – CI/CD Scalability
-
-- **Period:** November 2023 – November 2024
-- **Client:** Osiris, Amsterdam
+- **Period:** March 2025 – present
+- **Client:** Example Bikes (via Flock)
 - **Role:** Senior Fullstack Engineer
-- **Technologies:** Java, CI/CD, Terraform, Ansible, Kubernetes
+- **Technologies:** Kotlin, Spring Boot, Kafka, PostgreSQL, React, Kubernetes
 
-Due to market growth and rapidly evolving CI/CD requirements Osiris was facing trouble with building and deploying their applications on time. This resulted in builds and deployments not finishing in time of the maintenance windows. Osiris had created many custom client applications for clients such as the University of Utrecht, the Technical University of Eindhoven and the HAN university of applied sciences which all had to be built in unique ways.
+Example Bikes sells bicycles and parts online and in its own shops. Returns were processed by hand: a warehouse employee looked up the order, checked the conditions and typed the refund into another system. Every spring, when most bicycles are sold, the backlog grew to several weeks.
 
-The task Cees and his team had was to ensure that the builds and deployments were all done on time and in a cost effective manner, ensuring a minimal disruption in the workflow of the development teams.
+Sam was asked to automate the returns process without touching the ordering system, which was too important to change during the season.
 
-To help facilitate this problem Cees and his team came up with a solution of moving away from their current non-scalable solution in GitLab towards a more scalable solution in Azure. The solution they came up with gave them the flexibility to spawn an adequate number of CI/CD jobs by creating Azure Virtual Machine Scale Sets. This solution involved a significant refactoring of their privately hosted GitLab server with Ansible, as well as utilizing Terraform to set up and create the necessary Azure services.
+She designed a separate service in Kotlin and Spring Boot that listens to order events on Kafka and keeps its own record of what can be returned. Together with the warehouse team she worked out which returns always need a person, such as damaged electric bicycles, and built a React screen on which employees handle just those. She released the service one product group at a time, so that problems stayed small and could be reversed.
 
-Once the solution was in place Osiris no longer faced capacity constraints regarding their CI/CD requirements and was able to successfully and timely deliver its applications to their customers.
-
----
-
-### Osiris – Security Migration
-
-- **Period:** November 2021 – November 2023
-- **Client:** Osiris, Amsterdam
-- **Role:** Senior Backend Engineer
-- **Technologies:** Java, Spring Boot, Apache Camel, PL/SQL, Angular, Ionic
-
-Osiris faced the challenge of having a deprecated security solution in place. Not only was the technology deprecated, but over the years a lot of custom security code was implemented as well to facilitate specific customer and system requirements.
-
-The old Spring security implementation had to be replaced across the entire Osiris landscape. This involved completely refactoring the security side of both the frontend and the backend applications, and also setting up the new identity and access management application (Keycloak). During this migration the first task was to create a complete map of all the authentication flows. This helped in creating a solid and secure migration approach.
-
-After having identified all the flows Cees was essential in migrating all of the backend Java applications. He created robust and secure code by leveraging the tools provided by Apache Camel to create dynamic authentication flows. He also had to ensure the latest security standards were applied in the frontend applications. For this he refactored the old and outdated security implementations that were present in the Angular/Ionic applications and ensured that the applications used the latest security standards and implemented this in a generic way.
-
-The migration to Keycloak improved security and streamlined user authentication across both frontend and backend applications, resulting in a more robust and secure system overall, especially for long-time clients such as the University of Utrecht which had a lot of custom authentication flows.
+Most returns are now refunded on the day they arrive, and the seasonal backlog is gone. The team maintains the service itself and is adding the remaining product groups.
 
 ---
 
-### Dutch National Police – Camera in Beeld
+### Example Energy – Customer Portal
 
-- **Period:** June 2019 – November 2021
-- **Client:** Dutch National Police (via Capgemini)
-- **Role:** Senior Java Engineer
-- **Technologies:** Java, Spring Boot, FreeMarker, Vue.js, Docker, CI/CD, Kubernetes
+- **Period:** February 2024 – February 2025
+- **Client:** Example Energy (via Flock)
+- **Role:** Senior Fullstack Engineer
+- **Technologies:** TypeScript, React, Java, Spring Boot, Storybook, Playwright
 
-The national police had introduced a way for civilians to be able to register the cameras (*Camera in Beeld*) around their home with the police. This was initiated to help the police look up footage that might be relevant in case a crime had occurred.
+Customers of Example Energy use an online portal to view their consumption and change their contract. Its frontend was built with a framework that no longer received security updates, and because there were few automated tests, every release was preceded by days of manual checking.
 
-The problem Cees was hired to solve was that this "system" was all manually entered in an Excel sheet, and this had to be automated. Not only would the persistence have to move from an Excel sheet to a PostgreSQL database, but the flow in which civilians registered the cameras would have to be refactored as well.
+Sam joined a team of four to move the portal to React while it stayed available to customers, and to make releasing it less of an event.
 
-In order to achieve this Cees helped develop the core components in their existing CMS system, which included the frontend (FreeMarker and Vue.js) as well as creating the core backend (Spring Boot) services and microservices. A big challenge was that the public-facing CMS system had to be able to communicate with the police's internal systems in order to register the new cameras.
+She started with the tests. With Playwright she recorded how the most used journeys behaved, which gave the team a safety net before anything was changed. She then set up a way to run old and new pages side by side, and rebuilt the contract pages in React, with shared components documented in Storybook. Where the old frontend contained business rules, she moved these to the Java backend.
 
-After carefully designing and implementing the new flow, taking into consideration the security implications, Cees and his team were able to successfully deliver this new and improved system which facilitates the police in doing their investigations.
+The portal was migrated page by page without planned downtime, and the old framework has been removed. The manual checks before a release were replaced by a test run of under twenty minutes.
 
 ---
 
-### DVJ Insights
+### Flock – Skills Overview
 
-- **Period:** December 2017 – June 2019
-- **Client:** DVJ Insights, Utrecht
-- **Role:** Medior Software Engineer
-- **Technologies:** JavaScript, Node.js, React
+- **Period:** November 2023 – January 2024
+- **Client:** Flock
+- **Role:** Senior Software Engineer
+- **Technologies:** Kotlin, Ktor, React
 
-DVJ had a lot of insightful data as a market research company. They faced an issue with presenting this data in a streamlined process to their clients. Cees was asked to create a web application in the form of a client portal, which retrieved the data from their 3rd party questionnaire application and stored and visualized this data for customers to gain insights. Cees set up both the frontend (React) and the backend (Node.js) and contained the ThreeJS library for visualization. At DVJ he was promoted to medior developer and continued his work on the same projects. He was also responsible for training some of the more junior colleagues and refactoring and maintaining the existing codebase.
+Between two assignments Sam worked on an internal project. Colleagues who were looking for someone with knowledge of a particular technology had to ask around, which worked less well as the group grew.
+
+Her task was to build a first version of a skills overview within ten weeks, together with one colleague.
+
+She built the backend in Kotlin with Ktor and a small React frontend in which colleagues maintain their own skills. After two weeks she put a simple version in use, and let the questions of colleagues decide what to build next.
+
+The overview was delivered on time and handed over to the colleagues who maintain the internal applications.
+
+---
+
+### Example Logistics – Shipment Tracking
+
+- **Period:** January 2021 – October 2023
+- **Client:** Example Logistics (via Example Consultancy)
+- **Role:** Backend Engineer
+- **Technologies:** Java, Spring Boot, Kafka, PostgreSQL, Docker, Terraform
+
+Example Logistics transports parcels for web shops. Its tracking information came from a nightly import, so customers often saw a status that was a day old and called the service desk to ask where their parcel was.
+
+Sam's team had to make tracking information available within a minute of a parcel being scanned.
+
+Sam designed how scan events flow from the depots through Kafka to the tracking database, and implemented the Java services that process them. Scans regularly arrived twice or in the wrong order, so she made the processing independent of the order of arrival and tested it with recorded events from a busy week. She also described the infrastructure in Terraform, so the test and production environments no longer differed.
+
+Customers now see a new status shortly after each scan. The nightly import was switched off, and with it the recurring repair work in the morning.
+
+---
+
+### Example Health
+
+- **Period:** September 2017 – December 2020
+- **Client:** Example Health
+- **Role:** Software Engineer
+- **Technologies:** Java, JavaScript, SQL
+
+Example Health develops an appointment system for physiotherapy practices. Sam started here after her studies and worked on both the Java backend and the frontend. She built the module with which patients reschedule their own appointments, which practices had been asking for because it saved them phone calls. In her last year she also guided two interns.
 
 ## Education
 
-- **MSc Applied Cognitive Psychology**, Leiden — September 2016 – February 2017
-- **BSc Psychology**, Utrecht University, Utrecht — September 2012 – November 2015
+- **BSc Computer Science**, Example University of Applied Sciences — 2013 – 2017
 
 ## Training
 
-- Research / development internship at DVJ, Utrecht — June 2016 – December 2017
-- Scrum certified — June 2020
-- Oracle Certified Professional (OCP) Java
+- Professional Scrum Master I — 2019
 
 ## Technologies
 
 | Technology | Level |
 |---|---|
-| Java | ★★★★★ |
 | Kotlin | ★★★★★ |
+| Java | ★★★★★ |
 | Spring Boot | ★★★★★ |
-| JavaScript | ★★★★★ |
-| TypeScript | ★★★★★ |
-| CI/CD | ★★★★★ |
-| React | ★★★★★ |
-| Angular | ★★★★★ |
-| Docker | ★★★★★ |
-| Node.js | ★★★★☆ |
-| PHP | ★★★★☆ |
-| Kubernetes | ★★★★☆ |
-| Ansible | ★★★★☆ |
+| Kafka | ★★★★☆ |
+| PostgreSQL | ★★★★☆ |
+| TypeScript | ★★★★☆ |
+| React | ★★★★☆ |
+| Playwright | ★★★★☆ |
+| Docker | ★★★★☆ |
+| Kubernetes | ★★★☆☆ |
 | Terraform | ★★★☆☆ |
 
 ## Skills
 
-- API integrations
-- E-commerce / CMS
-- DevOps
-- REST
-- Tech support
-- Monitoring and alerting
-- Test strategies
-- Planning
-- Agile / Scrum, Kanban
-- Presenting
-- Team management
+- Event-driven architecture
+- Legacy migration
+- Test automation
+- Mentoring
+- Agile / Scrum
 
 ## Languages
 
 | Language | Level |
 |---|---|
 | Dutch | ★★★★★ |
-| English | ★★★★★ |
+| English | ★★★★☆ |
