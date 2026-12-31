@@ -357,12 +357,15 @@ What a session may request is fixed by its first message and cannot be changed a
 
 The log of the service names every host it blocked. On Google Cloud it is a Cloud Run service that is not public: Cloud Run lets in only the service account of the app, which sends an identity token from the metadata server of Google Cloud. There is no shared secret. **The service has no login of its own, so never make it public.**
 
-Set it up once per environment, before the first deploy, with a Google account that may manage Cloud Run and service accounts. The last argument is the service account of the GitHub deploy (the secret `GCP_SA_EMAIL`):
+Terraform makes it, in `terraform/browser`: the services `workday-browser` and `workday-browser-develop`, a service account without rights for each, and who may call and deploy them. Apply it before the first deploy, with a Google account that may manage Cloud Run and service accounts (`gcloud auth application-default login`). The deployer is the service account of the GitHub deploy (the secret `GCP_SA_EMAIL`):
 
 ```bash
-docker/browser/setup.sh workday-browser workday-app <deploy service account>
-docker/browser/setup.sh workday-browser-develop workday-app-develop <deploy service account>
+cd terraform/browser
+terraform init
+terraform apply -var deployer=<deploy service account>
 ```
+
+It has a state of its own and only reads the app, so it cannot change it. Terraform leaves the image of the services to the deploy jobs. **Do not apply the folder above it, `terraform/`, as it is:** it dates from 2023 and would put an old image and old settings on `workday-app`.
 
 After that the deploy jobs put each version on the browser service first, and give the app its address as `BROWSER_URL`. They build its base image (`docker/browser/Dockerfile`: `eclipse-temurin:25-jre` with Google Chrome) when the registry does not hold it yet; its tag is the hash of the Dockerfile and the month, so Chrome is updated each month.
 
