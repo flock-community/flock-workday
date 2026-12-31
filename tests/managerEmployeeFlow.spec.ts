@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { lastDayOfMay, workingDayInMay } from './steps/dates';
 import { findOnAnyPage } from './steps/dayListSteps';
 import {
   Given_I_am_logged_in_as_user,
@@ -9,35 +10,28 @@ import {
 // we can recognise our own records even when seeded mock data fills the same
 // lists.
 //
-// Dates are kept inside the current month (today is 2026-05-02 per the
-// session). This avoids the WorkDay/SickDay/LeaveDay forms re-rendering a
-// huge `PeriodInputField` (one input per weekday between `from` and `to`)
-// while the helper sets the dates one at a time — which would freeze the
-// browser long enough to time the fill action out. The week-aligned days
-// were chosen so each booking spans a clean Mon → Fri window:
+// Dates are kept inside May of the current year (see steps/dates.ts). This avoids
+// the WorkDay/SickDay/LeaveDay forms re-rendering a huge `PeriodInputField` (one
+// input per weekday between `from` and `to`) while the helper sets the dates one
+// at a time — which would freeze the browser long enough to time the fill action
+// out. The week-aligned days were chosen so each booking spans a clean Mon → Fri
+// window.
 //
-//   2026-05-04 = Monday
-//   2026-05-11 = Monday
-//   2026-05-15 = Friday
-//   2026-05-18 = Monday
-//   2026-05-25 = Monday
-//   2026-05-29 = Friday
-//
-// Seeded ernie work days for 2026 are 1st → 10th of each month, so we
-// place our work day in week 4 to avoid the 1st-of-month seeded entries.
+// Seeded ernie work days are 1st → 10th of each month, so we place our work day
+// in week 4 to avoid the 1st-of-month seeded entries.
 const RUN_ID = Date.now();
 const ASSIGNMENT_ROLE = `Workflow tester ${RUN_ID}`;
 const ASSIGNMENT_CLIENT = 'Client B';
-const ASSIGNMENT_FROM = '04-05-2026';
-const ASSIGNMENT_TO = '31-05-2026';
+const ASSIGNMENT_FROM = workingDayInMay(0, 0);
+const ASSIGNMENT_TO = lastDayOfMay();
 const SICK_DESCRIPTION = `Workflow flu ${RUN_ID}`;
 const LEAVE_DESCRIPTION = `Workflow holiday ${RUN_ID}`;
 
-const WORKDAY_FROM = '25-05-2026';
-const WORKDAY_TO = '29-05-2026';
-const SICKDAY_DATE = '18-05-2026';
-const LEAVE_FROM = '11-05-2026';
-const LEAVE_TO = '15-05-2026';
+const WORKDAY_FROM = workingDayInMay(3, 0);
+const WORKDAY_TO = workingDayInMay(3, 4);
+const SICKDAY_DATE = workingDayInMay(2, 0);
+const LEAVE_FROM = workingDayInMay(1, 0);
+const LEAVE_TO = workingDayInMay(1, 4);
 
 async function selectErnieFromPersonSelector(page: Page) {
   await page.getByRole('combobox').first().click();
@@ -141,7 +135,7 @@ test.describe
         WORKDAY_TO,
       );
 
-      // The new Client B (May 2026) and the existing Client D (all of 2026)
+      // The new Client B (in May) and the existing Client D (all year)
       // both overlap May 25 → 29, so the AssignmentSelector does not
       // auto-pick. Open the dropdown and choose our new assignment by
       // matching its run-tagged role.
@@ -160,7 +154,7 @@ test.describe
       await page.waitForLoadState('networkidle');
 
       // The new work day sits on a later page of the from-desc paginated
-      // list (after seeded Aug → Dec 2026 entries), so walk pagination.
+      // list (after seeded Aug → Dec entries), so walk pagination.
       const workRows = page
         .locator('tr')
         .filter({ hasText: WORKDAY_FROM })
@@ -260,9 +254,8 @@ test.describe
       await page.goto('/month');
       await page.waitForLoadState('networkidle');
 
-      // The booking dates above are all in May 2026, which is the current
-      // month per the session date — so the view opens directly on it. No
-      // chevron navigation needed.
+      // The view opens on the current month. It lists everybody, so no chevron
+      // navigation to the bookings above is needed.
       await expect(page.getByText(/^Month: \d{4}-\d{2}$/)).toBeVisible();
       await expect(page.getByText(/Total persons:/)).toBeVisible();
       await expect(page.getByText(/Ernie/i).first()).toBeVisible();

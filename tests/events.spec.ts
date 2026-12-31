@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { workingDayInMay } from './steps/dates';
 import { findOnAnyPage } from './steps/dayListSteps';
 import {
   Given_I_am_logged_in_as_user,
@@ -16,15 +17,14 @@ import {
 //   - PUT  /api/events/{code} (admin updates the event description)
 //   - DELETE /api/events/{code} (admin removes the event)
 //
-// Today's session date is 2026-05-02 so we keep the booking inside
-// May 2026. 04-05-2026 is a Monday, which means the PeriodInputField
+// The booking is on a Monday in May of the current year, which means the PeriodInputField
 // renders a single hour input and avoids time-out issues seen with
 // longer ranges.
 const RUN_ID = Date.now();
 const EVENT_DESCRIPTION = `E2E event ${RUN_ID}`;
 const EVENT_DESCRIPTION_UPDATED = `${EVENT_DESCRIPTION} (updated)`;
-const EVENT_FROM = '04-05-2026';
-const EVENT_TO = '04-05-2026';
+const EVENT_FROM = workingDayInMay(0, 0);
+const EVENT_TO = workingDayInMay(0, 0);
 const EVENT_COSTS = '125';
 
 test.describe
