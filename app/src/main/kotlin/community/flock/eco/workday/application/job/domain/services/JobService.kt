@@ -9,6 +9,7 @@ import community.flock.eco.workday.application.job.domain.model.JobInvalidInputE
 import community.flock.eco.workday.application.job.domain.ports.AuditPort
 import community.flock.eco.workday.application.job.domain.ports.ClientPort
 import community.flock.eco.workday.application.job.domain.ports.JobPersistencePort
+import java.time.Instant
 import java.util.UUID
 
 class JobService(
@@ -50,15 +51,22 @@ class JobService(
 
     /**
      * Builds the job to persist. A job cannot end before it starts, does not pay a negative
-     * rate and, when it names a client, that client has to exist. Presence and shape of the
-     * fields are the contract's concern.
+     * rate or have a highest rate below its lowest and, when it names a client, that client has
+     * to exist. Presence and shape of the fields are the contract's concern. An update keeps the
+     * moment the job was created.
      */
     private fun JobForm.internalize(existing: Job? = null): Job {
         if (startDate != null && endDate != null && endDate.isBefore(startDate)) {
             throw JobInvalidInputException("endDate may not be before startDate")
         }
-        if (rate != null && rate < 0) {
-            throw JobInvalidInputException("rate may not be negative")
+        if (rateMin != null && rateMin < 0) {
+            throw JobInvalidInputException("rateMin may not be negative")
+        }
+        if (rateMax != null && rateMax < 0) {
+            throw JobInvalidInputException("rateMax may not be negative")
+        }
+        if (rateMin != null && rateMax != null && rateMax < rateMin) {
+            throw JobInvalidInputException("rateMax may not be lower than rateMin")
         }
         val client =
             clientCode?.let { code ->
@@ -71,10 +79,12 @@ class JobService(
             description = description.trim(),
             startDate = startDate,
             endDate = endDate,
-            rate = rate,
+            rateMin = rateMin,
+            rateMax = rateMax,
             client = client,
             reference = reference?.trim()?.takeIf { it.isNotEmpty() },
             deadline = deadline,
+            createdAt = if (existing == null) Instant.now() else existing.createdAt,
         )
     }
 }

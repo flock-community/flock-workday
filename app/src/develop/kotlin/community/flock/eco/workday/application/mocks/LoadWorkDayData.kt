@@ -36,7 +36,8 @@ class LoadWorkDayData(
         loadData.load {
             val now = LocalDate.now()
             loadAssignmentData.data
-                .filter { it.to.let { date -> date == null || date > now } }
+                // An assignment still runs on its last day
+                .filter { it.to.let { date -> date == null || date >= now } }
                 .filter { assignment -> usersWithDefinedHours.persons.none { it.id == assignment.personId } }
                 .map { assignment ->
                     (1..12)

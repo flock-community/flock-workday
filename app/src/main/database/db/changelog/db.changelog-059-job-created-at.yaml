@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: db.changelog-059-job-created-at-1
+      author: willemveelenturf
+      comment: >-
+        The moment a job was created. Stored in UTC (hibernate.jdbc.time_zone). Empty when it
+        is not known, for jobs from before the audit trail (see the next change set).
+      changes:
+        - addColumn:
+            tableName: job
+            columns:
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+  - changeSet:
+      id: db.changelog-059-job-created-at-2
+      author: willemveelenturf
+      dbms: postgresql
+      comment: >-
+        The jobs that are already there get the moment the audit trail says they were created.
+      changes:
+        - sql:
+            sql: |
+              UPDATE job SET created_at = (
+                SELECT MIN(a.occurred_at) AT TIME ZONE 'UTC'
+                FROM audit_log a
+                WHERE a.item_type = 'JOB'
+                  AND a.action = 'CREATED'
+                  AND a.item_id = CAST(job.id AS VARCHAR)
+              )
+              WHERE created_at IS NULL;

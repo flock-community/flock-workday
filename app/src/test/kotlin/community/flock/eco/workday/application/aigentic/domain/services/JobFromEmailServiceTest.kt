@@ -46,7 +46,8 @@ class JobFromEmailServiceTest {
             description = " Support voor de IT ",
             startDate = LocalDate.parse("2027-01-04"),
             endDate = LocalDate.parse("2027-06-30"),
-            rate = 95.0,
+            rateMin = 85.0,
+            rateMax = 95.0,
             clientCode = "stedin",
             reference = " SRQ177960 ",
             deadline = Instant.parse("2026-12-18T11:00:00Z"),
@@ -107,16 +108,25 @@ class JobFromEmailServiceTest {
     @Test
     fun `leaves out what the job slice would refuse, instead of failing the email`() {
         service(
-            job.copy(title = " ", endDate = LocalDate.parse("2026-12-01"), rate = -1.0, clientCode = "eneco", reference = " "),
+            job.copy(title = " ", endDate = LocalDate.parse("2026-12-01"), rateMin = -1.0, clientCode = "eneco", reference = " "),
         ).createJob(email)
 
         val stored = created.single()
         assertEquals("Nieuwe aanvraag SRQ177960 Support Analist", stored.title)
         assertNull(stored.endDate)
-        assertNull(stored.rate)
+        assertNull(stored.rateMin)
+        assertEquals(95.0, stored.rateMax)
         assertNull(stored.clientCode)
         assertNull(stored.reference)
         assertEquals(job.startDate, stored.startDate)
+    }
+
+    @Test
+    fun `leaves out a highest rate below the lowest`() {
+        service(job.copy(rateMin = 95.0, rateMax = 85.0)).createJob(email)
+
+        assertEquals(95.0, created.single().rateMin)
+        assertNull(created.single().rateMax)
     }
 
     @Test

@@ -42,7 +42,8 @@ class JobFromEmailService(
         }
 
     /**
-     * The job slice refuses a job that ends before it starts, has a negative rate or names a client that
+     * The job slice refuses a job that ends before it starts, has a negative rate or a highest rate
+     * below its lowest, or names a client that
      * does not exist. An agent can get those wrong, and a refused job would make the email fail on every
      * sync, so what is wrong is left out instead: the job is still created and can be corrected by hand.
      */
@@ -53,7 +54,8 @@ class JobFromEmailService(
         title = title.trim().ifBlank { email.subject.trim() },
         description = description.trim().take(MAX_DESCRIPTION_LENGTH),
         endDate = endDate?.takeUnless { startDate != null && it.isBefore(startDate) },
-        rate = rate?.takeUnless { it < 0 },
+        rateMin = rateMin?.takeUnless { it < 0 },
+        rateMax = rateMax?.takeUnless { it < 0 || (rateMin != null && it < rateMin) },
         clientCode = clientCode?.takeIf { it in knownClientCodes },
         reference = reference?.trim()?.takeIf { it.isNotEmpty() }?.take(MAX_REFERENCE_LENGTH),
     )
