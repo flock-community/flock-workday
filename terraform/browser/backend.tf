@@ -1,4 +1,4 @@
-# A state of its own, next to that of ../ in the same bucket: a plan here never touches the app or the database
+# A state of its own: a plan here never touches the app or the database
 terraform {
   required_version = ">= 1.5"
 

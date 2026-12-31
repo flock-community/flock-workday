@@ -365,7 +365,7 @@ terraform init
 terraform apply -var deployer=<deploy service account>
 ```
 
-It has a state of its own and only reads the app, so it cannot change it. Terraform leaves the image of the services to the deploy jobs. **Do not apply the folder above it, `terraform/`, as it is:** it dates from 2023 and would put an old image and old settings on `workday-app`.
+It has a state of its own and only reads the app, so it cannot change it. Terraform leaves the image of the services to the deploy jobs.
 
 After that the deploy jobs put each version on the browser service first, and give the app its address as `BROWSER_URL`. They build its base image (`docker/browser/Dockerfile`: `eclipse-temurin:25-jre` with Google Chrome) when the registry does not hold it yet; its tag is the hash of the Dockerfile and the month, so Chrome is updated each month.
 
