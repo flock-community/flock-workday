@@ -7,7 +7,7 @@ import {
 const JOB_URL = '/jobs';
 const ADMIN_USERNAME = 'bert';
 
-// The list is sorted by title; "Test job ..." sorts after the seeded jobs.
+// The list has the newest job first, so a job a test adds is on the first page.
 function buildTitle(suffix: string): string {
   return `Test job ${suffix} ${Date.now()}${Math.floor(Math.random() * 1000)}`;
 }
@@ -80,6 +80,7 @@ test.describe('Jobs', () => {
     await expect(row).toContainText('Client C');
     await expect(row).toContainText('SRQ177963');
     await expect(row).toContainText('20-04-2027 14:30');
+    await expect(page.locator('table tbody tr').first()).toContainText(title);
     // The day it was created, next to the title
     await expect(row.getByRole('cell').nth(1)).toHaveText(
       /^\d{2}-\d{2}-\d{4}$/,
