@@ -206,7 +206,7 @@ class InboxServiceTest {
         val jobEmails =
             jobs { email ->
                 read += email.messageId.value
-                EmailJob(email.subject, "", null, null, null, null)
+                EmailJob(email.subject, "", null, null, null, null, null)
             }
 
         InboxService(FakeMailbox(listOf("b", "a")), FakeProcessedEmails(), classifier, { _, _ -> }, jobEmails, clock).sync()

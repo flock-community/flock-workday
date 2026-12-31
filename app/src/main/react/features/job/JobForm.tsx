@@ -24,7 +24,11 @@ export function JobForm({ value, onSubmit }: JobFormProps) {
   return (
     <Formik
       enableReinitialize
-      initialValues={{ ...initialValues, rate: initialValues.rate ?? '' }}
+      initialValues={{
+        ...initialValues,
+        rateMin: initialValues.rateMin ?? '',
+        rateMax: initialValues.rateMax ?? '',
+      }}
       validationSchema={JOB_FORM_SCHEMA}
       onSubmit={handleSubmit}
     >
@@ -70,15 +74,25 @@ export function JobForm({ value, onSubmit }: JobFormProps) {
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <Field
-              name="rate"
+              name="rateMin"
               type="number"
-              label="Rate"
+              label="Minimum rate"
               fullWidth
               inputProps={{ min: 0, step: 'any' }}
               component={TextField}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
+            <Field
+              name="rateMax"
+              type="number"
+              label="Maximum rate"
+              fullWidth
+              inputProps={{ min: 0, step: 'any' }}
+              component={TextField}
+            />
+          </Grid>
+          <Grid size={{ xs: 12 }}>
             <DateTimePickerField name="deadline" label="Deadline" />
           </Grid>
         </Grid>

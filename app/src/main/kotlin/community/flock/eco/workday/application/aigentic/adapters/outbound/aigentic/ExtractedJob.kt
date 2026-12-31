@@ -18,8 +18,10 @@ data class ExtractedJob(
     val startDate: String? = null,
     @Description("When the work ends, as yyyy-MM-dd; leave out when the email does not say")
     val endDate: String? = null,
-    @Description("The hourly rate in euro; leave out when the email does not say")
-    val rate: Double? = null,
+    @Description("The lowest hourly rate in euro, the same as rateMax for one fixed rate; leave out when the email does not say")
+    val rateMin: Double? = null,
+    @Description("The highest hourly rate in euro, the same as rateMin for one fixed rate; leave out when the email does not say")
+    val rateMax: Double? = null,
     @Description("The code of the known client that asks for the work; leave out when it is none of them")
     val clientCode: String? = null,
     @Description(
@@ -43,7 +45,8 @@ fun ExtractedJob.toEmailJob(): EmailJob? =
             description = description,
             startDate = startDate.toLocalDateOrNull(),
             endDate = endDate.toLocalDateOrNull(),
-            rate = rate,
+            rateMin = rateMin,
+            rateMax = rateMax,
             clientCode = clientCode,
             reference = reference,
             deadline = deadline.toDeadlineOrNull(),

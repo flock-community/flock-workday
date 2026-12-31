@@ -15,8 +15,10 @@ export type JobFormValues = {
   startDate: Dayjs | null;
   /** The day the job ends; null when not known yet. */
   endDate: Dayjs | null;
-  /** The rate the job pays; null when not known yet. */
-  rate: number | null;
+  /** The lowest rate the job pays; null when not known yet. */
+  rateMin: number | null;
+  /** The highest rate the job pays; null when not known yet. */
+  rateMax: number | null;
   /** Code of the client that asks for the job; null when not known yet. */
   clientCode: string | null;
   /** The reference number the client gives its request, such as SRQ177963; empty when there is none. */
@@ -30,6 +32,17 @@ const validDay = (value: unknown) =>
   (dayjs.isDayjs(value) &&
     value.isValid() &&
     validateIsoDate(value.format(ISO_8601_DATE)));
+
+/** An optional amount; an empty field is no rate. */
+const rateField = (label: string) =>
+  number()
+    .transform((value, original) =>
+      original === '' || original == null || Number.isNaN(value) ? null : value,
+    )
+    .typeError(`${label} must be a number`)
+    .nullable()
+    .default(null)
+    .min(0, `${label} may not be negative`);
 
 /**
  * Mirrors the wirespec contract (jobs.ws): `required` gives the friendly message
@@ -70,14 +83,15 @@ export const JOB_FORM_SCHEMA = object({
         );
       },
     ),
-  rate: number()
-    .transform((value, original) =>
-      original === '' || original == null || Number.isNaN(value) ? null : value,
-    )
-    .typeError('Rate must be a number')
-    .nullable()
-    .default(null)
-    .min(0, 'Rate may not be negative'),
+  rateMin: rateField('Minimum rate'),
+  rateMax: rateField('Maximum rate').test(
+    'above-minimum',
+    'Maximum rate may not be lower than the minimum rate',
+    (value, context) => {
+      const min = context.parent.rateMin;
+      return value == null || min == null || value >= min;
+    },
+  ),
   clientCode: string().nullable().default(null),
   reference: string()
     .trim()
@@ -106,7 +120,8 @@ export const toJobFormValues = (job: Job): JobFormValues => ({
   description: job.description,
   startDate: job.startDate ?? null,
   endDate: job.endDate ?? null,
-  rate: job.rate ?? null,
+  rateMin: job.rateMin ?? null,
+  rateMax: job.rateMax ?? null,
   clientCode: job.client?.code ?? null,
   reference: job.reference ?? '',
   deadline: job.deadline ?? null,
@@ -119,7 +134,8 @@ export const toJobRequest = (values: JobFormValues): JobRequest => ({
     ? values.startDate.format(ISO_8601_DATE)
     : undefined,
   endDate: values.endDate ? values.endDate.format(ISO_8601_DATE) : undefined,
-  rate: values.rate ?? undefined,
+  rateMin: values.rateMin ?? undefined,
+  rateMax: values.rateMax ?? undefined,
   clientCode: values.clientCode || undefined,
   reference: values.reference?.trim() || undefined,
   deadline: values.deadline ? values.deadline.toISOString() : undefined,

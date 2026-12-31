@@ -172,3 +172,9 @@ databaseChangeLog:
   - include:
       file: db.changelog-058-assignment-cv-job.yaml
       relativeToChangelogFile: true
+  - include:
+      file: db.changelog-059-job-created-at.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: db.changelog-060-job-rate-range.yaml
+      relativeToChangelogFile: true
