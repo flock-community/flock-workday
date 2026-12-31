@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { workingDayInMay } from './steps/dates';
 import {
   changeStatusOnLocator,
   findOnAnyPage,
@@ -11,13 +12,13 @@ import {
 } from './steps/workdaySteps';
 
 // SickdayController exposes /api/sickdays and is exercised here via the
-// SickDayPage UI. Today's session date is 2026-05-02 and the booking dates
-// are kept within May 2026 (a clean Mon → Fri week) so the PeriodInputField
+// SickDayPage UI. The booking dates are kept within May of the current year
+// (a clean Mon → Fri week) so the PeriodInputField
 // only renders five inputs while the helper sets the date range.
 const RUN_ID = Date.now();
 const SICK_DESCRIPTION = `Sickday spec ${RUN_ID}`;
-const SICKDAY_FROM = '11-05-2026';
-const SICKDAY_TO = '15-05-2026';
+const SICKDAY_FROM = workingDayInMay(1, 0);
+const SICKDAY_TO = workingDayInMay(1, 4);
 
 test.describe
   .serial('SickdayController /api/sickdays', () => {

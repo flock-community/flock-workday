@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { workingDayInMay } from './steps/dates';
 import {
   changeStatusOnLocator,
   findOnAnyPage,
@@ -16,13 +17,12 @@ import {
 // the admin-side endpoints: GET /api/workdays?personId=<uuid> and
 // PUT /api/workdays/{code}.
 //
-// Today's session date is 2026-05-02. ernie has a seeded Client D
-// assignment that runs all of 2026, and seeded ernie workdays only fill the
-// 1st → 10th of each month, so 18 → 22 May 2026 (Mon → Fri) is a free,
-// week-aligned slot inside the current month — which keeps the
+// ernie has a seeded Client D assignment that runs all of the current year,
+// and seeded ernie workdays only fill the 1st → 10th of each month, so the third
+// week of May (Mon → Fri) is a free, week-aligned slot — which keeps the
 // PeriodInputField light while the helper sets the date range.
-const WORKDAY_FROM = '18-05-2026';
-const WORKDAY_TO = '22-05-2026';
+const WORKDAY_FROM = workingDayInMay(2, 0);
+const WORKDAY_TO = workingDayInMay(2, 4);
 const WORKDAY_CLIENT = 'Client D';
 const WORKDAY_ROLE = 'Junior software engineer';
 
@@ -72,8 +72,8 @@ test.describe
       await expect(page.getByText('Create Workday')).not.toBeVisible();
       await page.waitForLoadState('networkidle');
 
-      // The list is sorted by `from` desc, so seeded Aug → Dec 2026 entries
-      // come before our 18-05-2026 booking — walk pagination to find the row.
+      // The list is sorted by `from` desc, so seeded Aug → Dec entries
+      // come before our booking in May — walk pagination to find the row.
       const workRows = page
         .locator('tr')
         .filter({ hasText: WORKDAY_FROM })
