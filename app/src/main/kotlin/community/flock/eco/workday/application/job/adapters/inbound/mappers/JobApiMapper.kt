@@ -12,6 +12,7 @@ fun Job.produce(): JobApi =
         startDate = it.startDate?.toString()
         endDate = it.endDate?.toString()
         deadline = it.deadline?.toString()
+        createdAt = it.createdAt?.toString()
         client = it.client?.produce()
     }
 

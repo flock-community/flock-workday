@@ -70,7 +70,9 @@ class AigenticJobExtractorAdapter(
             )
             addInstruction("Take only what the email or the pages say: leave a date, the rate or the client out rather than guess it")
             addInstruction(
-                "The rate is the hourly rate in euro; when the email gives a day rate, divide it by 8, and when it gives a range, take the lowest",
+                "The rate is an hourly rate in euro, as a range from rateMin to rateMax; when the email gives a day rate, divide " +
+                    "it by 8. For one fixed rate both are that rate; for only a maximum, such as 'maximaal 95', give only rateMax, " +
+                    "and for only a minimum, such as 'vanaf 95', only rateMin",
             )
             addInstruction(
                 "Pick the client from the known clients by its name, also when the email is sent by an intermediary on behalf of that client",

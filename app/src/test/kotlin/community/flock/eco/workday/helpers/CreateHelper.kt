@@ -133,9 +133,10 @@ class CreateHelper(
         description: String = "Build a backend in Kotlin",
         startDate: LocalDate? = null,
         endDate: LocalDate? = null,
-        rate: Double? = null,
+        rateMin: Double? = null,
+        rateMax: Double? = null,
         clientCode: String? = null,
-    ): Job = jobService.create(JobForm(title, description, startDate, endDate, rate, clientCode))
+    ): Job = jobService.create(JobForm(title, description, startDate, endDate, rateMin, rateMax, clientCode))
 
     fun createCv(
         person: Person,

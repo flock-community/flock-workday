@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: db.changelog-060-job-rate-range-1
+      author: willemveelenturf
+      comment: >-
+        The rate of a job is a range, from rate_min to rate_max, in place of one amount. Either
+        can be empty: only a maximum, only a minimum, or not known. The one rate of the jobs
+        that are already there becomes both.
+      changes:
+        - renameColumn:
+            tableName: job
+            oldColumnName: rate
+            newColumnName: rate_min
+            columnDataType: DOUBLE
+        - addColumn:
+            tableName: job
+            columns:
+              - column:
+                  name: rate_max
+                  type: DOUBLE
+        - sql:
+            sql: UPDATE job SET rate_max = rate_min
+      rollback:
+        - dropColumn:
+            tableName: job
+            columnName: rate_max
+        - renameColumn:
+            tableName: job
+            oldColumnName: rate_min
+            newColumnName: rate
+            columnDataType: DOUBLE

@@ -28,7 +28,8 @@ type JobForm {
   description: JobDescription,
   startDate: IsoDate?,
   endDate: IsoDate?,
-  rate: Number?,
+  rateMin: Number?,
+  rateMax: Number?,
   clientCode: String?,
   reference: JobReference?,
   deadline: IsoDateTime?
@@ -40,8 +41,10 @@ type Job {
   description: String?,
   startDate: String?,
   endDate: String?,
-  rate: Number?,
+  rateMin: Number?,
+  rateMax: Number?,
   client: Client?,
   reference: String?,
-  deadline: String?
+  deadline: String?,
+  createdAt: String?
 }

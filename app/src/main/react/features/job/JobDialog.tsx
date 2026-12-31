@@ -6,6 +6,7 @@ import { DialogBody } from '@workday-core/components/dialog/DialogHeader';
 import { useEffect, useMemo, useState } from 'react';
 import { type Job, JobClient } from '../../clients/JobClient';
 import { apiErrorMessage } from '../../clients/util/ApiErrorMessage';
+import { DMY_DATE_TIME } from '../../clients/util/DateFormats';
 import { JOB_FORM_ID, JobForm } from './JobForm';
 import { type JobFormValues, toJobFormValues, toJobRequest } from './schema';
 
@@ -76,6 +77,11 @@ export function JobDialog({ open, code, onClose }: JobDialogProps) {
             </Alert>
           )}
           <JobForm value={formValue} onSubmit={handleSubmit} />
+          {code && job && (
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+              Created: {job.createdAt?.format(DMY_DATE_TIME) ?? 'Unknown'}
+            </Typography>
+          )}
         </DialogBody>
         <Divider />
         <DialogFooter
