@@ -22,6 +22,7 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useHistory, useLocation, useParams } from 'react-router-dom';
 import { type Cv, CvClient } from '../../clients/CvClient';
 import { apiErrorMessage } from '../../clients/util/ApiErrorMessage';
+import { JobSelectorField } from '../../components/fields/JobSelectorField';
 import { MonthPickerField } from '../../components/fields/MonthPickerField';
 import { usePerson } from '../../hooks/PersonHook';
 import { useLoginStatus } from '../../hooks/StatusHook';
@@ -108,6 +109,8 @@ export function CvEditor() {
         ...toCvFormValues(copy),
         name: `${copy.name} (copy)`,
         basedOn: copy.base && copy.code ? copy.code : '',
+        // A copy is made for another job
+        jobCode: '',
       };
     }
     const personId = person?.uuid ?? '';
@@ -230,6 +233,13 @@ export function CvEditor() {
                       name="phone"
                       label="Phone"
                       fullWidth
+                    />
+                  </Grid>
+                  <Grid size={{ xs: 12 }}>
+                    <JobSelectorField
+                      name="jobCode"
+                      current={cv?.job}
+                      helperText="Optional: the job this CV is offered for. It is not printed on the CV."
                     />
                   </Grid>
                 </Grid>

@@ -77,6 +77,7 @@ export function AssignmentList({
               : []),
             { header: 'Hours/week', align: 'right' },
             { header: 'Project' },
+            { header: 'Job' },
           ]}
           items={items}
           renderRow={(assignment) => (
@@ -101,6 +102,7 @@ export function AssignmentList({
               )}
               <TableCell align="right">{assignment.hoursPerWeek}</TableCell>
               <TableCell>{assignment.project?.name ?? '-'}</TableCell>
+              <TableCell>{assignment.job?.title ?? '-'}</TableCell>
             </TableRow>
           )}
           emptyMessage="No assignments"

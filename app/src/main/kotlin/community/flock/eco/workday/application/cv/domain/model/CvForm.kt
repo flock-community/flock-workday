@@ -17,6 +17,8 @@ data class CvForm(
     val languages: String? = null,
     /** The code of the base CV a new CV is a copy of; ignored when saving an existing CV. */
     val basedOn: String? = null,
+    /** The code of the job the CV is offered for; none unlinks it. */
+    val jobCode: String? = null,
 )
 
 /** An [id] keeps the item id of the skill; without one a skill like it keeps its id. */

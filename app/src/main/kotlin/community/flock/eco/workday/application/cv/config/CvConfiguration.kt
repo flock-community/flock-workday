@@ -5,6 +5,7 @@ import community.flock.eco.workday.application.cv.adapters.outbound.database.CvP
 import community.flock.eco.workday.application.cv.adapters.outbound.database.CvRevisionPersistenceAdapter
 import community.flock.eco.workday.application.cv.adapters.outbound.database.CvTransactionAdapter
 import community.flock.eco.workday.application.cv.adapters.outbound.images.CvImageAdapter
+import community.flock.eco.workday.application.cv.adapters.outbound.job.CvJobAdapter
 import community.flock.eco.workday.application.cv.adapters.outbound.logo.CvLogoAdapter
 import community.flock.eco.workday.application.cv.adapters.outbound.pdf.CvPdfAdapter
 import community.flock.eco.workday.application.cv.adapters.outbound.person.CvPersonAdapter
@@ -22,6 +23,7 @@ class CvConfiguration {
         cvRevisionPersistenceAdapter: CvRevisionPersistenceAdapter,
         cvPersonAdapter: CvPersonAdapter,
         cvLogoAdapter: CvLogoAdapter,
+        cvJobAdapter: CvJobAdapter,
         cvTransactionAdapter: CvTransactionAdapter,
         cvAuditAdapter: CvAuditAdapter,
     ) = CvService(
@@ -29,6 +31,7 @@ class CvConfiguration {
         cvRevisionPersistenceAdapter,
         cvPersonAdapter,
         cvLogoAdapter,
+        cvJobAdapter,
         cvTransactionAdapter,
         cvAuditAdapter,
     )

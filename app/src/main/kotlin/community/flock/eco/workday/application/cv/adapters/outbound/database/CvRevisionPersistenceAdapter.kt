@@ -6,6 +6,7 @@ import community.flock.eco.workday.application.cv.domain.model.CvRevision
 import community.flock.eco.workday.application.cv.domain.model.CvRevisionContent
 import community.flock.eco.workday.application.cv.domain.model.CvRevisionSummary
 import community.flock.eco.workday.application.cv.domain.ports.CvRevisionPersistencePort
+import community.flock.eco.workday.application.cv.domain.ports.JobPort
 import community.flock.eco.workday.application.cv.domain.ports.PersonPort
 import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
@@ -18,6 +19,7 @@ import community.flock.eco.workday.application.cv.adapters.outbound.database.mod
 class CvRevisionPersistenceAdapter(
     private val cvRevisionRepository: CvRevisionRepository,
     private val personPort: PersonPort,
+    private val jobPort: JobPort,
     private val entityManager: EntityManager,
 ) : CvRevisionPersistencePort {
     override fun findAllByCvCode(code: String): List<CvRevisionSummary> =
@@ -28,7 +30,8 @@ class CvRevisionPersistenceAdapter(
         code: String,
     ): CvRevision? =
         cvRevisionRepository.findByIdAndCvCode(id, code)?.let { revision ->
-            revision.toDomain(CvPersonLookup(personPort, listOf(revision.cv).personIds()))
+            val cvs = listOf(revision.cv)
+            revision.toDomain(CvPersonLookup(personPort, cvs.personIds()), CvJobLookup(jobPort, cvs.jobIds()))
         }
 
     override fun findContentByIdAndCvCode(

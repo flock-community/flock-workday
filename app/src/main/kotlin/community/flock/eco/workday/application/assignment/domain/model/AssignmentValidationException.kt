@@ -11,4 +11,6 @@ sealed class AssignmentValidationException(
 
 class AssignmentClientNotFoundException : AssignmentValidationException("Cannot find Client")
 
+class AssignmentJobNotFoundException : AssignmentValidationException("Cannot find Job")
+
 class AssignmentPersonNotFoundException : AssignmentValidationException("Cannot find Person")

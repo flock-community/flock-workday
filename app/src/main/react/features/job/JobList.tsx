@@ -6,6 +6,7 @@ import { JOB_PAGE_SIZE, type Job, JobClient } from '../../clients/JobClient';
 import { DMY_DATE, DMY_DATE_TIME } from '../../clients/util/DateFormats';
 import { FlockPagination } from '../../components/pagination/FlockPagination';
 import { TableCard } from '../../components/TableCard';
+import { formatRate } from './format';
 
 type JobListProps = {
   refresh?: boolean;
@@ -55,6 +56,7 @@ export function JobList({ refresh, onItemClick, onClickAdd }: JobListProps) {
         <DataTable
           columns={[
             { header: 'Title' },
+            { header: 'Created' },
             { header: 'Client' },
             { header: 'Reference' },
             { header: 'Deadline' },
@@ -76,10 +78,13 @@ export function JobList({ refresh, onItemClick, onClickAdd }: JobListProps) {
                   variant="body2"
                   color="text.secondary"
                   noWrap
-                  sx={{ maxWidth: '40ch' }}
+                  sx={{ maxWidth: '24ch' }}
                 >
                   {it.description}
                 </Typography>
+              </TableCell>
+              <TableCell>
+                {it.createdAt ? it.createdAt.format(DMY_DATE) : <Unknown />}
               </TableCell>
               <TableCell>{it.client ? it.client.name : <Unknown />}</TableCell>
               <TableCell>{it.reference ?? <Unknown />}</TableCell>
@@ -92,8 +97,8 @@ export function JobList({ refresh, onItemClick, onClickAdd }: JobListProps) {
               <TableCell>
                 {it.endDate ? it.endDate.format(DMY_DATE) : <Unknown />}
               </TableCell>
-              <TableCell align="right">
-                {it.rate != null ? it.rate : <Unknown />}
+              <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                {formatRate(it) ?? <Unknown />}
               </TableCell>
             </TableRow>
           )}

@@ -148,6 +148,33 @@ test.describe('Assignment CRUD Operations', () => {
     ).toBeVisible();
   });
 
+  test('should link an assignment to a job and unlink it', async ({ page }) => {
+    const roleName = `JobRole-${Date.now()}`;
+    const dialog = page.getByRole('dialog');
+    const job = dialog.getByRole('combobox', { name: 'Job' });
+
+    await selectPerson(page, 'Pino Woodpecker');
+    await page.getByRole('button', { name: 'Add' }).click();
+    await page.getByLabel('Role').fill(roleName);
+    await selectClient(page, 'Client A');
+    await job.fill('REQ-2027');
+    await page.getByRole('option', { name: 'Senior Kotlin developer' }).click();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(dialog).toBeHidden();
+
+    const row = assignmentRow(page, roleName);
+    await expect(row).toContainText('Senior Kotlin developer');
+
+    await row.click();
+    await expect(job).toHaveValue(/Senior Kotlin developer/);
+    await job.fill('');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(assignmentRow(page, roleName)).not.toContainText(
+      'Senior Kotlin developer',
+    );
+  });
+
   test('should delete an assignment', async ({ page }) => {
     const timestamp = Date.now();
     const roleName = `DeleteRole-${timestamp}`;

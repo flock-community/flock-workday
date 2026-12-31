@@ -3,7 +3,7 @@ package community.flock.eco.workday.application.assignment.domain.model
 import java.time.LocalDate
 
 /**
- * The work a person does for a client, optionally as part of a project, from [from] up to
+ * The work a person does for a client, optionally as part of a project and for the [job] it came from, from [from] up to
  * and including [to] (open-ended when null), for [hoursPerWeek] hours a week at [hourlyRate].
  */
 data class Assignment(
@@ -17,4 +17,5 @@ data class Assignment(
     val client: AssignmentClient,
     val person: AssignmentPerson,
     val project: AssignmentProject?,
+    val job: AssignmentJob? = null,
 )

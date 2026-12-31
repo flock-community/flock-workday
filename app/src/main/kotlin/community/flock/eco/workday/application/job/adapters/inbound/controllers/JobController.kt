@@ -83,7 +83,8 @@ class JobController(
             description = description.validated("description").value.trim(),
             startDate = startDate?.validated("startDate")?.toLocalDate("startDate"),
             endDate = endDate?.validated("endDate")?.toLocalDate("endDate"),
-            rate = rate,
+            rateMin = rateMin,
+            rateMax = rateMax,
             clientCode = clientCode?.takeIf { it.isNotBlank() },
             // Optional: a blank reference is no reference
             reference =

@@ -91,6 +91,9 @@ class Cv(
      */
     @Column(length = 1_000_000)
     val baseSnapshot: String? = null,
+    // The job lives in the job slice; deleting it sets this to null (the foreign key of db.changelog-058)
+    @Column(name = "job_id")
+    val jobId: Long? = null,
 ) : AbstractCodeEntity(id, code) {
     override fun toString(): String = "Cv(id=$id, code=$code, personId=$personId, name='$name', language=$language)"
 }

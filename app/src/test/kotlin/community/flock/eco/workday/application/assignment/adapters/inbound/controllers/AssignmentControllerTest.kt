@@ -38,6 +38,7 @@ class AssignmentControllerTest(
         val adminUser = createHelper.createUserEntity(adminAuthorities)
         val client = createHelper.createClient("FlockClient")
         val person = createHelper.createPersonEntity("john", "doe")
+        val job = createHelper.createJob(title = "Java developer", rateMax = 120.0)
 
         val form =
             AssignmentForm(
@@ -48,6 +49,7 @@ class AssignmentControllerTest(
                 role = "Senior software engineer",
                 from = LocalDate.of(2024, 1, 1),
                 to = LocalDate.of(2024, 12, 31),
+                jobCode = job.code,
             )
 
         mvc
@@ -69,6 +71,9 @@ class AssignmentControllerTest(
             .andExpect(jsonPath("$.to").value(form.to.toString()))
             .andExpect(jsonPath("$.client.code").value(client.code))
             .andExpect(jsonPath("$.person.uuid").value(person.uuid.toString()))
+            .andExpect(jsonPath("$.job.code").value(job.code))
+            .andExpect(jsonPath("$.job.title").value("Java developer"))
+            .andExpect(jsonPath("$.job.rateMax").doesNotExist())
     }
 
     @Test

@@ -29,7 +29,8 @@ class LoadJobData(
                         .plusMonths(13)
                         .withDayOfMonth(1)
                         .minusDays(1),
-                rate = 105.0,
+                rateMin = 95.0,
+                rateMax = 105.0,
                 client = "client_a",
                 reference = "REQ-2027-001",
                 deadline =
@@ -44,7 +45,8 @@ class LoadJobData(
                 title = "React frontend engineer",
                 description = "Rebuild the customer portal of an insurer in React and TypeScript.",
                 startDate = LocalDate.now().plusWeeks(2),
-                rate = 95.0,
+                rateMin = 95.0,
+                rateMax = 95.0,
                 client = "client_b",
             )
             create(
@@ -59,7 +61,8 @@ class LoadJobData(
         description: String,
         startDate: LocalDate? = null,
         endDate: LocalDate? = null,
-        rate: Double? = null,
+        rateMin: Double? = null,
+        rateMax: Double? = null,
         client: String? = null,
         reference: String? = null,
         deadline: Instant? = null,
@@ -70,9 +73,11 @@ class LoadJobData(
                 description = description,
                 startDate = startDate,
                 endDate = endDate,
-                rate = rate,
+                rateMin = rateMin,
+                rateMax = rateMax,
                 reference = reference,
                 deadline = deadline,
+                createdAt = Instant.now(),
                 clientId =
                     client?.let {
                         loadClientData.findClientByCode(it).id

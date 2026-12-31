@@ -7,6 +7,7 @@ import community.flock.eco.workday.application.cv.authority.CvAuthority
 import community.flock.eco.workday.application.cv.domain.model.CvExperienceForm
 import community.flock.eco.workday.application.cv.domain.model.CvLanguage
 import community.flock.eco.workday.application.cv.domain.services.CvService
+import community.flock.eco.workday.application.job.domain.services.JobService
 import community.flock.eco.workday.application.logo.domain.services.LogoService
 import community.flock.eco.workday.application.person.authority.PersonAuthority
 import community.flock.eco.workday.application.user.adapters.outbound.database.mappers.toDomain
@@ -42,6 +43,7 @@ class CvControllerTest(
     @Autowired private val logoService: LogoService,
     @Autowired private val cvRepository: CvRepository,
     @Autowired private val cvService: CvService,
+    @Autowired private val jobService: JobService,
 ) : WorkdayIntegrationTest() {
     private val baseUrl: String = "/api/cvs"
 
@@ -65,6 +67,7 @@ class CvControllerTest(
         language: String? = "NL",
         personId: String? = null,
         basedOn: String? = null,
+        jobCode: String? = null,
         place: String? = "Hilversum",
         summary: String? = "Engineer at heart.",
         experiences: List<Map<String, Any?>> = listOf(ingExperience),
@@ -88,6 +91,7 @@ class CvControllerTest(
                 "subjects" to null,
                 "languages" to "Dutch – Native\nEnglish – Excellent",
                 "basedOn" to basedOn,
+                "jobCode" to jobCode,
             ),
         )
 
@@ -574,6 +578,55 @@ class CvControllerTest(
             .perform(post("$baseUrl/${cv.code}/revisions/$first/restore").asUser(other).accept(APPLICATION_JSON))
             .asyncDispatch()
             .andExpect(status().isNotFound)
+    }
+
+    @Test
+    @Suppress("UNCHECKED_CAST")
+    fun `a CV has an optional job, which is no part of its versions and copies`() {
+        val (worker) = aWorker()
+        val job = createHelper.createJob(title = "Kotlin developer")
+
+        fun jobOf(cv: Map<String, Any?>) = (cv["job"] as Map<String, Any?>?)?.get("code")
+
+        val base = postCv(worker, cvJson())
+        assertThat(jobOf(base)).isNull()
+        val code = base["code"] as String
+        val linked = mvc.perform(put("$baseUrl/$code").asUser(worker).json(cvJson(jobCode = job.code))).asyncDispatch().toMap()
+        assertThat(linked["job"]).isEqualTo(mapOf("code" to job.code, "title" to "Kotlin developer"))
+        val copy = postCv(worker, cvJson(name = "Copy", basedOn = code))
+        assertThat(jobOf(copy)).isNull()
+
+        // Linking alone makes no version; a changed text does, and restoring the one before it keeps the job
+        assertThat(cvService.findRevisions(code)).isEmpty()
+        mvc.perform(put("$baseUrl/$code").asUser(worker).json(cvJson(place = "Utrecht", jobCode = job.code))).asyncDispatch().toMap()
+        val revision = cvService.findRevisions(code).single()
+        val restored = mvc.perform(post("$baseUrl/$code/revisions/${revision.id}/restore").asUser(worker)).asyncDispatch().toMap()
+        assertThat(restored["place"]).isEqualTo("Hilversum")
+        assertThat(jobOf(restored)).isEqualTo(job.code)
+
+        // Another CV made the base leaves the job where it is
+        mvc.perform(post("$baseUrl/${copy["code"]}/base").asUser(worker)).asyncDispatch().toMap()
+        assertThat(jobOf(getCv(worker, code))).isEqualTo(job.code)
+        assertThat(jobOf(getCv(worker, copy["code"] as String))).isNull()
+
+        val unlinked = mvc.perform(put("$baseUrl/$code").asUser(worker).json(cvJson())).asyncDispatch().toMap()
+        assertThat(jobOf(unlinked)).isNull()
+        mvc
+            .perform(put("$baseUrl/$code").asUser(worker).json(cvJson(jobCode = "nope")))
+            .asyncDispatch()
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.message").value("job nope does not exist"))
+    }
+
+    @Test
+    fun `deleting a job leaves its CVs without one`() {
+        val (worker) = aWorker()
+        val job = createHelper.createJob()
+        val code = postCv(worker, cvJson(jobCode = job.code))["code"] as String
+
+        jobService.deleteByCode(job.code)
+
+        assertThat(getCv(worker, code)["job"]).isNull()
     }
 
     @Test

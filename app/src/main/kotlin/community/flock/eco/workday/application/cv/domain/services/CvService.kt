@@ -10,6 +10,7 @@ import community.flock.eco.workday.application.cv.domain.model.CvExperience
 import community.flock.eco.workday.application.cv.domain.model.CvExperienceForm
 import community.flock.eco.workday.application.cv.domain.model.CvForm
 import community.flock.eco.workday.application.cv.domain.model.CvInvalidInputException
+import community.flock.eco.workday.application.cv.domain.model.CvJob
 import community.flock.eco.workday.application.cv.domain.model.CvLanguage
 import community.flock.eco.workday.application.cv.domain.model.CvPerson
 import community.flock.eco.workday.application.cv.domain.model.CvPersonNotFoundException
@@ -23,6 +24,7 @@ import community.flock.eco.workday.application.cv.domain.ports.AuditPort
 import community.flock.eco.workday.application.cv.domain.ports.CvPersistencePort
 import community.flock.eco.workday.application.cv.domain.ports.CvRevisionPersistencePort
 import community.flock.eco.workday.application.cv.domain.ports.CvTransactionPort
+import community.flock.eco.workday.application.cv.domain.ports.JobPort
 import community.flock.eco.workday.application.cv.domain.ports.LogoPort
 import community.flock.eco.workday.application.cv.domain.ports.PersonPort
 import java.time.Instant
@@ -39,6 +41,7 @@ class CvService(
     private val cvRevisionRepository: CvRevisionPersistencePort,
     private val personPort: PersonPort,
     private val logoPort: LogoPort,
+    private val jobPort: JobPort,
     private val transaction: CvTransactionPort,
     private val audit: AuditPort,
 ) {
@@ -68,7 +71,7 @@ class CvService(
         transaction.inTransaction {
             val person = findPerson(form.personId)
             val link = form.basedOn?.let { copyOf(it, person, form.language) } ?: placeIn(person, form.language)
-            form.internalize(person = person, link = link).save().also { audit.record(old = null, new = it) }
+            form.internalize(person = person, link = link, job = form.findJob()).save().also { audit.record(old = null, new = it) }
         }
 
     /**
@@ -81,7 +84,7 @@ class CvService(
     ): Cv? =
         transaction.inTransaction {
             cvRepository.findByCodeForUpdate(code)?.let { existing ->
-                existing.saveOver(form.internalize(existing, link = existing.linkFor(form.language)))
+                existing.saveOver(form.internalize(existing, link = existing.linkFor(form.language), job = form.findJob()))
             }
         }
 
@@ -147,7 +150,7 @@ class CvService(
                     .copy(updatedAt = revision.savedAt)
             }
 
-    /** Makes an earlier version the current one; the current one becomes a revision too. */
+    /** Makes an earlier version the current one; the current one becomes a revision too. It stays with its job. */
     fun restore(
         code: String,
         id: UUID,
@@ -155,7 +158,10 @@ class CvService(
         transaction.inTransaction {
             cvRevisionRepository
                 .findByIdAndCvCode(id, code)
-                ?.let { revision -> update(code, revision.content.toForm(revision.cv.person.uuid)) }
+                ?.let { revision ->
+                    val cv = revision.cv
+                    update(code, revision.content.toForm(cv.person.uuid).copy(jobCode = cv.job?.code))
+                }
         }
 
     /**
@@ -311,6 +317,7 @@ class CvService(
         check: Boolean = true,
         person: CvPerson = findPerson(personId),
         link: CvLink = existing?.link() ?: CvLink.NONE,
+        job: CvJob? = existing?.job,
     ): Cv {
         val name = name.trim()
 
@@ -361,6 +368,7 @@ class CvService(
             basedOn = link.basedOn,
             basedOnUpdatedAt = link.basedOnUpdatedAt,
             baseSnapshot = link.baseSnapshot.takeIf { link.basedOn != null },
+            job = job,
         )
     }
 
@@ -491,6 +499,9 @@ class CvService(
         personPort
             .findByUuid(personId)
             ?: throw CvPersonNotFoundException(personId)
+
+    private fun CvForm.findJob(): CvJob? =
+        jobCode?.let { code -> jobPort.findByCode(code) ?: throw CvInvalidInputException("job $code does not exist") }
 
     private fun Cv.save(): Cv = cvRepository.save(this)
 

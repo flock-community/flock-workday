@@ -12,6 +12,7 @@ const schema = {
     .default(() => dayjs()),
   to: mixed().nullable().default(null),
   clientCode: mixed().required(),
+  jobCode: string().nullable().default(''),
 };
 
 export const ASSIGNMENT_FORM_SCHEMA = object(schema);
