@@ -286,11 +286,11 @@ jobs:
       - name: Setup docker
         run: gcloud auth configure-docker
 
-      # The app runs on the base image with Google Chrome for the browser agent (docker/base/Dockerfile)
+      # The browser service runs on the base image with Google Chrome (docker/browser/Dockerfile)
       - name: Build the base image when the registry does not hold it yet
         id: base-image
         run: |
-          image="$(docker/base/build.sh)"
+          image="$(docker/browser/build.sh)"
           echo "image=$image" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v5
@@ -353,15 +353,25 @@ jobs:
             });
             core.setOutput('deployment_id', deployment.data.id);
 
+      # The browser service first: the app is not deployed when this fails
+      - name: Build and deploy the browser service (develop)
+        id: browser
+        run: |
+          image=eu.gcr.io/flock-community/flock-eco-workday-browser-develop
+          ./mvnw -B -T 1C -pl browser -am package jib:build -Djib.from.image=${{ steps.base-image.outputs.image }} -DskipTests -Djib.to.image=$image -Djib.to.tags=${{ github.sha }}
+          url="$(docker/browser/deploy.sh workday-browser-develop "$image:${{ github.sha }}")"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
       - name: Build and Deploy Development version
         id: deploy-develop
-        run: ./mvnw -B -T 1C package jib:build -Djib.from.image=${{ steps.base-image.outputs.image }} -DskipTests -Pdevelop,frontend -Dnpm.ci.skip -Djib.container.environment=SPRING_PROFILES_ACTIVE=develop -Djib.to.image=eu.gcr.io/flock-community/flock-eco-workday-develop -Djib.to.tags=${{ github.sha }} --file pom.xml
+        run: ./mvnw -B -T 1C -pl app -am package jib:build -DskipTests -Pdevelop,frontend -Dnpm.ci.skip -Djib.container.environment=SPRING_PROFILES_ACTIVE=develop -Djib.to.image=eu.gcr.io/flock-community/flock-eco-workday-develop -Djib.to.tags=${{ github.sha }} --file pom.xml
 
       - name: Deploy image to Cloud Run (develop)
         id: rollout-develop
         run: |
           gcloud run deploy workday-app-develop \
             --image eu.gcr.io/flock-community/flock-eco-workday-develop:${{ github.sha }} \
+            --update-env-vars BROWSER_URL=${{ steps.browser.outputs.url }} \
             --region europe-west1 \
             --project flock-community
 
@@ -426,11 +436,11 @@ jobs:
       - name: Setup docker
         run: gcloud auth configure-docker
 
-      # The app runs on the base image with Google Chrome for the browser agent (docker/base/Dockerfile)
+      # The browser service runs on the base image with Google Chrome (docker/browser/Dockerfile)
       - name: Build the base image when the registry does not hold it yet
         id: base-image
         run: |
-          image="$(docker/base/build.sh)"
+          image="$(docker/browser/build.sh)"
           echo "image=$image" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v5
@@ -467,12 +477,22 @@ jobs:
 
       - run: npm ci
 
+      # The browser service first: the app is not deployed when this fails
+      - name: Build and deploy the browser service (production)
+        id: browser
+        run: |
+          image=eu.gcr.io/flock-community/flock-eco-workday-browser
+          ./mvnw -B -T 1C -pl browser -am package jib:build -Djib.from.image=${{ steps.base-image.outputs.image }} -DskipTests -Djib.to.image=$image -Djib.to.tags=${{ github.sha }}
+          url="$(docker/browser/deploy.sh workday-browser "$image:${{ github.sha }}")"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
       - name: Build and Deploy
-        run: ./mvnw -B -T 1C clean package jib:build -Djib.from.image=${{ steps.base-image.outputs.image }} -DskipTests -Pfrontend -Dnpm.ci.skip -Djib.to.image=eu.gcr.io/flock-community/flock-eco-workday -Djib.to.tags=${{ github.sha }} --file pom.xml
+        run: ./mvnw -B -T 1C clean -pl app -am package jib:build -DskipTests -Pfrontend -Dnpm.ci.skip -Djib.to.image=eu.gcr.io/flock-community/flock-eco-workday -Djib.to.tags=${{ github.sha }} --file pom.xml
 
       - name: Deploy image to Cloud Run (production)
         run: |
           gcloud run deploy workday-app \
             --image eu.gcr.io/flock-community/flock-eco-workday:${{ github.sha }} \
+            --update-env-vars BROWSER_URL=${{ steps.browser.outputs.url }} \
             --region europe-west1 \
             --project flock-community

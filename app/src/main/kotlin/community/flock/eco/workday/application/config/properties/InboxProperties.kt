@@ -6,8 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties
  * The agents of the aigentic slice. The prefix is still that of the inbox, the first agent, so
  * that the settings of the deployment keep working. All agents publish their runs to the
  * aigentic platform as one agent there, [aigenticAgent] with [aigenticSecret], when they are set. The browser agent drives
- * the Google Chrome of the container image; [browserExecutable] can name another Chrome or
- * Chromium, such as for local development.
+ * the Chrome of the browser service, the container of the browser module, at [browserUrl]. Without it no website is read.
  */
 @ConfigurationProperties(prefix = "flock.eco.workday.inbox")
 data class InboxProperties(
@@ -20,9 +19,9 @@ data class InboxProperties(
     val aigenticAgent: String = "",
     val aigenticSecret: String = "",
     val geminiApiKey: String = "",
-    val browserExecutable: String = "",
+    val browserUrl: String = "",
 ) {
     override fun toString() =
         "InboxProperties(enabled=$enabled, mailbox=$mailbox, query=$query, maxMessages=$maxMessages, aigenticAgent=$aigenticAgent, " +
-            "browserExecutable=$browserExecutable)"
+            "browserUrl=$browserUrl)"
 }

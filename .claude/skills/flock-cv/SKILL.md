@@ -6,7 +6,7 @@ description: Insert a resume (usually a Flock CV PDF) into Workday as a CV throu
 # Flock CV: insert and edit
 
 Works against a running Workday backend, by default production (`https://workday.flock.community`),
-or a local dev instance (`cd app && ../mvnw spring-boot:run -Pdevelop`, port 8080).
+or a local dev instance (`./mvnw spring-boot:run -pl app -am -Pdevelop`, port 8080).
 Everything goes through the API, never the database, so validation, revisions and permissions apply.
 
 The helper `scripts/cvapi.py` (stdlib only, run with `python3 -I`) wraps every call this needs.

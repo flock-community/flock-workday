@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds and pushes the base image of the app (docker/base/Dockerfile) when the registry does not hold it yet, and
+# Builds and pushes the base image of the browser service (docker/browser/Dockerfile) when the registry does not hold it yet, and
 # prints its name for -Djib.from.image. The tag is the hash of the Dockerfile and the month: a changed Dockerfile or
 # a new month builds a new image, with the Chrome of that month.
 set -euo pipefail
